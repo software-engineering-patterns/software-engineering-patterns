@@ -57,11 +57,11 @@ Eso es tolerable una vez. En una base de código con docenas de funciones así (
 ## Contexto y fuerzas
 
 - **Las funciones de orden superior esperan funciones unarias.** `map`, `filter`, `then` y `pipe` llaman a su argumento de función con un valor.
-- **Los argumentos tienen vidas distintas.** Un calendario o una moneda se conocen temprano y cambian rara vez; una hora de inicio o un monto cambian en cada llamada.
+- **Los argumentos tienen vidas distintas.** Un calendario o una moneda se conocen temprano y cambian rara vez; una hora de inicio o un importe cambian en cada llamada.
 - **La especialización debería ser barata.** Derivar «el revisor de 30 minutos para la Dra. Okafor» no debería requerir una función nueva con nombre cada vez.
 - **El orden de los argumentos se vuelve una decisión de diseño.** La currificación solo ayuda si los argumentos con más probabilidad de fijarse van primero.
 - **TypeScript y JavaScript no están currificados por defecto.** A diferencia de Haskell o F#, cada función recibe todos sus argumentos a la vez, así que la currificación es un estilo por el que optas, y tiene que convivir con el código ordinario.
-- **La legibilidad varía según el equipo.** `f(a)(b)(c)` se ve natural para alguien que escribe Haskell y raro para quien no.
+- **La legibilidad varía según el equipo.** `f(a)(b)(c)` parece natural para alguien que escribe Haskell y raro para quien no.
 
 ## Solución
 
@@ -71,7 +71,7 @@ Escribe (o convierte) la función para que reciba su primer argumento y devuelva
 const fitsCalendar = (calendar: Calendar) => (durationMinutes: number) => (start: Date): boolean => { /* ... */ };
 ```
 
-Cada función intermedia recuerda los argumentos aportados hasta ahora mediante una [Clausura](../clausura/). Llamarla con todos los argumentos, `fitsCalendar(cal)(30)(start)`, da el mismo resultado que la versión sin currificar. Llamarla con algunos argumentos da una función especializada que puedes nombrar, guardar o pasar a otro lado.
+Cada función intermedia recuerda los argumentos aportados hasta ahora mediante una [Clausura](../clausura/). Llamarla con todos los argumentos, `fitsCalendar(cal)(30)(start)`, da el mismo resultado que la versión sin currificar. Llamarla con algunos argumentos da una función especializada que puedes nombrar, guardar o pasar a otro sitio.
 
 Ordena los parámetros del más estable al menos estable: la configuración y las dependencias primero, los datos al final. Esta convención de «datos al final» es lo que hace que las funciones currificadas se compongan: el argumento final y variable es el que fluye a través de un pipeline.
 
@@ -196,7 +196,7 @@ console.log(invoiceTotals.map(usd)); // ["$125.00", "$99.90", "$4.50"]
 console.log(eur(12_500));            // "125,00 €"
 ```
 
-`invoiceTotals.map(usd)` es seguro aquí porque `usd` recibe exactamente un parámetro, así que el índice y el arreglo que `map` también pasa se ignoran. Si `usd` tuviera un segundo parámetro opcional, se colarían en él.
+`invoiceTotals.map(usd)` es seguro aquí porque `usd` recibe exactamente un parámetro, así que el índice y el array que `map` también pasa se ignoran. Si `usd` tuviera un segundo parámetro opcional, se colarían en él.
 
 ## Cuándo usarlo
 
@@ -210,7 +210,7 @@ console.log(eur(12_500));            // "125,00 €"
 - La mayoría de las funciones de una base de código de TypeScript típica se llaman con todos sus argumentos a la vez. Currificarlas solo agrega paréntesis.
 - Funciones con parámetros opcionales, valores por defecto, sobrecargas o parámetros rest. La currificación necesita un número fijo de argumentos para saber cuándo detenerse, y estas características lo difuminan.
 - APIs públicas que consumen personas desarrolladoras que esperan firmas ordinarias. Las exportaciones currificadas sorprenden a quienes llaman y producen errores confusos cuando se llaman de la forma habitual (`fitsCalendar(cal, 30, start)` devuelve una función en silencio).
-- Cuando necesitas fijar argumentos a la mitad o al final. La currificación solo fija un prefijo. La [Aplicación parcial](../aplicación-parcial/) con un auxiliar o una función flecha maneja posiciones arbitrarias.
+- Cuando necesitas fijar argumentos en medio o al final. La currificación solo fija un prefijo. La [Aplicación parcial](../aplicación-parcial/) con un auxiliar o una función flecha admite posiciones arbitrarias.
 - Cuando la necesidad real es fijar una dependencia una vez para todo un módulo. La [Inyección de dependencias](../inyección-de-dependencias/) mediante un constructor o una fábrica es más clara para los colaboradores de vida larga.
 
 ## Ventajas y desventajas

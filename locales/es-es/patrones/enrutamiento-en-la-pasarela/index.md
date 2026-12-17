@@ -41,9 +41,9 @@ Desacoplar las direcciones que usan los clientes de la topología de tus servici
 
 ## Problema
 
-Una empresa de reservaciones de viajes empieza con una aplicación en `api.example.com`. A lo largo de dos años, divide la aplicación en servicios: vuelos, hoteles, alquiler de coches, pagos y perfiles de personas usuarias. Cada servicio obtiene su propio nombre de host y puerto. El front end web, la app de iOS, la app de Android y tres integraciones con socios ahora llevan cada uno una lista de cinco URLs base.
+Una empresa de reservas de viajes empieza con una aplicación en `api.example.com`. A lo largo de dos años, divide la aplicación en servicios: vuelos, hoteles, alquiler de coches, pagos y perfiles de personas usuarias. Cada servicio obtiene su propio nombre de host y puerto. El front end web, la app de iOS, la app de Android y tres integraciones con socios ahora llevan cada uno una lista de cinco URLs base.
 
-Luego el servicio de hoteles se divide en búsqueda y reservación. Cada cliente debe aprender una sexta dirección. El equipo de pagos quiere mudarse a una región nueva, lo que cambia su nombre de host. Un socio dejó fija en el código la URL vieja de vuelos en un sistema que actualiza dos veces al año. Cada cambio de infraestructura se vuelve una publicación coordinada entre equipos y empresas.
+Luego el servicio de hoteles se divide en búsqueda y reserva. Cada cliente debe aprender una sexta dirección. El equipo de pagos quiere mudarse a una región nueva, lo que cambia su nombre de host. Un socio dejó fija en el código la URL antigua de vuelos en un sistema que actualiza dos veces al año. Cada cambio de infraestructura se vuelve una publicación coordinada entre equipos y empresas.
 
 El mismo problema aparece con las versiones. Para desplegar un nuevo motor de precios para los vuelos, quieres que el 5 por ciento del tráfico vaya a la versión 2 mientras el 95 por ciento se queda en la versión 1. Si los clientes eligen la dirección, no puedes controlar esa división; si cada cliente debe implementar la división, tienes seis implementaciones de ella.
 
@@ -52,8 +52,8 @@ El mismo problema aparece con las versiones. Para desplegar un nuevo motor de pr
 - **Los clientes deberían depender de un contrato estable.** Las direcciones que cambian con tu estructura interna fuerzan cambios en los clientes que tú no controlas.
 - **Las fronteras de los servicios evolucionan.** Dividir, fusionar y reubicar servicios es una parte normal de una arquitectura de microservicios sana.
 - **Los despliegues quieren control del tráfico.** Los lanzamientos canarios, los cambios azul-verde y las pruebas A/B necesitan que alguien decida, por solicitud, qué versión responde.
-- **Un punto de entrada único es un punto único de falla.** La pasarela debe ser de alta disponibilidad y rápida.
-- **Las reglas de enrutamiento se acumulan.** Sin un dueño y sin pruebas, la tabla de enrutamiento de una pasarela crece hasta ser una lista ilegible de expresiones regulares que se traslapan.
+- **Un punto de entrada único es un punto único de fallo.** La pasarela debe ser de alta disponibilidad y rápida.
+- **Las reglas de enrutamiento se acumulan.** Sin un dueño y sin pruebas, la tabla de enrutamiento de una pasarela crece hasta ser una lista ilegible de expresiones regulares que se solapan.
 - **Cada salto cuesta latencia.** El enrutamiento agrega una sobrecarga pequeña pero real a cada solicitud.
 
 ## Solución
@@ -197,7 +197,7 @@ const decision = gateway.resolve(new Request("https://api.example.com/flights/qu
 console.log(decision.rule, decision.target.href); // flights-beta-testers http://flights-v2.internal/quotes?from=SEA&to=JFK
 ```
 
-La regla beta gana para esa solicitud porque tiene el prefijo más largo y su encabezado coincide. Una persona usuaria sin el encabezado cae en la regla ponderada `flights`, donde su `x-user-id` decide, de forma estable, si cae en el canario del 5 por ciento. La eliminación de prefijos y el manejo de la ruta base son la fuente más común de errores de enrutamiento, así que una tabla de rutas merece pruebas unitarias como esta, que verifican las URLs de destino exactas, incluidas las query strings.
+La regla beta gana para esa solicitud porque tiene el prefijo más largo y su encabezado coincide. Una persona usuaria sin el encabezado cae en la regla ponderada `flights`, donde su `x-user-id` decide, de forma estable, si cae en el canario del 5 por ciento. La eliminación de prefijos y la gestión de la ruta base son la fuente más común de errores de enrutamiento, así que una tabla de rutas merece pruebas unitarias como esta, que verifican las URLs de destino exactas, incluidas las query strings.
 
 ## Cuándo usarlo
 
@@ -210,7 +210,7 @@ La regla beta gana para esa solicitud porque tiene el prefijo más largo y su en
 ## Cuándo no usarlo
 
 - Un solo servicio con una sola versión: un balanceador de carga basta.
-- Llamadas internas entre servicios en un clúster que ya tiene descubrimiento de servicios y una [Malla de servicios](../malla-de-servicios/); devolverlas a través de una pasarela en el borde agrega latencia y un cuello de botella.
+- Llamadas internas entre servicios en un clúster que ya tiene descubrimiento de servicios y una [Malla de servicios](../malla-de-servicios/), hacerlas pasar por una pasarela en el borde agrega latencia y un cuello de botella.
 - Cuando los clientes necesitan datos de varios servicios en una respuesta. El enrutamiento no puede combinar respuestas; eso es la [Agregación en la pasarela](../agregación-en-la-pasarela/).
 - Cuando las decisiones de enrutamiento requieren datos de negocio, como «envía a los clientes premium al clúster rápido» según una consulta a la base de datos. Mantén la pasarela sin estado y pon esa decisión en un servicio, o codifica el atributo en un claim de un token firmado que la pasarela pueda leer.
 - Cuando el tráfico de muy alto volumen o de muy baja latencia, como el streaming de medios, pagaría la sobrecarga de la pasarela en cada byte. Enruta a nivel de DNS o del balanceador de carga en su lugar.
@@ -219,13 +219,13 @@ La regla beta gana para esa solicitud porque tiene el prefijo más largo y su en
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los clientes ven un extremo estable | La pasarela es un punto único de falla a menos que se replique |
+| Los clientes ven un extremo estable | La pasarela es un punto único de fallo a menos que se replique |
 | Los servicios pueden dividirse, fusionarse o moverse sin cambios en los clientes | Agrega un salto de red y algo de latencia a cada solicitud |
-| La división del tráfico habilita canarios, azul-verde y pruebas A/B | Las tablas de rutas se vuelven complejas y se traslapan sin disciplina |
+| La división del tráfico habilita canarios, azul-verde y pruebas A/B | Las tablas de rutas se vuelven complejas y se solapan sin disciplina |
 | Simplifica la configuración de TLS, DNS y firewall | Una ruta mal configurada puede romper muchos servicios a la vez |
-| Permite la migración incremental desde monolitos | Puede esconder qué servicio manejó realmente una solicitud a menos que lo registres |
+| Permite la migración incremental desde monolitos | Puede esconder qué servicio atendió realmente una solicitud a menos que lo registres |
 
-La tensión central es la indirección contra la transparencia. El valor de la pasarela viene de esconder a dónde van las solicitudes, y ese mismo ocultamiento hace más difícil diagnosticar las fallas y detectar los enrutamientos equivocados. Conserva la indirección, pero hazla observable: registra la regla coincidente y el destino de cada solicitud, expón la tabla de rutas y pruébala como código.
+La tensión central es la indirección contra la transparencia. El valor de la pasarela viene de esconder a dónde van las solicitudes, y ese mismo ocultamiento hace más difícil diagnosticar los fallos y detectar los enrutamientos equivocados. Conserva la indirección, pero hazla observable: registra la regla coincidente y el destino de cada solicitud, expón la tabla de rutas y pruébala como código.
 
 ## Notas de implementación
 
@@ -235,14 +235,14 @@ La tensión central es la indirección contra la transparencia. El valor de la p
 - **Haz pegajosos los canarios.** Aplica un hash a una clave estable (ID de persona usuaria, ID de sesión) para que una persona usuaria no salte entre versiones en cada solicitud.
 - **Registra la decisión.** Guarda la regla coincidente y el destino en cada solicitud, y agrégalos como un encabezado de respuesta en los entornos que no son de producción.
 - **Distribuye la propiedad.** Deja que los equipos de servicio sean dueños de sus rutas en un repositorio de configuración compartido con revisión, o usa un modelo como la Kubernetes Gateway API, donde los equipos de aplicación adjuntan rutas a una pasarela que opera el equipo de plataforma.
-- **Mantén las revisiones de salud en el ciclo.** Enruta solo a backends sanos; combínalo con el [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
+- **Mantén las revisiones de salud en el bucle.** Enruta solo a backends sanos; combínalo con el [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
 - **Versiona a propósito.** El versionado basado en la ruta (`/v2/`) y el basado en encabezados funcionan ambos mediante el enrutamiento; elige uno y aplícalo de forma consistente.
 
 ## Usos conocidos
 
 - NGINX, HAProxy, Envoy y Traefik enrutan por host y por ruta frente a innumerables aplicaciones web.
 - Los recursos Ingress de Kubernetes y el `HTTPRoute` de la Kubernetes Gateway API expresan de forma declarativa el enrutamiento por ruta, por encabezado y ponderado.
-- Azure Application Gateway, Azure Front Door, Amazon API Gateway y las reglas de los listeners de AWS Application Load Balancer proporcionan enrutamiento administrado por ruta y por host.
+- Azure Application Gateway, Azure Front Door, Amazon API Gateway y las reglas de los listeners de AWS Application Load Balancer proporcionan enrutamiento gestionado por ruta y por host.
 - Netflix Zuul sirvió como el borde de enrutamiento de la API de Netflix y permitía pruebas canarias y de estrés enrutando una fracción del tráfico.
 
 ## Patrones relacionados

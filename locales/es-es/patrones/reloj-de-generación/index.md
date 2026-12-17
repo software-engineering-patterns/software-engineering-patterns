@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un reloj de generación es un solo contador que sube en uno cada vez que un clúster obtiene un nuevo líder. El líder marca cada solicitud que envía con su generación, y cada uno de los demás nodos recuerda la generación más alta que ha visto y rechaza cualquier cosa más vieja. Un líder que estuvo pausado, particionado o que simplemente tardó en notar su propio reemplazo se vuelve entonces inofensivo: en el momento en que habla, su generación obsoleta lo delata y el clúster le dice que deje su puesto.
+Un reloj de generación es un solo contador que sube en uno cada vez que un clúster obtiene un nuevo líder. El líder marca cada solicitud que envía con su generación, y cada uno de los demás nodos recuerda la generación más alta que ha visto y rechaza cualquier cosa más antigua. Un líder que estuvo pausado, particionado o que simplemente tardó en notar su propio reemplazo se vuelve entonces inofensivo: en el momento en que habla, su generación obsoleta lo delata y el clúster le dice que deje su puesto.
 
 ## También conocido como
 
@@ -51,8 +51,8 @@ Sin información extra, C no puede saberlo. Ambos dicen ser el líder. Si C acep
 
 ## Contexto y fuerzas
 
-- **Los líderes pueden ser reemplazados sin saberlo.** Las pausas, las particiones y las redes lentas permiten que un líder viejo siga actuando después de que el clúster siguió adelante.
-- **Los relojes de pared no pueden ordenar el liderazgo.** El [desfase de relojes](https://en.wikipedia.org/wiki/Clock_drift) y los ajustes de sincronización de hora hacen que las marcas de tiempo no sean confiables para esto.
+- **Los líderes pueden ser reemplazados sin saberlo.** Las pausas, las particiones y las redes lentas permiten que un líder antiguo siga actuando después de que el clúster siguió adelante.
+- **Los relojes de pared no pueden ordenar el liderazgo.** El [desfase de relojes](https://en.wikipedia.org/wiki/Clock_drift) y los ajustes de sincronización de hora hacen que las marcas de tiempo no sean fiables para esto.
 - **La revisión debe ser barata.** Se ejecuta en cada solicitud que recibe un seguidor.
 - **Los reinicios no deben borrar la historia.** Un nodo que se reinicia y olvida la generación actual podría volver a aceptar a un líder obsoleto.
 - **Aquí solo importan los cambios de liderazgo.** No necesitas ordenar cada evento, solo distinguir un periodo de liderazgo del siguiente.
@@ -228,7 +228,7 @@ Cuando la llamada `replicate` de A ve esa respuesta, adopta la generación 5, se
 
 ## Cuándo usarlo
 
-- Un clúster elige un líder, y un líder viejo podría seguir actuando después de haber sido reemplazado.
+- Un clúster elige un líder, y un líder antiguo podría seguir actuando después de haber sido reemplazado.
 - Los seguidores deben decidir, por mensaje, si obedecer al emisor.
 - Replicas un registro y necesitas distinguir las entradas escritas bajo un líder de las escritas bajo otro, para truncar las entradas en conflicto después de una conmutación por error.
 - Los controladores o coordinadores reparten asignaciones (particiones, shards, trabajos), y las asignaciones de un controlador depuesto deben ignorarse.
@@ -247,11 +247,11 @@ Cuando la llamada `replicate` de A ve esa respuesta, adopta la generación 5, se
 | --- | --- |
 | Detecta a los líderes obsoletos sin confiar en ningún reloj | Requiere una escritura durable en cada cambio de generación |
 | Una sola comparación de enteros por mensaje, barata y fácil de registrar | Solo protege a los componentes que revisan la generación |
-| Los líderes depuestos se enteran rápido y dejan su puesto por su cuenta | Un líder viejo particionado todavía puede atender lecturas obsoletas hasta que sepa del clúster |
+| Los líderes depuestos se enteran rápido y dejan su puesto por su cuenta | Un líder antiguo particionado todavía puede atender lecturas obsoletas hasta que sepa del clúster |
 | Etiquetar los datos con generaciones simplifica la reconciliación del registro después de una conmutación por error | Las elecciones que siguen fallando consumen generaciones y pueden ocultar inestabilidad |
 | Funciona con cualquier mecanismo de elección | No da ningún orden de los eventos dentro de una generación |
 
-La tensión central es que un reloj de generación es puramente reactivo. No puede impedir que un líder viejo actúe; solo asegura que cada nodo que sepa del líder viejo lo ignore. Cualquier cosa que el líder viejo haga sin contactar a un nodo que conozca la nueva generación (atender lecturas desde el estado local, llamar a una API externa) se cuela. Cierra ese hueco combinando las generaciones con un [Arrendamiento](../arrendamiento/) que el líder viejo deba tener para atender lecturas, y con tokens de cercado en los recursos externos.
+La tensión central es que un reloj de generación es puramente reactivo. No puede impedir que un líder antiguo actúe; solo asegura que cada nodo que sepa del líder antiguo lo ignore. Cualquier cosa que el líder antiguo haga sin contactar a un nodo que conozca la nueva generación (atender lecturas desde el estado local, llamar a una API externa) se cuela. Cierra ese hueco combinando las generaciones con un [Arrendamiento](../arrendamiento/) que el líder antiguo deba tener para atender lecturas, y con tokens de cercado en los recursos externos.
 
 ## Notas de implementación
 

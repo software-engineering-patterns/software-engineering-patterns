@@ -29,11 +29,11 @@ related:
 
 ## Resumen
 
-La limitación de tasa hace cumplir una política fija sobre con qué frecuencia puede hacer algo un cliente: 100 solicitudes por segundo por clave de API, 5 intentos de inicio de sesión por minuto por cuenta, 1,000 correos por día por inquilino. Las solicitudes dentro del límite pasan; el excedente se rechaza (normalmente con `429 Too Many Requests`) o se retrasa. El límite es un contrato decidido de antemano, no una reacción a qué tan ocupado está el sistema en este momento, y eso es lo que lo separa del [Estrangulamiento](../estrangulamiento/).
+La limitación de tasa hace cumplir una política fija sobre con qué frecuencia puede hacer algo un cliente: 100 solicitudes por segundo por clave de API, 5 intentos de inicio de sesión por minuto por cuenta, 1000 correos por día por inquilino. Las solicitudes dentro del límite pasan; el excedente se rechaza (normalmente con `429 Too Many Requests`) o se retrasa. El límite es un contrato decidido de antemano, no una reacción a lo ocupado que está el sistema en este momento, y eso es lo que lo separa del [Estrangulamiento](../estrangulamiento/).
 
 ## También conocido como
 
-Limitador de tasa (rate limiter), cuota de solicitudes (request quota), cuota de API. La variante del lado del cliente, en la que quien llama limita su propia tasa saliente para mantenerse por debajo de la cuota de alguien más, a veces se describe por separado, como en el «Rate Limiting pattern» del Azure Architecture Center.
+Limitador de tasa (rate limiter), cuota de solicitudes (request quota), cuota de API. La variante del lado del cliente, en la que quien llama limita su propia tasa saliente para mantenerse por debajo de la cuota de otra persona, a veces se describe por separado, como en el «Rate Limiting pattern» del Azure Architecture Center.
 
 ## Intención
 
@@ -41,33 +41,33 @@ Proteger un servicio compartido para que ningún cliente individual lo monopolic
 
 ## Problema
 
-Operas una API pública para una plataforma de envíos. La mayoría de los clientes envían unas cuantas solicitudes por segundo para crear guías y rastrear paquetes. Un lunes, la nueva integración de un cliente tiene un error: en cada webhook vuelve a obtener sus 40,000 envíos abiertos, y lo hace desde 30 procesos worker en paralelo. En minutos está enviando 3,000 solicitudes por segundo, más que todos los demás clientes juntos.
+Operas una API pública para una plataforma de envíos. La mayoría de los clientes envían unas cuantas solicitudes por segundo para crear guías y hacer el seguimiento de paquetes. Un lunes, la nueva integración de un cliente tiene un error: en cada webhook vuelve a obtener sus 40 000 envíos abiertos, y lo hace desde 30 procesos worker en paralelo. En minutos está enviando 3000 solicitudes por segundo, más que todos los demás clientes juntos.
 
-Tu API no está caída, pero su base de datos está al 95 por ciento de CPU, la latencia se triplica para todos, y la impresión de guías de tu cliente minorista más grande se detiene en el piso de un almacén ocupado. Mientras tanto, un ataque de relleno de credenciales prueba miles de contraseñas por minuto contra el extremo de inicio de sesión, y una persona usuaria del plan gratuito está raspando el extremo de rastreo para revender los datos.
+Tu API no está caída, pero su base de datos está al 95 por ciento de CPU, la latencia se triplica para todos, y la impresión de guías de tu cliente minorista más grande se detiene en la planta de un almacén ocupado. Mientras tanto, un ataque de relleno de credenciales prueba miles de contraseñas por minuto contra el extremo de inicio de sesión, y una persona usuaria del plan gratuito está haciendo scraping del extremo de seguimiento para revender los datos.
 
 Agregar servidores trataría el síntoma y te cobraría por el privilegio. El problema real es que nada dice cuánto puede usar cada cliente, así que el cliente más pesado gana y todos los demás pierden.
 
 ## Contexto y fuerzas
 
 - **La capacidad es compartida.** Cada cliente consume de los mismos servidores, bases de datos y cuotas posteriores.
-- **Los clientes son desiguales y a veces hostiles.** Los errores, los procesos por lotes agresivos, los raspadores y los atacantes se ven todos como «más solicitudes».
+- **Los clientes son desiguales y a veces hostiles.** Los errores, los procesos por lotes agresivos, los scrapers y los atacantes parecen todos «más solicitudes».
 - **Las ráfagas son normales.** Un cliente legítimo puede enviar 50 solicitudes en un segundo y luego nada durante un minuto. Castigar todas las ráfagas molesta a los buenos clientes.
 - **Los límites son parte del producto.** Los niveles, los precios y los acuerdos de nivel de servicio a menudo se expresan como tasas.
 - **Hacerlos cumplir debe ser barato.** El limitador se ejecuta en cada solicitud, así que no puede costar más que el trabajo que protege.
-- **Hacerlos cumplir de forma distribuida es aproximado.** Con muchos servidores de API, un conteo global preciso necesita estado compartido, lo que agrega latencia y una nueva dependencia.
-- **Los clientes necesitan adaptarse.** Un rechazo pelón sin información lleva a reintentos a ciegas.
+- **Hacerlos cumplir de forma distribuida es aproximado.** Con muchos servidores de API, un recuento global preciso necesita estado compartido, lo que agrega latencia y una nueva dependencia.
+- **Los clientes necesitan adaptarse.** Un rechazo escueto sin información lleva a reintentos a ciegas.
 
 ## Solución
 
 Identifica al cliente, busca el límite que le aplica y revisa la solicitud contra un contador que represente el uso reciente. Si la solicitud cabe, regístrala y déjala pasar. Si no, recházala con una señal clara, o retenla hasta que quepa.
 
-Elige un algoritmo de conteo:
+Elige un algoritmo de recuento:
 
 - **Ventana fija**: cuenta las solicitudes por intervalo de calendario (por minuto). Simple, pero permite hasta el doble del límite a través del límite de una ventana.
 - **Registro de ventana deslizante**: guarda la marca de tiempo de cada solicitud y cuenta las que caen dentro del último intervalo. Exacto, pero la memoria crece con el límite.
 - **Contador de ventana deslizante**: mezcla la ventana fija actual y la anterior según la fracción transcurrida. Una buena aproximación con memoria constante.
 - **[Token bucket](https://en.wikipedia.org/wiki/Token_bucket)**: una cubeta contiene hasta *capacity* tokens y se rellena a *rate* tokens por segundo; cada solicitud gasta uno. Permite ráfagas de hasta la capacidad y una tasa sostenida igual a la tasa de rellenado. La opción más común para las APIs.
-- **[Leaky bucket](https://en.wikipedia.org/wiki/Leaky_bucket)**: las solicitudes entran a una cola que se vacía a una tasa fija. Suaviza la salida por completo, a costa de un retraso por encolamiento. El algoritmo genérico de tasa de celdas (GCRA) implementa la misma idea sin una cola, rastreando una hora de llegada teórica.
+- **[Leaky bucket](https://en.wikipedia.org/wiki/Leaky_bucket)**: las solicitudes entran a una cola que se vacía a una tasa fija. Suaviza la salida por completo, a costa de un retraso por encolamiento. El algoritmo genérico de tasa de celdas (GCRA) implementa la misma idea sin una cola, registrando una hora de llegada teórica.
 
 Los participantes son:
 
@@ -224,7 +224,7 @@ El mapa en memoria funciona para una sola instancia. Con varios servidores de AP
 - APIs públicas o de socios, donde los clientes están fuera de tu control y los límites son parte del contrato.
 - Servicios multiinquilino, para evitar que un inquilino consuma la capacidad pensada para todos.
 - Extremos propensos al abuso: inicio de sesión, restablecimiento de contraseña, registro, búsqueda, cualquier cosa que envíe correos o SMS.
-- Las llamadas que haces a la API con limitación de tasa de alguien más, donde un limitador del lado del cliente te mantiene por debajo de su cuota en lugar de descubrirla mediante respuestas `429`.
+- Las llamadas que haces a la API con limitación de tasa de otra organización, donde un limitador del lado del cliente te mantiene por debajo de su cuota en lugar de descubrirla mediante respuestas `429`.
 - Operaciones caras que necesitan un presupuesto por persona usuaria, como la generación de informes o la inferencia de IA.
 
 ## Cuándo no usarlo
@@ -232,7 +232,7 @@ El mapa en memoria funciona para una sola instancia. Con varios servidores de AP
 - Como tu única protección contra la sobrecarga. Un límite por cliente no impide que muchos clientes que se portan bien excedan juntos la capacidad; eso pide [Estrangulamiento](../estrangulamiento/) o [Descarte de carga](../descarte-de-carga/).
 - Para limitar cuántas solicitudes están en vuelo a la vez contra una dependencia lenta. Ese es un problema de concurrencia; usa un [Mamparo](../mamparo/).
 - Llamadas internas entre servicios con quienes llaman de confianza y bien dimensionados, donde los límites causan sobre todo interrupciones sorpresa durante picos legítimos.
-- Cuando no puedes identificar a los clientes de forma confiable. Limitar solo por dirección IP castiga a todos los que están detrás de una dirección compartida corporativa o de un operador móvil.
+- Cuando no puedes identificar a los clientes de forma fiable. Limitar solo por dirección IP castiga a todos los que están detrás de una dirección compartida corporativa o de un operador móvil.
 - Cuando el trabajo simplemente puede esperar. La [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) absorbe las ráfagas sin rechazar nada.
 
 ## Ventajas y desventajas
@@ -241,7 +241,7 @@ El mapa en memoria funciona para una sola instancia. Con varios servidores de AP
 | --- | --- |
 | Evita que cualquier cliente individual monopolice la capacidad | Rechaza tráfico legítimo durante ráfagas genuinas si los límites son estrechos |
 | Hace el uso justo y predecible entre inquilinos | Los límites globales precisos necesitan estado compartido y agregan latencia |
-| Los rechazos baratos protegen a los backends caros | Los clientes deben manejar `429` correctamente, y muchos no lo hacen |
+| Los rechazos baratos protegen a los backends caros | Los clientes deben gestionar `429` correctamente, y muchos no lo hacen |
 | Admite niveles de producto y prevención de abuso | Elegir la clave de identidad es difícil (IP, persona usuaria, inquilino, extremo) |
 | Les da a los clientes un contrato documentado y que se puede probar | Los límites estáticos no se adaptan cuando el sistema está sano o en problemas |
 
@@ -252,7 +252,7 @@ La tensión central está entre la equidad y la flexibilidad. Un límite de tasa
 - **Devuelve encabezados útiles.** Envía `Retry-After` en cada `429`, y los encabezados de restante y de límite en cada respuesta. El borrador «RateLimit header fields for HTTP» del grupo de trabajo HTTPAPI del IETF los estandariza; muchas APIs usan hoy variantes `X-RateLimit-*`.
 - **Apila límites.** Combina un límite de ráfaga de ventana corta (por segundo) con una cuota de ventana larga (por día), y un límite global por extremo como respaldo.
 - **Falla abierto o cerrado a propósito.** Si el almacén compartido del limitador es inalcanzable, decide si permitir el tráfico (arriesgando la sobrecarga) o negarlo (causando una interrupción). La mayoría de las APIs fallan abiertas con un limitador local de respaldo.
-- **Cuenta el costo, no solo las solicitudes.** Pondera los extremos caros, o mide por filas devueltas o tiempo de cómputo.
+- **Cuenta el coste, no solo las solicitudes.** Pondera los extremos caros, o mide por filas devueltas o tiempo de cómputo.
 - **Limita antes del trabajo caro.** Autentica de forma barata y limita pronto, idealmente en la pasarela, para que las solicitudes rechazadas no cuesten casi nada.
 - **Cuidado con los efectos del reloj y de los límites de ventana.** Las ventanas fijas permiten ráfagas dobles en los límites; usa token buckets o ventanas deslizantes cuando eso importe.
 - **Ayuda a los clientes.** Documenta los límites, y recomienda el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) y el [Reintento](../reintento/) ante un `429`, respetando `Retry-After`.
@@ -261,7 +261,7 @@ La tensión central está entre la equidad y la flexibilidad. Un límite de tasa
 ## Usos conocidos
 
 - Stripe usa varias capas de limitadores en su API, incluidos limitadores de tasa de solicitudes y limitadores de solicitudes concurrentes, descritos en su blog de ingeniería.
-- La API REST de GitHub hace cumplir límites por hora por persona usuaria y por app, y los reporta en encabezados de respuesta.
+- La API REST de GitHub hace cumplir límites por hora por persona usuaria y por app, y los notifica en encabezados de respuesta.
 - El módulo `limit_req` de NGINX implementa limitación de leaky bucket por clave.
 - Envoy admite limitación de tasa local y global, esta última mediante un servicio externo de limitación de tasa.
 - Amazon API Gateway aplica estrangulamiento de token bucket por cuenta, etapa y plan de uso.

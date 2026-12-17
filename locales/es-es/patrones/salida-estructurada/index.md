@@ -3,7 +3,7 @@ title: Salida estructurada
 slug: salida-estructurada
 category: ai-and-ml
 kind: pattern
-summary: Haz que un modelo de lenguaje devuelva datos que cumplan con un esquema declarado, y luego interprétalos y valídalos, para que el código pueda consumir la salida del modelo con la misma confiabilidad que la respuesta de una API.
+summary: Haz que un modelo de lenguaje devuelva datos que cumplan con un esquema declarado, y después interprétalos y valídalos, para que el código pueda consumir la salida del modelo con la misma fiabilidad que la respuesta de una API.
 aliases:
   - Modo JSON
   - Decodificación restringida
@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-La salida estructurada hace que un [modelo de lenguaje grande](https://en.wikipedia.org/wiki/Large_language_model) (LLM) produzca datos legibles por máquina, por lo general [JSON](https://en.wikipedia.org/wiki/JSON), que coinciden con un esquema que declaras. Las APIs de modelos modernas pueden hacer cumplir el esquema durante la generación; aun así interpretas el resultado en valores tipados y verificas las reglas de negocio que un esquema no puede expresar. El modelo se vuelve un componente con un contrato en lugar de una fuente de texto que tienes que raspar.
+La salida estructurada hace que un [modelo de lenguaje grande](https://en.wikipedia.org/wiki/Large_language_model) (LLM) produzca datos legibles por máquina, por lo general [JSON](https://en.wikipedia.org/wiki/JSON), que coinciden con un esquema que declaras. Las APIs de modelos modernas pueden hacer cumplir el esquema durante la generación; aun así interpretas el resultado en valores tipados y verificas las reglas de negocio que un esquema no puede expresar. El modelo se convierte en un componente con un contrato en lugar de una fuente de texto que tienes que raspar.
 
 ## También conocido como
 
@@ -45,39 +45,39 @@ Convertir la salida libre del modelo en datos tipados que el código posterior p
 
 Tu equipo de cuentas por pagar recibe facturas de proveedores como PDFs y correos. Quieres que un modelo extraiga el proveedor, el número de factura, las fechas, la moneda, las partidas y el total, para que los datos fluyan al sistema de pagos.
 
-La primera versión le pide al modelo «devuelve los campos como JSON». Casi siempre funciona. Luego empiezan las fallas. A veces el JSON viene envuelto en un bloque de código Markdown. A veces el modelo agrega una oración amigable antes. Una respuesta usa `invoice_no` en lugar de `invoiceNumber`. Otra escribe el total como `"1,250.00 EUR"` en lugar de un número. Una factura larga se corta a la mitad de un arreglo porque llegó al límite de tokens, dejando JSON inválido. Cada corrección es otra expresión regular u otra oración en el prompt, y cada actualización del modelo rompe algo distinto.
+La primera versión le pide al modelo «devuelve los campos como JSON». Casi siempre funciona. Después empiezan los fallos. A veces el JSON viene envuelto en un bloque de código Markdown. A veces el modelo añade una frase amable antes. Una respuesta usa `invoice_no` en lugar de `invoiceNumber`. Otra escribe el total como `"1,250.00 EUR"` en lugar de un número. Una factura larga se corta a la mitad de un array porque llegó al límite de tokens, dejando JSON inválido. Cada corrección es otra expresión regular u otra frase en el prompt, y cada actualización del modelo rompe algo distinto.
 
 Peor son las salidas que se interpretan bien y están mal: una fecha de vencimiento anterior a la fecha de emisión, partidas que no suman el total, un código de moneda que no existe. El texto que parece datos no es datos hasta que algo lo verificó.
 
 ## Contexto y fuerzas
 
 - **El código necesita formas exactas.** Un sistema de pagos no puede aceptar «más o menos un objeto con aproximadamente estas claves».
-- **Los modelos están entrenados para ser útiles en prosa.** Sin restricciones agregan comentarios, formato y variaciones en los nombres.
+- **Los modelos están entrenados para ser útiles en prosa.** Sin restricciones añaden comentarios, formato y variaciones en los nombres.
 - **Los esquemas son un contrato familiar.** [JSON Schema](https://json-schema.org/) y las definiciones de tipos ya son la forma en que los servicios se describen datos entre sí.
-- **Las restricciones pueden costar calidad.** Tam y sus colegas (2024) reportaron que las restricciones estrictas de formato pueden reducir el desempeño de razonamiento en algunas tareas.
-- **Un esquema no puede capturar todas las reglas.** Las restricciones entre campos (los totales coinciden con las partidas, las fechas en orden) necesitan código.
-- **El soporte de esquemas varía.** Los proveedores soportan distintos subconjuntos de JSON Schema, y los modos restringidos tienen sus propios límites en funcionalidades como la recursión o ciertas palabras clave.
+- **Las restricciones pueden costar calidad.** Tam y sus colegas (2024) informaron de que las restricciones estrictas de formato pueden reducir el desempeño de razonamiento en algunas tareas.
+- **Un esquema no puede recoger todas las reglas.** Las restricciones entre campos (los totales coinciden con las partidas, las fechas en orden) necesitan código.
+- **La compatibilidad con esquemas varía.** Los proveedores admiten distintos subconjuntos de JSON Schema, y los modos restringidos tienen sus propios límites en funcionalidades como la recursión o ciertas palabras clave.
 
 ## Solución
 
-Declara la forma de la salida una sola vez, en código, y úsala en tres lugares: para decirle al modelo qué producir, para restringir la generación donde la API lo soporte y para validar lo que devuelve.
+Declara la forma de la salida una sola vez, en código, y úsala en tres lugares: para decirle al modelo qué producir, para restringir la generación donde la API lo admita y para validar lo que devuelve.
 
 Los niveles de cumplimiento, del más débil al más fuerte:
 
 1. **Formato pedido en el prompt**: describe el esquema en el prompt, quizá con ejemplos de [Prompting con pocos ejemplos](../prompting-con-pocos-ejemplos/). Mejor que nada; sin garantía.
 2. **Modo JSON**: la API garantiza JSON sintácticamente válido, pero no tu esquema.
 3. **Decodificación restringida por esquema**: la API acepta un JSON Schema y restringe el muestreo de tokens para que la salida deba cumplirlo. Por debajo, el esquema se compila en una gramática o una máquina de estados, y en cada paso se enmascaran los tokens que lo violarían (Willard y Louf, 2023, describen un enfoque así basado en [expresiones regulares](https://en.wikipedia.org/wiki/Regular_expression) y [gramáticas libres de contexto](https://en.wikipedia.org/wiki/Context-free_grammar)).
-4. **Llamadas a herramientas**: define una herramienta cuyo esquema de entrada sea tu forma de salida y exige que el modelo la llame. Los argumentos devuelven como datos estructurados.
+4. **Llamadas a herramientas**: define una herramienta cuyo esquema de entrada sea tu forma de salida y exige que el modelo la llame. Los argumentos vuelven como datos estructurados.
 
-Sea cual sea el nivel, termina siempre con un paso de interpretación: decodifica en valores tipados, aplica las verificaciones semánticas y rechaza o repara los resultados inválidos. Esto es [Analiza, no valides](../analiza-no-valides/) aplicado a la salida del modelo: una vez que los datos cruzan la frontera, el resto de tu código maneja un tipo preciso y nunca ve texto crudo.
+Sea cual sea el nivel, termina siempre con un paso de interpretación: decodifica en valores tipados, aplica las verificaciones semánticas y rechaza o repara los resultados inválidos. Esto es [Analiza, no valides](../analiza-no-valides/) aplicado a la salida del modelo: una vez que los datos cruzan la frontera, el resto de tu código gestiona un tipo preciso y nunca ve texto crudo.
 
 Los participantes son:
 
 - **Esquema**: la única fuente de verdad, escrita en una biblioteca de esquemas o como JSON Schema, y versionada.
-- **Llamada al modelo**: envía el prompt y, donde se soporta, el esquema para la decodificación restringida.
+- **Llamada al modelo**: envía el prompt y, donde se admite, el esquema para la decodificación restringida.
 - **Intérprete**: convierte la respuesta en un valor tipado o en una lista de errores precisos.
 - **Validador semántico**: verifica las reglas de negocio que abarcan varios campos.
-- **Política de reparación**: ante una falla, reintenta devolviéndole los errores al modelo, recurre a una persona o rechaza.
+- **Política de reparación**: ante un fallo, reintenta devolviéndole los errores al modelo, recurre a una persona o rechaza.
 
 ## Estructura
 
@@ -97,7 +97,7 @@ flowchart LR
     RP -- give up --> H[Manual review queue]
 ```
 
-Un solo esquema produce el JSON Schema que se envía al modelo y también impulsa al intérprete, así que los dos no se pueden desincronizar. La respuesta se interpreta, y luego se verifica contra reglas que el esquema no puede expresar. Las fallas van a una política de reparación, que puede reintentar una vez con los errores específicos incluidos en el prompt, o enviar el documento a una persona.
+Un solo esquema produce el JSON Schema que se envía al modelo y también impulsa al intérprete, así que los dos no se pueden desincronizar. La respuesta se interpreta, y después se verifica contra reglas que el esquema no puede expresar. Los fallos van a una política de reparación, que puede reintentar una vez con los errores específicos incluidos en el prompt, o enviar el documento a una persona.
 
 ## Ejemplo
 
@@ -195,7 +195,7 @@ if (result.ok) await createPayable(result.invoice);
 else await sendToManualReview(documentId, result.errors);
 ```
 
-El esquema de Zod es el contrato: el mismo objeto genera el JSON Schema, valida la respuesta y proporciona el tipo de TypeScript. El dinero usa unidades menores enteras, lo que evita el redondeo de punto flotante y los formatos de cadena como `"1,250.00 EUR"`. Los valores ausentes son `null` explícitos en lugar de claves omitidas, lo que encaja con los modos restringidos estrictos que exigen cada propiedad. Las verificaciones semánticas atrapan lo que ningún esquema puede: totales que no cuadran. Y el truncamiento se detecta a partir de la razón de paro en lugar de descubrirse como un error de interpretación de JSON.
+El esquema de Zod es el contrato: el mismo objeto genera el JSON Schema, valida la respuesta y proporciona el tipo de TypeScript. El dinero usa unidades menores enteras, lo que evita el redondeo de punto flotante y los formatos de cadena como `"1,250.00 EUR"`. Los valores ausentes son `null` explícitos en lugar de claves omitidas, lo que encaja con los modos restringidos estrictos que exigen cada propiedad. Las verificaciones semánticas detectan lo que ningún esquema puede: totales que no cuadran. Y el truncamiento se detecta a partir de la razón de parada en lugar de descubrirse como un error de interpretación de JSON.
 
 ## Cuándo usarlo
 
@@ -207,22 +207,22 @@ El esquema de Zod es el contrato: el mismo objeto genera el JSON Schema, valida 
 
 ## Cuándo no usarlo
 
-- La salida es prosa para que la lea una persona, como el borrador de un correo o una explicación. Forzarla a JSON agrega problemas de escape y ningún valor.
-- Se requiere mucho razonamiento y el esquema lo exprimiría. Deja que el modelo razone primero, y luego produce la salida estructurada en un segundo paso o en un campo dedicado (ver [Prompting de cadena de pensamiento](../prompting-de-cadena-de-pensamiento/)).
-- Una sola etiqueta es todo lo que necesitas y la API no ofrece soporte de esquemas. Una respuesta corta de enumeración validada contra una lista de permitidos es más simple.
+- La salida es prosa para que la lea una persona, como el borrador de un correo o una explicación. Forzarla a JSON añade problemas de escape y ningún valor.
+- Se requiere mucho razonamiento y el esquema lo exprimiría. Deja que el modelo razone primero, y después produce la salida estructurada en un segundo paso o en un campo dedicado (ver [Prompting de cadena de pensamiento](../prompting-de-cadena-de-pensamiento/)).
+- Una sola etiqueta es todo lo que necesitas y la API no admite esquemas. Una respuesta corta de enumeración validada contra una lista de permitidos es más simple.
 - Como control de seguridad. Un esquema garantiza la forma, no la verdad ni la pertinencia; las políticas de contenido van en las [Barandillas](../barandillas/).
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Elimina el raspado frágil de texto y la mayoría de los errores de formato | La decodificación restringida soporta solo un subconjunto de JSON Schema, que varía por proveedor |
+| Elimina el raspado frágil de texto y la mayoría de los errores de formato | La decodificación restringida admite solo un subconjunto de JSON Schema, que varía por proveedor |
 | Un solo esquema sirve como prompt, restricción, intérprete y tipo | Los formatos estrictos pueden reducir la calidad en tareas con mucho razonamiento |
 | Los resultados tipados se integran con el código y las pruebas normales | Una forma válida puede esconder contenido equivocado; las verificaciones semánticas siguen siendo necesarias |
 | Las versiones del esquema hacen revisables los cambios en la salida | Los esquemas grandes o muy anidados cuestan tokens y pueden hacer más lentas las primeras respuestas |
-| Los nulos explícitos y las enumeraciones reducen los valores inventados | Los reintentos de reparación agregan costo y latencia |
+| Los nulos explícitos y las enumeraciones reducen los valores inventados | Los reintentos de reparación añaden coste y latencia |
 
-La tensión central está entre el control y la expresividad. Entre más estricto el esquema, más confiablemente puede el código consumir el resultado, y menos espacio tiene el modelo para expresar incertidumbre, explicar o manejar un caso que no anticipaste. Deja salidas de escape controladas: campos anulables para «no se indica», un valor de enumeración `unreadable` o un campo `notes` para los casos que no encajan, y un campo de confianza cuando el código posterior puede actuar con base en él. Luego valida todo y envía a una persona lo que falle.
+La tensión central está entre el control y la expresividad. Cuanto más estricto es el esquema, más fiablemente puede el código consumir el resultado, y menos espacio tiene el modelo para expresar incertidumbre, explicar o gestionar un caso que no anticipaste. Deja salidas de escape controladas: campos anulables para «no se indica», un valor de enumeración `unreadable` o un campo `notes` para los casos que no encajan, y un campo de confianza cuando el código posterior puede actuar a partir de él. Después valida todo y envía a una persona lo que falle.
 
 ## Notas de implementación
 
@@ -240,7 +240,7 @@ La tensión central está entre el control y la expresividad. Entre más estrict
 - La API de Claude de Anthropic ofrece salidas estructuradas con JSON Schema, y uso de herramientas con esquemas de entrada.
 - Las bibliotecas de código abierto como Outlines implementan la generación restringida para modelos alojados localmente.
 - Bibliotecas como Instructor (Python) y el Vercel AI SDK (TypeScript) envuelven las llamadas al modelo con interpretación y validación basadas en esquemas.
-- Los servidores de inferencia como llama.cpp soportan el muestreo restringido por una gramática.
+- Los servidores de inferencia como llama.cpp admiten el muestreo restringido por una gramática.
 
 ## Patrones relacionados
 
@@ -250,7 +250,7 @@ La tensión central está entre el control y la expresividad. Entre más estrict
 - [Prompting con pocos ejemplos](../prompting-con-pocos-ejemplos/): los ejemplos fomentan un formato cuando la API no puede hacerlo cumplir.
 - [Prompting de cadena de pensamiento](../prompting-de-cadena-de-pensamiento/): pon el razonamiento antes de la respuesta, en un campo aparte o en un paso aparte.
 - [Lector tolerante](../lector-tolerante/): ayuda a los consumidores a lidiar con la evolución del esquema.
-- [Validación de entradas](../validación-de-entradas/): la salida del modelo es una entrada no confiable para el siguiente componente y merece el mismo trato.
+- [Validación de entradas](../validación-de-entradas/): la salida del modelo es una entrada no fiable para el siguiente componente y merece el mismo trato.
 - [Diseño por contrato](../diseño-por-contrato/): el esquema y las verificaciones semánticas forman la poscondición de la llamada al modelo.
 
 ## Referencias y lecturas adicionales

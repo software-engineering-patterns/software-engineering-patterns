@@ -34,7 +34,7 @@ Un gestor de procesos es un componente que ejecuta un proceso de negocio formado
 
 ## También conocido como
 
-Coordinador de procesos, coordinador de flujos de trabajo. En los círculos del diseño guiado por el dominio y de CQRS, a la misma idea a menudo se le llama «saga», lo que se traslapa con el patrón [Saga](../saga/) para transacciones distribuidas, pero no es lo mismo.
+Coordinador de procesos, coordinador de flujos de trabajo. En los círculos del diseño guiado por el dominio y de CQRS, a la misma idea a menudo se le llama «saga», lo que se solapa con el patrón [Saga](../saga/) para transacciones distribuidas, pero no es lo mismo.
 
 ## Intención
 
@@ -42,15 +42,15 @@ Enrutar un mensaje a través de varios pasos de procesamiento cuando los pasos n
 
 ## Problema
 
-Considera la preparación de pedidos de pedidos en una tienda en línea. Cuando se hace un pedido:
+Considera la preparación de pedidos en una tienda en línea. Cuando se hace un pedido:
 
-1. El servicio de inventario debe apartar existencias, y el servicio de pagos debe autorizar la tarjeta. Esto puede ejecutarse al mismo tiempo.
+1. El servicio de inventario debe reservar existencias, y el servicio de pagos debe autorizar la tarjeta. Esto puede ejecutarse al mismo tiempo.
 2. Si ambos tienen éxito, el servicio de envíos reserva una paquetería.
 3. Si el pago se rechaza, la reserva de existencias debe liberarse y hay que avisarle al cliente.
 4. Si faltan existencias, el pedido puede dividirse: enviar lo que esté disponible ahora, dejar pendiente el resto y cobrar solo lo que se envía.
 5. Si el servicio de pagos no ha respondido en 15 minutos, el pedido va a una cola de revisión manual.
 
-Una [Hoja de ruta](../hoja-de-ruta/) no puede expresar esto, porque planea toda la ruta al inicio y los pasos 3 a 5 dependen de resultados que todavía no existen. Podrías dejar que los servicios reaccionen a los eventos de los demás (inventario publica «apartado», pagos escucha y autoriza, envíos escucha «autorizado»), pero entonces las reglas del proceso quedan embarradas en cuatro bases de código. Pregunta «¿qué pasa cuando el pago agota su tiempo de espera después de que se apartaron las existencias?» y nadie puede señalar la respuesta.
+Una [Hoja de ruta](../hoja-de-ruta/) no puede expresar esto, porque planea toda la ruta al inicio y los pasos 3 a 5 dependen de resultados que todavía no existen. Podrías dejar que los servicios reaccionen a los eventos de los demás (inventario publica «reservado», pagos escucha y autoriza, envíos escucha «autorizado»), pero entonces las reglas del proceso quedan repartidas en cuatro bases de código. Pregunta «¿qué pasa cuando el pago agota su tiempo de espera después de que se reservaron las existencias?» y nadie puede señalar la respuesta.
 
 El proceso tiene reglas propias, y necesitan un hogar.
 
@@ -59,7 +59,7 @@ El proceso tiene reglas propias, y necesitan un hogar.
 - **El siguiente paso depende de lo que acaba de pasar.** Las ramas, los reintentos y los caminos alternativos los impulsan los resultados intermedios.
 - **Algunos pasos se ejecutan en paralelo y deben unirse.** Envíos espera tanto la reserva como la autorización.
 - **Los procesos toman tiempo.** Pueden pasar minutos, días o semanas entre pasos, y el proceso debe sobrevivir a reinicios y despliegues.
-- **Los mensajes llegan fuera de orden y más de una vez.** El coordinador debe manejar duplicados y respuestas tardías.
+- **Los mensajes llegan fuera de orden y más de una vez.** El coordinador debe gestionar duplicados y respuestas tardías.
 - **Los servicios deberían seguir ignorando el flujo.** El servicio de pagos autoriza pagos; no debería saber que después sigue envíos.
 - **Un coordinador central es una dependencia.** Debe estar disponible, ser escalable y correcto, y puede crecer hasta volverse un objeto dios si cada regla cae ahí.
 
@@ -239,7 +239,7 @@ console.log(declined.state.status, declined.commands.map((c) => c.type));
 
 - Un proceso de negocio abarca varios servicios, y el siguiente paso depende de los resultados de los anteriores.
 - Los pasos se ejecutan en paralelo y deben unirse, o el proceso debe esperar temporizadores, fechas límite o decisiones de personas.
-- Las fallas en los pasos finales requieren compensar los anteriores, y quieres esas reglas en un solo lugar.
+- Los fallos en los pasos finales requieren compensar los anteriores, y quieres esas reglas en un solo lugar.
 - Necesitas responder «¿dónde está el pedido 4711 ahora mismo, y por qué?» a partir de un solo registro.
 - El proceso cambia con más frecuencia que los servicios que hacen el trabajo.
 
@@ -248,7 +248,7 @@ console.log(declined.state.status, declined.commands.map((c) => c.type));
 - La ruta puede decidirse por completo al inicio y es lineal. Una [Hoja de ruta](../hoja-de-ruta/) es más ligera y no necesita estado central.
 - El flujo es una reacción simple (se hace un pedido, así que envía un correo de confirmación). La [Coreografía](../coreografía/) mediante eventos basta, y un coordinador solo agrega un salto.
 - Todo el trabajo ocurre dentro de un servicio y una base de datos. Una transacción local o un [Mediador](../mediador/) dentro del proceso es más simple.
-- Terminarías moviendo la lógica de negocio de los servicios al gestor de procesos. Si empieza a calcular precios por su cuenta, devuelve esa lógica a los servicios.
+- Terminarías moviendo la lógica de negocio de los servicios al gestor de procesos. Si empieza a calcular precios por su cuenta, lleva esa lógica de vuelta a los servicios.
 - Tu equipo está a punto de construir su propia maquinaria durable de temporizadores, reintentos y versionado. Considera primero un motor de flujos de trabajo existente.
 
 ## Ventajas y desventajas
@@ -261,7 +261,7 @@ console.log(declined.state.status, declined.commands.map((c) => c.type));
 | El estado de cada instancia responde «¿dónde está y por qué?» | Requiere correlación, idempotencia y control de concurrencia |
 | Cambiar el flujo es un cambio en un componente | Las instancias de larga duración hacen de los cambios al proceso un problema de versionado |
 
-La tensión central está entre la visibilidad y el acoplamiento. Poner el flujo en un solo lugar lo hace fácil de entender, monitorear y cambiar, y por eso los procesos críticos para el negocio normalmente terminan con un coordinador. Ese mismo lugar central se vuelve algo de lo que depende cada paso, y un sitio cómodo para tirar lógica que pertenece a los servicios. Mantén el gestor de procesos enfocado en la secuenciación y las decisiones, mantén las reglas de dominio en los servicios y haz durable su estado desde el primer día.
+La tensión central está entre la visibilidad y el acoplamiento. Poner el flujo en un solo lugar lo hace fácil de entender, supervisar y cambiar, y por eso los procesos críticos para el negocio normalmente terminan con un coordinador. Ese mismo lugar central se vuelve algo de lo que depende cada paso, y un sitio cómodo para volcar lógica que pertenece a los servicios. Mantén el gestor de procesos enfocado en la secuenciación y las decisiones, mantén las reglas de dominio en los servicios y haz durable su estado desde el primer día.
 
 ## Notas de implementación
 
@@ -269,7 +269,7 @@ La tensión central está entre la visibilidad y el acoplamiento. Poner el flujo
 - **Espera duplicados y rezagados.** La mensajería normalmente es al menos una vez. Ignora los mensajes que no aplican al estado actual en lugar de fallar con ellos, y haz idempotentes los comandos para que reenviar sea seguro (consulta [Receptor idempotente](../receptor-idempotente/)).
 - **Usa concurrencia optimista.** Dos respuestas para la misma instancia pueden llegar a la vez. Una revisión de versión más un reintento, como arriba, mantiene consistente el estado.
 - **Guarda y envía de forma atómica.** Si guardas el estado y luego te caes antes de enviar, el proceso se detiene; si envías y luego no logras guardar, envías dos veces. Una tabla de bandeja de salida arregla ambas cosas.
-- **Versiona los procesos en ejecución.** Cuando cambias el flujo, las instancias iniciadas con las reglas viejas pueden seguir ejecutándose durante días. Lleva una versión del proceso en el estado y conserva la rama vieja hasta que esas instancias se vacíen.
+- **Versiona los procesos en ejecución.** Cuando cambias el flujo, las instancias iniciadas con las reglas antiguas pueden seguir ejecutándose durante días. Lleva una versión del proceso en el estado y conserva la rama antigua hasta que esas instancias se vacíen.
 - **Mantén los tiempos de espera como mensajes.** Un mensaje programado por el canal normal sobrevive a los reinicios; un temporizador en memoria no.
 - **Prefiere un motor para los flujos complejos.** Temporal, AWS Step Functions, Camunda y el soporte de sagas de NServiceBus y MassTransit te dan estado durable, temporizadores y reintentos. El patrón sigue guiando cómo diseñas lo que se ejecuta sobre ellos.
 
@@ -283,7 +283,7 @@ La tensión central está entre la visibilidad y el acoplamiento. Poner el flujo
 
 ## Patrones relacionados
 
-- [Hoja de ruta](../hoja-de-ruta/): la alternativa descentralizada para las rutas que pueden planearse de antemano.
+- [Hoja de ruta](../hoja-de-ruta/): la alternativa descentralizada para las rutas que pueden planificarse de antemano.
 - [Saga](../saga/): el patrón de consistencia que un gestor de procesos a menudo implementa, usando acciones de compensación.
 - [Orquestación](../orquestación/): el estilo arquitectónico más amplio; un gestor de procesos es la forma de mensajería de un orquestador.
 - [Coreografía](../coreografía/): la alternativa sin centro, donde los servicios reaccionan a los eventos de los demás.

@@ -45,18 +45,18 @@ Asegurar que, una vez que un emisor le entregó un mensaje al sistema de mensaje
 
 ## Problema
 
-El servicio de pedidos de una tienda en línea publica `OrderPlaced` en una cola. El servicio de preparación de pedidos lo consume y aparta inventario; el servicio de facturación consume una copia y captura el pago. Por defecto, muchos brokers guardan en memoria los mensajes encolados, porque la memoria es rápida.
+El servicio de pedidos de una tienda en línea publica `OrderPlaced` en una cola. El servicio de preparación de pedidos lo consume y reserva inventario; el servicio de facturación consume una copia y captura el pago. Por defecto, muchos brokers guardan en memoria los mensajes encolados, porque la memoria es rápida.
 
 Un viernes muy ocupado, el host del broker se reinicia por un parche de emergencia del kernel. Mil doscientos mensajes `OrderPlaced` estaban en memoria. Desaparecieron. Los clientes recibieron correos de confirmación de pedido, pero sus pedidos nunca se enviarán y a sus tarjetas nunca se les cobrará. Nadie lo nota hasta que los clientes llaman.
 
-La misma pérdida puede pasar en otros saltos. El servicio de pedidos puede caerse después de consolidar el pedido pero antes de que el broker acepte el mensaje. El servicio de preparación de pedidos puede sacar un mensaje de la cola, confirmarlo de inmediato y luego caerse antes de apartar el inventario. Cada salto es un lugar donde un mensaje vive en exactamente una memoria volátil, y cada uno de ellos es una oportunidad para perderlo.
+La misma pérdida puede pasar en otros saltos. El servicio de pedidos puede caerse después de consolidar el pedido pero antes de que el broker acepte el mensaje. El servicio de preparación de pedidos puede sacar un mensaje de la cola, confirmarlo de inmediato y luego caerse antes de reservar el inventario. Cada salto es un lugar donde un mensaje vive en exactamente una memoria volátil, y cada uno de ellos es una oportunidad para perderlo.
 
 ## Contexto y fuerzas
 
 - **La mensajería es asíncrona.** El emisor sigue adelante antes de que el receptor actúe, así que el emisor no puede notar una pérdida y reenviar después a menos que algo lleve el registro.
 - **Los procesos y las máquinas fallan.** Las caídas, los reinicios, los despliegues y los cortes de energía son rutina a escala, no excepciones.
 - **La durabilidad cuesta tiempo.** Escribir en disco y esperar un fsync, o a que las réplicas confirmen, agrega milisegundos a cada mensaje.
-- **La durabilidad cuesta espacio.** Si un receptor está caído durante horas, sus mensajes se acumulan en disco y debes planear la capacidad para el atraso.
+- **La durabilidad cuesta espacio.** Si un receptor está caído durante horas, sus mensajes se acumulan en disco y debes planificar la capacidad para el atraso.
 - **La entrega exactamente una vez no es alcanzable a través de una red en general.** Como muestra el [problema de los dos generales](https://en.wikipedia.org/wiki/Two_Generals%27_Problem), un emisor que no recibe respuesta no puede saber si el mensaje llegó. Evitar la pérdida implica, por lo tanto, aceptar duplicados.
 - **Algunos mensajes son baratos de perder.** Una actualización de un indicador bursátil reemplazada por la siguiente un segundo después no merece el coste.
 
@@ -70,11 +70,11 @@ Los participantes son:
 - **Almacén del lado del emisor**: en la máquina del emisor o, más comúnmente hoy, una tabla en la propia base de datos del emisor (la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/)), para que el cambio de negocio y el mensaje se registren de forma atómica.
 - **Broker con canales persistentes**: escribe cada mensaje en un log o una cola durable, a menudo replicada, antes de confirmarle al emisor. Las colas durables, los mensajes persistentes y las confirmaciones al publicador (o los acuses de recibo del productor) en conjunto ofrecen esto.
 - **Receptor**: confirma un mensaje solo después de terminar de procesarlo, o después de registrarlo en su propio almacén durable. Hasta entonces, el broker lo conserva y lo vuelve a entregar después de una caída.
-- **Manejo de duplicados**: como una confirmación perdida lleva a una reentrega, el receptor debe ser un [Receptor idempotente](../receptor-idempotente/).
+- **Gestión de duplicados**: como una confirmación perdida lleva a una reentrega, el receptor debe ser un [Receptor idempotente](../receptor-idempotente/).
 
 Lo que el patrón garantiza es «al menos una vez», no «exactamente una vez». Las entregas que parecen exactamente una vez en algunos productos son entrega al menos una vez combinada con deduplicación por un identificador de mensaje, que es la misma idea trasladada a la infraestructura.
 
-La entrega garantizada trata de que los mensajes sobrevivan a las fallas. Un [Suscriptor duradero](../suscriptor-duradero/) es una preocupación distinta: asegura que un suscriptor de publicación-suscripción no se pierda los mensajes publicados mientras estaba desconectado. En los tópicos normalmente necesitas ambos: mensajes persistentes en suscripciones duraderas.
+La entrega garantizada trata de que los mensajes sobrevivan a los fallos. Un [Suscriptor duradero](../suscriptor-duradero/) es una preocupación distinta: asegura que un suscriptor de publicación-suscripción no se pierda los mensajes publicados mientras estaba desconectado. En los tópicos normalmente necesitas ambos: mensajes persistentes en suscripciones duraderas.
 
 ## Estructura
 
@@ -101,7 +101,7 @@ El pedido y su mensaje saliente se consolidan juntos. Un relevo publica las fila
 
 ## Ejemplo
 
-Este relevo vacía una tabla de bandeja de salida y publica con confirmación del broker. Maneja los tres casos de falla del lado del emisor: el broker rechaza el mensaje, la confirmación nunca llega, o el relevo se cae a mitad de un lote.
+Este relevo vacía una tabla de bandeja de salida y publica con confirmación del broker. Gestiona los tres casos de fallo del lado del emisor: el broker rechaza el mensaje, la confirmación nunca llega, o el relevo se cae a mitad de un lote.
 
 ```typescript
 interface OutboxRow {
@@ -235,9 +235,9 @@ Del lado de la infraestructura, la cola debe declararse durable, los mensajes de
 ## Cuándo usarlo
 
 - Perder un mensaje significa perder dinero, un pedido, un registro legal o la confianza de un cliente.
-- Los emisores y los receptores se ejecutan sobre infraestructura que se reinicia de forma rutinaria: contenedores, hosts con autoescalamiento, despliegues progresivos.
-- Los receptores pueden estar desconectados durante periodos largos y deben ponerse al día cuando devuelven.
-- Coordinas un proceso de negocio entre servicios con mensajes, como en una [Saga](../saga/), donde un paso perdido deja el proceso atorado a la mitad.
+- Los emisores y los receptores se ejecutan sobre infraestructura que se reinicia de forma rutinaria: contenedores, hosts con autoescalado, despliegues progresivos.
+- Los receptores pueden estar desconectados durante periodos largos y deben ponerse al día cuando vuelven.
+- Coordinas un proceso de negocio entre servicios con mensajes, como en una [Saga](../saga/), donde un paso perdido deja el proceso atascado a la mitad.
 - Necesitas un rastro de auditoría que muestre que cada evento de negocio llegó a sus consumidores.
 
 ## Cuándo no usarlo
@@ -253,26 +253,26 @@ Del lado de la infraestructura, la cola debe declararse durable, los mensajes de
 | --- | --- |
 | Los mensajes sobreviven a las caídas, los reinicios y las conmutaciones por error | Cada mensaje cuesta escrituras en disco, replicación y mayor latencia |
 | Los receptores pueden estar desconectados sin perder datos | Los atrasos consumen almacenamiento y deben dimensionarse para la caída más larga |
-| Hace fiables los flujos de trabajo asíncronos | La entrega se vuelve al menos una vez, así que cada receptor necesita manejar duplicados |
+| Hace fiables los flujos de trabajo asíncronos | La entrega se vuelve al menos una vez, así que cada receptor necesita gestionar duplicados |
 | Desacopla la disponibilidad del emisor de la disponibilidad del receptor | Más piezas móviles: relevos de bandeja de salida, confirmaciones, almacenes durables que operar |
 | Se combina con los mensajes muertos para dar cuenta de cada mensaje | Los mensajes venenosos también se conservan y necesitan una política de mensajes muertos |
 
-La tensión central está entre la completitud y el coste. Cada garantía que agregas (fsync por mensaje, replicación síncrona, tablas de bandeja de salida, confirmaciones) compra resistencia ante otro modo de falla y te cobra en latencia y en operación. Decide por canal. Los eventos de negocio que representan dinero o compromisos merecen la cadena completa. La charla operativa no. Una vez que eliges la entrega garantizada, acepta con honestidad su consecuencia: diseña cada receptor para los duplicados en lugar de perseguir la entrega exactamente una vez mediante cada vez más coordinación.
+La tensión central está entre la completitud y el coste. Cada garantía que agregas (fsync por mensaje, replicación síncrona, tablas de bandeja de salida, confirmaciones) compra resistencia ante otro modo de fallo y te cobra en latencia y en operación. Decide por canal. Los eventos de negocio que representan dinero o compromisos merecen la cadena completa. La charla operativa no. Una vez que eliges la entrega garantizada, acepta con honestidad su consecuencia: diseña cada receptor para los duplicados en lugar de perseguir la entrega exactamente una vez mediante cada vez más coordinación.
 
 ## Notas de implementación
 
-- **Revisa cada salto.** Una cola durable no sirve de nada si los mensajes se publican como no persistentes, o si los consumidores usan confirmación automática. La confiabilidad es tan fuerte como el salto más débil.
+- **Revisa cada salto.** Una cola durable no sirve de nada si los mensajes se publican como no persistentes, o si los consumidores usan confirmación automática. La fiabilidad es tan fuerte como el salto más débil.
 - **Usa confirmaciones.** Sin confirmaciones al publicador o acuses de recibo del productor, una caída del broker justo después de aceptar un mensaje todavía puede perderlo.
 - **Evita las transacciones distribuidas donde puedas.** El [commit de dos fases](https://en.wikipedia.org/wiki/Two-phase_commit_protocol) entre tu base de datos y el broker funciona en papel, pero es lento, está mal soportado en los brokers modernos y es frágil. Una bandeja de salida logra la atomicidad con una transacción local. Consulta [Cliente transaccional](../cliente-transaccional/) para la alternativa transaccional clásica.
 - **Deduplica con un identificador estable.** Genera el identificador del mensaje una sola vez, cuando se crea el mensaje, y consérvalo a través de los reintentos y los relevos.
-- **Planea la capacidad para el atraso.** Dimensiona el disco y la retención para la caída de receptor más larga que pretendas sobrevivir, y alerta mucho antes de que se llene.
+- **Planifica la capacidad para el atraso.** Dimensiona el disco y la retención para la caída de receptor más larga que pretendas sobrevivir, y alerta mucho antes de que se llene.
 - **Limita los reintentos.** Combina la entrega garantizada con un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) para que un mensaje que nunca podrá procesarse no se vuelva a entregar para siempre.
 - **Prueba con caos.** Mata el broker, el relevo y el consumidor en puntos aleatorios durante una prueba de carga, y luego concilia: cada pedido debe tener exactamente una reserva.
 
 ## Usos conocidos
 
 - JMS (ahora Jakarta Messaging) define los modos de entrega `PERSISTENT` y `NON_PERSISTENT`, con el persistente como valor por defecto.
-- RabbitMQ ofrece colas durables, mensajes persistentes, colas quorum replicadas con Raft y confirmaciones al publicador; su guía de confiabilidad describe cómo combinarlos.
+- RabbitMQ ofrece colas durables, mensajes persistentes, colas quorum replicadas con Raft y confirmaciones al publicador; su guía de fiabilidad describe cómo combinarlos.
 - Apache Kafka guarda cada registro en un log replicado y durable; los productores fijan `acks=all` para esperar hasta que todas las réplicas sincronizadas lo tengan.
 - Azure Service Bus guarda los mensajes de forma durable y ofrece la recepción peek-lock, donde un mensaje se quita solo cuando el receptor lo completa, además de la detección de duplicados por identificador de mensaje.
 - Amazon SQS guarda los mensajes de forma redundante en varios servidores y vuelve a entregar un mensaje cuyo tiempo de visibilidad expira sin que se haya borrado.

@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El inner source lleva los hábitos de trabajo de los proyectos de [código abierto](https://en.wikipedia.org/wiki/Open-source_software_development) dentro de los muros de una organización. Los repositorios son visibles para cada ingeniero, un equipo que necesita un cambio en el componente de otro equipo puede proponerlo como pull request en lugar de levantar una solicitud y esperar, y el equipo dueño revisa y fusiona las contribuciones según reglas publicadas. La propiedad sigue siendo clara; solo se abre la posibilidad de contribuir.
+El inner source lleva los hábitos de trabajo de los proyectos de [código abierto](https://en.wikipedia.org/wiki/Open-source_software_development) dentro de los muros de una organización. Los repositorios son visibles para cada ingeniero, un equipo que necesita un cambio en el componente de otro equipo puede proponerlo como pull request en lugar de abrir una solicitud y esperar, y el equipo dueño revisa y fusiona las contribuciones según reglas publicadas. La propiedad sigue siendo clara; solo se abre la posibilidad de contribuir.
 
 ## También conocido como
 
@@ -41,9 +41,9 @@ Eliminar el cuello de botella de «solo el equipo dueño puede cambiar este cód
 
 ## Problema
 
-Un minorista tiene una biblioteca compartida de cálculo de impuestos que es del equipo de la plataforma financiera. El equipo de checkout necesita que soporte una regla fiscal nueva para los vendedores del marketplace. Levanta una solicitud. El equipo de la plataforma financiera está de acuerdo en que tiene sentido y la pone en su backlog detrás de las solicitudes de otros seis equipos; la estimación es de dos trimestres.
+Un minorista tiene una biblioteca compartida de cálculo de impuestos que es del equipo de la plataforma financiera. El equipo de checkout necesita que admita una regla fiscal nueva para los vendedores del marketplace. Abre una solicitud. El equipo de la plataforma financiera está de acuerdo en que tiene sentido y la pone en su backlog detrás de las solicitudes de otros seis equipos; la estimación es de dos trimestres.
 
-El equipo de checkout tiene una fecha de lanzamiento. Copia la biblioteca a su propio repositorio, agrega la regla y entrega. Un año después hay cuatro forks de la biblioteca de impuestos en la empresa, cada uno con correcciones de bugs distintas, dos de ellos calculando de forma distinta un caso límite de redondeo. Una auditoría descubre que el mismo pedido puede tener impuestos distintos según el canal que lo colocó. Nadie eligió este resultado. Es la consecuencia predecible de un componente del que dependen muchos equipos y que solo un equipo puede cambiar.
+El equipo de checkout tiene una fecha de lanzamiento. Copia la biblioteca a su propio repositorio, añade la regla y entrega. Un año después hay cuatro forks de la biblioteca de impuestos en la empresa, cada uno con correcciones de bugs distintas, dos de ellos calculando de forma distinta un caso límite de redondeo. Una auditoría descubre que el mismo pedido puede tener impuestos distintos según el canal que lo registró. Nadie eligió este resultado. Es la consecuencia predecible de un componente del que dependen muchos equipos y que solo un equipo puede cambiar.
 
 La política contraria también falla. Una empresa que deja a cualquiera hacer push a cualquier repositorio obtiene cambios rápidos y ninguna rendición de cuentas: una corrección rápida de un equipo rompe las invariantes de otro, nadie la revisa con contexto real, y los dueños originales dejan de sentirse responsables del código que ya no controlan.
 
@@ -53,7 +53,7 @@ La política contraria también falla. Una empresa que deja a cualquiera hacer p
 - **Esperar engendra forks.** Cuando el camino oficial es lento, los equipos copian y modifican, y las copias divergen. Esto es [Reinventar la rueda](../reinventar-la-rueda/) por necesidad, a menudo reforzado por el [No inventado aquí](../no-inventado-aquí/).
 - **La propiedad debe seguir clara.** Alguien debe responder por la calidad, la guardia y el roadmap del componente.
 - **Los contribuidores no tienen el contexto.** Un invitado de otro equipo no conoce la historia, las invariantes ni las convenciones del componente.
-- **Las contribuciones le cuestan al anfitrión.** Revisar, acompañar y mantener el código de alguien más toma un tiempo que no incluía el plan propio del equipo anfitrión.
+- **Las contribuciones le cuestan al anfitrión.** Revisar, acompañar y mantener el código de otra persona lleva un tiempo que no incluía el plan propio del equipo anfitrión.
 - **La estructura de la organización moldea el código.** Por la [Ley de Conway](../ley-de-conway/), los componentes que solo puede cambiar un equipo tienden a moldearse alrededor de las prioridades de ese equipo.
 
 ## Solución
@@ -62,7 +62,7 @@ Adopta las prácticas que permiten a los proyectos de código abierto aceptar co
 
 - **Abierto por omisión.** El código fuente, los issues, los documentos de diseño y los roadmaps son visibles para todos los ingenieros. El descubrimiento es la mitad de la batalla: la gente no puede contribuir a lo que no puede encontrar.
 - **Camino de contribución documentado.** Cada repositorio de inner source tiene un README que explica qué hace el componente y un archivo CONTRIBUTING que explica cómo construir, probar, proponer cambios y obtener una revisión. Estos archivos de «documentación base» son un patrón de InnerSource Commons por derecho propio.
-- **Committers de confianza.** Integrantes nombrados del equipo anfitrión (o contribuidores probados de otros lados) revisan y fusionan las contribuciones de los invitados, acompañan a los contribuidores y protegen el diseño del componente. InnerSource Commons llama a este papel el trusted committer (committer de confianza).
+- **Committers de confianza.** Integrantes nombrados del equipo anfitrión (o contribuidores probados de otros sitios) revisan y fusionan las contribuciones de los invitados, acompañan a los contribuidores y protegen el diseño del componente. InnerSource Commons llama a este papel el trusted committer (committer de confianza).
 - **Comunicación escrita y asíncrona.** Las discusiones ocurren en issues y pull requests donde los futuros contribuidores las puedan leer, no en conversaciones de pasillo.
 - **Expectativas de nivel de servicio.** El anfitrión se compromete a responder a las contribuciones dentro de un tiempo declarado, y los contribuidores se comprometen a dar soporte a lo que contribuyen durante un periodo después de la fusión (el patrón de la «garantía de 30 días»).
 - **Reconocimiento.** Las contribuciones al código de otros equipos cuentan en las evaluaciones de desempeño y se celebran, o nadie va a dedicarles tiempo.
@@ -97,11 +97,11 @@ sequenceDiagram
     Note over G,TC: Guest supports the change for 30 days after merge
 ```
 
-El invitado encuentra el componente mediante la búsqueda compartida, lee su guía de contribución y abre un issue antes de escribir mucho código, para que el enfoque se acuerde antes de gastar esfuerzo. El committer de confianza señala los puntos de extensión correctos, revisa el pull request una vez que pasan las verificaciones automatizadas y lo fusiona. Luego el equipo anfitrión es dueño del cambio, con el invitado comprometido a responder por los bugs durante un periodo de garantía.
+El invitado encuentra el componente mediante la búsqueda compartida, lee su guía de contribución y abre un issue antes de escribir mucho código, para que el enfoque se acuerde antes de gastar esfuerzo. El committer de confianza señala los puntos de extensión correctos, revisa el pull request una vez que pasan las verificaciones automatizadas y lo fusiona. Después el equipo anfitrión es dueño del cambio, con el invitado comprometido a responder por los bugs durante un periodo de garantía.
 
 ## Ejemplo
 
-El inner source es sobre todo cultura, pero un poco de automatización mantiene visibles sus promesas. Este trabajo de TypeScript corre cada noche contra una organización de GitHub. Para cada repositorio etiquetado con el topic `inner-source`, verifica que exista la documentación base y mide cuánto esperan los pull requests de invitados (de personas fuera del equipo anfitrión) una primera respuesta. Usa la API REST de GitHub con `fetch`.
+El inner source es sobre todo cultura, pero un poco de automatización mantiene visibles sus promesas. Este trabajo de TypeScript se ejecuta cada noche contra una organización de GitHub. Para cada repositorio etiquetado con el topic `inner-source`, verifica que exista la documentación base y mide cuánto esperan los pull requests de invitados (de personas fuera del equipo anfitrión) una primera respuesta. Usa la API REST de GitHub con `fetch`.
 
 ```typescript
 const API = "https://api.github.com";
@@ -262,22 +262,22 @@ Los números no son un marcador para castigar a los equipos. Hacen comprobable l
 | --- | --- |
 | Elimina los cuellos de botella del equipo dueño para cambios bien entendidos | Revisar y acompañar a los invitados le cuesta tiempo real al equipo anfitrión |
 | Reduce los forks y las implementaciones duplicadas | El código del invitado puede no coincidir con el diseño del anfitrión y debe rehacerse |
-| Difunde el conocimiento y construye relaciones entre equipos | Requiere cambio cultural, reconocimiento y apoyo de la gerencia |
+| Difunde el conocimiento y construye relaciones entre equipos | Requiere cambio cultural, reconocimiento y apoyo de la dirección |
 | La propiedad y la rendición de cuentas siguen claras | El descubrimiento y la documentación necesitan una inversión sostenida |
 | Las discusiones escritas y públicas documentan las decisiones para quienes lean después | Las respuestas lentas del anfitrión desaniman rápido a los contribuidores |
 
-La tensión central está entre la apertura y la custodia. Entre más libremente pueden contribuir otros, más rápido evoluciona un componente para sus usuarios, y más difícil es para sus dueños mantenerlo coherente y con soporte. El inner source resuelve esto como lo hacen los proyectos de código abierto sanos: contribuir está abierto, fusionar no. Invierte en committers de confianza, guías de contribución y verificaciones automatizadas para que decir que sí sea barato, y haz explícita la promesa de respuesta del equipo anfitrión para que los invitados sepan qué esperar.
+La tensión central está entre la apertura y la custodia. Cuanto más libremente pueden contribuir otros, más rápido evoluciona un componente para sus usuarios, y más difícil es para sus dueños mantenerlo coherente y con soporte. El inner source resuelve esto como lo hacen los proyectos de código abierto sanos: contribuir está abierto, fusionar no. Invierte en committers de confianza, guías de contribución y verificaciones automatizadas para que decir que sí sea barato, y haz explícita la promesa de respuesta del equipo anfitrión para que los invitados sepan qué esperar.
 
 ## Notas de implementación
 
 - **Empieza con uno o dos componentes muy demandados.** Los proyectos piloto con dolor real hacen visible el beneficio.
-- **Escribe primero la documentación base.** El README, el CONTRIBUTING, un código de conducta y las reglas de propiedad del código bajan el costo de cada contribución posterior. Trátalos como [Documentación como código](../documentación-como-código/).
+- **Escribe primero la documentación base.** El README, el CONTRIBUTING, un código de conducta y las reglas de propiedad del código bajan el coste de cada contribución posterior. Trátalos como [Documentación como código](../documentación-como-código/).
 - **Protege el tiempo de los committers de confianza.** Dales a los committers de confianza una parte reconocida de su tiempo para revisar y acompañar, y rota el papel.
-- **Acuerden primero en los issues.** Pide a los invitados abrir un issue antes de un pull request grande, para que los conflictos de diseño salgan a la luz antes de escribir código.
-- **Usa verificaciones automatizadas.** El linting, las pruebas y las reglas de [Revisión de código](../revisión-de-código/) que hace cumplir la integración continua permiten a quienes revisan enfocarse en el diseño.
+- **Acordad primero en los issues.** Pide a los invitados abrir un issue antes de un pull request grande, para que los conflictos de diseño salgan a la luz antes de escribir código.
+- **Usa verificaciones automatizadas.** El linting, las pruebas y las reglas de [Revisión de código](../revisión-de-código/) que hace cumplir la integración continua permiten a quienes revisan centrarse en el diseño.
 - **Hazlo visible y recompénsalo.** Cuenta las contribuciones entre equipos en las evaluaciones de desempeño y celébralas públicamente.
 - **Conecta a las personas.** Una [Comunidad de práctica](../comunidad-de-práctica/) de inner source ayuda a los equipos anfitriones a compartir lo que funciona.
-- **Combínalo con una plataforma.** Un [Equipo de plataforma](../equipo-de-plataforma/) dueño de componentes muy usados es un anfitrión natural, y el inner source evita que se vuelva una cola de tickets.
+- **Combínalo con una plataforma.** Un [Equipo de plataforma](../equipo-de-plataforma/) dueño de componentes muy usados es un anfitrión natural, y el inner source evita que se convierta en una cola de tickets.
 
 ## Usos conocidos
 

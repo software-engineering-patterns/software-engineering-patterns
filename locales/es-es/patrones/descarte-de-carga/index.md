@@ -3,7 +3,7 @@ title: Descarte de carga
 slug: descarte-de-carga
 category: resilience
 kind: pattern
-summary: Cuando un servicio rebasa su capacidad, rechaza algunas solicitudes pronto y de forma barata para que las solicitudes que sí acepta sigan teniendo éxito a tiempo.
+summary: Cuando un servicio supera su capacidad, rechaza algunas solicitudes pronto y de forma barata para que las solicitudes que sí acepta sigan teniendo éxito a tiempo.
 aliases:
   - Desprenderse de la carga
   - Control de admisión
@@ -37,13 +37,13 @@ Desprenderse de la carga (Shed Load, el nombre que usa Michael Nygard en *Releas
 
 ## Intención
 
-Mantener productivo un servicio bajo sobrecarga rechazando el trabajo que no puede completar a tiempo, prefiriendo descartar primero el trabajo menos importante y avisándoles con claridad a quienes llaman para que puedan retroceder o ir a otro lado.
+Mantener productivo un servicio bajo sobrecarga rechazando el trabajo que no puede completar a tiempo, prefiriendo descartar primero el trabajo menos importante y avisándoles con claridad a quienes llaman para que puedan retroceder o ir a otro sitio.
 
 ## Problema
 
-Imagina un servicio de pedidos que maneja con holgura 800 solicitudes por segundo por instancia. Sale un correo de marketing y el tráfico salta a 1,500 solicitudes por segundo. El servicio no rechaza nada, así que cada solicitud se acepta, se analiza y se pone en el bucle de eventos o en la cola de un pool de hilos. El CPU llega al 100 por ciento. La latencia sube de 40 milisegundos a 8 segundos.
+Imagina un servicio de pedidos que gestiona con holgura 800 solicitudes por segundo por instancia. Sale un correo de marketing y el tráfico salta a 1500 solicitudes por segundo. El servicio no rechaza nada, así que cada solicitud se acepta, se analiza y se pone en el bucle de eventos o en la cola de un pool de hilos. La CPU llega al 100 por ciento. La latencia sube de 40 milisegundos a 8 segundos.
 
-Los clientes tienen un tiempo de espera de 2 segundos, así que se rinden en casi todas las solicitudes. El servicio, sin saberlo, sigue trabajando en solicitudes cuyos solicitantes ya se fueron. Ahora gasta casi toda su capacidad en producir respuestas que nadie lee. El rendimiento se ve alto en el tablero, pero el goodput es casi cero. Peor aún, los clientes reintentan sus llamadas que agotaron el tiempo de espera, así que la demanda sube a 3,000 solicitudes por segundo, y el servicio nunca se recupera por sí solo. Esta es la forma clásica de una [falla en cascada](https://en.wikipedia.org/wiki/Cascading_failure) y de una [Tormenta de reintentos](../tormenta-de-reintentos/).
+Los clientes tienen un tiempo de espera de 2 segundos, así que se rinden en casi todas las solicitudes. El servicio, sin saberlo, sigue trabajando en solicitudes cuyos solicitantes ya se fueron. Ahora gasta casi toda su capacidad en producir respuestas que nadie lee. El rendimiento parece alto en el panel, pero el goodput es casi cero. Peor aún, los clientes reintentan sus llamadas que agotaron el tiempo de espera, así que la demanda sube a 3000 solicitudes por segundo, y el servicio nunca se recupera por sí solo. Esta es la forma clásica de un [fallo en cascada](https://en.wikipedia.org/wiki/Cascading_failure) y de una [Tormenta de reintentos](../tormenta-de-reintentos/).
 
 La lección dolorosa es que un servidor sobrecargado que lo acepta todo no atiende a casi nadie, mientras que uno que rechaza rápido la mitad del tráfico puede atender bien a la otra mitad.
 
@@ -53,7 +53,7 @@ La lección dolorosa es que un servidor sobrecargado que lo acepta todo no atien
 - **El trabajo encolado se echa a perder.** Las solicitudes que esperan en una cola más allá del tiempo de espera de quien llama son puro desperdicio cuando por fin se ejecutan.
 - **Rechazar debe ser barato.** Si decir «no» cuesta casi lo mismo que decir «sí», el descarte no ayuda.
 - **No todo el trabajo es igual.** Un checkout importa más que un widget de recomendaciones; una solicitud de cara a la persona usuaria importa más que una reindexación por lotes.
-- **Quienes llaman reaccionan a los rechazos.** Un rechazo claro permite que los clientes retrocedan, conmuten a otro lado o se degraden. Un tiempo de espera vago invita a reintentos a ciegas.
+- **Quienes llaman reaccionan a los rechazos.** Un rechazo claro permite que los clientes retrocedan, conmuten a otro sitio o se degraden. Un tiempo de espera vago invita a reintentos a ciegas.
 - **El autoescalado es demasiado lento para los picos.** La capacidad nueva tarda minutos; la sobrecarga llega en segundos.
 
 ## Solución
@@ -74,7 +74,7 @@ Los participantes son:
 - **Cola acotada**: un área de espera corta opcional para las solicitudes que llegan en un momento ocupado, con una longitud máxima y una espera máxima.
 - **Respuesta de rechazo**: una respuesta rápida y explícita como HTTP `503 Service Unavailable` con un encabezado `Retry-After`, o `RESOURCE_EXHAUSTED` de gRPC.
 
-El descarte de carga es una decisión del lado del servidor basada en la propia salud del servidor. Eso lo separa de sus vecinos. La [Limitación de tasa](../limitación-de-tasa/) hace cumplir una cuota por cliente sin importar qué tan sano esté el servidor. El [Estrangulamiento](../estrangulamiento/) limita o hace más lento el uso de recursos, a menudo por inquilino, contra un presupuesto acordado. La [Contrapresión](../contrapresión/) le pide al productor que baje la velocidad en lugar de descartar su trabajo. Un [Interruptor automático](../interruptor-automático/) es la imagen espejo del lado del cliente: quien llama deja de enviar a una dependencia que cree que no está sana.
+El descarte de carga es una decisión del lado del servidor basada en la propia salud del servidor. Eso lo separa de sus vecinos. La [Limitación de tasa](../limitación-de-tasa/) hace cumplir una cuota por cliente sin importar lo sano que esté el servidor. El [Estrangulamiento](../estrangulamiento/) limita o hace más lento el uso de recursos, a menudo por inquilino, contra un presupuesto acordado. La [Contrapresión](../contrapresión/) le pide al productor que baje la velocidad en lugar de descartar su trabajo. Un [Interruptor automático](../interruptor-automático/) es la imagen espejo del lado del cliente: quien llama deja de enviar a una dependencia que cree que no está sana.
 
 ## Estructura
 
@@ -238,7 +238,7 @@ declare function handle(req: IncomingMessage, res: ServerResponse): Promise<void
 declare const metrics: { increment(name: string, labels: Record<string, string>): void };
 ```
 
-Tres detalles importan. La espera en la cola es corta (250 milisegundos), muy por debajo del tiempo de espera de quien llama, así que nada de lo que espera ya está echado a perder cuando se ejecuta. El tráfico descartable nunca se encola. Y el contador de descartes está etiquetado por prioridad y razón, así que un tablero puede mostrar el momento en que el servicio empieza a protegerse.
+Tres detalles importan. La espera en la cola es corta (250 milisegundos), muy por debajo del tiempo de espera de quien llama, así que nada de lo que espera ya está echado a perder cuando se ejecuta. El tráfico descartable nunca se encola. Y el contador de descartes está etiquetado por prioridad y razón, así que un panel puede mostrar el momento en que el servicio empieza a protegerse.
 
 ## Cuándo usarlo
 
@@ -252,7 +252,7 @@ Tres detalles importan. La espera en la cola es corta (250 milisegundos), muy po
 
 - Para consumidores fuera de línea o por lotes que toman trabajo a su propio ritmo de una cola durable. Ahí la cola ya absorbe la sobrecarga; usa en su lugar la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) y la [Contrapresión](../contrapresión/).
 - Cuando el trabajo no puede descartarse de forma segura y quien llama no puede reintentar, como un mensaje no confirmado de un dispositivo que no lo volverá a enviar. Haz más lento al productor en su lugar.
-- Como reemplazo de la planeación de capacidad. Descartar durante un pico de cinco minutos es sano; descartar el 30 por ciento del tráfico cada tarde significa que te falta aprovisionamiento.
+- Como reemplazo de la planificación de capacidad. Descartar durante un pico de cinco minutos es sano; descartar el 30 por ciento del tráfico cada tarde significa que te falta aprovisionamiento.
 - Cuando necesitas hacer cumplir la equidad entre clientes. Un descartador global rechaza a quien llegue en un mal momento; la [Limitación de tasa](../limitación-de-tasa/) o el [Estrangulamiento](../estrangulamiento/) por inquilino atienden la equidad.
 
 ## Ventajas y desventajas
@@ -265,13 +265,13 @@ Tres detalles importan. La espera en la cola es corta (250 milisegundos), muy po
 | Te permite proteger el trabajo crítico descartando primero el trabajo de poco valor | Los esquemas de prioridad necesitan disciplina, o todo termina etiquetado como crítico |
 | Barato de implementar dentro del proceso; sin infraestructura extra | Las decisiones por instancia pueden no coincidir cuando la carga es dispareja entre instancias |
 
-La tensión central está entre atender tantas solicitudes como sea posible y atender bien las aceptadas. Un límite generoso admite más trabajo, pero deja que la latencia y las tasas de falla suban hasta el borde del precipicio; uno estricto mantiene plana la latencia, pero rechaza solicitudes que el servicio podría haber manejado. Prefiere señales que midan lo que te importa, como el tiempo de espera en la cola o la concurrencia relativa a la latencia observada, en lugar del CPU bruto, y prueba el límite con pruebas de carga que lo rebasen por mucho.
+La tensión central está entre atender tantas solicitudes como sea posible y atender bien las aceptadas. Un límite generoso admite más trabajo, pero deja que la latencia y las tasas de fallo suban hasta el borde del precipicio; uno estricto mantiene plana la latencia, pero rechaza solicitudes que el servicio podría haber atendido. Prefiere señales que midan lo que te importa, como el tiempo de espera en la cola o la concurrencia relativa a la latencia observada, en lugar de la CPU bruta, y prueba el límite con pruebas de carga que lo superen con creces.
 
 ## Notas de implementación
 
 - **Descarta lo más pronto y lo más barato posible.** Rechaza antes de la autenticación si puedes, y sin duda antes de leer cuerpos grandes o llamar a dependencias. Un balanceador de carga o un proxy frente al servicio puede descartar todavía antes.
 - **Prefiere los límites adaptativos.** Los límites de concurrencia estáticos se vuelven obsoletos. Los algoritmos adaptativos tomados del [control de congestión de TCP](https://en.wikipedia.org/wiki/TCP_congestion_control), como los limitadores de gradiente y AIMD (aumento aditivo, disminución multiplicativa) de la biblioteca concurrency-limits de Netflix, suben y bajan el límite según la latencia observada.
-- **Considera LIFO o CoDel bajo sobrecarga.** Cuando una cola es larga, la solicitud más vieja es la que más probablemente esté echada a perder. La gestión de colas al estilo de [CoDel](https://en.wikipedia.org/wiki/CoDel) (retraso controlado) descarta las solicitudes que esperaron demasiado, lo que mantiene corta la cola permanente.
+- **Considera LIFO o CoDel bajo sobrecarga.** Cuando una cola es larga, la solicitud más antigua es la que más probablemente esté echada a perder. La gestión de colas al estilo de [CoDel](https://en.wikipedia.org/wiki/CoDel) (retraso controlado) descarta las solicitudes que esperaron demasiado, lo que mantiene corta la cola permanente.
 - **Haz que los reintentos cooperen.** Envía `Retry-After`, y asegúrate de que los clientes usen el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) y presupuestos de reintentos. El libro de SRE de Google recomienda que los clientes también se estrangulen a sí mismos cuando vean una tasa de rechazo alta.
 - **Propaga los plazos.** Con la [Propagación de plazos](../propagación-de-plazos/), cada salto puede saber si una solicitud todavía vale la pena.
 - **No descartes a ciegas las revisiones de salud.** Si la sonda de vida se rechaza bajo carga, un orquestador puede reiniciar instancias que solo estaban ocupadas, empeorando la sobrecarga. Trata las sondas como críticas, y mantenlas baratas.
@@ -291,7 +291,7 @@ La tensión central está entre atender tantas solicitudes como sea posible y at
 - [Limitación de tasa](../limitación-de-tasa/): cuotas por cliente que se hacen cumplir sin importar la salud del servidor.
 - [Estrangulamiento](../estrangulamiento/): limita el uso de recursos contra un presupuesto, a menudo por inquilino.
 - [Interruptor automático](../interruptor-automático/): la contraparte del lado del cliente que deja de llamar a una dependencia sobrecargada.
-- [Degradación elegante](../degradación-elegante/): reduce el costo de cada solicitud para que haya que descartar menos.
+- [Degradación elegante](../degradación-elegante/): reduce el coste de cada solicitud para que haya que descartar menos.
 - [Propagación de plazos](../propagación-de-plazos/): le dice a cada salto cuándo una solicitud ya no vale nada.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): absorbe las ráfagas en una cola durable cuando el trabajo puede diferirse.
 - [Tormenta de reintentos](../tormenta-de-reintentos/): el antipatrón que convierte una sobrecarga en una interrupción.

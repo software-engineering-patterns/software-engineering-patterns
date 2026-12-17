@@ -35,13 +35,13 @@ Filtro (filter). En las APIs de procesamiento de flujos, la misma operación apa
 
 ## Intención
 
-Quitar de un canal los mensajes que no interesan antes de que lleguen a un receptor, para que el receptor maneje solo los mensajes para los que fue construido.
+Quitar de un canal los mensajes que no interesan antes de que lleguen a un receptor, para que el receptor procese solo los mensajes para los que fue construido.
 
 ## Problema
 
-Una plataforma de pagos publica cada autorización de tarjeta en un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/): decenas de miles por minuto, de todos los comercios y montos. El nuevo servicio de revisión manual de fraude solo necesita las autorizaciones de más de 5,000 dólares estadounidenses de comercios en categorías de alto riesgo, quizá el 0.1 por ciento del tráfico.
+Una plataforma de pagos publica cada autorización de tarjeta en un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/): decenas de miles por minuto, de todos los comercios y importes. El nuevo servicio de revisión manual de fraude solo necesita las autorizaciones de más de 5000 dólares estadounidenses de comercios en categorías de alto riesgo, quizá el 0,1 por ciento del tráfico.
 
-Si el servicio de revisión se suscribe al flujo completo, debe deserializar cada mensaje, revisar el monto y la categoría del comercio, y tirar 999 de cada 1,000. Ahora el código del servicio de revisión está atiborrado de lógica de rechazo, su escalamiento lo determina un tráfico que no le importa, y su cola se llena de mensajes irrelevantes cada vez que se atrasa. Pedirle al servicio de autorizaciones que publique un flujo separado de «autorizaciones riesgosas de alto valor» lo resolvería para este consumidor, pero entonces el equipo de autorizaciones sería dueño de un canal a la medida por cada necesidad posterior.
+Si el servicio de revisión se suscribe al flujo completo, debe deserializar cada mensaje, revisar el importe y la categoría del comercio, y descartar 999 de cada 1000. Ahora el código del servicio de revisión está atiborrado de lógica de rechazo, su escalado lo determina un tráfico que no le importa, y su cola se llena de mensajes irrelevantes cada vez que se atrasa. Pedirle al servicio de autorizaciones que publique un flujo separado de «autorizaciones arriesgadas de alto valor» lo resolvería para este consumidor, pero entonces el equipo de autorizaciones sería dueño de un canal a la medida por cada necesidad posterior.
 
 Lo que quieres es un paso pequeño y separado que deje pasar solo los mensajes que las personas revisoras de fraude deberían ver.
 
@@ -49,7 +49,7 @@ Lo que quieres es un paso pequeño y separado que deje pasar solo los mensajes q
 
 - **Los publicadores no deberían adaptar su salida a cada consumidor.** Difundir un solo flujo completo mantiene simple y desacoplado al publicador.
 - **Los consumidores no deberían procesar lo que no necesitan.** Los mensajes irrelevantes cuestan ancho de banda, CPU, espacio en la cola y atención en los logs.
-- **Descartar es una decisión.** Tirar un mensaje a propósito debe poder distinguirse de perderlo por accidente.
+- **Descartar es una decisión.** Descartar un mensaje a propósito debe poder distinguirse de perderlo por accidente.
 - **Los criterios cambian.** El umbral de fraude se moverá; el filtro debería ser fácil de ajustar sin tocar al publicador ni al consumidor.
 - **El lugar del filtrado importa.** Filtrar en el broker ahorra tráfico de red; filtrar en el consumidor mantiene la lógica cerca de su dueño; un componente de filtro separado queda en medio.
 - **Algunos filtros necesitan memoria.** Quitar duplicados o limitar la tasa por cliente requiere recordar mensajes anteriores, lo que cambia el carácter operativo del filtro.
@@ -63,7 +63,7 @@ Los participantes son:
 - **Canal de entrada**: lleva el flujo completo.
 - **Filtro**: contiene el predicado y lo aplica a cada mensaje. Nunca modifica el mensaje.
 - **Canal de salida**: lleva al receptor solo los mensajes aceptados.
-- **Manejo de descartes** (opcional): una métrica, un log a nivel de depuración o un canal de descartes para auditoría.
+- **Gestión de descartes** (opcional): una métrica, un log a nivel de depuración o un canal de descartes para auditoría.
 
 El filtro es el miembro más simple de la familia de enrutamiento, y vale la pena tener claras las diferencias:
 
@@ -91,7 +91,7 @@ Cada suscriptor recibe cada autorización. El libro mayor y la analítica las qu
 
 ## Ejemplo
 
-Un filtro es infraestructura genérica con un predicado intercambiable. Esta versión admite predicados sin estado y registra los conteos de aceptados y rechazados.
+Un filtro es infraestructura genérica con un predicado intercambiable. Esta versión admite predicados sin estado y registra los recuentos de aceptados y rechazados.
 
 ```typescript
 interface Message<T> {
@@ -179,7 +179,7 @@ declare function subscribe<T>(name: string, handler: (message: Message<T>) => Pr
 declare const metrics: { gauge(name: string, value: Record<string, string | number>): void };
 ```
 
-Observa el predicado `isUsd`. El primer borrador de este filtro comparaba montos sin revisar la moneda, y habría tratado en silencio 5,000 yenes japoneses (unos 35 dólares) como un monto alto. Los filtros fallan en silencio, así que sus predicados merecen pruebas con datos realistas e incómodos: otras monedas, campos faltantes, montos en el límite.
+Observa el predicado `isUsd`. El primer borrador de este filtro comparaba importes sin revisar la moneda, y habría tratado en silencio 5000 yenes japoneses (unos 35 dólares) como un importe alto. Los filtros fallan en silencio, así que sus predicados merecen pruebas con datos realistas e incómodos: otras monedas, campos faltantes, importes en el límite.
 
 Si tu broker admite filtros de suscripción (por ejemplo, filtros parecidos a SQL en las suscripciones de tópicos, o políticas de filtro en un tópico de notificaciones), puedes llevar el mismo predicado al broker y no ejecutar un componente de filtro. La lógica es la misma; solo cambia su ubicación.
 
@@ -193,23 +193,23 @@ Si tu broker admite filtros de suscripción (por ejemplo, filtros parecidos a SQ
 
 ## Cuándo no usarlo
 
-- Cada mensaje debe llegar a algún manejador. Descartar es el trabajo del filtro; si los mensajes rechazados deberían ir a algún lado, usa un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) con destinos explícitos.
+- Cada mensaje debe llegar a algún manejador. Descartar es el trabajo del filtro; si los mensajes rechazados deberían ir a algún sitio, usa un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) con destinos explícitos.
 - El broker puede filtrar por ti. Los filtros de suscripción del lado del broker o un [Consumidor selectivo](../consumidor-selectivo/) ahorran tráfico de red y un componente extra.
 - Quieres quitar campos sensibles o voluminosos, no mensajes completos. Eso es un [Filtro de contenido](../filtro-de-contenido/).
 - El predicado necesita búsquedas costosas por mensaje. Enriquece primero el flujo, o reconsidera si un filtro es el lugar correcto para esa decisión.
-- La fracción que conservas es grande y el costo de manejar mensajes extra en el receptor es trivial. Un filtro agrega un salto y un componente que operar.
+- La fracción que conservas es grande y el coste de procesar mensajes extra en el receptor es trivial. Un filtro agrega un salto y un componente que operar.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los receptores ven solo los mensajes relevantes | Los mensajes descartados desaparecen; un predicado equivocado pierde datos en silencio |
-| El publicador sigue siendo genérico y desacoplado | Otro componente o salto que desplegar y monitorear |
+| El publicador sigue siendo genérico y desacoplado | Otro componente o salto que desplegar y supervisar |
 | Los criterios del filtro pueden cambiar de forma independiente del publicador y del receptor | Los criterios dividen la lógica de negocio entre el filtro y el receptor |
 | Se compone limpiamente en pipelines | Los filtros con estado (deduplicación, limitación) necesitan almacenamiento y limpieza |
-| Reduce la carga, la profundidad de la cola y el ruido para el receptor | Filtrar después del transporte todavía paga el costo de red de los mensajes descartados |
+| Reduce la carga, la profundidad de la cola y el ruido para el receptor | Filtrar después del transporte todavía paga el coste de red de los mensajes descartados |
 
-La tensión central está entre la simplicidad y el silencio. Un filtro es tan simple como pueden serlo los componentes de integración, y esa simplicidad oculta su riesgo principal: un filtro que lo descarta todo se ve exactamente igual que un día tranquilo. Trata los conteos de aceptados y rechazados como métricas de primera clase, alerta sobre una proporción inusual y, en caso de duda, conserva un canal de descartes con un periodo de retención corto para poder averiguar qué tiraste.
+La tensión central está entre la simplicidad y el silencio. Un filtro es tan simple como pueden serlo los componentes de integración, y esa simplicidad oculta su riesgo principal: un filtro que lo descarta todo parece exactamente un día tranquilo. Trata los recuentos de aceptados y rechazados como métricas de primera clase, alerta sobre una proporción inusual y, en caso de duda, conserva un canal de descartes con un periodo de retención corto para poder averiguar qué descartaste.
 
 ## Notas de implementación
 

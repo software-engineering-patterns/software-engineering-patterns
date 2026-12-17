@@ -45,13 +45,13 @@ Descargar la transferencia de datos de la aplicación a un servicio construido p
 
 Una app de procesamiento de reclamaciones permite que los clientes de una aseguradora suban fotos y vídeos de los daños de su vehículo. Los archivos van de fotos de 3 MB a vídeos de teléfono de 400 MB. La primera versión transmite las subidas a través de la API: el navegador envía un formulario multipart, un servicio Node.js lo guarda en búfer, lo valida y lo escribe en el almacenamiento de objetos.
 
-Funciona en las pruebas. En producción, una granizada cae sobre una ciudad y miles de clientes suben archivos a la vez. Cada subida ocupa la memoria y la red de una instancia de la API durante minutos en conexiones móviles lentas. Los tiempos de espera de las solicitudes en el balanceador de carga cortan los vídeos largos a los 60 segundos. La API escala automáticamente según el CPU, que se mantiene bajo porque las instancias pasan la mayor parte del tiempo esperando en los sockets, así que nunca llegan instancias nuevas. Mientras tanto, las solicitudes ordinarias (revisar el estatus de una reclamación, chatear con un ajustador) hacen fila detrás de las subidas. Estás pagando precios de cómputo por ser un proxy lento y frágil.
+Funciona en las pruebas. En producción, una granizada cae sobre una ciudad y miles de clientes suben archivos a la vez. Cada subida ocupa la memoria y la red de una instancia de la API durante minutos en conexiones móviles lentas. Los tiempos de espera de las solicitudes en el balanceador de carga cortan los vídeos largos a los 60 segundos. La API escala automáticamente según la CPU, que se mantiene bajo porque las instancias pasan la mayor parte del tiempo esperando en los sockets, así que nunca llegan instancias nuevas. Mientras tanto, las solicitudes ordinarias (revisar el estado de una reclamación, chatear con un ajustador) hacen fila detrás de las subidas. Estás pagando precios de cómputo por ser un proxy lento y frágil.
 
 La alternativa obvia, darle al navegador la clave de acceso de la cuenta de almacenamiento, está fuera de discusión: esa clave puede leer y borrar los archivos de cada cliente.
 
 ## Contexto y fuerzas
 
-- **El ancho de banda le pertenece al almacenamiento.** Los almacenes de objetos están diseñados para transferencias masivas en paralelo a bajo costo; las instancias de aplicación no.
+- **El ancho de banda le pertenece al almacenamiento.** Los almacenes de objetos están diseñados para transferencias masivas en paralelo a bajo coste; las instancias de aplicación no.
 - **La autorización le pertenece a la aplicación.** Solo tu código sabe que el cliente 4411 puede agregar archivos a la reclamación C-982 pero no a la reclamación de nadie más.
 - **Las credenciales deben seguir siendo secretas.** Las claves de las cuentas y las credenciales de servicio no pueden salir del servidor.
 - **Mínimo privilegio.** Un token debería permitir una operación sobre un recurso, durante el menor tiempo práctico.
@@ -87,7 +87,7 @@ sequenceDiagram
     A->>A: Validate file, attach to claim
 ```
 
-La aplicación aparece dos veces y el archivo pasa por ella cero veces. La primera llamada es barata (unos cientos de bytes de JSON); la transferencia costosa es entre el cliente y el almacenamiento, que maneja los reintentos, las subidas reanudables y el paralelismo mucho mejor que un proxy. El evento final cierra el ciclo para que la aplicación pueda escanear, validar y registrar el archivo.
+La aplicación aparece dos veces y el archivo pasa por ella cero veces. La primera llamada es barata (unos cientos de bytes de JSON); la transferencia costosa es entre el cliente y el almacenamiento, que gestiona los reintentos, las subidas reanudables y el paralelismo mucho mejor que un proxy. El evento final cierra el círculo para que la aplicación pueda escanear, validar y registrar el archivo.
 
 ## Ejemplo
 
@@ -205,7 +205,7 @@ Un `PUT` prefirmado no puede imponer por sí mismo un tamaño máximo, así que 
 - Los clientes suben o descargan archivos grandes (medios, respaldos, exportaciones, conjuntos de datos) y hacerlos pasar por un proxy ocuparía la capacidad de la aplicación.
 - Necesitas compartir un archivo privado con alguien de forma temporal, como un enlace de descarga en un correo que expira en un día.
 - Un tercero (un socio, un servicio de procesamiento) necesita acceso breve a un objeto o una cola sin recibir las credenciales de la cuenta.
-- Los clientes móviles en redes poco confiables se benefician del soporte de subidas reanudables o multipart del servicio de almacenamiento.
+- Los clientes móviles en redes poco fiables se benefician del soporte de subidas reanudables o multipart del servicio de almacenamiento.
 - Los archivos privados están junto a recursos públicos en el [Alojamiento de contenido estático](../alojamiento-de-contenido-estático/) y no deben volverse públicos.
 
 ## Cuándo no usarlo
@@ -220,13 +220,13 @@ Un `PUT` prefirmado no puede imponer por sí mismo un tamaño máximo, así que 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| La aplicación ya no retransmite bytes, así que la capacidad y el costo bajan mucho | Cualquiera que tenga la URL puede usarla hasta que expire |
+| La aplicación ya no retransmite bytes, así que la capacidad y el coste bajan mucho | Cualquiera que tenga la URL puede usarla hasta que expire |
 | Usa la escala, el paralelismo y las transferencias reanudables del servicio de almacenamiento | La revocación es gruesa: rota la clave de firma o una política de acceso guardada |
 | Las credenciales de la cuenta nunca salen del servidor | La validación se mueve a después de los hechos, así que necesitas un paso de cuarentena |
 | El alcance y la vida limitan el daño de un token filtrado | Un flujo de cliente de dos pasos y una configuración de CORS que hay que hacer bien |
 | Funciona para compartir con terceros sin crear cuentas | Las URLs firmadas se filtran por los registros, el historial del navegador y los encabezados `Referer` |
 
-La tensión central está entre la comodidad y el control. Una clave amplia y de vida larga es fácil para los clientes y fácil de abusar; una clave válida durante un minuto sobre un objeto es segura pero obliga a los clientes a volver seguido y falla en las subidas lentas. Elige el alcance más estrecho que corresponda a una acción de la persona usuaria, y una vida que cubra una transferencia realista en una mala red más un margen. Luego diseña para que el token se filtre de todos modos: nombres de objetos elegidos por el servidor, un área de cuarentena y validación al terminar significan que una URL de subida robada le permite a un atacante poner un archivo en un lugar en cuarentena durante unos minutos, lo cual es una molestia y no una brecha.
+La tensión central está entre la comodidad y el control. Una clave amplia y de vida larga es fácil para los clientes y fácil de abusar; una clave válida durante un minuto sobre un objeto es segura pero obliga a los clientes a volver a menudo y falla en las subidas lentas. Elige el alcance más estrecho que corresponda a una acción de la persona usuaria, y una vida que cubra una transferencia realista en una mala red más un margen. Luego diseña para que el token se filtre igualmente: nombres de objetos elegidos por el servidor, un área de cuarentena y validación al terminar significan que una URL de subida robada le permite a un atacante poner un archivo en un lugar en cuarentena durante unos minutos, lo cual es una molestia y no una brecha.
 
 ## Notas de implementación
 
@@ -249,7 +249,7 @@ La tensión central está entre la comodidad y el control. Una clave amplia y de
 
 ## Patrones relacionados
 
-- [Alojamiento de contenido estático](../alojamiento-de-contenido-estático/): sirve archivos públicos desde el almacenamiento; la clave de valet maneja los privados en el mismo lugar.
+- [Alojamiento de contenido estático](../alojamiento-de-contenido-estático/): sirve archivos públicos desde el almacenamiento; la clave de valet gestiona los privados en el mismo lugar.
 - [Token de acceso](../token-de-acceso/): prueba ante tus servicios quién es quien llama; una clave de valet prueba qué acción está permitida, independientemente de la identidad.
 - [Guardián](../guardián/): la decisión opuesta, mantener un broker en el camino de los datos para inspeccionar cada solicitud.
 - [Identidad federada](../identidad-federada/): autentica a la persona usuaria antes de que la aplicación decida si emitir una clave.

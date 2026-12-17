@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-La [generación aumentada por recuperación](https://en.wikipedia.org/wiki/Retrieval-augmented_generation) (RAG, por sus siglas en inglés) responde una pregunta en dos pasos: primero recupera de tu propio corpus los pasajes más relevantes para la pregunta, y luego le pide a un [modelo de lenguaje grande](https://en.wikipedia.org/wiki/Large_language_model) (LLM) que responda usando esos pasajes, idealmente citándolos. El modelo aporta el lenguaje y el razonamiento; el corpus aporta los hechos. Actualizar lo que sabe el sistema se vuelve cuestión de reindexar documentos, no de reentrenar un modelo.
+La [generación aumentada por recuperación](https://en.wikipedia.org/wiki/Retrieval-augmented_generation) (RAG, por sus siglas en inglés) responde una pregunta en dos pasos: primero recupera de tu propio corpus los pasajes más relevantes para la pregunta, y después le pide a un [modelo de lenguaje grande](https://en.wikipedia.org/wiki/Large_language_model) (LLM) que responda usando esos pasajes, idealmente citándolos. El modelo aporta el lenguaje y el razonamiento; el corpus aporta los hechos. Actualizar lo que sabe el sistema pasa a ser cuestión de reindexar documentos, no de reentrenar un modelo.
 
 ## También conocido como
 
@@ -40,15 +40,15 @@ Fundamentar las respuestas de un modelo en un cuerpo de conocimiento específico
 
 ## Problema
 
-Una empresa de pagos tiene 4,000 páginas de artículos del centro de ayuda, referencia de la API y runbooks internos. Los agentes de soporte pasan minutos por ticket buscando el artículo correcto. Alguien conecta un asistente de chat directamente a un modelo de propósito general, y los resultados son alarmantes: cuando se le pregunta por la ventana de disputa de contracargos, afirma con seguridad 120 días (una cifra de la industria que recuerda a medias) mientras que la política real de la empresa es de 75 días para disputas con tarjeta no presente, actualizada el trimestre pasado. Cuando se le pregunta por un evento de webhook agregado el mes pasado, inventa nombres de campos plausibles. Nada en la respuesta le dice a quien lee qué partes son ciertas.
+Una empresa de pagos tiene 4000 páginas de artículos del centro de ayuda, referencia de la API y runbooks internos. Los agentes de soporte pasan minutos por ticket buscando el artículo correcto. Alguien conecta un asistente de chat directamente a un modelo de propósito general, y los resultados son alarmantes: cuando se le pregunta por la ventana de disputa de contracargos, afirma con seguridad 120 días (una cifra de la industria que recuerda a medias) mientras que la política real de la empresa es de 75 días para disputas con tarjeta no presente, actualizada el trimestre pasado. Cuando se le pregunta por un evento de webhook añadido el mes pasado, inventa nombres de campos plausibles. Nada en la respuesta le dice a quien lee qué partes son ciertas.
 
-Hacer ajuste fino del modelo con los documentos suena a solución, pero es lento y caro de repetir con cada cambio en los documentos, no hace de forma confiable que el modelo recuerde cifras específicas, no puede citar fuentes y no puede respetar el hecho de que los runbooks solo los puede ver el personal. Pegar las 4,000 páginas en cada prompt es imposible, y pegar incluso unas cuantas cientos de páginas es lento, costoso y degrada la calidad de las respuestas.
+Hacer ajuste fino del modelo con los documentos suena a solución, pero es lento y caro de repetir con cada cambio en los documentos, no hace de forma fiable que el modelo recuerde cifras específicas, no puede citar fuentes y no puede respetar el hecho de que los runbooks solo los puede ver el personal. Pegar las 4000 páginas en cada prompt es imposible, y pegar incluso unos cuantos cientos de páginas es lento, costoso y degrada la calidad de las respuestas.
 
 ## Contexto y fuerzas
 
 - **El conocimiento cambia más rápido que los modelos.** Las políticas, los precios y las APIs cambian cada semana.
 - **Las respuestas deben ser verificables.** En soporte, legal, finanzas y medicina, una respuesta sin citas es un riesgo.
-- **Las ventanas de contexto son finitas y la atención es dispareja.** Más texto en el prompt no es más comprensión.
+- **Las ventanas de contexto son finitas y la atención es irregular.** Más texto en el prompt no es más comprensión.
 - **No todos pueden ver todo.** La recuperación tiene que respetar los permisos de los documentos.
 - **Las personas usuarias redactan las preguntas distinto de los documentos.** «¿Puedo deshacer un pago?» debería encontrar un artículo titulado «Revertir transferencias».
 - **La recuperación es imperfecta.** Si el pasaje correcto no se recupera, ni el mejor modelo del mundo puede usarlo.
@@ -61,13 +61,13 @@ Divide el sistema en un pipeline de indexación fuera de línea y un camino de r
 
 1. Carga los documentos con metadatos: URL de origen, título, fecha de última actualización, audiencia.
 2. Divídelos en fragmentos de unos cuantos cientos de tokens siguiendo fronteras naturales (encabezados, párrafos), conservando con cada fragmento el título y la ruta de secciones.
-3. Calcula un [embedding](../embeddings/) para cada fragmento y guarda el fragmento, el vector y los metadatos en un índice de búsqueda ([base de datos vectorial](https://en.wikipedia.org/wiki/Vector_database), o un motor de búsqueda con soporte de vectores). Indexa también el texto para la búsqueda por palabras clave.
+3. Calcula un [embedding](../embeddings/) para cada fragmento y guarda el fragmento, el vector y los metadatos en un índice de búsqueda ([base de datos vectorial](https://en.wikipedia.org/wiki/Vector_database), o un motor de búsqueda compatible con vectores). Indexa también el texto para la búsqueda por palabras clave.
 
 **Respuesta (en línea):**
 
-1. **Recupera.** Calcula el embedding de la pregunta y corre una [búsqueda del vecino más cercano](https://en.wikipedia.org/wiki/Nearest_neighbor_search), por lo general combinada con búsqueda por palabras clave como [BM25](https://en.wikipedia.org/wiki/Okapi_BM25), filtrada por los permisos de la persona usuaria.
+1. **Recupera.** Calcula el embedding de la pregunta y ejecuta una [búsqueda del vecino más cercano](https://en.wikipedia.org/wiki/Nearest_neighbor_search), por lo general combinada con búsqueda por palabras clave como [BM25](https://en.wikipedia.org/wiki/Okapi_BM25), filtrada por los permisos de la persona usuaria.
 2. **Reordena** (opcional). Califica a los mejores candidatos con un modelo más preciso y quédate con los mejores pocos.
-3. **Aumenta.** Arma un prompt con la pregunta y los pasajes numerados, más instrucciones de responder solo a partir de ellos, citarlos y decirlo cuando no contengan la respuesta.
+3. **Aumenta.** Monta un prompt con la pregunta y los pasajes numerados, más instrucciones de responder solo a partir de ellos, citarlos y decirlo cuando no contengan la respuesta.
 4. **Genera** la respuesta, y devuélvela con sus citas.
 
 Los participantes son:
@@ -76,7 +76,7 @@ Los participantes son:
 - **Fragmentador**: divide los documentos en unidades recuperables.
 - **Modelo de embeddings e índice**: convierten los fragmentos y las consultas en vectores y encuentran vecinos.
 - **Recuperador**: combina estrategias de búsqueda, aplica filtros y devuelve pasajes ordenados.
-- **Constructor del prompt**: arma la pregunta, los pasajes y las instrucciones dentro de un presupuesto de tokens.
+- **Constructor del prompt**: monta la pregunta, los pasajes y las instrucciones dentro de un presupuesto de tokens.
 - **Generador**: el LLM que escribe la respuesta.
 
 El artículo original de RAG de Lewis y sus colegas entrenaba el recuperador y el generador de forma conjunta. En la práctica de hoy, «RAG» casi siempre significa el pipeline de arriba, construido con un modelo de embeddings listo para usar, un índice de búsqueda y un LLM de propósito general, sin entrenamiento conjunto.
@@ -100,7 +100,7 @@ flowchart LR
     end
 ```
 
-La indexación corre cada vez que cambian los documentos. El camino en línea corre por pregunta y hace exactamente una pasada de recuperación seguida de una llamada de generación. Esa forma fija es lo que separa el RAG clásico de la [Recuperación agéntica](../recuperación-agéntica/), donde un modelo decide si buscar, qué buscar y cuántas veces.
+La indexación se ejecuta cada vez que cambian los documentos. El camino en línea se ejecuta por pregunta y hace exactamente una pasada de recuperación seguida de una llamada de generación. Esa forma fija es lo que separa el RAG clásico de la [Recuperación agéntica](../recuperación-agéntica/), donde un modelo decide si buscar, qué buscar y cuántas veces.
 
 ## Ejemplo
 
@@ -204,12 +204,12 @@ for (const c of result.citations) console.log(`  [${c.n}] ${c.title} ${c.url}`);
 if (!result.grounded) console.warn("Answer has no citations; route to a human.");
 ```
 
-Los detalles cargan con la calidad. El filtrado por permisos ocurre dentro de la búsqueda, así que los runbooks exclusivos del personal nunca llegan al prompt de un cliente. La búsqueda híbrida atrapa tanto las paráfrasis (vectores) como los términos exactos como los códigos de error (palabras clave). El umbral de reordenamiento le permite al sistema decir «no sé» en lugar de responder a partir de coincidencias débiles. Y verificar que la respuesta de verdad cite algo te da una señal barata para enviar las respuestas dudosas a una persona.
+Los detalles cargan con la calidad. El filtrado por permisos ocurre dentro de la búsqueda, así que los runbooks exclusivos del personal nunca llegan al prompt de un cliente. La búsqueda híbrida detecta tanto las paráfrasis (vectores) como los términos exactos como los códigos de error (palabras clave). El umbral de reordenamiento le permite al sistema decir «no sé» en lugar de responder a partir de coincidencias débiles. Y verificar que la respuesta de verdad cite algo te da una señal barata para enviar las respuestas dudosas a una persona.
 
 ## Cuándo usarlo
 
 - Las personas usuarias hacen preguntas cuyas respuestas viven en tus documentos: centros de ayuda, políticas, contratos, wikis, catálogos de productos, tickets.
-- El conocimiento cambia seguido, o es privado, así que el modelo no pudo haberlo aprendido.
+- El conocimiento cambia a menudo, o es privado, así que el modelo no pudo haberlo aprendido.
 - Las respuestas deben citar fuentes que quien lee pueda verificar.
 - Distintas personas usuarias pueden ver distintos documentos, y necesitas hacer cumplir eso.
 - Una sola pasada de búsqueda por lo general encuentra lo que la pregunta necesita.
@@ -227,18 +227,18 @@ Los detalles cargan con la calidad. El filtrado por permisos ocurre dentro de la
 | Ventajas | Desventajas |
 | --- | --- |
 | Las respuestas reflejan los documentos actuales sin reentrenar | La calidad de las respuestas tiene como techo la calidad de la recuperación |
-| Las citas hacen verificables las respuestas | La fragmentación, los embeddings y el ordenamiento agregan muchas piezas ajustables |
+| Las citas hacen verificables las respuestas | La fragmentación, los embeddings y la ordenación añaden muchas piezas ajustables |
 | El filtrado por permisos mantiene privados los datos privados | Un pipeline de indexación que construir, operar y mantener sincronizado |
 | Mucho más barato que el ajuste fino para el conocimiento factual | El texto recuperado puede traer [inyección de prompts](https://en.wikipedia.org/wiki/Prompt_injection) |
 | Reduce, aunque no elimina, la [alucinación](https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)) | La recuperación de una sola pasada falla con preguntas de varios pasos o vagas |
 
-La tensión central es la exhaustividad contra el enfoque. Recupera muy poco y falta la respuesta; recupera demasiado y el modelo se distrae, es más lento y más caro, y el pasaje clave puede pasarse por alto en medio de un contexto largo. La mayor parte del trabajo real en un sistema RAG va a este equilibrio: mejor fragmentación, búsqueda híbrida, reordenamiento y un umbral de relevancia. Mide la recuperación por separado de la generación, porque «el modelo respondió mal» y «el pasaje correcto nunca se recuperó» necesitan correcciones completamente distintas.
+La tensión central es la exhaustividad contra la concentración. Recupera muy poco y falta la respuesta; recupera demasiado y el modelo se distrae, es más lento y más caro, y el pasaje clave puede pasarse por alto en medio de un contexto largo. La mayor parte del trabajo real en un sistema RAG va a este equilibrio: mejor fragmentación, búsqueda híbrida, reordenamiento y un umbral de relevancia. Mide la recuperación por separado de la generación, porque «el modelo respondió mal» y «el pasaje correcto nunca se recuperó» necesitan correcciones completamente distintas.
 
 ## Notas de implementación
 
-- **Evalúa la recuperación por sí sola.** Construye un conjunto de preguntas reales con los pasajes que las responden, y da seguimiento al recall en k. Luego evalúa las respuestas por fidelidad y corrección, a menudo con [LLM como juez](../llm-como-juez/).
+- **Evalúa la recuperación por sí sola.** Construye un conjunto de preguntas reales con los pasajes que las responden, y haz un seguimiento del recall en k. Después evalúa las respuestas por fidelidad y corrección, a menudo con [LLM como juez](../llm-como-juez/).
 - **Fragmenta con contexto.** Conserva con cada fragmento el título del documento y la ruta de encabezados. La técnica de «recuperación contextual» de Anthropic va más allá, anteponiendo un resumen corto escrito por el modelo de dónde se ubica el fragmento en su documento antes de calcular el embedding.
-- **Usa búsqueda híbrida.** Los vectores manejan las paráfrasis; las palabras clave manejan los números de parte, los códigos de error y los nombres. La fusión por rango recíproco es una forma simple y robusta de combinarlas.
+- **Usa búsqueda híbrida.** Los vectores gestionan las paráfrasis; las palabras clave gestionan los números de pieza, los códigos de error y los nombres. La fusión por rango recíproco es una forma simple y robusta de combinarlas.
 - **Filtra en el índice, no después.** Aplica los filtros de permisos y de tenant dentro de la consulta de búsqueda para que el texto restringido nunca salga del índice.
 - **Mantén fresco el índice.** Reindexa con los eventos de cambio de los documentos (ver [Captura de datos de cambios](../captura-de-datos-de-cambios/)) y guarda `updatedAt` para que el modelo pueda preferir las fuentes más nuevas.
 - **Permite el «no sé».** Usa un umbral de relevancia e indícale al modelo que se abstenga cuando las fuentes no dicen nada. Una respuesta equivocada con cita es peor que no responder.
@@ -248,8 +248,8 @@ La tensión central es la exhaustividad contra el enfoque. Recupera muy poco y f
 ## Usos conocidos
 
 - Los motores de búsqueda con respuestas generadas, como las respuestas de Copilot en Bing y Perplexity, recuperan páginas web y las citan.
-- Las plataformas en la nube ofrecen bloques de construcción de RAG administrados, por ejemplo Azure AI Search y Amazon Bedrock Knowledge Bases.
-- Los frameworks de código abierto como LlamaIndex, LangChain y Haystack están construidos alrededor de la ingesta, la recuperación y el armado de prompts para RAG.
+- Las plataformas en la nube ofrecen bloques de construcción de RAG gestionados, por ejemplo Azure AI Search y Amazon Bedrock Knowledge Bases.
+- Los frameworks de código abierto como LlamaIndex, LangChain y Haystack están construidos alrededor de la ingesta, la recuperación y el montaje de prompts para RAG.
 - Los asistentes de soporte al cliente y de conocimiento interno son el despliegue empresarial más común.
 
 ## Patrones relacionados
@@ -258,7 +258,7 @@ La tensión central es la exhaustividad contra el enfoque. Recupera muy poco y f
 - [Embeddings](../embeddings/): la representación que hace funcionar la búsqueda semántica.
 - [LLM aumentado](../llm-aumentado/): el RAG es el aumento de recuperación de ese bloque de construcción.
 - [Gestión de la ventana de contexto](../gestión-de-la-ventana-de-contexto/): decidir qué texto recuperado cabe y en qué orden.
-- [Caché semántica](../caché-semántica/): reutiliza respuestas a preguntas parecidas para ahorrar costo y latencia.
+- [Caché semántica](../caché-semántica/): reutiliza respuestas a preguntas parecidas para ahorrar coste y latencia.
 - [Uso de herramientas](../uso-de-herramientas/): la alternativa para datos estructurados, y la forma de exponer la búsqueda a un agente.
 - [Barandillas](../barandillas/): verificaciones de la salida, como exigir citas, alrededor del generador.
 
@@ -267,7 +267,7 @@ La tensión central es la exhaustividad contra el enfoque. Recupera muy poco y f
 - Patrick Lewis, Ethan Perez, Aleksandra Piktus y colegas, «Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks», NeurIPS 2020. El artículo que le dio nombre al patrón. <https://arxiv.org/abs/2005.11401>
 - Vladimir Karpukhin y colegas, «Dense Passage Retrieval for Open-Domain Question Answering», EMNLP 2020. <https://arxiv.org/abs/2004.04906>
 - Yunfan Gao y colegas, «Retrieval-Augmented Generation for Large Language Models: A Survey», 2023. <https://arxiv.org/abs/2312.10997>
-- Christopher D. Manning, Prabhakar Raghavan y Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008. Los fundamentos del ordenamiento, BM25 y la evaluación.
+- Christopher D. Manning, Prabhakar Raghavan y Hinrich Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008. Los fundamentos de la ordenación, BM25 y la evaluación.
 - Anthropic, «Introducing Contextual Retrieval», 2024. <https://www.anthropic.com/research/contextual-retrieval>
 - Microsoft, «Retrieval Augmented Generation (RAG) in Azure AI Search», Microsoft Learn. <https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview>
 - Gordon V. Cormack, Charles L. A. Clarke y Stefan Büttcher, «Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods», SIGIR 2009.

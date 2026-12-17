@@ -41,13 +41,13 @@ Permitir que el emisor declare cuánto tiempo sigue siendo significativo un mens
 
 ## Problema
 
-Una plataforma de viajes envía un comando de «oferta de viaje» a la app de un conductor mediante una cola: un pasajero a dos cuadras quiere un viaje, acepta en menos de 20 segundos. Una tarde, el servicio de notificaciones push se atasca cuatro minutos. Cuando se recupera, vacía la cola a toda velocidad, y cientos de conductores reciben ofertas de pasajeros que ya consiguieron coche, cancelaron o se fueron caminando. Los conductores aceptan, manejan hacia esquinas vacías y la cola de soporte se llena.
+Una plataforma de viajes envía un comando de «oferta de viaje» a la app de un conductor mediante una cola: un pasajero a dos manzanas quiere un viaje, acepta en menos de 20 segundos. Una tarde, el servicio de notificaciones push se atasca cuatro minutos. Cuando se recupera, vacía la cola a toda velocidad, y cientos de conductores reciben ofertas de pasajeros que ya consiguieron coche, cancelaron o se fueron caminando. Los conductores aceptan, conducen hacia esquinas vacías y la cola de soporte se llena.
 
 No se perdió nada; ese era el problema. El [middleware orientado a mensajes](https://en.wikipedia.org/wiki/Message-oriented_middleware) está construido para la [Entrega garantizada](../entrega-garantizada/): conserva los mensajes hasta que alguien los toma, sin importar cuánto tiempo pase. Para muchos mensajes eso es exactamente lo correcto. Una factura sigue siendo una factura mañana. Pero una cotización, una oferta, un código de un solo uso, una invalidación de caché o un indicador de «la persona está escribiendo» tienen fecha de caducidad. Entregados tarde, son peores que no haberse entregado, porque el receptor no puede distinguir un mensaje fresco de uno obsoleto a menos que el mensaje lo diga.
 
 ## Contexto y fuerzas
 
-- **Las colas absorben retrasos a propósito.** Hacer de búfer durante las caídas es una de las razones principales para usar mensajería, y garantiza que algunos mensajes estarán viejos cuando lleguen.
+- **Las colas absorben retrasos a propósito.** Hacer de búfer durante las caídas es una de las razones principales para usar mensajería, y garantiza que algunos mensajes estarán desfasados cuando lleguen.
 - **El valor decae con el tiempo.** Algunos mensajes pierden valor de forma gradual (una cotización bursátil), otros caen a cero o por debajo de golpe (una oferta que expiró).
 - **Solo el emisor conoce la fecha de caducidad.** El receptor ve un mensaje, no el contexto de negocio que dice «esto importa durante 20 segundos».
 - **Los relojes no coinciden.** Los relojes del emisor, el broker y el receptor se desvían, así que una marca de tiempo absoluta es tan buena como la sincronización de los relojes.
@@ -179,13 +179,13 @@ declare const metrics: { increment(name: string, tags: Record<string, string>): 
 declare const deadLetters: { send(queue: string, message: Message<unknown>): Promise<void> };
 ```
 
-Vale la pena copiar dos decisiones. El mensaje expirado se confirma, no se rechaza para reentrega, ya que volver a entregarlo solo puede hacerlo más viejo. Y la verificación de expiración ocurre justo antes del efecto secundario, no cuando el mensaje se saca por primera vez del broker, porque un consumidor ocupado puede retener un mensaje precargado el tiempo suficiente para que expire.
+Vale la pena copiar dos decisiones. El mensaje expirado se confirma, no se rechaza para reentrega, ya que volver a entregarlo solo puede hacerlo más antiguo. Y la verificación de expiración ocurre justo antes del efecto secundario, no cuando el mensaje se saca por primera vez del broker, porque un consumidor ocupado puede retener un mensaje precargado el tiempo suficiente para que expire.
 
 ## Cuándo usarlo
 
-- El mensaje representa una oferta, una cotización, una puja o un apartado de reserva con una fecha límite de negocio.
+- El mensaje representa una oferta, una cotización, una puja o una reserva provisional con una fecha límite de negocio.
 - El mensaje es una solicitud cuyo solicitante se habrá rendido después de un tiempo conocido.
-- El mensaje lleva una instantánea (un precio, una ubicación, un estado) que reemplazan mensajes más nuevos, así que una copia vieja es ruido.
+- El mensaje lleva una instantánea (un precio, una ubicación, un estado) que reemplazan mensajes más nuevos, así que una copia antigua es ruido.
 - Después de una caída, quieres que el atraso se reduzca solo en lugar de volver a ejecutar trabajo obsoleto.
 - El mensaje dispara una notificación de cara a la persona usuaria que confundiría o molestaría si se entregara tarde.
 
@@ -194,27 +194,27 @@ Vale la pena copiar dos decisiones. El mensaje expirado se confirma, no se recha
 - El mensaje registra un hecho que sigue siendo cierto, como «se realizó el pedido 1182» o «pago capturado». Expirarlo pierde datos de los que dependen otros sistemas.
 - El mensaje es un comando que debe ejecutarse tarde o temprano, como «emitir reembolso». Usa en su lugar la [Entrega garantizada](../entrega-garantizada/), los reintentos y las alertas.
 - Estás tratando de arreglar un consumidor lento. La expiración oculta el síntoma; escala o arregla el consumidor, y considera la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) o la contrapresión.
-- Los relojes entre el emisor y el receptor no son confiables y la vida útil es tan corta (decenas de milisegundos) que la desviación la domina.
+- Los relojes entre el emisor y el receptor no son fiables y la vida útil es tan corta (decenas de milisegundos) que la desviación la domina.
 - Quieres limitar cuánto tiempo se guardan los datos por cumplimiento. Usa políticas de retención en el canal y el almacenamiento, que se aplican a todos los mensajes, en lugar de un TTL por mensaje.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Evita acciones basadas en datos obsoletos | Los mensajes se tiran deliberadamente; un TTL equivocado pierde trabajo real |
+| Evita acciones basadas en datos obsoletos | Los mensajes se descartan deliberadamente; un TTL equivocado pierde trabajo real |
 | Los atrasos después de una caída se reducen solos | Depende de relojes razonablemente sincronizados |
-| El emisor, que conoce la fecha límite de negocio, la fija | Los brokers difieren en cuándo y con qué confiabilidad expiran los mensajes |
+| El emisor, que conoce la fecha límite de negocio, la fija | Los brokers difieren en cuándo y con qué fiabilidad expiran los mensajes |
 | Los mensajes expirados pueden alimentar un canal de mensajes muertos para tener visibilidad | La expiración silenciosa sin métricas oculta el retraso de los consumidores |
 | Los solicitantes y los respondedores pueden acordar la misma fecha límite | Agrega un encabezado que cada productor y consumidor debe respetar de forma consistente |
 
-La tensión central está entre la frescura y la completitud. La mensajería normalmente se elige porque no pierde cosas; la expiración pierde cosas intencionalmente. Eso es correcto solo cuando un mensaje tardío vale menos que ningún mensaje. Fija los TTL a partir de la fecha límite de negocio, no de una suposición sobre qué tan rápidos son los consumidores, y cuenta siempre las expiraciones. Si el conteo alguna vez es más que ocasional, el TTL no es tu problema: tus consumidores son demasiado lentos.
+La tensión central está entre la frescura y la completitud. La mensajería normalmente se elige porque no pierde cosas; la expiración pierde cosas intencionalmente. Eso es correcto solo cuando un mensaje tardío vale menos que ningún mensaje. Fija los TTL a partir de la fecha límite de negocio, no de una suposición sobre lo rápidos que son los consumidores, y cuenta siempre las expiraciones. Si el recuento alguna vez es más que ocasional, el TTL no es tu problema: tus consumidores son demasiado lentos.
 
 ## Notas de implementación
 
 - **Prefiere la expiración absoluta en la transmisión.** Un TTL relativo es ambiguo una vez que un mensaje se copió, pasó por un puente o se reintentó, porque nadie sabe cuándo empezó a correr el reloj. Conviértelo en una marca de tiempo absoluta en el emisor.
 - **Conoce la semántica de tu broker.** Algunos brokers expiran los mensajes solo cuando llegan a la cabeza de la cola, así que los mensajes expirados pueden ocupar espacio detrás de un consumidor lento. Algunos mueven los mensajes expirados a un destino de mensajes muertos solo si lo habilitas. Lee la documentación de tu broker en lugar de suponer.
 - **Revisa otra vez en el consumidor.** La expiración del broker es una optimización de mejor esfuerzo. La verificación del consumidor es la garantía.
-- **Toma en cuenta la [desviación de reloj](https://en.wikipedia.org/wiki/Clock_skew).** Mantén los servidores sincronizados con NTP y agrega a la comparación una pequeña tolerancia, medida en cientos de milisegundos.
+- **Ten en cuenta la [desviación de reloj](https://en.wikipedia.org/wiki/Clock_skew).** Mantén los servidores sincronizados con NTP y agrega a la comparación una pequeña tolerancia, medida en cientos de milisegundos.
 - **No reintentes los mensajes expirados.** Confírmalos y regístralos. Un mensaje expirado que rebota entre las colas de reintento y de mensajes muertos es puro desperdicio.
 - **Propaga las fechas límite.** Si procesar un mensaje llama a servicios posteriores, pasa el tiempo restante, como en la [Propagación de plazos](../propagación-de-plazos/), para que toda la cadena se detenga cuando el mensaje deje de importar.
 - **Prueba con un reloj inyectable.** La opción `now` del ejemplo hace que «este mensaje tiene 25 segundos de antigüedad» sea una preparación de prueba de una sola línea.
@@ -225,7 +225,7 @@ La tensión central está entre la frescura y la completitud. La mensajería nor
 - AMQP 1.0 define un campo `ttl` en el encabezado del mensaje y un campo `absolute-expiry-time` en las propiedades del mensaje.
 - RabbitMQ admite TTL por cola y por mensaje, y puede mandar los mensajes expirados a mensajes muertos mediante un exchange de mensajes muertos.
 - Azure Service Bus le da a cada mensaje un tiempo de vida, y puede mover los mensajes expirados a la subcola de mensajes muertos de la entidad cuando está habilitado el envío a mensajes muertos por expiración.
-- Los registros DNS y los paquetes IP usan la misma idea con el nombre TTL: un resolvedor deja de confiar en un registro en caché después de su TTL, y los routers descartan los paquetes cuyo conteo de saltos llega a cero.
+- Los registros DNS y los paquetes IP usan la misma idea con el nombre TTL: un resolvedor deja de confiar en un registro en caché después de su TTL, y los routers descartan los paquetes cuyo recuento de saltos llega a cero.
 
 ## Patrones relacionados
 

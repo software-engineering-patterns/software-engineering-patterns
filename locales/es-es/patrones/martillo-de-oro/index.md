@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un martillo de oro es la herramienta que un equipo coge sin importar cuál sea el trabajo. Funcionó de forma brillante una vez, todos la conocen, y por eso se vuelve la respuesta a cada problema nuevo: la base de datos relacional que también sirve como cola, como caché y como motor de búsqueda; el framework usado para una página estática; la expresión regular usada para analizar un formato de archivo. La herramienta por lo general es buena. El antipatrón está en el reflejo, que se salta la pregunta «¿qué necesita este problema?».
+Un martillo de oro es la herramienta que un equipo coge sin importar cuál sea el trabajo. Funcionó de forma brillante una vez, todos la conocen, y por eso se convierte en la respuesta a cada problema nuevo: la base de datos relacional que también sirve como cola, como caché y como motor de búsqueda; el framework usado para una página estática; la expresión regular usada para analizar un formato de archivo. La herramienta por lo general es buena. El antipatrón está en el reflejo, que se salta la pregunta «¿qué necesita este problema?».
 
 ## También conocido como
 
@@ -38,30 +38,30 @@ La idea es anterior al software. Abraham Kaplan la llamó «la ley del instrumen
 ## Síntomas
 
 - **La misma respuesta a preguntas distintas.** Cada discusión de diseño termina con la misma tecnología, y las alternativas ni siquiera se escriben, mucho menos se evalúan.
-- **Requisitos doblados para que encajen en la herramienta.** «No podemos soportar esa consulta, la base de datos no lo hace bien», cuando el requisito es legítimo y otras herramientas lo manejan con facilidad.
+- **Requisitos doblados para que encajen en la herramienta.** «No podemos admitir esa consulta, la base de datos no lo hace bien», cuando el requisito es legítimo y otras herramientas lo gestionan con facilidad.
 - **Rodeos heroicos.** Existen grandes cantidades de código para hacer que la herramienta haga algo para lo que no se diseñó: un programador de trabajos hecho a mano sobre una tabla relacional, un motor de búsqueda construido con consultas `LIKE`, una máquina de estados codificada en la configuración de la herramienta de compilación.
 - **Experiencia profunda y estrecha.** El equipo conoce un producto extremadamente bien y tiene poco contacto con cualquier otra cosa. Las entrevistas de contratación filtran por ese producto con nombre y apellido.
 - **Identidad de proveedor o de framework.** El equipo se describe por su herramienta («somos una tienda Kafka») en lugar de por los problemas que resuelve.
-- **Problemas de rendimiento y de corrección en los bordes.** La herramienta funciona para el caso común y falla de mala manera en los casos que nunca debió manejar.
+- **Problemas de rendimiento y de corrección en los bordes.** La herramienta funciona para el caso común y falla de mala manera en los casos que nunca debió gestionar.
 
 ## Causas
 
-- **El éxito pasado.** Una herramienta que resolvió un problema difícil se gana la confianza, y la confianza se vuelve hábito. Brown y sus colegas señalan exactamente esto: un equipo que invirtió mucho en una tecnología y se volvió competente con ella la aplica en todas partes.
-- **La inversión hundida.** Las licencias, la capacitación y las herramientas internas hacen que la herramienta familiar se sienta gratis y que cualquier otra cosa se sienta cara. Esto se traslapa con la falacia del [costo hundido](https://en.wikipedia.org/wiki/Sunk_cost).
+- **El éxito pasado.** Una herramienta que resolvió un problema difícil se gana la confianza, y la confianza se convierte en hábito. Brown y sus colegas señalan exactamente esto: un equipo que invirtió mucho en una tecnología y se hizo competente con ella la aplica en todas partes.
+- **La inversión hundida.** Las licencias, la formación y las herramientas internas hacen que la herramienta familiar parezca gratis y que cualquier otra cosa parezca cara. Esto se solapa con la falacia del [coste hundido](https://en.wikipedia.org/wiki/Sunk_cost).
 - **Comodidad e identidad.** Aprender una herramienta nueva significa volver a ser principiante, frente a los colegas.
 - **Incentivos organizacionales.** Un equipo de plataforma que se mide por la adopción de su plataforma la va a impulsar para cada caso de uso.
 - **Falta de exposición.** Si nunca has visto un almacén columnar, un broker de mensajes o un generador de parsers, no puedes reconocer el problema que resuelven.
-- **Marketing y moda.** Una herramienta de moda se vuelve la opción predeterminada antes de que alguien verifique si encaja, lo que se acerca a la [Programación de culto al cargo](../programación-de-culto-al-cargo/).
+- **Marketing y moda.** Una herramienta de moda se convierte en la opción predeterminada antes de que alguien verifique si encaja, lo que se acerca a la [Programación de culto al cargo](../programación-de-culto-al-cargo/).
 
 ## Consecuencias
 
 - **Complejidad accidental.** El código que hace que una herramienta haga aquello para lo que no se construyó es más grande, más lento y más frágil que el código que usa la herramienta correcta.
-- **Bugs de corrección ocultos.** La herramienta maneja los casos que imaginaron sus diseñadores. Tus casos límite quedan fuera, a menudo en silencio.
-- **Dependencia.** Entre más problemas resuelves con un producto, más difícil se vuelve cambiarlo, lo que lleva a la [Dependencia del proveedor](../dependencia-del-proveedor/).
+- **Bugs de corrección ocultos.** La herramienta gestiona los casos que imaginaron sus diseñadores. Tus casos límite quedan fuera, a menudo en silencio.
+- **Dependencia.** Cuantos más problemas resuelves con un producto, más difícil se hace cambiarlo, lo que lleva a la [Dependencia del proveedor](../dependencia-del-proveedor/).
 - **Habilidades estancadas.** El conocimiento del equipo se estrecha, lo que hace que el siguiente problema también parezca un clavo.
 - **Soluciones simples que se pasan por alto.** A veces la herramienta correcta es ninguna herramienta: una función simple, un archivo, un trabajo de cron.
 
-El martillo de oro es fácil de confundir con dos vecinos. [No inventado aquí](../no-inventado-aquí/) rechaza las herramientas externas a favor de construir las propias; el martillo de oro rechaza las herramientas externas a favor de la que ya tienes. A menudo coexisten, porque la herramienta interna se vuelve el martillo. [Reinventar la rueda](../reinventar-la-rueda/) construye algo que ya existe; un martillo de oro con frecuencia te obliga a reinventar ruedas encima de la herramienta equivocada, como muestra el ejemplo.
+El martillo de oro es fácil de confundir con dos vecinos. [No inventado aquí](../no-inventado-aquí/) rechaza las herramientas externas a favor de construir las propias; el martillo de oro rechaza las herramientas externas a favor de la que ya tienes. A menudo coexisten, porque la herramienta interna se convierte en el martillo. [Reinventar la rueda](../reinventar-la-rueda/) construye algo que ya existe; un martillo de oro con frecuencia te obliga a reinventar ruedas encima de la herramienta equivocada, como muestra el ejemplo.
 
 ## Ejemplo
 
@@ -97,7 +97,7 @@ export function importOrders(csv: string): ImportedOrder[] {
 }
 ```
 
-Pasa cada prueba que escribió el equipo. Luego llegan las exportaciones reales:
+Pasa cada prueba que escribió el equipo. Después llegan las exportaciones reales:
 
 - **`"Smith, Jane",MUG-01,2,15.00,2026-03-01`**: un campo entre comillas que contiene una coma, lo que el formato CSV permite. La línea se rechaza.
 - **Finales de línea de Windows.** Cada línea termina en `\r`, así que el grupo final de la fecha nunca coincide.
@@ -105,7 +105,7 @@ Pasa cada prueba que escribió el equipo. Luego llegan las exportaciones reales:
 - **Un valor entre comillas que abarca dos líneas**, lo que también es CSV válido. La importación divide un registro en dos líneas rotas.
 - **`2026-02-30`**: coincide perfectamente con el patrón de fecha y no es una fecha.
 
-Cada falla recibe un parche, y el patrón crece hasta volverse una línea ilegible de escapes que todavía se pierde casos. El problema real es que el CSV con comillas tiene una gramática, documentada en el [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180), y una gramática con campos entre comillas y de varias líneas pide un parser, no un patrón línea por línea. La habilidad genuina del equipo con las expresiones regulares es la razón por la que no lo notaron.
+Cada fallo recibe un parche, y el patrón crece hasta convertirse en una línea ilegible de escapes que todavía se pierde casos. El problema real es que el CSV con comillas tiene una gramática, documentada en el [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180), y una gramática con campos entre comillas y de varias líneas pide un parser, no un patrón línea por línea. La habilidad genuina del equipo con las expresiones regulares es la razón por la que no lo notaron.
 
 ## Solución refactorizada
 
@@ -173,28 +173,28 @@ console.assert(importOrders(sample)[0].customer === "Smith, Jane");
 
 Fíjate en que una expresión regular sobrevive, dentro de `parseCents`, donde la entrada de verdad es un patrón regular simple. Escapar del martillo de oro no significa abandonar una buena herramienta; significa usarla donde encaja. La validación de fechas se movió a la API de fechas, que sabe que febrero no tiene día 30. Cada herramienta hace aquello en lo que es buena.
 
-A nivel de arquitectura, la misma disciplina se ve así:
+A nivel de arquitectura, la misma disciplina tiene este aspecto:
 
-1. **Escribe el problema antes que la solución.** ¿Cuáles son los patrones de acceso, las necesidades de consistencia, los volúmenes, los modos de falla?
+1. **Escribe el problema antes que la solución.** ¿Cuáles son los patrones de acceso, las necesidades de consistencia, los volúmenes, los modos de fallo?
 2. **Nombra al menos dos alternativas,** incluidas «usar lo que tenemos» y «no usar nada». Registra la elección y las opciones rechazadas en un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/).
 3. **Haz un [Spike](../spike/) con tiempo acotado** cuando la opción desconocida parezca prometedora, para que la decisión se base en evidencia en lugar de comodidad.
 4. **Amplía la exposición del equipo.** Los grupos de lectura, la rotación entre equipos y los pequeños experimentos internos hacen reconocible el siguiente problema desconocido.
-5. **Acepta un poco de diversidad, no el caos.** La [Persistencia políglota](../persistencia-políglota/) es la versión deliberada de «almacenes distintos para necesidades distintas». La falla opuesta, una herramienta nueva para cada problema, conlleva su propio costo operativo.
+5. **Acepta un poco de diversidad, no el caos.** La [Persistencia políglota](../persistencia-políglota/) es la versión deliberada de «almacenes distintos para necesidades distintas». El fallo opuesto, una herramienta nueva para cada problema, conlleva su propio coste operativo.
 
 ## Cuándo usarlo
 
 Estandarizar en una herramienta familiar a menudo es la decisión correcta, siempre y cuando sea una decisión:
 
 - **Equipos pequeños con capacidad operativa limitada.** Operar bien una base de datos es mejor que operar mal cuatro. Una pila aburrida y bien entendida es una ventaja real.
-- **Cuando el encaje es lo bastante bueno y la brecha es pequeña.** Si la herramienta familiar maneja limpiamente el 95 por ciento de la necesidad y el 5 por ciento restante es barato de manejar, cambiar rara vez vale la pena.
+- **Cuando el encaje es lo bastante bueno y la brecha es pequeña.** Si la herramienta familiar gestiona limpiamente el 95 % de la necesidad y el 5 % restante es barato de gestionar, cambiar rara vez vale la pena.
 - **Prototipos y spikes.** Usa lo que conoces para aprender rápido; revisa la elección si el prototipo sobrevive.
-- **Estandarización deliberada de la plataforma.** Una organización puede elegir una lista corta de tecnologías soportadas para reducir la carga operativa, con un proceso explícito de excepciones.
+- **Estandarización deliberada de la plataforma.** Una organización puede elegir una lista corta de tecnologías admitidas para reducir la carga operativa, con un proceso explícito de excepciones.
 
 ## Cuándo no usarlo
 
-- **Cuando estás escribiendo código de rodeo para que la herramienta encaje.** Ese código es el costo del martillo, y crece.
+- **Cuando estás escribiendo código de rodeo para que la herramienta encaje.** Ese código es el coste del martillo, y crece.
 - **Cuando el problema tiene una solución especializada conocida.** El análisis sintáctico, la búsqueda, la programación de tareas, las zonas horarias, la criptografía y la aritmética de dinero son áreas donde existe la herramienta correcta y la equivocada falla de forma sutil.
-- **Cuando aparecen fallas de corrección en los bordes.** Los bugs de casos límite que se repiten en un área por lo general significan que la herramienta no modela el problema.
+- **Cuando aparecen fallos de corrección en los bordes.** Los bugs de casos límite que se repiten en un área por lo general significan que la herramienta no modela el problema.
 - **Cuando los límites de la herramienta le dan forma al producto.** Si estás diciendo que no a requisitos razonables por culpa de la herramienta, la herramienta está tomando decisiones de producto.
 - **Cuando la elección nunca se discutió.** Si nadie puede explicar por qué esta herramienta encaja con este problema, es un reflejo, no una decisión.
 

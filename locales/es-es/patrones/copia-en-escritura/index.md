@@ -33,7 +33,7 @@ La copia en escritura (COW, por sus siglas en inglés) permite que varios dueño
 
 ## También conocido como
 
-COW, compartición implícita (implicit sharing, el nombre en Qt), copia perezosa (lazy copy). Cuando la copia la hace un escritor y luego se publica intercambiando una sola referencia, a la técnica a menudo se le llama «publicación con copia en escritura» o «read-copy-update», aunque Read-Copy-Update (RCU) en el kernel de Linux es un pariente más especializado con sus propias reglas para recuperar las versiones viejas.
+COW, compartición implícita (implicit sharing, el nombre en Qt), copia perezosa (lazy copy). Cuando la copia la hace un escritor y luego se publica intercambiando una sola referencia, a la técnica a menudo se le llama «publicación con copia en escritura» o «read-copy-update», aunque Read-Copy-Update (RCU) en el kernel de Linux es un pariente más especializado con sus propias reglas para recuperar las versiones antiguas.
 
 ## Intención
 
@@ -43,11 +43,11 @@ Hacer barato el copiado posponiéndolo hasta que se necesite, y hacer segura la 
 
 Imagina un servicio de pedidos que mantiene una lista de listeners para los eventos de «pedido realizado»: un revisor de fraude, un enviador de correos, un registrador de analítica. Despachar un evento recorre la lista y espera a cada listener por turno. Mientras tanto, un cambio de bandera de funcionalidad puede suscribir un listener nuevo, y un listener que falla tres veces se da de baja solo.
 
-Con un arreglo mutable simple, esas dos actividades chocan. El despachador va a la mitad de `for (const listener of listeners)` cuando un `await` cede el control, otra solicitud llama a `unsubscribe` y el arreglo se recorre debajo del ciclo. Un listener se salta, u otro se ejecuta dos veces. En un lenguaje multihilo el mismo código puede lanzar una `ConcurrentModificationException` o corromper la memoria. Envolver cada acceso en un candado corrige la corrección, pero ahora cada despacho, que ocurre miles de veces por segundo, paga por una coordinación que solo se necesita cuando la lista cambia, lo que pasa unas cuantas veces al día.
+Con un array mutable simple, esas dos actividades chocan. El despachador va por la mitad de `for (const listener of listeners)` cuando un `await` cede el control, otra solicitud llama a `unsubscribe` y el array se recorre debajo del bucle. Un listener se salta, u otro se ejecuta dos veces. En un lenguaje multihilo el mismo código puede lanzar una `ConcurrentModificationException` o corromper la memoria. Envolver cada acceso en un candado corrige la corrección, pero ahora cada despacho, que ocurre miles de veces por segundo, paga por una coordinación que solo se necesita cuando la lista cambia, lo que pasa unas cuantas veces al día.
 
-Un segundo problema relacionado aparece en los tipos de valor. Un servicio de carritos de compras clona un carrito para que un cliente pueda probar una vista previa de «qué pasa si agrego este cupón». La mayoría de las vistas previas se tiran sin cambios. Copiar a fondo un carrito de 200 líneas por cada vista previa desperdicia memoria y tiempo en copias en las que nadie escribe.
+Un segundo problema relacionado aparece en los tipos de valor. Un servicio de carritos de compras clona un carrito para que un cliente pueda probar una vista previa de «qué pasa si agrego este cupón». La mayoría de las vistas previas se descartan sin cambios. Copiar a fondo un carrito de 200 líneas por cada vista previa desperdicia memoria y tiempo en copias en las que nadie escribe.
 
-Ambos problemas comparten una forma: las lecturas son frecuentes, las escrituras son raras, y el costo que quieres evitar es pagar por las escrituras en cada lectura.
+Ambos problemas comparten una forma: las lecturas son frecuentes, las escrituras son raras, y el coste que quieres evitar es pagar por las escrituras en cada lectura.
 
 ## Contexto y fuerzas
 
@@ -55,27 +55,27 @@ Ambos problemas comparten una forma: las lecturas son frecuentes, las escrituras
 - **Quienes leen quieren una vista estable.** Un lector que recorre datos, posiblemente a través de puntos `await` o cambios de hilo, debería ver una versión consistente de principio a fin.
 - **Los candados en el camino de lectura son caros.** Agregan latencia, contención y el riesgo de [interbloqueo](https://en.wikipedia.org/wiki/Deadlock).
 - **Las copias son caras cuando son grandes o frecuentes.** Copiar en cada clonación desperdicia trabajo si la mayoría de los clones nunca se modifican.
-- **La memoria es finita.** Varias versiones vivas de los mismos datos pueden coexistir mientras terminan los lectores viejos.
+- **La memoria es finita.** Varias versiones vivas de los mismos datos pueden coexistir mientras terminan los lectores antiguos.
 - **Los escritores no deben perder los cambios de los otros.** Dos escritores que copian el mismo original y publican de forma independiente pueden sobrescribirse.
 
 ## Solución
 
-Separa la identidad de una pieza de datos de su almacenamiento, y nunca mutes un almacenamiento que alguien más podría estar viendo.
+Separa la identidad de una pieza de datos de su almacenamiento, y nunca mutes un almacenamiento que otra parte podría estar viendo.
 
 Hay dos formas comunes.
 
-**Copia perezosa sobre almacenamiento compartido.** Un clon comparte el almacenamiento del original e incrementa un conteo de compartición. Cada operación que muta primero pregunta «¿soy el único dueño de este almacenamiento?» Si sí, muta en el lugar. Si no, copia el almacenamiento, suelta su parte del viejo y muta la copia fresca. Así es como [`fork()`](https://en.wikipedia.org/wiki/Fork_(system_call)) comparte las páginas de memoria entre los procesos padre e hijo, como se comportan los arreglos de Swift y los contenedores de Qt, y como funciona el tipo `Cow` de Rust.
+**Copia perezosa sobre almacenamiento compartido.** Un clon comparte el almacenamiento del original e incrementa un recuento de compartición. Cada operación que muta primero pregunta «¿soy el único dueño de este almacenamiento?» Si sí, muta en el lugar. Si no, copia el almacenamiento, suelta su parte del antiguo y muta la copia fresca. Así es como [`fork()`](https://en.wikipedia.org/wiki/Fork_(system_call)) comparte las páginas de memoria entre los procesos padre e hijo, como se comportan los arrays de Swift y los contenedores de Qt, y como funciona el tipo `Cow` de Rust.
 
-**Copiar y publicar.** Los lectores toman una referencia a la versión actual y la usan el tiempo que quieran. Un escritor copia la versión actual, modifica la copia y reemplaza la referencia de forma atómica. Los lectores que ya tienen la versión vieja se quedan con ella; los lectores nuevos ven la nueva. `CopyOnWriteArrayList` de Java funciona así.
+**Copiar y publicar.** Los lectores toman una referencia a la versión actual y la usan el tiempo que quieran. Un escritor copia la versión actual, modifica la copia y reemplaza la referencia de forma atómica. Los lectores que ya tienen la versión antigua se quedan con ella; los lectores nuevos ven la nueva. `CopyOnWriteArrayList` de Java funciona así.
 
 Los participantes son:
 
-- **Almacenamiento**: los bytes, el arreglo o el árbol reales. Una vez compartido, se trata como de solo lectura.
+- **Almacenamiento**: los bytes, el array o el árbol reales. Una vez compartido, se trata como de solo lectura.
 - **Descriptor**: lo que tienen los clientes. Apunta al almacenamiento y sabe si es su dueño exclusivo.
-- **Seguimiento de la compartición**: un conteo de referencias, una bandera de propiedad o el recolector de basura, según la forma.
+- **Seguimiento de la compartición**: un recuento de referencias, una bandera de propiedad o el recolector de basura, según la forma.
 - **Punto de publicación**: en la forma de copiar y publicar, la única referencia que los escritores intercambian y los lectores cargan.
 
-La copia en escritura está muy relacionada con el patrón [Objeto inmutable](../objeto-inmutable/). Un objeto inmutable nunca cambia; un descriptor con copia en escritura se ve mutable para su dueño mientras el almacenamiento de abajo se comporta como inmutable cada vez que está compartido.
+La copia en escritura está muy relacionada con el patrón [Objeto inmutable](../objeto-inmutable/). Un objeto inmutable nunca cambia; un descriptor con copia en escritura parece mutable para su dueño mientras el almacenamiento de abajo se comporta como inmutable cada vez que está compartido.
 
 ## Estructura
 
@@ -94,7 +94,7 @@ sequenceDiagram
     A->>S1: write in place (sole owner)
 ```
 
-El descriptor A empieza como el único dueño de la versión 1. Clonar crea el descriptor B, que apunta al mismo almacenamiento, así que el clon cuesta un incremento de contador. Las lecturas a través de cualquiera de los descriptores tocan directamente el almacenamiento compartido. Cuando B quiere escribir, ve que alguien más comparte el almacenamiento, así que copia, libera su parte y escribe en su copia privada. A vuelve a ser el único dueño, así que su siguiente escritura ocurre en el lugar sin ninguna copia.
+El descriptor A empieza como el único dueño de la versión 1. Clonar crea el descriptor B, que apunta al mismo almacenamiento, así que el clon cuesta un incremento de contador. Las lecturas a través de cualquiera de los descriptores tocan directamente el almacenamiento compartido. Cuando B quiere escribir, ve que otro descriptor comparte el almacenamiento, así que copia, libera su parte y escribe en su copia privada. A vuelve a ser el único dueño, así que su siguiente escritura ocurre en el lugar sin ninguna copia.
 
 ## Ejemplo
 
@@ -150,7 +150,7 @@ declare function checkFraud(event: OrderPlaced): Promise<boolean>;
 declare function sendConfirmationEmail(customerId: string, orderId: string): Promise<void>;
 ```
 
-El segundo ejemplo es la forma perezosa: una colección de líneas de carrito cuyos clones son gratis hasta que se cambian. JavaScript tiene un recolector de basura en lugar de destructores deterministas, así que el conteo de compartición solo baja cuando quien comparte copia y se separa. Eso basta: en el peor caso, ocurre una copia extra después de que un clon se tira sin cambios.
+El segundo ejemplo es la forma perezosa: una colección de líneas de carrito cuyos clones son gratis hasta que se cambian. JavaScript tiene un recolector de basura en lugar de destructores deterministas, así que el recuento de compartición solo baja cuando quien comparte copia y se separa. Eso basta: en el peor caso, ocurre una copia extra después de que un clon se descarta sin cambios.
 
 ```typescript
 class SharedStorage<T> {
@@ -231,7 +231,7 @@ Fíjate en que los objetos de línea se reemplazan, nunca se mutan. Un contenedo
 
 ## Cuándo no usarlo
 
-- Las escrituras son frecuentes. Copiar un arreglo de 10,000 elementos en cada inserción convierte una operación O(1) en O(n) e inunda el recolector de basura.
+- Las escrituras son frecuentes. Copiar un array de 10 000 elementos en cada inserción convierte una operación O(1) en O(n) e inunda el recolector de basura.
 - Los datos son grandes y las escrituras están dispersas. Usa una [estructura de datos persistente](https://en.wikipedia.org/wiki/Persistent_data_structure) con compartición estructural, que copia solo el camino cambiado, en lugar de una copia de toda la colección.
 - Los escritores deben coordinarse entre sí en una lógica de leer, modificar y escribir. La copia en escritura mantiene seguros a los lectores pero no hace nada para evitar que dos escritores pierdan las actualizaciones del otro; necesitas el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) o un candado alrededor de los escritores.
 - Los lectores siempre deben ver el valor más reciente. Los lectores con copia en escritura pueden legítimamente actuar sobre una instantánea ligeramente desactualizada.
@@ -247,22 +247,22 @@ Fíjate en que los objetos de línea se reemplazan, nunca se mutan. Un contenedo
 | Fácil de razonar: el almacenamiento compartido nunca se muta | Los escritores concurrentes todavía necesitan su propia coordinación |
 | Encaja de forma natural con la semántica de valor y el deshacer | Las copias superficiales filtran mutaciones a través de los elementos compartidos |
 
-La tensión central está entre el costo de lectura y el costo de escritura. La copia en escritura hace las lecturas tan baratas como pueden ser empujando toda la coordinación y el copiado hacia los escritores. Eso es un trato excelente cuando las escrituras son raras y uno terrible cuando son comunes. Mide la proporción de lecturas a escrituras y el tamaño de los datos antes de comprometerte. Si las escrituras son frecuentes pero los lectores todavía necesitan instantáneas, considera la compartición estructural o un [Candado de lectura-escritura](../candado-de-lectura-escritura/), que permite que los lectores avancen en paralelo pero los hace esperar mientras un escritor tiene el candado.
+La tensión central está entre el coste de lectura y el coste de escritura. La copia en escritura hace las lecturas tan baratas como pueden ser empujando toda la coordinación y el copiado hacia los escritores. Eso es un trato excelente cuando las escrituras son raras y uno terrible cuando son comunes. Mide la proporción de lecturas a escrituras y el tamaño de los datos antes de comprometerte. Si las escrituras son frecuentes pero los lectores todavía necesitan instantáneas, considera la compartición estructural o un [Candado de lectura-escritura](../candado-de-lectura-escritura/), que permite que los lectores avancen en paralelo pero los hace esperar mientras un escritor tiene el candado.
 
 ## Notas de implementación
 
 - **Publica de forma atómica.** En los entornos de ejecución multihilo, el intercambio de la referencia debe ser atómico y debe publicar la copia completamente construida, por ejemplo, mediante un campo `volatile` en Java o un puntero atómico en C++ y Rust. En JavaScript basta una asignación simple porque el código entre puntos `await` se ejecuta sin interrupción.
-- **Serializa a los escritores.** Dos escritores que leen ambos la versión 5, la copian y la publican tirarán en silencio un cambio. Protege el camino de escritura con un mutex, un ciclo de comparar e intercambiar o una sola tarea escritora.
-- **Congela las versiones publicadas.** `Object.freeze` en desarrollo atrapa el código que muta por accidente una instantánea compartida. Los arreglos `readonly` de TypeScript lo atrapan en tiempo de compilación.
-- **Conoce la revisión de unicidad.** Con conteo de referencias, «¿soy el único dueño?» es una revisión de contador (`isKnownUniquelyReferenced` de Swift, `use_count` de C++). Con recolección de basura no puedes saberlo, así que rastreas la compartición de forma explícita, como hace el ejemplo.
-- **Vigila la memoria con lectores largos.** Un lector que retiene una instantánea durante minutos mantiene viva toda esa versión. En los kernels y las bases de datos, recuperar las versiones viejas es la parte difícil del diseño.
+- **Serializa a los escritores.** Dos escritores que leen ambos la versión 5, la copian y la publican perderán en silencio un cambio. Protege el camino de escritura con un mutex, un bucle de comparar e intercambiar o una sola tarea escritora.
+- **Congela las versiones publicadas.** `Object.freeze` en desarrollo atrapa el código que muta por accidente una instantánea compartida. Los arrays `readonly` de TypeScript lo atrapan en tiempo de compilación.
+- **Conoce la revisión de unicidad.** Con recuento de referencias, «¿soy el único dueño?» es una revisión de contador (`isKnownUniquelyReferenced` de Swift, `use_count` de C++). Con recolección de basura no puedes saberlo, así que registras la compartición de forma explícita, como hace el ejemplo.
+- **Vigila la memoria con lectores largos.** Un lector que retiene una instantánea durante minutos mantiene viva toda esa versión. En los kernels y las bases de datos, recuperar las versiones antiguas es la parte difícil del diseño.
 - **Prueba los intercalados.** Escribe pruebas que den de baja durante el despacho y verifiquen que cada listener de la instantánea se ejecutó exactamente una vez.
 
 ## Usos conocidos
 
 - `fork()` de Unix y Linux comparte las páginas de memoria del padre con el hijo y copia una página solo cuando cualquiera de los procesos escribe en ella.
-- `CopyOnWriteArrayList` y `CopyOnWriteArraySet` de Java en `java.util.concurrent` copian el arreglo de respaldo en cada mutación y les dan una instantánea a los iteradores.
-- Los arreglos, diccionarios y cadenas de la biblioteca estándar de Swift usan copia en escritura para la semántica de valor.
+- `CopyOnWriteArrayList` y `CopyOnWriteArraySet` de Java en `java.util.concurrent` copian el array de respaldo en cada mutación y les dan una instantánea a los iteradores.
+- Los arrays, diccionarios y cadenas de la biblioteca estándar de Swift usan copia en escritura para la semántica de valor.
 - Las clases contenedoras de Qt y `QString` usan compartición implícita.
 - `std::borrow::Cow` de Rust guarda datos prestados o propios y clona solo cuando se pide acceso mutable.
 - Los sistemas de archivos con copia en escritura como ZFS y Btrfs nunca sobrescriben bloques vivos, lo que hace baratas las instantáneas.

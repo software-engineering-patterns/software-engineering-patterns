@@ -37,13 +37,13 @@ Paxos de un solo decreto (Single-Decree Paxos), el algoritmo del Sínodo (Synod 
 
 ## Intención
 
-Llegar a un acuerdo sobre un valor entre un conjunto de servidores poco confiables, de modo que el valor elegido nunca se pierda ni cambie una vez que una mayoría lo aceptó, y de modo que el grupo todavía pueda decidir mientras una mayoría esté arriba y pueda comunicarse entre sí.
+Llegar a un acuerdo sobre un valor entre un conjunto de servidores poco fiables, de modo que el valor elegido nunca se pierda ni cambie una vez que una mayoría lo aceptó, y de modo que el grupo todavía pueda decidir mientras una mayoría esté activa y pueda comunicarse entre sí.
 
 ## Problema
 
 Tu plataforma de facturación ejecuta un trabajo de facturación nocturno, y tres servidores planificadores pueden lanzarlo. Exactamente un worker debe ser dueño de la ejecución de cada noche: dos dueños les cobrarían dos veces a los clientes, y ningún dueño no le cobraría a nadie. Los planificadores deben ponerse de acuerdo en que «el dueño de la ejecución del 2026-12-11 es worker-b», y cada planificador, incluido uno que estaba dormido durante la decisión, debe enterarse después de la misma respuesta.
 
-Los esquemas simples se rompen. «Decide el servidor con el ID más bajo» falla cuando ese servidor está caído. «Gana el primer mensaje» falla porque distintos servidores ven los mensajes en distinto orden. Pedirle a cada servidor que vote y exigir unanimidad falla cuando cualquier servidor es inalcanzable. La votación por mayoría es el instinto correcto, pero una votación por mayoría ingenua todavía puede dividirse cuando dos proponentes se ejecutan a la vez y cada uno reúne votos de servidores que se traslapan y que luego cambian de opinión.
+Los esquemas simples se rompen. «Decide el servidor con el ID más bajo» falla cuando ese servidor está caído. «Gana el primer mensaje» falla porque distintos servidores ven los mensajes en distinto orden. Pedirle a cada servidor que vote y exigir unanimidad falla cuando cualquier servidor es inalcanzable. La votación por mayoría es el instinto correcto, pero una votación por mayoría ingenua todavía puede dividirse cuando dos proponentes se ejecutan a la vez y cada uno reúne votos de servidores que se solapan y que luego cambian de opinión.
 
 Necesitas un protocolo en el que las propuestas en competencia no puedan ganar ambas, una decisión sobreviva a la caída de cualquier minoría, y los que llegan tarde estén obligados a adoptar la decisión existente en lugar de sobrescribirla.
 
@@ -54,7 +54,7 @@ Necesitas un protocolo en el que las propuestas en competencia no puedan ganar a
 - **Varios proponentes pueden actuar de forma concurrente.** La elección de líder es a su vez un problema de consenso, así que no puedes suponer un solo proponente.
 - **La seguridad nunca debe violarse.** Elegir dos valores, aunque sea una vez, es inaceptable.
 - **La vida puede retrasarse.** El [resultado de imposibilidad FLP](https://en.wikipedia.org/wiki/Consensus_(computer_science)) demuestra que ningún algoritmo determinista puede garantizar la terminación en un sistema completamente asíncrono con siquiera una caída, así que aceptas que el avance pueda estancarse bajo contención y usas tiempos de espera y retrocesos para restaurarlo.
-- **Las mayorías se traslapan.** Cualquier par de mayorías del mismo grupo comparte al menos un miembro, que es la propiedad que explota Paxos.
+- **Las mayorías se solapan.** Cualquier par de mayorías del mismo grupo comparte al menos un miembro, que es la propiedad que explota Paxos.
 
 ## Solución
 
@@ -66,7 +66,7 @@ Paxos tiene tres papeles, que en la práctica cada servidor desempeña a la vez:
 
 **Elegido.** Una vez que una mayoría aceptó la misma boleta, el valor está elegido. Los aprendices lo descubren al saber de una mayoría, o porque el proponente se los dice.
 
-¿Por qué funciona? Supón que el valor `v` se eligió en la boleta 5 por una mayoría. Cualquier proponente con una boleta más alta debe obtener promesas de una mayoría, y esa mayoría se traslapa con la que aceptó `v`. Así que al menos una promesa reporta `v`, y la prueba de Lamport muestra que el valor de boleta más alta reportado siempre es `v`, lo que obliga al nuevo proponente a proponer `v` otra vez. Los proponentes en competencia pueden hacer que los demás reintenten, pero no pueden hacer que el grupo elija dos valores.
+¿Por qué funciona? Supón que el valor `v` se eligió en la boleta 5 por una mayoría. Cualquier proponente con una boleta más alta debe obtener promesas de una mayoría, y esa mayoría se solapa con la que aceptó `v`. Así que al menos una promesa informa de `v`, y la prueba de Lamport muestra que el valor de boleta más alta informado siempre es `v`, lo que obliga al nuevo proponente a proponer `v` otra vez. Los proponentes en competencia pueden hacer que los demás reintenten, pero no pueden hacer que el grupo elija dos valores.
 
 Los participantes son:
 
@@ -97,7 +97,7 @@ sequenceDiagram
     Note over P: chosen = worker-b
 ```
 
-Sched-1 quería a worker-a, pero el aceptador 2 reporta que una boleta anterior de sched-2 ya logró que se aceptara worker-b en algún lado. Sched-1 no sabe si worker-b fue elegido, así que va a lo seguro y propone worker-b. La caída del aceptador 3 no importa, porque dos de tres son mayoría.
+Sched-1 quería a worker-a, pero el aceptador 2 informa de que una boleta anterior de sched-2 ya logró que se aceptara worker-b en algún sitio. Sched-1 no sabe si worker-b fue elegido, así que va a lo seguro y propone worker-b. La caída del aceptador 3 no importa, porque dos de tres son mayoría.
 
 ## Ejemplo
 
@@ -259,7 +259,7 @@ En un despliegue real, indexarías el estado de los aceptadores por la fecha de 
 - Un servicio de coordinación existente (etcd, ZooKeeper, Consul) o una base de datos con escrituras condicionales ya te da el acuerdo que necesitas. Úsalo en lugar de implementar consenso.
 - Necesitas todo un registro ordenado en lugar de un valor. Usa un [Registro replicado](../registro-replicado/) construido sobre Raft o Multi-Paxos; ejecutar instancias independientes de un solo decreto por entrada es lento.
 - Cada participante debe estar de acuerdo con un cambio, como al confirmar una transacción entre bases de datos. Eso es confirmación atómica, el trabajo de la [Confirmación en dos fases](../confirmación-en-dos-fases/); Paxos solo necesita una mayoría y dejaría que un participante en desacuerdo quedara en minoría.
-- Los nodos pueden mentir o estar comprometidos. Paxos tolera caídas, no [fallas bizantinas](https://en.wikipedia.org/wiki/Byzantine_fault); necesitas un protocolo tolerante a fallas bizantinas.
+- Los nodos pueden mentir o estar comprometidos. Paxos tolera caídas, no [fallos bizantinos](https://en.wikipedia.org/wiki/Byzantine_fault); necesitas un protocolo tolerante a fallos bizantinos.
 - El acuerdo eventual basta. La [Diseminación por chismes](../diseminación-por-chismes/) o un CRDT es mucho más barato.
 
 ## Ventajas y desventajas
@@ -267,7 +267,7 @@ En un despliegue real, indexarías el estado de los aceptadores por la fecha de 
 | Ventajas | Desventajas |
 | --- | --- |
 | Demostrado seguro ante caídas, pérdidas, retrasos y reordenamientos | Difícil de entender y fácil de implementar con errores sutiles |
-| Tolera la falla de cualquier minoría de aceptadores | Dos viajes de ida y vuelta por decisión en su forma básica |
+| Tolera el fallo de cualquier minoría de aceptadores | Dos viajes de ida y vuelta por decisión en su forma básica |
 | No requiere un líder fijo para la seguridad | Los proponentes en duelo pueden retrasar el avance de forma indefinida sin retroceso ni un líder |
 | Se generaliza a registros (Multi-Paxos), quórums flexibles y caminos rápidos | El artículo le deja a quien implementa la gestión del registro, el cambio de membresía y las instantáneas |
 | Sostiene sistemas de producción ampliamente desplegados | Cada escritura de un aceptador debe ser durable, lo que agrega latencia de disco |
@@ -281,7 +281,7 @@ La tensión central está entre la seguridad y la vida. Paxos nunca compromete l
 - **Retrocede de forma aleatoria.** Dos proponentes que se adelantan sin parar uno al otro es el livelock clásico; los retrasos aleatorios o un líder lo arreglan.
 - **Usa Multi-Paxos para los registros.** Un líder estable ejecuta la fase 1 una vez para todas las posiciones futuras y luego emite solo mensajes de la fase 2, un viaje de ida y vuelta por entrada.
 - **Aprende de forma eficiente.** Los aceptadores pueden avisarles directamente a los aprendices, o el proponente puede difundir el valor elegido después de la fase 2.
-- **Lee los relatos de ingeniería.** «Paxos Made Live» describe lo que Google tuvo que agregar para construir Chubby: manejo de la corrupción de disco, arrendamientos del maestro, membresía del grupo y pruebas extensas.
+- **Lee los relatos de ingeniería.** «Paxos Made Live» describe lo que Google tuvo que agregar para construir Chubby: gestión de la corrupción de disco, arrendamientos del maestro, membresía del grupo y pruebas extensas.
 - **Prefiere una biblioteca o un servicio.** A menos que el consenso sea tu producto, usa etcd, ZooKeeper o una biblioteca bien probada y dedica tu esfuerzo a la aplicación.
 
 ## Usos conocidos
@@ -295,7 +295,7 @@ La tensión central está entre la seguridad y la vida. Paxos nunca compromete l
 ## Patrones relacionados
 
 - [Registro replicado](../registro-replicado/): ejecuta el consenso una vez por entrada del registro; Multi-Paxos y Raft son sus motores habituales.
-- [Quórum](../quórum/): las mayorías que se traslapan y que hacen seguro a Paxos.
+- [Quórum](../quórum/): las mayorías que se solapan y que hacen seguro a Paxos.
 - [Reloj de generación](../reloj-de-generación/): el número monotónicamente creciente que Paxos llama boleta.
 - [Elección de líder](../elección-de-líder/): puede construirse sobre Paxos, y Multi-Paxos usa un líder para saltarse la fase 1.
 - [Confirmación en dos fases](../confirmación-en-dos-fases/): la confirmación atómica necesita unanimidad; Paxos necesita una mayoría. Paxos Commit los combina.

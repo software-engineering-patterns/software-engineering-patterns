@@ -41,7 +41,7 @@ Combinar cualquier número de cómputos independientes que viven cada uno en un 
 
 ## Problema
 
-Piensa en el extremo de registro de un producto de software de empresa a empresa. Un cliente nuevo envía un formulario con un correo electrónico, un nombre de empresa, un identificador fiscal y un número de licencias. Cada campo tiene sus propias reglas de análisis. La primera implementación los valida uno tras otro y devuelve en el primer problema:
+Piensa en el extremo de registro de un producto de software de empresa a empresa. Un cliente nuevo envía un formulario con un correo electrónico, un nombre de empresa, un identificador fiscal y un número de licencias. Cada campo tiene sus propias reglas de análisis. La primera implementación los valida uno tras otro y retorna en el primer problema:
 
 ```typescript
 function parseSignup(form: Record<string, string>) {
@@ -55,7 +55,7 @@ function parseSignup(form: Record<string, string>) {
 }
 ```
 
-El cliente escribe un correo inválido y un número de licencias de cero, envía, ve «Enter a valid email address», lo corrige, vuelve a enviar y solo entonces se entera del número de licencias. Le siguen tickets de soporte y registros abandonados. La cadena de retornos tempranos está secuenciando pasos que no dependen unos de otros: revisar el número de licencias no necesita el correo. Aun así, una cadena del [Tipo resultado](../tipo-resultado/) que hace cortocircuito, o una [Mónada](../mónada/) en general, debe detenerse en la primera falla, porque el siguiente paso podría necesitar el valor anterior.
+El cliente escribe un correo inválido y un número de licencias de cero, envía, ve «Enter a valid email address», lo corrige, vuelve a enviar y solo entonces se entera del número de licencias. Le siguen tickets de soporte y registros abandonados. La cadena de retornos tempranos está secuenciando pasos que no dependen unos de otros: revisar el número de licencias no necesita el correo. Aun así, una cadena del [Tipo resultado](../tipo-resultado/) que hace cortocircuito, o una [Mónada](../mónada/) en general, debe detenerse en el primer fallo, porque el siguiente paso podría necesitar el valor anterior.
 
 El mismo error aparece con el código asíncrono. Una página de pago espera el carrito, luego el perfil del cliente, luego las opciones de envío, uno tras otro, aunque ninguna de esas solicitudes necesita las respuestas de las otras. La latencia se acumula sin razón.
 
@@ -66,14 +66,14 @@ El mismo error aparece con el código asíncrono. Una página de pago espera el 
 - **Las personas usuarias quieren toda la retroalimentación de una vez.** Reportar un error por cada viaje de ida y vuelta es lento y frustrante.
 - **Los efectos independientes pueden traslaparse.** Las solicitudes independientes pueden ejecutarse de forma concurrente; las validaciones independientes pueden ejecutarse todas.
 - **El cortocircuito a veces sigue siendo lo correcto.** Cuando el segundo paso necesita el valor del primero, debes secuenciar, y ese es el trabajo de una mónada.
-- **Los errores deben poder combinarse.** Para recolectar varias fallas, necesitas una forma de fusionarlas, normalmente concatenando listas, que es un [Monoide](../monoide/) (estrictamente, un semigrupo).
+- **Los errores deben poder combinarse.** Para recolectar varios fallos, necesitas una forma de fusionarlas, normalmente concatenando listas, que es un [Monoide](../monoide/) (estrictamente, un semigrupo).
 
 ## Solución
 
 Extiende un funtor con dos operaciones:
 
 - `of<A>(a: A): F<A>` mete un valor simple en el contexto sin ningún efecto: una validación exitosa, una promesa resuelta, un opcional presente.
-- `ap<A, B>(ff: F<(a: A) => B>, fa: F<A>): F<B>` aplica una función envuelta a un valor envuelto. Lo crucial es que ambos argumentos ya están calculados antes de que se ejecute `ap`, así que `ap` puede inspeccionar ambos. Un `ap` de validación que ve dos fallas puede conservar ambas.
+- `ap<A, B>(ff: F<(a: A) => B>, fa: F<A>): F<B>` aplica una función envuelta a un valor envuelto. Lo crucial es que ambos argumentos ya están calculados antes de que se ejecute `ap`, así que `ap` puede inspeccionar ambos. Un `ap` de validación que ve dos fallos puede conservar ambas.
 
 A partir de estas derivas las formas ergonómicas. `map2(fa, fb, f)` combina dos valores; un auxiliar para «combinar registros» (a menudo llamado `sequenceS`, `zipOrAccumulate` o `mapN`) convierte un objeto de campos envueltos en un objeto envuelto. `Promise.all` es este auxiliar para las promesas.
 
@@ -85,7 +85,7 @@ Los participantes son:
 - **`of`**, que eleva un valor simple.
 - **`ap`** o **`map2`**, que combina valores envueltos independientes.
 - **La función combinadora**, a menudo un constructor simple, que construye el resultado a partir de las partes desenvueltas.
-- **Un semigrupo de errores** (para la validación), que dice cómo se fusionan dos fallas.
+- **Un semigrupo de errores** (para la validación), que dice cómo se fusionan dos fallos.
 
 La diferencia clave con una mónada es que la estructura del cómputo queda fija antes de que se conozca cualquier valor. Eso es una limitación (ningún paso puede depender de un resultado anterior) y también la fuente de cada ventaja: la acumulación de errores, el paralelismo y el análisis estático de lo que hará un cómputo.
 
@@ -101,7 +101,7 @@ flowchart LR
     C -- "any invalid" --> ERR["Validation of Signup: every error, merged"]
 ```
 
-Cada analizador se ejecuta sobre su propia entrada y produce un resultado envuelto. Ninguna de las flechas conecta un analizador con otro. El paso de combinación recibe los cuatro resultados juntos; si todos tuvieron éxito, aplica el constructor a los cuatro valores, y si alguno falló, fusiona todas las fallas. Compara esto con una cadena monádica, que sería una sola línea de cajas donde cada caja espera a la anterior.
+Cada analizador se ejecuta sobre su propia entrada y produce un resultado envuelto. Ninguna de las flechas conecta un analizador con otro. El paso de combinación recibe los cuatro resultados juntos; si todos tuvieron éxito, aplica el constructor a los cuatro valores, y si alguno falló, fusiona todas los fallos. Compara esto con una cadena monádica, que sería una sola línea de cajas donde cada caja espera a la anterior.
 
 ## Ejemplo
 
@@ -197,7 +197,7 @@ const result = parseSignup({ email: "ana@", companyName: "Northwind Traders", ta
 //   { field: "seats", message: "Seats must be a whole number from 1 to 500" } ] }
 ```
 
-El cliente ve ambos problemas a la vez. Como contraste, aquí está la misma combinación con `ap` y un constructor currificado, que es como se ve el patrón en los lenguajes con un operador `<*>`:
+El cliente ve ambos problemas a la vez. Como contraste, aquí está la misma combinación con `ap` y un constructor currificado, que es como queda el patrón en los lenguajes con un operador `<*>`:
 
 ```typescript
 const makeSignup = (email: string) => (companyName: string) => (taxId: string) => (seats: number): Signup =>
@@ -231,7 +231,7 @@ async function loadCheckout(cartId: string, customerId: string, country: string)
 
 ## Cuándo usarlo
 
-- Validas varios campos o documentos independientes y quieres reportar todos los errores a la vez (formularios, importaciones de CSV, archivos de configuración, cuerpos de solicitudes de API).
+- Validas varios campos o documentos independientes y quieres informar de todos los errores a la vez (formularios, importaciones de CSV, archivos de configuración, cuerpos de solicitudes de API).
 - Necesitas varios valores asíncronos independientes y quieres obtenerlos de forma concurrente en lugar de uno tras otro.
 - Quieres construir un valor a partir de partes que pueden estar ausentes cada una, y el resultado debería estar presente solo cuando todas lo estén.
 - Quieres un cómputo cuya forma se conozca de antemano para que una biblioteca pueda analizarlo, agruparlo en lotes o imprimir ayuda para él, como hacen los analizadores de línea de comandos y los cargadores de datos.
@@ -243,7 +243,7 @@ async function loadCheckout(cartId: string, customerId: string, country: string)
 - Fallar rápido es el comportamiento deseado, por ejemplo, cuando el primer error hace que las revisiones restantes sean caras o no tengan sentido (un token de autenticación faltante significa que no tiene caso validar el contenido).
 - Las llamadas asíncronas «independientes» comparten un límite de tasa o un pool de conexiones que no puede atenderlas todas a la vez. `Promise.all` las disparará juntas; puede que necesites un límite de concurrencia en su lugar.
 - Solo hay un valor envuelto. Un `map` simple del [Funtor](../funtor/) basta.
-- El tipo de error no puede fusionarse de forma significativa. La acumulación necesita una forma sensata de combinar dos fallas.
+- El tipo de error no puede fusionarse de forma significativa. La acumulación necesita una forma sensata de combinar dos fallos.
 
 ## Ventajas y desventajas
 
@@ -259,11 +259,11 @@ La tensión central es poder contra conocimiento. Una mónada puede hacer más, 
 
 ## Notas de implementación
 
-- **La validación es aplicativa, no monádica.** Un tipo que acumula errores en `ap` no puede tener un `flatMap` que concuerde con él, porque `flatMap` debe detenerse cuando no tiene un valor que pasar. Las bibliotecas manejan esto manteniendo `Validation` y `Result` como tipos separados, u ofreciendo un combinador acumulador separado sobre `Result`.
-- **Usa una lista de errores no vacía.** Tipar las fallas como un arreglo no vacío hace irrepresentable «inválido con cero errores». Cats llama a esto `ValidatedNel`.
+- **La validación es aplicativa, no monádica.** Un tipo que acumula errores en `ap` no puede tener un `flatMap` que concuerde con él, porque `flatMap` debe detenerse cuando no tiene un valor que pasar. Las bibliotecas resuelven esto manteniendo `Validation` y `Result` como tipos separados, u ofreciendo un combinador acumulador separado sobre `Result`.
+- **Usa una lista de errores no vacía.** Tipar los fallos como un array no vacío hace irrepresentable «inválido con cero errores». Cats llama a esto `ValidatedNel`.
 - **Mezcla los estilos a propósito.** Analiza cada campo de forma aplicativa, luego ejecuta las reglas entre campos (la confirmación de contraseña coincide, la fecha de fin es posterior a la de inicio) de forma monádica sobre el valor combinado.
-- **`Promise.all` falla rápido en el primer rechazo.** Es aplicativo para las promesas, pero no acumula errores; usa `Promise.allSettled` y pliega los resultados si necesitas cada falla.
-- **Cada mónada te da un aplicativo gratis**, pero ese `ap` derivado secuencia los efectos y se detiene en la primera falla. La acumulación de errores y el paralelismo vienen de un `ap` deliberadamente distinto.
+- **`Promise.all` falla rápido en el primer rechazo.** Es aplicativo para las promesas, pero no acumula errores; usa `Promise.allSettled` y pliega los resultados si necesitas cada fallo.
+- **Cada mónada te da un aplicativo gratis**, pero ese `ap` derivado secuencia los efectos y se detiene en el primer fallo. La acumulación de errores y el paralelismo vienen de un `ap` deliberadamente distinto.
 - **Prueba la independencia.** Una prueba útil le da a cada campo un valor inválido y afirma que la lista de errores tiene una entrada por campo.
 
 ## Usos conocidos

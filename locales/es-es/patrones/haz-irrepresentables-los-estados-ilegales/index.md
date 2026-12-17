@@ -35,11 +35,11 @@ Haz imposibles los estados imposibles (make impossible states impossible), el t�
 
 ## Intención
 
-Mover los invariantes del dominio de revisiones dispersas en tiempo de ejecución y de la memoria de las personas desarrolladoras a la estructura de los tipos, para que las combinaciones inválidas no puedan construirse y el código que maneja un valor esté obligado a atender cada caso válido.
+Mover los invariantes del dominio de revisiones dispersas en tiempo de ejecución y de la memoria de las personas desarrolladoras a la estructura de los tipos, para que las combinaciones inválidas no puedan construirse y el código que trata un valor esté obligado a atender cada caso válido.
 
 ## Problema
 
-Un servicio de preparación de pedidos de pedidos modela un envío así:
+Un servicio de preparación de pedidos modela un envío así:
 
 ```typescript
 interface Shipment {
@@ -53,7 +53,7 @@ interface Shipment {
 }
 ```
 
-Este tipo permite 32 combinaciones de campos opcionales presentes y ausentes (cinco campos, cada uno presente o no) por cualquier cadena para `status`. El dominio permite cuatro. Cada otra combinación es un error esperando a su autor: un envío «delivered» sin número de rastreo, uno «canceled» con un `deliveredAt`, un error de dedo como `"cancelled"` que ningún `switch` atrapa. Cada consumidor escribe código defensivo (`shipment.trackingNumber ?? "unknown"`), y cada rama defensiva es un lugar donde el error se esconde en lugar de corregirse.
+Este tipo permite 32 combinaciones de campos opcionales presentes y ausentes (cinco campos, cada uno presente o no) por cualquier cadena para `status`. El dominio permite cuatro. Cada otra combinación es un error esperando a su autor: un envío «delivered» sin número de seguimiento, uno «canceled» con un `deliveredAt`, un error tipográfico como `"cancelled"` que ningún `switch` atrapa. Cada consumidor escribe código defensivo (`shipment.trackingNumber ?? "unknown"`), y cada rama defensiva es un lugar donde el error se esconde en lugar de corregirse.
 
 Yaron Minsky describió el mismo problema en OCaml en Jane Street: un registro de conexión con campos opcionales para «cuándo se conectó», «cuándo se desconectó» y «último ping», donde el tipo permitía sinsentidos como una conexión desconectada con un ping en curso.
 
@@ -75,7 +75,7 @@ Modela el dominio con el patrón [Tipo de datos algebraico](../tipo-de-datos-alg
 - **Codifica «al menos uno» de forma estructural.** «Un cliente necesita un correo o una dirección postal o ambos» se vuelve una unión de tres casos, no dos campos opcionales.
 - **Codifica lo no vacío.** `readonly [T, ...T[]]` no puede estar vacío.
 - **Envuelve los primitivos restringidos.** Una cantidad que debe ser un entero positivo se vuelve un [Tipo con marca](../tipo-con-marca/) producido solo por un [Constructor inteligente](../constructor-inteligente/).
-- **Haz coincidencia exhaustiva.** Haz que el compilador se queje cuando se agrega una variante nueva y un `switch` no la maneja.
+- **Haz coincidencia exhaustiva.** Haz que el compilador se queje cuando se agrega una variante nueva y un `switch` no la trata.
 
 Los participantes son los tipos del dominio en sí, los constructores (o funciones de análisis) que los producen a partir de la entrada en bruto, y los consumidores que hacen coincidencia de patrones sobre ellos.
 
@@ -118,7 +118,7 @@ classDiagram
     Shipment <|-- Canceled
 ```
 
-Un `Shipment` es exactamente una de cuatro variantes, distinguidas por el campo literal `status`. Un envío `Delivered` siempre tiene un número de rastreo y una fecha de entrega; uno `Canceled` nunca tiene ninguno de los dos. TypeScript estrecha el tipo cuando revisas `status`, así que dentro de cada rama solo están disponibles los campos de esa variante.
+Un `Shipment` es exactamente una de cuatro variantes, distinguidas por el campo literal `status`. Un envío `Delivered` siempre tiene un número de seguimiento y una fecha de entrega; uno `Canceled` nunca tiene ninguno de los dos. TypeScript estrecha el tipo cuando revisas `status`, así que dentro de cada rama solo están disponibles los campos de esa variante.
 
 ## Ejemplo
 
@@ -174,7 +174,7 @@ function customerMessage(s: Shipment): string {
 }
 ```
 
-Fíjate en lo que ahora es imposible. No puedes escribir `{ status: "delivered", orderId }` sin rastreo y una fecha; el compilador lo rechaza. No puedes llamar a `deliver` sobre un envío pendiente, porque recibe `Shipped`. Y ningún código necesita `trackingNumber ?? "unknown"`.
+Fíjate en lo que ahora es imposible. No puedes escribir `{ status: "delivered", orderId }` sin seguimiento y una fecha; el compilador lo rechaza. No puedes llamar a `deliver` sobre un envío pendiente, porque recibe `Shipped`. Y ningún código necesita `trackingNumber ?? "unknown"`.
 
 Después, el caso clásico de la información de contacto de la serie *Designing with types* de Scott Wlaschin: un cliente debe poder contactarse por correo electrónico, por correo postal o por ambos.
 
@@ -219,7 +219,7 @@ La conversión forzada de `orderId` en el uso representa a un constructor inteli
 - Ves dos o más booleanos que no pueden ser verdaderos todos a la vez (`isDraft`, `isPublished`, `isArchived`).
 - Los consumidores están llenos de revisiones defensivas, aserciones de no nulo (`!`) o errores de «esto nunca debería pasar».
 - El dominio tiene estados con datos de verdad distintos, como los pagos (autorizado, capturado, reembolsado), los envíos y los datos remotos en el código de interfaz (no solicitado, cargando, fallido, cargado).
-- Estás agregando un estado nuevo y quieres que el compilador enumere cada lugar que debe manejarlo.
+- Estás agregando un estado nuevo y quieres que el compilador enumere cada lugar que debe tratarlo.
 - Los datos son centrales para el dominio y se leen desde muchos lugares, así que su precisión rinde ampliamente.
 
 ## Cuándo no usarlo
@@ -227,7 +227,7 @@ La conversión forzada de `orderId` en el uso representa a un constructor inteli
 - Los datos son un paso directo que no interpretas, como un proxy que reenvía JSON. Los tipos precisos serían decoración.
 - El invariante no puede expresarse razonablemente en tu sistema de tipos (aritmética entre campos, unicidad a lo largo de una colección). Hazlo cumplir en un [Constructor inteligente](../constructor-inteligente/) o en una revisión de [Diseño por contrato](../diseño-por-contrato/) en lugar de retorcer los tipos.
 - El modelo todavía se está descubriendo en un prototipo y los estados cambian a diario. Ajusta los tipos una vez que la forma se estabilice.
-- El costo de un error de tipo se paga en la frontera de todos modos, por ejemplo, una consulta de informes cuyas filas solo muestras. Mantenlas planas.
+- El coste de un error de tipo se paga en la frontera igualmente, por ejemplo, una consulta de informes cuyas filas solo muestras. Mantenlas planas.
 - Necesitarías docenas de variantes casi idénticas. Esa es una señal de que el modelo necesita una descomposición distinta, no más casos.
 
 ## Ventajas y desventajas
@@ -236,9 +236,9 @@ La conversión forzada de `orderId` en el uso representa a un constructor inteli
 | --- | --- |
 | Clases enteras de errores se vuelven errores de compilación | Más tipos y más coincidencia de patrones que escribir |
 | Los consumidores eliminan las revisiones defensivas y las aserciones de no nulo | Requiere mapear desde y hacia las filas planas de la base de datos y JSON en los bordes |
-| La coincidencia exhaustiva señala cada lugar donde debe manejarse un estado nuevo | Algunos invariantes no caben en el sistema de tipos y todavía necesitan revisiones en tiempo de ejecución |
+| La coincidencia exhaustiva señala cada lugar donde debe tratarse un estado nuevo | Algunos invariantes no caben en el sistema de tipos y todavía necesitan revisiones en tiempo de ejecución |
 | Los tipos documentan el dominio con precisión para quienes leen por primera vez | Los tipos demasiado ingeniosos pueden ser más difíciles de leer que un comentario |
-| La refactorización es más segura porque el compilador rastrea cada uso | Cambiar la forma de una variante se propaga a cada consumidor (por diseño, pero sigue siendo trabajo) |
+| La refactorización es más segura porque el compilador controla cada uso | Cambiar la forma de una variante se propaga a cada consumidor (por diseño, pero sigue siendo trabajo) |
 
 La tensión central está entre la precisión y la fricción. Cada estado ilegal que eliminas del tipo es una cosa menos que probar y una rama defensiva menos, pero cada tipo nuevo es algo que nombrar, mapear y mantener. Gasta la precisión donde los datos se leen seguido y los estados difieren de forma significativa; tolera la holgura en los bordes, donde los datos solo están de paso, siempre que los conviertas a tipos precisos antes de que tu lógica de dominio los toque.
 
@@ -256,7 +256,7 @@ La tensión central está entre la precisión y la fricción. Cada estado ilegal
 
 - La base de código de OCaml de Jane Street, como la describe Yaron Minsky en «Effective ML» y «OCaml for the Masses», aplica esto como un principio de diseño central.
 - Las aplicaciones de Elm modelan de forma rutinaria los datos remotos como `NotAsked | Loading | Failure | Success` (el paquete `RemoteData`) en lugar de un conjunto de booleanos.
-- La biblioteca estándar de Rust usa `Option` y `Result` para que «sin valor» y «error» sean estados que rastrea el verificador de tipos.
+- La biblioteca estándar de Rust usa `Option` y `Result` para que «sin valor» y «error» sean estados que controla el verificador de tipos.
 - Los modelos de dominio de F# en *Domain Modeling Made Functional* de Scott Wlaschin codifican los flujos de pedidos (sin validar, validado, con precio) como tipos distintos.
 
 ## Patrones relacionados

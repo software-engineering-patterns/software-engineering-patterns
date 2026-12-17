@@ -37,31 +37,31 @@ Equipo de plataforma interna (Internal Platform Team) o equipo de ingeniería de
 
 ## Intención
 
-Quitarles a los equipos alineados al flujo el trabajo técnico indiferenciado dando capacidades confiables, bien documentadas y de autoservicio, para que cada equipo alineado al flujo necesite menos conocimiento especializado y menos entregas entre equipos para llevar su trabajo a producción.
+Quitarles a los equipos alineados al flujo el trabajo técnico indiferenciado dando capacidades fiables, bien documentadas y de autoservicio, para que cada equipo alineado al flujo necesite menos conocimiento especializado y menos entregas entre equipos para llevar su trabajo a producción.
 
 ## Problema
 
-Una empresa de reservaciones de viajes tiene doce equipos de producto. Cada uno opera sus propios servicios en la nube. Cada equipo escribió sus propios scripts de despliegue, sus propios módulos de Terraform para las bases de datos, su propia configuración de logs y su propia forma de manejar los secretos. Tres de ellos usan herramientas de métricas distintas. Cuando un aviso de seguridad exige que cada servicio rote sus credenciales y parche una imagen base, toma dos meses, porque doce equipos deben cada uno entender el problema, encontrar su propia copia de él y corregirlo a su manera.
+Una empresa de reservas de viajes tiene doce equipos de producto. Cada uno opera sus propios servicios en la nube. Cada equipo escribió sus propios scripts de despliegue, sus propios módulos de Terraform para las bases de datos, su propia configuración de logs y su propia forma de gestionar los secretos. Tres de ellos usan herramientas de métricas distintas. Cuando un aviso de seguridad exige que cada servicio rote sus credenciales y parchee una imagen base, lleva dos meses, porque doce equipos deben cada uno entender el problema, encontrar su propia copia de él y corregirlo a su manera.
 
-Las personas ingenieras nuevas pasan su primer mes aprendiendo la infraestructura del equipo en lugar del dominio de las reservaciones. Las personas ingenieras sénior de cada equipo terminan metidas en trabajo de infraestructura. Los equipos son autónomos en teoría, pero la autonomía es cara: doce soluciones un poco distintas a los mismos problemas que no los diferencian.
+Las personas ingenieras nuevas pasan su primer mes aprendiendo la infraestructura del equipo en lugar del dominio de las reservas. Las personas ingenieras sénior de cada equipo terminan metidas en trabajo de infraestructura. Los equipos son autónomos en teoría, pero la autonomía es cara: doce soluciones un poco distintas a los mismos problemas que no los diferencian.
 
-La falla contraria también es común. La empresa crea un «equipo de infraestructura» dueño de todos los recursos de la nube. Ahora los equipos de producto levantan tickets para pedir una base de datos y esperan dos semanas. El equipo de infraestructura está abrumado de peticiones, diseña sus propias prioridades y construye herramientas que nadie pidió. Los equipos empiezan a sacarle la vuelta. Eso es una cola centralizada de operaciones, no una plataforma.
+El fallo contrario también es común. La empresa crea un «equipo de infraestructura» dueño de todos los recursos de la nube. Ahora los equipos de producto abren tickets para pedir una base de datos y esperan dos semanas. El equipo de infraestructura está abrumado de peticiones, diseña sus propias prioridades y construye herramientas que nadie pidió. Los equipos empiezan a esquivarlo. Eso es una cola centralizada de operaciones, no una plataforma.
 
 ## Contexto y fuerzas
 
-- **La infraestructura es necesaria e indiferenciada.** Cada equipo necesita despliegue, monitoreo y almacenes de datos, pero ninguno gana clientes gracias a esas cosas.
+- **La infraestructura es necesaria e indiferenciada.** Cada equipo necesita despliegue, monitorización y almacenes de datos, pero ninguno gana clientes gracias a esas cosas.
 - **La carga cognitiva limita a los equipos alineados al flujo.** Cada herramienta adicional que un equipo debe dominar le quita atención a su dominio del negocio.
 - **Los tickets crean colas.** El aprovisionamiento basado en tickets vuelve a introducir las entregas entre equipos que los equipos alineados al flujo se crearon para eliminar.
 - **La consistencia tiene valor.** Los valores predeterminados compartidos de seguridad, observabilidad y cumplimiento hacen todo el entorno más seguro y más fácil de operar.
 - **Demasiada consistencia asfixia.** Una plataforma obligatoria que no se ajusta a las necesidades de un equipo obliga a buscar rodeos o bloquea decisiones válidas.
-- **Las plataformas tienden a crecer.** Sin disciplina de producto, una plataforma acumula funcionalidades que nadie usa y se vuelve una carga en sí misma.
+- **Las plataformas tienden a crecer.** Sin disciplina de producto, una plataforma acumula funcionalidades que nadie usa y se convierte en una carga en sí misma.
 
 ## Solución
 
 Crea un equipo cuyo producto sea la plataforma y cuyos clientes sean los equipos internos.
 
-- **Ofrece las capacidades como autoservicio.** Los equipos deberían poder crear un servicio, una base de datos o un tablero mediante una API, una herramienta de línea de comandos, un portal o un archivo de configuración, sin levantar un ticket. El término de *Team Topologies* para esta interacción es X como servicio (X-as-a-Service).
-- **Opérala como un producto.** Ten una persona gerente o dueña del producto, un roadmap, investigación con los equipos que la consumen, documentación, notas de entrega y objetivos de nivel de servicio para la plataforma misma.
+- **Ofrece las capacidades como autoservicio.** Los equipos deberían poder crear un servicio, una base de datos o un panel mediante una API, una herramienta de línea de comandos, un portal o un archivo de configuración, sin abrir un ticket. El término de *Team Topologies* para esta interacción es X como servicio (X-as-a-Service).
+- **Opérala como un producto.** Ten una persona responsable o dueña del producto, un roadmap, investigación con los equipos que la consumen, documentación, notas de entrega y objetivos de nivel de servicio para la plataforma misma.
 - **Empieza con la plataforma viable más delgada.** *Team Topologies* hace énfasis en el conjunto más pequeño de capacidades que acelera a los equipos de forma significativa. A veces eso es una página de wiki que describe un conjunto estándar de servicios en la nube. Construye más solo cuando la demanda esté clara.
 - **Haz que el camino pavimentado sea atractivo, no obligatorio.** Un [Camino dorado](../camino-dorado/) que sea claramente más fácil que las alternativas gana la adopción por sus méritos.
 - **Compón, no reinventes.** Envuelve los servicios de la nube y las herramientas de código abierto detrás de una interfaz consistente en lugar de construirlos desde cero. Eso te mantiene lejos del [Efecto de plataforma interna](../efecto-de-plataforma-interna/).
@@ -105,7 +105,7 @@ Los equipos alineados al flujo interactúan con la plataforma mediante una sola 
 
 ## Ejemplo
 
-El autoservicio a menudo se ve como una especificación tipada que un equipo sube a su repositorio. El equipo de plataforma es dueño del esquema, la validación y el controlador que convierte la especificación en infraestructura. Este TypeScript es la biblioteca de la plataforma, publicada como un paquete interno. Valida la definición de un servicio, aplica valores predeterminados seguros y la envía a la API de aprovisionamiento de la plataforma.
+El autoservicio a menudo tiene el aspecto de una especificación tipada que un equipo sube a su repositorio. El equipo de plataforma es dueño del esquema, la validación y el controlador que convierte la especificación en infraestructura. Este TypeScript es la biblioteca de la plataforma, publicada como un paquete interno. Valida la definición de un servicio, aplica valores predeterminados seguros y la envía a la API de aprovisionamiento de la plataforma.
 
 ```typescript
 // @acme/platform: owned by the platform team.
@@ -171,7 +171,7 @@ export async function deploy(spec: ResolvedSpec, token: string): Promise<{ url: 
 }
 ```
 
-Un equipo alineado al flujo la usa con unas cuantas líneas en su propio repositorio. Su pipeline de CI corre este archivo en cada fusión a la rama principal:
+Un equipo alineado al flujo la usa con unas cuantas líneas en su propio repositorio. Su pipeline de CI ejecuta este archivo en cada fusión a la rama principal:
 
 ```typescript
 // booking-service/platform.ts: owned by the booking team.
@@ -192,7 +192,7 @@ const { url, dashboard } = await deploy(spec, token);
 console.log(`booking-api deployed at ${url}; metrics at ${dashboard}`);
 ```
 
-El equipo de reservaciones nunca escribió un módulo de Terraform, ni eligió un calendario de respaldos, ni configuró un tablero. Obtuvo respaldos cada hora y tres réplicas porque se declaró crítico. Cuando llegue el siguiente aviso de seguridad, el equipo de plataforma cambia una sola vez los valores predeterminados y el controlador, y cada servicio recibe el cambio. La carga cognitiva del equipo de reservaciones bajó, y nadie levantó un ticket.
+El equipo de reservas nunca escribió un módulo de Terraform, ni eligió un calendario de copias de seguridad, ni configuró un panel. Obtuvo copias de seguridad cada hora y tres réplicas porque se declaró crítico. Cuando llegue el siguiente aviso de seguridad, el equipo de plataforma cambia una sola vez los valores predeterminados y el controlador, y cada servicio recibe el cambio. La carga cognitiva del equipo de reservas bajó, y nadie abrió un ticket.
 
 ## Cuándo usarlo
 
@@ -205,7 +205,7 @@ El equipo de reservaciones nunca escribió un módulo de Terraform, ni eligió u
 ## Cuándo no usarlo
 
 - Tienes uno o dos equipos de producto. Un documento compartido que liste los servicios de nube elegidos, o una pequeña biblioteca de [Chasis de microservicios](../chasis-de-microservicios/), es una plataforma más delgada y más barata.
-- Planeas formar el equipo de plataforma renombrando un equipo de operaciones existente que va a seguir trabajando con tickets. Eso es un cambio de marca, no una plataforma.
+- Planificas formar el equipo de plataforma renombrando un equipo de operaciones existente que va a seguir trabajando con tickets. Eso es un cambio de marca, no una plataforma.
 - Nadie puede actuar como dueño del producto de la plataforma. Sin pensamiento de producto, la plataforma crece con funcionalidades que nadie usa.
 - Quieres imponer una sola forma de trabajar a todos los equipos sin importar si les queda. Eso fomenta los rodeos y el resentimiento.
 - La capacidad es conocimiento especializado que usan uno o dos flujos, como un modelo de recomendaciones. Eso encaja en un [Equipo de subsistema complicado](../equipo-de-subsistema-complicado/).
@@ -215,12 +215,12 @@ El equipo de reservaciones nunca escribió un módulo de Terraform, ni eligió u
 | Ventajas | Desventajas |
 | --- | --- |
 | Reduce la carga cognitiva de los equipos alineados al flujo | Requiere una inversión sostenida en un equipo que no entrega funcionalidades a los clientes |
-| Elimina las colas de tickets mediante el autoservicio | Una mala plataforma se vuelve un cuello de botella del que depende cada equipo |
+| Elimina las colas de tickets mediante el autoservicio | Una mala plataforma se convierte en un cuello de botella del que depende cada equipo |
 | Da seguridad, cumplimiento y observabilidad consistentes por omisión | Las abstracciones pueden esconder detalles que los equipos de vez en cuando necesitan |
 | Corrige una sola vez los problemas transversales en lugar de en cada equipo | Riesgo de construir una plataforma interna que reinventa mal los servicios de la nube |
 | Hace más rápida la incorporación mediante caminos estándar | Los equipos con necesidades inusuales pueden sentirse restringidos |
 
-La tensión central está entre la estandarización y la autonomía. Una plataforma tiene éxito cuando su camino estándar es tan cómodo que los equipos lo eligen, y aun así les permite salirse del camino cuando tienen una razón real. Las plataformas que dependen de imposiciones en lugar de su utilidad tienden a alejarse de lo que necesitan sus clientes. Mide la adopción, la satisfacción y el tiempo que le toma a un equipo llevar un servicio nuevo a producción, y deja que esos números guíen el roadmap.
+La tensión central está entre la estandarización y la autonomía. Una plataforma tiene éxito cuando su camino estándar es tan cómodo que los equipos lo eligen, y aun así les permite salirse del camino cuando tienen una razón real. Las plataformas que dependen de imposiciones en lugar de su utilidad tienden a alejarse de lo que necesitan sus clientes. Mide la adopción, la satisfacción y el tiempo que le lleva a un equipo llevar un servicio nuevo a producción, y deja que esos números guíen el roadmap.
 
 ## Notas de implementación
 
@@ -228,9 +228,9 @@ La tensión central está entre la estandarización y la autonomía. Una platafo
 - **Usa tu propia plataforma.** El [Dogfooding](../dogfooding/) es la forma más rápida de descubrir que una capacidad es incómoda.
 - **Trata la documentación como parte del producto.** Una capacidad que nadie puede encontrar o entender no reduce la carga cognitiva.
 - **Publica los niveles de servicio.** La plataforma es una dependencia de todo. Dale objetivos de nivel de servicio, páginas de estado y una rotación de guardia como a cualquier servicio de producción.
-- **Colabora brevemente y luego sirve.** Al construir una capacidad nueva, trabaja de cerca con uno o dos equipos alineados al flujo durante un tiempo limitado (el modo de colaboración), y luego pasa a X como servicio una vez que la interfaz sea estable.
-- **Prefiere la composición.** Envuelve los servicios administrados y las herramientas establecidas en lugar de escribir tu propio planificador, tu propia base de datos o tu propio motor de CI.
-- **Distínguelo de un equipo habilitador.** Un equipo de plataforma construye un producto que los equipos usan de forma continua. Un [Equipo habilitador](../equipo-habilitador/) construye habilidades en otros equipos y luego se va. Algunas organizaciones tienen ambos, enfocados en la misma tecnología.
+- **Colabora brevemente y después sirve.** Al construir una capacidad nueva, trabaja de cerca con uno o dos equipos alineados al flujo durante un tiempo limitado (el modo de colaboración), y después pasa a X como servicio una vez que la interfaz sea estable.
+- **Prefiere la composición.** Envuelve los servicios gestionados y las herramientas establecidas en lugar de escribir tu propio planificador, tu propia base de datos o tu propio motor de CI.
+- **Distínguelo de un equipo habilitador.** Un equipo de plataforma construye un producto que los equipos usan de forma continua. Un [Equipo habilitador](../equipo-habilitador/) construye habilidades en otros equipos y después se va. Algunas organizaciones tienen ambos, centrados en la misma tecnología.
 - **Las plataformas pueden ir en capas.** Una plataforma grande puede construirla a su vez un grupo de varios equipos, algunos alineados al flujo de capacidades de la plataforma, que consumen una plataforma de más bajo nivel.
 
 ## Usos conocidos
@@ -238,14 +238,14 @@ La tensión central está entre la estandarización y la autonomía. Una platafo
 - *Team Topologies* (2019) define el equipo de plataforma como uno de los cuatro tipos de equipo fundamentales, junto a los equipos alineados al flujo, habilitadores y de subsistema complicado.
 - El artículo de Evan Bottcher de 2018 «What I Talk About When I Talk About Platforms» en martinfowler.com describe las plataformas como APIs, herramientas, servicios, conocimiento y soporte de autoservicio organizados como un producto interno atractivo.
 - El TAG App Delivery de la Cloud Native Computing Foundation (CNCF) publicó un Platforms White Paper que describe las capacidades y los atributos de las plataformas internas para la computación nativa de la nube.
-- Backstage, liberado como código abierto por Spotify y hoy un proyecto de la CNCF, se usa comúnmente como portal de las plataformas internas para desarrolladores.
+- Backstage, publicado como código abierto por Spotify y hoy un proyecto de la CNCF, se usa comúnmente como portal de las plataformas internas para desarrolladores.
 
 ## Patrones relacionados
 
 - [Equipo alineado al flujo](../equipo-alineado-al-flujo/): el cliente del equipo de plataforma.
 - [Equipo habilitador](../equipo-habilitador/): construye capacidades en otros equipos mediante acompañamiento en lugar de dar un producto.
 - [Equipo de subsistema complicado](../equipo-de-subsistema-complicado/): es dueño de componentes especializados en lugar de infraestructura genérica.
-- [Camino dorado](../camino-dorado/): la ruta soportada y recomendada a través de la plataforma.
+- [Camino dorado](../camino-dorado/): la ruta admitida y recomendada a través de la plataforma.
 - [Chasis de microservicios](../chasis-de-microservicios/): una biblioteca compartida que puede ser uno de los primeros productos de la plataforma.
 - [Efecto de plataforma interna](../efecto-de-plataforma-interna/): el antipatrón de reconstruir los sistemas subyacentes en lugar de componerlos.
 - [Encuesta de experiencia de desarrollo](../encuesta-de-experiencia-de-desarrollo/): una forma de escuchar a los clientes de la plataforma.

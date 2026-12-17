@@ -29,38 +29,38 @@ related:
 
 ## Resumen
 
-La [codificación rígida](https://en.wikipedia.org/wiki/Hard_coding) consiste en incrustar en el código fuente datos que pertenecen fuera de él: hosts de bases de datos, endpoints de API, credenciales, rutas de archivos, tiempos de espera, tasas de impuestos, reglas específicas de un cliente. El programa funciona en el único escenario que tenía en mente su autor y en ningún otro. Cada cambio a un valor se vuelve un cambio de código, una revisión, una compilación y un despliegue, y en el peor caso, un secreto codificado de forma rígida, se filtra a cualquiera que pueda leer el repositorio.
+La [codificación rígida](https://en.wikipedia.org/wiki/Hard_coding) consiste en incrustar en el código fuente datos que pertenecen fuera de él: hosts de bases de datos, endpoints de API, credenciales, rutas de archivos, tiempos de espera, tasas de impuestos, reglas específicas de un cliente. El programa funciona en el único escenario que tenía en mente su autor y en ningún otro. Cada cambio a un valor se convierte en un cambio de código, una revisión, una compilación y un despliegue, y en el peor caso, un secreto codificado de forma rígida, se filtra a cualquiera que pueda leer el repositorio.
 
 ## También conocido como
 
-Hardcoding, valores codificados de forma rígida o valores «horneados» en el código. El extremo opuesto, mover la lógica misma a la configuración hasta que la configuración se vuelve un lenguaje de programación, a veces se llama [softcoding](https://en.wikipedia.org/wiki/Softcoding).
+Hardcoding, valores codificados de forma rígida o valores «horneados» en el código. El extremo opuesto, mover la lógica misma a la configuración hasta que la configuración se convierte en un lenguaje de programación, a veces se llama [softcoding](https://en.wikipedia.org/wiki/Softcoding).
 
 ## Síntomas
 
 - **Valores específicos del entorno en el código.** `https://api.staging.example.com`, `localhost:5432`, `/home/deploy/uploads` o el nombre de una cola de producción aparecen en un archivo fuente.
 - **Credenciales en el repositorio.** Las claves de API, las contraseñas de bases de datos o los secretos de firma son literales de cadena, quizá «temporalmente». MITRE lo lista como CWE-798, «Use of Hard-coded Credentials».
 - **Ramas según la identidad.** `if (tenantId === "acme-corp")`, `if (user.email.endsWith("@ourcompany.com"))` o `if (region === "EU")` dispersos por la lógica de negocio.
-- **Números de negocio en las condicionales.** Las tasas de impuestos, los porcentajes de comisión, los límites y los umbrales aparecen como literales a mitad de los métodos. Cuando el número no tiene nombre, esto se traslapa con el olor de [Número mágico](../número-mágico/).
+- **Números de negocio en las condicionales.** Las tasas de impuestos, los porcentajes de comisión, los límites y los umbrales aparecen como literales a mitad de los métodos. Cuando el número no tiene nombre, esto se solapa con el olor de [Número mágico](../número-mágico/).
 - **Nuevos despliegues para cambios que no son de código.** Cambiar un tiempo de espera, una dirección de remitente o un descuento necesita un pull request y una publicación.
-- **Compilaciones distintas por entorno.** El equipo mantiene ramas o banderas de compilación para staging y producción porque los valores están compilados dentro.
+- **Compilaciones distintas por entorno.** El equipo mantiene ramas u opciones de compilación para staging y producción porque los valores están compilados dentro.
 - **Fechas en el código.** `if (new Date() < new Date("2026-12-31"))` para una promoción, que alguien debe acordarse de quitar.
 
 ## Causas
 
-- **Es la forma más rápida de hacer que funcione.** Durante el desarrollo hay un solo entorno y un solo cliente, así que el literal es lo más simple que corre.
+- **Es la forma más rápida de hacer que funcione.** Durante el desarrollo hay un solo entorno y un solo cliente, así que el literal es lo más simple que funciona.
 - **Valores «temporales» que se quedan.** Una clave o una URL de relleno pensada para una demo sobrevive hasta producción porque nada obliga a quitarla.
 - **Ningún mecanismo de configuración.** Si la base de código no tiene una forma establecida de leer la configuración, cada desarrollador inventa una o se la salta.
 - **Propiedad poco clara de los valores.** Nadie decidió si el umbral de envío gratis le pertenece a ingeniería o a marketing, así que vive donde los ingenieros lo pueden editar.
-- **Casos especiales para clientes importantes.** Una regla única para un cliente grande se agrega bajo la presión de una fecha límite, y luego una segunda, y una tercera.
+- **Casos especiales para clientes importantes.** Una regla única para un cliente grande se añade bajo la presión de una fecha límite, y después una segunda, y una tercera.
 - **No entender qué varía.** El autor no anticipó que el valor sería distinto entre entornos, inquilinos o con el tiempo.
 
 ## Consecuencias
 
-- **Incidentes de seguridad.** Los secretos enviados al control de versiones se extienden a cada clon, bifurcación, respaldo y log de CI, y permanecen en el historial de versiones después de borrarse. Rotarlos significa un cambio de código.
+- **Incidentes de seguridad.** Los secretos enviados al control de versiones se extienden a cada clon, bifurcación, copia de seguridad y log de CI, y permanecen en el historial de versiones después de borrarse. Rotarlos significa un cambio de código.
 - **Fricción en el despliegue.** Un solo artefacto no se puede promover de staging a producción si cada entorno necesita literales distintos. Esto rompe [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/).
 - **Respuesta lenta al cambio.** Un cambio de tasa regulatoria o un incidente que necesita un tiempo de espera más corto espera al tren de publicaciones.
 - **Reglas de negocio ocultas.** Las ramas específicas de un cliente son invisibles para las personas dueñas del producto y el personal de soporte, que no las pueden ver ni cambiar.
-- **Dificultad para probar.** El código que busca una URL, una ruta o un reloj fijos es difícil de correr de forma aislada; las pruebas terminan llamando a servicios reales o dependiendo de la fecha actual.
+- **Dificultad para probar.** El código que busca una URL, una ruta o un reloj fijos es difícil de ejecutar de forma aislada; las pruebas terminan llamando a servicios reales o dependiendo de la fecha actual.
 - **Duplicación.** El mismo literal termina en varios archivos; cambiarlo significa encontrar cada copia, el problema de la [Cirugía de escopeta](../cirugía-de-escopeta/).
 
 ## Ejemplo
@@ -104,7 +104,7 @@ export class OrderNotifier {
 await new OrderNotifier().sendShippedEmail({ id: "SO-10442", tenantId: "beta-shop", email: "kim@example.org", totalCents: 8_499 });
 ```
 
-Cuenta los valores que van a necesitar cambiar: la dirección del remitente (por inquilino, con el tiempo), la URL del proveedor (distinta en staging, donde no quieres que se envíen correos reales), la clave de API de producción (ahora en el clon de cada desarrollador y en el historial de versiones), el número de reintentos y el tiempo de espera (que se ajustan durante un incidente), el texto de la promoción y su fecha de fin (de marketing) y la excepción de Acme (de la gestión de cuentas). Cada uno requiere un ingeniero, una revisión y un despliegue. Probar la clase envía correos reales a menos que alguien parche `fetch` de forma global.
+Cuenta los valores que van a necesitar cambiar: la dirección del remitente (por inquilino, con el tiempo), la URL del proveedor (distinta en staging, donde no quieres que se envíen correos reales), la clave de API de producción (ahora en el clon de cada desarrollador y en el historial de versiones), el número de reintentos y el tiempo de espera (que se ajustan durante un incidente), el texto de la promoción y su fecha de fin (de marketing) y la excepción de Acme (de la gestión de cuentas). Cada uno requiere un ingeniero, una revisión y un despliegue. Probar la clase envía correos reales a menos que alguien parchee `fetch` de forma global.
 
 ## Solución refactorizada
 
@@ -192,9 +192,9 @@ export class OrderNotifier {
 // const notifier = new OrderNotifier(loadMailConfig(process.env), tenantStore, promotionService);
 ```
 
-La clase ya no tiene ningún entorno, secreto, cliente ni calendario horneado. La misma compilación corre en staging contra un endpoint de correo de pruebas y en producción contra el real. Rotar la clave de API es una tarea de operaciones. Los gerentes de cuenta apagan los correos de Acme en la configuración del inquilino; marketing programa las promociones sin una publicación. En las pruebas, pasas un `http` falso y un `now` fijo, que es [Inyección de dependencias](../inyección-de-dependencias/) ordinaria. Observa que `MAIL_API_URL` debería terminar en una diagonal (por ejemplo `https://api.mailprovider.example/v3/`) para que `new URL("send", base)` se resuelva debajo de ella.
+La clase ya no tiene ningún entorno, secreto, cliente ni calendario horneado. La misma compilación se ejecuta en staging contra un endpoint de correo de pruebas y en producción contra el real. Rotar la clave de API es una tarea de operaciones. Los gestores de cuenta desactivan los correos de Acme en la configuración del inquilino; marketing programa las promociones sin una publicación. En las pruebas, pasas un `http` falso y un `now` fijo, que es [Inyección de dependencias](../inyección-de-dependencias/) ordinaria. Observa que `MAIL_API_URL` debería terminar en una barra (por ejemplo `https://api.mailprovider.example/v3/`) para que `new URL("send", base)` se resuelva debajo de ella.
 
-Si un secreto ya se envió al repositorio, quitarlo de la última versión no basta: permanece en el historial y en cada clon. Trátalo como comprometido, rótalo en el proveedor y solo entonces limpia. Para detener el siguiente, corre un escáner de secretos (por ejemplo gitleaks, o el escaneo de secretos integrado en tu plataforma de código) en un hook de pre-commit y en la integración continua, y busca en la base de código hosts, identificadores de cuenta y nombres de inquilinos que parezcan específicos de un entorno.
+Si un secreto ya se envió al repositorio, quitarlo de la última versión no basta: permanece en el historial y en cada clon. Trátalo como comprometido, rótalo en el proveedor y solo entonces limpia. Para detener el siguiente, ejecuta un escáner de secretos (por ejemplo gitleaks, o el escaneo de secretos integrado en tu plataforma de código) en un hook de pre-commit y en la integración continua, y busca en la base de código hosts, identificadores de cuenta y nombres de inquilinos que parezcan específicos de un entorno.
 
 Dos precauciones. Primero, no filtres secretos en los logs cuando registres la configuración al arrancar; registra los nombres y su presencia, no los valores. Segundo, no corrijas de más. Mover cada literal a la configuración produce archivos que nadie entiende, valores que en realidad nunca se cambian y, con el tiempo, un lenguaje de configuración que reimplementa mal el lenguaje de programación, que es el [Efecto de plataforma interna](../efecto-de-plataforma-interna/). Externaliza un valor cuando alguien que no es desarrollador lo necesita cambiar, cuando difiere entre despliegues o cuando es secreto.
 
@@ -203,10 +203,10 @@ Dos precauciones. Primero, no filtres secretos en los logs cuando registres la c
 La codificación rígida es la elección correcta con más frecuencia de lo que sugiere su reputación:
 
 - **Constantes verdaderas.** Las constantes físicas y matemáticas, las conversiones de unidades, los identificadores de protocolo y los códigos de estado HTTP no varían. Ponles nombre y mantenlos en el código.
-- **Valores que solo cambian con el código.** Si cambiar un valor también requiere cambiar la lógica a su alrededor, una perilla de configuración solo finge ser flexible.
+- **Valores que solo cambian con el código.** Si cambiar un valor también requiere cambiar la lógica a su alrededor, un parámetro de configuración solo finge ser flexible.
 - **Valores predeterminados sensatos.** Un tiempo de espera o un tamaño de página predeterminado en el código, que la configuración puede sobrescribir, mantiene el sistema ejecutable sin ninguna preparación.
 - **Scripts, prototipos y pruebas.** Una migración única o un fixture de prueba con valores literales es más claro que uno que lee configuración.
-- **Elecciones críticas para la seguridad.** Los algoritmos criptográficos permitidos o las versiones mínimas de TLS a menudo son más seguros fijos en el código y cambiados mediante revisión, en lugar de expuestos como perillas en tiempo de ejecución que se pueden debilitar.
+- **Elecciones críticas para la seguridad.** Los algoritmos criptográficos permitidos o las versiones mínimas de TLS a menudo son más seguros fijos en el código y cambiados mediante revisión, en lugar de expuestos como parámetros ajustables en tiempo de ejecución que se pueden debilitar.
 
 ## Cuándo no usarlo
 
@@ -226,7 +226,7 @@ La codificación rígida es la elección correcta con más frecuencia de lo que 
 - [Gestión de secretos](../gestión-de-secretos/): a donde van las credenciales en lugar del código fuente.
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): saca de las ramas codificadas de forma rígida el comportamiento limitado en el tiempo o por cliente.
 - [Inyección de dependencias](../inyección-de-dependencias/): pasa la configuración, los relojes y los clientes desde fuera, lo que además hace que el código se pueda probar.
-- [Efecto de plataforma interna](../efecto-de-plataforma-interna/): la falla del otro lado, cuando la configuración crece hasta volverse un segundo lenguaje de programación.
+- [Efecto de plataforma interna](../efecto-de-plataforma-interna/): el fallo opuesto, cuando la configuración crece hasta convertirse en un segundo lenguaje de programación.
 
 ## Referencias y lecturas adicionales
 

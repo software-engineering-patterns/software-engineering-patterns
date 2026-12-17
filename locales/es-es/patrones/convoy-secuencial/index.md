@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un convoy secuencial agrupa los mensajes relacionados por una clave, como un ID de pedido, y garantiza que los mensajes de cada grupo se manejen uno a la vez, en el orden en que se enviaron. Los distintos grupos son independientes, así que muchos consumidores pueden trabajar en paralelo sin procesar nunca dos mensajes del mismo grupo a la vez. Obtienes orden donde importa y escala en todo lo demás.
+Un convoy secuencial agrupa los mensajes relacionados por una clave, como un ID de pedido, y garantiza que los mensajes de cada grupo se procesen uno a la vez, en el orden en que se enviaron. Los distintos grupos son independientes, así que muchos consumidores pueden trabajar en paralelo sin procesar nunca dos mensajes del mismo grupo a la vez. Obtienes orden donde importa y escala en todo lo demás.
 
 ## También conocido como
 
@@ -41,9 +41,9 @@ Preservar el orden [primero en entrar, primero en salir (FIFO)](https://en.wikip
 
 ## Problema
 
-Un sistema de gestión de pedidos recibe un flujo de eventos de la tienda en línea: se crea un pedido, se agrega una línea, se cambia la cantidad de una línea, se aplica un descuento y se envía el pedido. Cada evento modifica el estado del pedido, y cada uno tiene sentido solo después de los anteriores. Aplicar «cambiar la cantidad de la línea 3» antes de «agregar la línea 3» falla; aplicar «enviar» antes de «aplicar el descuento» le cobra al cliente el monto equivocado.
+Un sistema de gestión de pedidos recibe un flujo de eventos de la tienda en línea: se crea un pedido, se agrega una línea, se cambia la cantidad de una línea, se aplica un descuento y se envía el pedido. Cada evento modifica el estado del pedido, y cada uno tiene sentido solo después de los anteriores. Aplicar «cambiar la cantidad de la línea 3» antes de «agregar la línea 3» falla; aplicar «enviar» antes de «aplicar el descuento» le cobra al cliente el importe equivocado.
 
-Los eventos de miles de pedidos llegan intercalados en una cola. Con un solo consumidor, el orden es trivialmente correcto, pero un consumidor maneja unos 200 eventos por segundo y el Buen Fin trae 3,000. Con [Consumidores en competencia](../consumidores-en-competencia/), el rendimiento escala, pero dos workers pueden tomar eventos consecutivos del mismo pedido y procesarlos simultáneamente, o el segundo puede terminar primero. El equipo intentó agregar un número de versión a cada evento y hacer que los consumidores rechazaran los eventos que llegaran antes de tiempo, lo que solo convirtió los errores de orden en una tormenta de reintentos.
+Los eventos de miles de pedidos llegan intercalados en una cola. Con un solo consumidor, el orden es trivialmente correcto, pero un consumidor procesa unos 200 eventos por segundo y el Black Friday trae 3000. Con [Consumidores en competencia](../consumidores-en-competencia/), el rendimiento escala, pero dos workers pueden tomar eventos consecutivos del mismo pedido y procesarlos simultáneamente, o el segundo puede terminar primero. El equipo intentó agregar un número de versión a cada evento y hacer que los consumidores rechazaran los eventos que llegaran antes de tiempo, lo que solo convirtió los errores de orden en una tormenta de reintentos.
 
 El orden global entre todos los pedidos es innecesario. Al pedido 1001 no le importa el pedido 1002. Lo que el sistema necesita es orden por pedido, con tanto paralelismo entre pedidos como permita el hardware.
 
@@ -58,11 +58,11 @@ El orden global entre todos los pedidos es innecesario. Al pedido 1001 no le imp
 
 ## Solución
 
-Dale a cada mensaje una clave de categoría que identifique su grupo, y asegúrate de que en cualquier momento a lo sumo un consumidor tenga el derecho de procesar cada grupo. Dentro de un grupo, el consumidor maneja los mensajes estrictamente en el orden de llegada y no toma el siguiente mensaje hasta que termina el actual. Entre grupos, los consumidores trabajan en paralelo.
+Dale a cada mensaje una clave de categoría que identifique su grupo, y asegúrate de que en cualquier momento a lo sumo un consumidor tenga el derecho de procesar cada grupo. Dentro de un grupo, el consumidor procesa los mensajes estrictamente en el orden de llegada y no toma el siguiente mensaje hasta que termina el actual. Entre grupos, los consumidores trabajan en paralelo.
 
 Hay dos formas comunes de imponerlo:
 
-- **Grupos gestionados por el broker (sesiones).** El broker rastrea los grupos por sí mismo. Un consumidor pide «el siguiente grupo disponible», recibe un candado exclusivo y con tiempo limitado sobre él, y lee los mensajes de ese grupo en orden. Cuando el grupo está ocioso o el consumidor lo libera, otro consumidor puede tomarlo. Las sesiones de Azure Service Bus, los grupos de mensajes de Amazon SQS FIFO y las claves de ordenamiento de Google Cloud Pub/Sub funcionan así.
+- **Grupos gestionados por el broker (sesiones).** El broker sigue los grupos por sí mismo. Un consumidor pide «el siguiente grupo disponible», recibe un candado exclusivo y con tiempo limitado sobre él, y lee los mensajes de ese grupo en orden. Cuando el grupo está ocioso o el consumidor lo libera, otro consumidor puede tomarlo. Las sesiones de Azure Service Bus, los grupos de mensajes de Amazon SQS FIFO y las claves de ordenamiento de Google Cloud Pub/Sub funcionan así.
 - **Asignación basada en particiones.** El productor aplica un hash a la clave hacia una de un número fijo de particiones, cada partición es un registro ordenado y cada partición se asigna a exactamente un consumidor a la vez. Apache Kafka y Azure Event Hubs funcionan así. El orden se mantiene por partición, y por lo tanto por clave, pero las claves no relacionadas que caen en la misma partición también se esperan entre sí.
 
 Los participantes son:
@@ -90,7 +90,7 @@ Los mensajes de muchos pedidos están intercalados en una cola. El broker le ent
 
 ## Ejemplo
 
-Este worker en TypeScript procesa eventos de pedidos mediante una interfaz de broker estilo sesiones, parecida a lo que exponen Service Bus y otros brokers. Cada worker maneja varias sesiones de forma concurrente, pero nunca más de un mensaje por sesión a la vez.
+Este worker en TypeScript procesa eventos de pedidos mediante una interfaz de broker estilo sesiones, parecida a lo que exponen Service Bus y otros brokers. Cada worker gestiona varias sesiones de forma concurrente, pero nunca más de un mensaje por sesión a la vez.
 
 ```typescript
 type OrderEvent =
@@ -214,7 +214,7 @@ const controller = new AbortController();
 void worker.run(controller.signal);
 ```
 
-Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reintentos de «el evento llegó demasiado pronto», ni candados alrededor del registro del pedido. El convoy le da acceso exclusivo y ordenado a cada pedido. Todavía tiene que ser idempotente, porque una caída entre manejar un mensaje y completarlo causa una nueva entrega, por eso el cobro lleva una clave de idempotencia y el paso de envío revisa la bandera `submitted`.
+Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reintentos de «el evento llegó demasiado pronto», ni candados alrededor del registro del pedido. El convoy le da acceso exclusivo y ordenado a cada pedido. Todavía tiene que ser idempotente, porque una caída entre procesar un mensaje y completarlo causa una nueva entrega, por eso el cobro lleva una clave de idempotencia y el paso de envío revisa la bandera `submitted`.
 
 ## Cuándo usarlo
 
@@ -230,7 +230,7 @@ Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reinte
 - Necesitas un orden total entre todos los mensajes. Eso requiere un solo consumidor secuencial, como una [Cola de actualización singular](../cola-de-actualización-singular/), y aceptar su límite de rendimiento.
 - Los mensajes llegan fuera de orden desde los propios productores. El broker solo puede preservar el orden que recibió; usa primero un [Resecuenciador](../resecuenciador/) para restaurar el orden.
 - Unas cuantas claves llevan la mayor parte del tráfico. Un solo grupo caliente está limitado a un rendimiento de uno a la vez, y ningún número de consumidores ayudará.
-- Los mensajes urgentes deben rebasar a los rutinarios. Ese es el trabajo de una [Cola de prioridad](../cola-de-prioridad/), que reordena por diseño.
+- Los mensajes urgentes deben adelantar a los rutinarios. Ese es el trabajo de una [Cola de prioridad](../cola-de-prioridad/), que reordena por diseño.
 
 ## Ventajas y desventajas
 
@@ -239,7 +239,7 @@ Fíjate en lo que el manejador no contiene: ni revisiones de versión, ni reinte
 | Orden correcto por grupo sin candados a nivel de aplicación | El rendimiento por grupo está limitado a un mensaje a la vez |
 | Escala entre grupos agregando consumidores | Un mensaje que falla bloquea cada mensaje posterior de su grupo |
 | Los manejadores se vuelven más simples: sin lógica de llegada anticipada ni de conflictos de versión | Las claves calientes crean rezagados que dominan la latencia |
-| Los candados del broker y sus tiempos de espera manejan las caídas de los consumidores | Requiere funcionalidades del broker que no todas las colas tienen |
+| Los candados del broker y sus tiempos de espera gestionan las caídas de los consumidores | Requiere funcionalidades del broker que no todas las colas tienen |
 | Una unidad clara de paralelismo para la planificación de capacidad | Elegir la clave es una decisión de diseño difícil de cambiar después |
 
 La tensión central está entre el orden y el rendimiento. Entre más fina la clave, más paralelismo obtienes, pero más débil es la garantía de orden: usar como clave el ID del pedido ordena los eventos dentro de un pedido pero no entre dos pedidos del mismo cliente. Entre más gruesa la clave, más fuerte el orden, y más tráfico se forma detrás de un solo candado. Elige el grupo más pequeño de cuyo orden interno dependa tu lógica de negocio, mide las claves más ocupadas y mantén corto el tiempo de procesamiento por mensaje, porque en un convoy ese tiempo fija directamente el límite de velocidad de cada grupo.
@@ -247,12 +247,12 @@ La tensión central está entre el orden y el rendimiento. Entre más fina la cl
 ## Notas de implementación
 
 - **Elige la clave a partir de la invariante.** Pregunta qué mensajes corromperían el estado si se reordenaran. Ese conjunto define el grupo; cualquier cosa más grande desperdicia paralelismo.
-- **Maneja los mensajes envenenados de forma explícita.** Decide si un mensaje que falla repetidamente se envía a mensajes muertos para que su grupo avance, como en el ejemplo, o si todo el grupo se estaciona porque los mensajes posteriores dependen de él. Para los libros contables financieros, estacionar el grupo normalmente es más seguro. Consulta [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
+- **Gestiona los mensajes envenenados de forma explícita.** Decide si un mensaje que falla repetidamente se envía a mensajes muertos para que su grupo avance, como en el ejemplo, o si todo el grupo se estaciona porque los mensajes posteriores dependen de él. Para los libros contables financieros, estacionar el grupo normalmente es más seguro. Consulta [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
 - **Mantén idempotentes los manejadores.** Las sesiones garantizan orden y exclusividad, no entrega exactamente una vez. Un candado puede expirar mientras un manejador lento todavía se ejecuta, y el siguiente consumidor verá el mismo mensaje otra vez. Consulta [Receptor idempotente](../receptor-idempotente/).
-- **Renueva o dimensiona los candados para el mensaje más lento.** Si el manejo puede superar la duración del candado de la sesión, renueva el candado o el broker le entregará el grupo a alguien más a medio vuelo.
-- **Libera los grupos ociosos.** Un consumidor que tiene una sesión sin mensajes deja a otros grupos sin el espacio de ese consumidor. El ejemplo devuelve en cuanto una recepción agota su tiempo de espera.
+- **Renueva o dimensiona los candados para el mensaje más lento.** Si el procesamiento puede superar la duración del candado de la sesión, renueva el candado o el broker le entregará el grupo a otro consumidor a medio vuelo.
+- **Libera los grupos ociosos.** Un consumidor que tiene una sesión sin mensajes deja a otros grupos sin el espacio de ese consumidor. El ejemplo retorna en cuanto una recepción agota su tiempo de espera.
 - **Cuidado con los convoyes basados en particiones durante el rebalanceo.** Cuando las particiones se mueven entre consumidores, el trabajo en vuelo puede procesarse dos veces. Confirma los offsets solo después de procesar.
-- **Prueba el orden ante fallas.** Inyecta caídas entre manejar y completar, y verifica que el estado final de cada entidad coincida con una reproducción secuencial de sus eventos.
+- **Prueba el orden ante fallos.** Inyecta caídas entre procesar y completar, y verifica que el estado final de cada entidad coincida con una reproducción secuencial de sus eventos.
 
 ## Usos conocidos
 

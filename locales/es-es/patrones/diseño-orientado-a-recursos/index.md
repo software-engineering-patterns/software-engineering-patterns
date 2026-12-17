@@ -3,7 +3,7 @@ title: Diseño orientado a recursos
 slug: diseño-orientado-a-recursos
 category: api-design
 kind: pattern
-summary: Modela una API como una jerarquía de recursos con nombre que se manipulan mediante un conjunto pequeño y uniforme de métodos estándar, en lugar de como una lista creciente de procedimientos hechos a la medida.
+summary: Modela una API como una jerarquía de recursos con nombre que se manipulan mediante un conjunto pequeño y uniforme de métodos estándar, en lugar de como una lista creciente de procedimientos hechos a medida.
 aliases:
   - Arquitectura orientada a recursos
   - Diseño de API basado en recursos
@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El diseño orientado a recursos modela una API como un conjunto de sustantivos (recursos) acomodados en una jerarquía, cada uno con un nombre estable, y opera sobre ellos mediante un conjunto pequeño y uniforme de métodos estándar: obtener, listar, crear, actualizar y borrar. El comportamiento que no encaja en esos métodos se vuelve un método personalizado, con un nombre cuidadoso, sobre un recurso. El resultado es una API que los clientes pueden aprender una vez y luego predecir, porque cada recurso se comporta de la misma manera.
+El diseño orientado a recursos modela una API como un conjunto de sustantivos (recursos) organizados en una jerarquía, cada uno con un nombre estable, y opera sobre ellos mediante un conjunto pequeño y uniforme de métodos estándar: obtener, listar, crear, actualizar y borrar. El comportamiento que no encaja en esos métodos se convierte en un método personalizado, con un nombre cuidadoso, sobre un recurso. El resultado es una API que los clientes pueden aprender una vez y después predecir, porque cada recurso se comporta de la misma manera.
 
 ## También conocido como
 
@@ -42,7 +42,7 @@ Darle a cada concepto importante del dominio un nombre estable y direccionable, 
 
 ## Problema
 
-Imagina una API de gestión de pedidos que creció un endpoint a la vez. La primera versión tenía `POST /createOrder` y `POST /getOrderById`. El equipo móvil necesitó `POST /getOrdersForCustomer`, y luego `POST /getRecentOrdersForCustomerWithItems`. Preparación de pedidos pidió `POST /markOrderShipped` y `POST /updateOrderAddress`. Soporte necesitó `POST /cancelOrderAndRefund`, que nadie podía llamar dos veces de forma segura. Después de dos años la API tiene 140 operaciones, y cada una tiene su propia forma de petición, sus propias convenciones de error y su propia idea de cómo se ve un identificador de pedido.
+Imagina una API de gestión de pedidos que creció un endpoint a la vez. La primera versión tenía `POST /createOrder` y `POST /getOrderById`. El equipo móvil necesitó `POST /getOrdersForCustomer`, y después `POST /getRecentOrdersForCustomerWithItems`. Preparación de pedidos pidió `POST /markOrderShipped` y `POST /updateOrderAddress`. Soporte necesitó `POST /cancelOrderAndRefund`, que nadie podía llamar dos veces de forma segura. Después de dos años la API tiene 140 operaciones, y cada una tiene su propia forma de petición, sus propias convenciones de error y su propia idea del aspecto de un identificador de pedido.
 
 Cada cliente nuevo tiene que leer la lista completa. Las cachés no pueden ayudar porque cada llamada es un `POST`. Los gateways no pueden aplicar políticas como «las lecturas se reintentan, las escrituras no» porque el método HTTP no dice nada. Las reglas de autorización se escriben por endpoint, así que `getRecentOrdersForCustomerWithItems` se salta en silencio una verificación de tenant que `getOrderById` sí tiene. Nadie puede responder «¿cuáles son todas las cosas que puedes hacerle a un pedido?» sin hacer grep en el código.
 
@@ -59,9 +59,9 @@ Este es el estilo de [llamada a procedimiento remoto](https://en.wikipedia.org/w
 
 ## Solución
 
-Diseña primero los sustantivos, y luego deja que un vocabulario fijo de verbos opere sobre ellos.
+Diseña primero los sustantivos, y después deja que un vocabulario fijo de verbos opere sobre ellos.
 
-1. **Identifica los recursos.** Un recurso es cualquier cosa lo bastante importante como para tener su propio nombre: una tienda, un pedido, una línea, un envío. Agrúpalos en colecciones y acomódalos en una jerarquía que refleje la propiedad, por ejemplo `stores/{store}/orders/{order}`.
+1. **Identifica los recursos.** Un recurso es cualquier cosa lo bastante importante como para tener su propio nombre: una tienda, un pedido, una línea, un envío. Agrúpalos en colecciones y organízalos en una jerarquía que refleje la propiedad, por ejemplo `stores/{store}/orders/{order}`.
 2. **Dale a cada recurso un nombre estable.** Las API Improvement Proposals de Google lo llaman el nombre del recurso: una ruta relativa de [identificador uniforme de recursos](https://en.wikipedia.org/wiki/Uniform_Resource_Identifier) hecha de identificadores de colección y de IDs de recurso alternados. El nombre es la identidad del recurso en cada petición, respuesta, línea de log y verificación de permisos.
 3. **Aplica los métodos estándar.** Get, List, Create, Update y Delete corresponden a `GET` de HTTP, `GET` sobre una colección, `POST`, `PATCH` y `DELETE`. Tienen formas de petición y respuesta uniformes en todos los recursos, y ese es justamente el punto: una vez que un cliente puede listar pedidos, puede listar envíos.
 4. **Usa los métodos personalizados con moderación.** Cuando una operación tiene un significado más allá de actualizar un campo (cancelar, archivar, mover), exponla como un método personalizado sobre el recurso, por convención `POST /v1/stores/berlin/orders/o-123:cancel`. Los métodos personalizados son la salida de emergencia, no lo predeterminado.
@@ -72,10 +72,10 @@ Los participantes son:
 - **Recurso**: un concepto del dominio con un nombre, un esquema y un ciclo de vida.
 - **Colección**: un conjunto con nombre de recursos de un tipo, el destino de List y Create.
 - **Nombre del recurso**: el identificador estable y jerárquico.
-- **Métodos estándar**: las operaciones uniformes que cada recurso soporta donde tienen sentido.
+- **Métodos estándar**: las operaciones uniformes que cada recurso admite donde tienen sentido.
 - **Métodos personalizados**: operaciones con nombre, en el ámbito de un recurso, para el comportamiento que los métodos estándar no pueden expresar.
 
-Esto se parece mucho al estilo arquitectónico [REST](https://en.wikipedia.org/wiki/REST) que describió Roy Fielding, pero es más estrecho. El diseño orientado a recursos trata del modelado y de los nombres. La navegación guiada por hipermedia, la restricción que REST agrega encima, es una decisión aparte que se cubre en [HATEOAS](../hateoas/).
+Esto se parece mucho al estilo arquitectónico [REST](https://en.wikipedia.org/wiki/REST) que describió Roy Fielding, pero es más estrecho. El diseño orientado a recursos trata del modelado y de los nombres. La navegación guiada por hipermedia, la restricción que REST añade encima, es una decisión aparte que se cubre en [HATEOAS](../hateoas/).
 
 ## Estructura
 
@@ -94,7 +94,7 @@ El cliente nunca llama a «una operación»; se dirige a un recurso por su nombr
 
 ## Ejemplo
 
-El dominio es un minorista con varias tiendas. Los pedidos pertenecen a las tiendas, y la API expone los cinco métodos estándar más un método personalizado `cancel`. El manejador usa los tipos estándar de la web `Request` y `Response`, así que corre en cualquier entorno de ejecución moderno de JavaScript.
+El dominio es un minorista con varias tiendas. Los pedidos pertenecen a las tiendas, y la API expone los cinco métodos estándar más un método personalizado `cancel`. El gestor usa los tipos estándar de la web `Request` y `Response`, así que se ejecuta en cualquier entorno de ejecución moderno de JavaScript.
 
 ```typescript
 type OrderState = "DRAFT" | "SUBMITTED" | "SHIPPED" | "CANCELED";
@@ -233,7 +233,7 @@ await fetch(`${api}/${order.name}?updateMask=lineItems`, {
 await fetch(`${api}/${order.name}:cancel`, { method: "POST" });
 ```
 
-Vale la pena notar tres decisiones. El campo `state` no está en la lista de campos permitidos de la máscara de actualización, así que la única forma de cancelar es el método `cancel`, que hace cumplir la regla de negocio sobre los pedidos ya enviados. El campo `name` es el identificador en todas partes, así que el cliente nunca arma URLs a partir de campos de ID separados. Y el método de listado ya acepta `pageSize` y `pageToken`, porque toda colección termina creciendo; consulta [Paginación](../paginación/).
+Vale la pena notar tres decisiones. El campo `state` no está en la lista de campos permitidos de la máscara de actualización, así que la única forma de cancelar es el método `cancel`, que hace cumplir la regla de negocio sobre los pedidos ya enviados. El campo `name` es el identificador en todas partes, así que el cliente nunca construye URLs a partir de campos de ID separados. Y el método de listado ya acepta `pageSize` y `pageToken`, porque toda colección termina creciendo; consulta [Paginación](../paginación/).
 
 ## Cuándo usarlo
 
@@ -256,12 +256,12 @@ Vale la pena notar tres decisiones. El campo `state` no está en la lista de cam
 | Ventajas | Desventajas |
 | --- | --- |
 | Superficie pequeña y predecible: aprende un recurso y conoces todos | Algunas operaciones se sienten forzadas cuando se meten a presión en CRUD (crear, leer, actualizar, borrar) |
-| La infraestructura HTTP (cachés, proxies, reintentos) funciona como fue diseñada | Obtener datos relacionados puede tomar muchos viajes de ida y vuelta sin funcionalidades extra |
+| La infraestructura HTTP (cachés, proxies, reintentos) funciona como fue diseñada | Obtener datos relacionados puede requerir muchos viajes de ida y vuelta sin funcionalidades extra |
 | Los nombres estables hacen uniformes los permisos, los logs y la auditoría | Elegir la jerarquía es una puerta de un solo sentido; mover un recurso después rompe los nombres |
 | Escala con los conceptos del dominio, no con los casos de uso | Requiere un esfuerzo de modelado por adelantado y revisión del diseño |
-| Se vuelven posibles las bibliotecas cliente y las herramientas genéricas | Los métodos personalizados pueden volver a colarse y reintroducir la dispersión de RPC |
+| Se hacen posibles las bibliotecas cliente y las herramientas genéricas | Los métodos personalizados pueden volver a colarse y reintroducir la dispersión de RPC |
 
-La tensión central está entre la uniformidad y la expresividad. Los métodos estándar hacen predecible la API, pero un dominio está lleno de verbos, y forzar «aprueba el préstamo» en `PATCH {status: APPROVED}` esconde reglas e invita a transiciones inválidas. La solución confiable es poner las transiciones de estado con reglas de negocio detrás de métodos personalizados (o modelar la acción misma como un recurso, como una colección `approvals`), y usar los métodos estándar para todo lo demás. Si más o menos más de uno de cada cinco métodos es personalizado, revisa el modelo de recursos en lugar de agregar más verbos.
+La tensión central está entre la uniformidad y la expresividad. Los métodos estándar hacen predecible la API, pero un dominio está lleno de verbos, y forzar «aprueba el préstamo» en `PATCH {status: APPROVED}` esconde reglas e invita a transiciones inválidas. La solución fiable es poner las transiciones de estado con reglas de negocio detrás de métodos personalizados (o modelar la acción misma como un recurso, como una colección `approvals`), y usar los métodos estándar para todo lo demás. Si más o menos más de uno de cada cinco métodos es personalizado, replantea el modelo de recursos en lugar de añadir más verbos.
 
 ## Notas de implementación
 
@@ -269,10 +269,10 @@ La tensión central está entre la uniformidad y la expresividad. Los métodos e
 - **Mantén poco profunda la jerarquía.** Dos o tres niveles es lo típico. Anidar mucho hace largos los nombres y dolorosas las mudanzas. Un recurso con varios dueños posibles por lo general pertenece al nivel superior, con un campo de referencia.
 - **Haz que los nombres sean opacos para los clientes más allá de su patrón documentado.** Los clientes deben guardar y pasar `name`, no extraer de él claves de la base de datos.
 - **Separa los campos de solo salida.** Ignora o rechaza las escrituras a `createTime`, `etag` y `state`, y documenta cuál es cuál.
-- **Usa máscaras de campos o JSON Merge Patch para las actualizaciones.** Un `PUT` que reemplaza todo el recurso borra los campos que los clientes más viejos no conocen.
-- **Soporta la concurrencia optimista.** Devuelve un `etag` y respeta `If-Match` en las escrituras; consulta [Solicitud condicional](../solicitud-condicional/).
-- **Devuelve también el trabajo largo como un recurso.** Cuando Create o un método personalizado toma minutos, devuelve un recurso de operación; consulta [Operación de larga duración](../operación-de-larga-duración/).
-- **Prueba la forma, no solo el comportamiento.** Las pruebas de contrato que verifican que cada colección soporta List con paginación y que cada recurso devuelve la misma representación desde Get y Update detectan la deriva temprano.
+- **Usa máscaras de campos o JSON Merge Patch para las actualizaciones.** Un `PUT` que reemplaza todo el recurso borra los campos que los clientes más antiguos no conocen.
+- **Admite la concurrencia optimista.** Devuelve un `etag` y respeta `If-Match` en las escrituras; consulta [Solicitud condicional](../solicitud-condicional/).
+- **Devuelve también el trabajo largo como un recurso.** Cuando Create o un método personalizado tarda minutos, devuelve un recurso de operación; consulta [Operación de larga duración](../operación-de-larga-duración/).
+- **Prueba la forma, no solo el comportamiento.** Las pruebas de contrato que verifican que cada colección admite List con paginación y que cada recurso devuelve la misma representación desde Get y Update detectan la deriva pronto.
 
 ## Usos conocidos
 
@@ -283,7 +283,7 @@ La tensión central está entre la uniformidad y la expresividad. Los métodos e
 
 ## Patrones relacionados
 
-- [HATEOAS](../hateoas/): agrega enlaces de hipermedia encima de los recursos para que los clientes descubran las transiciones en lugar de codificarlas a mano.
+- [HATEOAS](../hateoas/): añade enlaces de hipermedia encima de los recursos para que los clientes descubran las transiciones en lugar de codificarlas a mano.
 - [Paginación](../paginación/): todo método List sobre una colección que crece la necesita.
 - [Operación de larga duración](../operación-de-larga-duración/): modela el trabajo lento como un recurso de operación que los clientes consultan periódicamente.
 - [Versionado de API](../versionado-de-api/): los nombres de los recursos por lo general llevan la versión mayor en el prefijo de la ruta.

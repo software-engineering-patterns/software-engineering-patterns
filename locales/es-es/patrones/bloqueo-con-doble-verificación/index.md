@@ -35,7 +35,7 @@ Optimización de bloqueo con doble verificación (Double-Checked Locking Optimiz
 
 ## Intención
 
-Reducir el costo de adquirir un candado en un camino caliente cuando el candado solo se necesita la primera vez (o la rara vez) que una condición se vuelve falsa, garantizando a la vez que el trabajo protegido se ejecute una vez y que quien llame vea su resultado completamente terminado.
+Reducir el coste de adquirir un candado en un camino caliente cuando el candado solo se necesita la primera vez (o la rara vez) que una condición se vuelve falsa, garantizando a la vez que el trabajo protegido se ejecute una vez y que quien llame vea su resultado completamente terminado.
 
 ## Problema
 
@@ -59,9 +59,9 @@ Quieres el candado solo cuando puede importar: cuando el token falta o está ven
 
 Prueba la condición dos veces: una sin el candado y otra con él.
 
-1. Lee el estado compartido sin bloquear. Si la condición se cumple (el objeto existe, el token está fresco), devuelve de inmediato. Este es el camino rápido, y se toma casi siempre.
+1. Lee el estado compartido sin bloquear. Si la condición se cumple (el objeto existe, el token está fresco), retorna de inmediato. Este es el camino rápido, y se toma casi siempre.
 2. Si no, adquiere el candado.
-3. Lee el estado compartido de nuevo, bajo el candado. Otra persona que llama pudo haber completado el trabajo mientras esperabas. Si la condición ahora se cumple, libera el candado y devuelve.
+3. Lee el estado compartido de nuevo, bajo el candado. Otra persona que llama pudo haber completado el trabajo mientras esperabas. Si la condición ahora se cumple, libera el candado y retorna.
 4. Todavía no se cumple: haz el trabajo, construye el resultado por completo, y solo entonces publícalo en el campo compartido.
 5. Libera el candado.
 
@@ -88,7 +88,7 @@ flowchart TD
     G --> E
 ```
 
-La mayoría de quienes llaman van directo de la primera revisión al regreso y nunca tocan el candado. Cuando la condición no se cumple, quienes llaman se forman en el candado. El primero que pasa hace el trabajo y publica. Cada quien detrás de él encuentra la condición cumplida en su segunda revisión y devuelve sin repetir el trabajo. Quita la segunda revisión y cada quien en la fila repite el trabajo por turnos, que es el error que querías corregir.
+La mayoría de quienes llaman van directo de la primera revisión al regreso y nunca tocan el candado. Cuando la condición no se cumple, quienes llaman se forman en el candado. El primero que pasa hace el trabajo y publica. Cada quien detrás de él encuentra la condición cumplida en su segunda revisión y retorna sin repetir el trabajo. Quita la segunda revisión y cada quien en la fila repite el trabajo por turnos, que es el error que querías corregir.
 
 ## Ejemplo
 
@@ -151,7 +151,7 @@ export class TokenProvider {
 }
 ```
 
-Aquí está conectado a un cliente de pagos. El método `invalidate` compara valores para que una solicitud lenta que tiene un token viejo no pueda tirar uno más nuevo que otra solicitud ya obtuvo.
+Aquí está conectado a un cliente de pagos. El método `invalidate` compara valores para que una solicitud lenta que tiene un token antiguo no pueda descartar uno más nuevo que otra solicitud ya obtuvo.
 
 ```typescript
 const tokens = new TokenProvider(async () => {
@@ -219,19 +219,19 @@ Para la inicialización pura de una sola vez en JavaScript, existe un modismo a�
 | Garantiza que el trabajo caro se ejecute una vez por cada transición necesaria | La corrección depende del modelo de memoria del lenguaje, no solo del código |
 | Evita los refrescos en manada atronadora de credenciales y cachés compartidas | Dos revisiones y un candado son más difíciles de leer que una primitiva perezosa |
 | Funciona para valores que expiran, a diferencia de las primitivas de inicialización de una sola vez | Quienes llegan durante un refresco lento todavía esperan en el candado |
-| Es fácil agregar observabilidad alrededor del camino lento | El manejo de fallas (¿qué pasa si la inicialización lanza un error?) necesita un diseño explícito |
+| Es fácil agregar observabilidad alrededor del camino lento | La gestión de fallos (¿qué pasa si la inicialización lanza un error?) necesita un diseño explícito |
 
-La tensión central está entre la velocidad en el camino común y la confianza en la corrección. El patrón existe puramente como una optimización, y su lectura sin candado es exactamente el tipo de carrera de datos que los modelos de memoria están diseñados para hacer indefinida o sorprendente. Paga por el ingenio solo cuando puedas mostrar que el candado importa, y prefiere una primitiva de biblioteca que alguien más ya demostró correcta. Cuando sí lo escribas a mano, mantenlo pequeño, comenta la razón de ambas revisiones y mantén el paso de publicación como una sola asignación de un valor completamente construido.
+La tensión central está entre la velocidad en el camino común y la confianza en la corrección. El patrón existe puramente como una optimización, y su lectura sin candado es exactamente el tipo de carrera de datos que los modelos de memoria están diseñados para hacer indefinida o sorprendente. Paga por el ingenio solo cuando puedas mostrar que el candado importa, y prefiere una primitiva de biblioteca que otra persona ya demostró correcta. Cuando sí lo escribas a mano, mantenlo pequeño, comenta la razón de ambas revisiones y mantén el paso de publicación como una sola asignación de un valor completamente construido.
 
 ## Notas de implementación
 
 - **Publica una vez, publica completo.** Construye el objeto en una variable local y asígnalo al campo compartido en un solo paso al final. Nunca asignes el campo y luego lo llenes.
 - **Marca el campo correctamente.** Java necesita `volatile` en el campo. C++ necesita `std::atomic<T*>` con `memory_order_acquire` en la lectura y `memory_order_release` en la escritura. En .NET, usa `Volatile.Read` y `Volatile.Write` o, mejor, `Lazy<T>`.
 - **Copia a una local antes de revisar.** Lee el campo compartido una vez en una variable local y prueba la local, como hace el ejemplo. Leer el campo dos veces puede devolver dos valores distintos.
-- **Decide qué significa una falla.** Si la inicialización lanza un error, deja el campo sin asignar para que la siguiente persona que llama pueda intentarlo de nuevo. Guardar en caché para siempre una promesa rechazada es un error común en el modismo de «guardar la promesa en caché».
-- **Refresca antes de la expiración.** Un margen (el ejemplo usa 60 segundos) significa que quienes llaman refrescan mientras el token viejo todavía funciona, así que las solicitudes en curso no fallan en el límite.
-- **Prueba con concurrencia.** Lanza muchas llamadas concurrentes contra un inicializador falso que cuente las llamadas y se resuelva lento, y luego verifica que el conteo sea uno. En lenguajes con hilos, agrega pruebas de estrés en hardware con orden débil como ARM, y usa herramientas como ThreadSanitizer o jcstress.
-- **Memoria compartida en JavaScript.** Si alguna vez compartes estado entre worker threads con `SharedArrayBuffer`, las mismas preocupaciones del modelo de memoria devuelven; usa operaciones de `Atomics` tanto para la primera revisión como para la publicación.
+- **Decide qué significa un fallo.** Si la inicialización lanza un error, deja el campo sin asignar para que la siguiente persona que llama pueda intentarlo de nuevo. Guardar en caché para siempre una promesa rechazada es un error común en el modismo de «guardar la promesa en caché».
+- **Refresca antes de la expiración.** Un margen (el ejemplo usa 60 segundos) significa que quienes llaman refrescan mientras el token antiguo todavía funciona, así que las solicitudes en curso no fallan en el límite.
+- **Prueba con concurrencia.** Lanza muchas llamadas concurrentes contra un inicializador falso que cuente las llamadas y se resuelva lento, y luego verifica que el recuento sea uno. En lenguajes con hilos, agrega pruebas de estrés en hardware con orden débil como ARM, y usa herramientas como ThreadSanitizer o jcstress.
+- **Memoria compartida en JavaScript.** Si alguna vez compartes estado entre worker threads con `SharedArrayBuffer`, las mismas preocupaciones del modelo de memoria vuelven; usa operaciones de `Atomics` tanto para la primera revisión como para la publicación.
 
 ## Usos conocidos
 
@@ -245,7 +245,7 @@ La tensión central está entre la velocidad en el camino común y la confianza 
 - [Inicialización diferida](../inicialización-diferida/): la idea más amplia de posponer la creación hasta el primer uso; el bloqueo con doble verificación es una forma segura para hilos de hacerlo.
 - [Singleton](../singleton/): el cliente clásico del patrón, y el escenario en el que su ruptura se hizo famosa.
 - [Bloqueo con alcance](../bloqueo-con-alcance/): asegura que el candado del camino lento siempre se libere, incluso cuando la inicialización lanza un error.
-- [Interfaz segura para hilos](../interfaz-segura-para-hilos/): otro patrón de POSA2 para mantener el costo del bloqueo fuera de las llamadas internas.
+- [Interfaz segura para hilos](../interfaz-segura-para-hilos/): otro patrón de POSA2 para mantener el coste del bloqueo fuera de las llamadas internas.
 - [Objeto monitor](../objeto-monitor/): la alternativa más simple, siempre con candado, cuando el acceso es continuo en lugar de una sola vez.
 - [Futuro y promesa](../futuro-y-promesa/): guardar en caché una promesa compartida es el modismo de JavaScript sin candado para la inicialización de una sola vez.
 - [Candado de lectura-escritura](../candado-de-lectura-escritura/): la herramienta correcta cuando los datos protegidos se leen y se modifican repetidamente, no solo se publican una vez.

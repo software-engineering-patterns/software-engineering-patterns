@@ -36,7 +36,7 @@ La confirmación en dos fases (2PC, por sus siglas en inglés) permite que vario
 
 ## Intención
 
-Garantizar la [confirmación atómica](https://en.wikipedia.org/wiki/Atomic_commit) entre varios participantes que controlan cada uno sus propios datos, para que una falla en cualquier punto deje el sistema completamente confirmado o completamente revertido, nunca a medias.
+Garantizar la [confirmación atómica](https://en.wikipedia.org/wiki/Atomic_commit) entre varios participantes que controlan cada uno sus propios datos, para que un fallo en cualquier punto deje el sistema completamente confirmado o completamente revertido, nunca a medias.
 
 ## Problema
 
@@ -50,7 +50,7 @@ Lo que quieres es una forma de llevar a cada participante a un estado en el que 
 
 - **Cada recurso hace cumplir su propia atomicidad.** Una base de datos puede revertir sus propios cambios, pero no sabe nada del estado de la otra base de datos.
 - **Cualquier participante puede vetar.** Una violación de restricción, un interbloqueo o un disco lleno pueden hacer que un participante no pueda confirmar.
-- **Las fallas ocurren entre los pasos.** Las caídas y las particiones de red pueden ocurrir después de que algunos participantes actuaron y antes de que otros lo hagan.
+- **Los fallos ocurren entre los pasos.** Las caídas y las particiones de red pueden ocurrir después de que algunos participantes actuaron y antes de que otros lo hagan.
 - **Los candados son costosos.** Retener candados de fila mientras se espera a otros sistemas bloquea las transacciones concurrentes.
 - **La recuperación debe ser automática.** Después de una caída, un participante debe poder averiguar qué se decidió sin una persona.
 - **La disponibilidad compite con la consistencia.** Un protocolo que espera a cada participante deja de avanzar cuando cualquiera es inalcanzable.
@@ -72,7 +72,7 @@ Los participantes son:
 - **Registro de transacciones**: registros durables de los estados preparados (en los participantes) y de las decisiones (en el coordinador).
 - **Aplicación**: inicia la transacción global, hace el trabajo contra cada participante y le pide al coordinador que confirme.
 
-El punto débil es la ventana después de que un participante vota que sí y antes de que se entere de la decisión. En esa ventana está **en duda**: no puede confirmar por su cuenta (alguien más pudo haber votado que no) y no puede abortar por su cuenta (el coordinador pudo haber registrado ya la confirmación). Si el coordinador está caído, el participante debe esperar, reteniendo sus candados. Por eso a 2PC se le llama un protocolo [bloqueante](https://en.wikipedia.org/wiki/Blocking_(computing)).
+El punto débil es la ventana después de que un participante vota que sí y antes de que se entere de la decisión. En esa ventana está **en duda**: no puede confirmar por su cuenta (otra persona pudo haber votado que no) y no puede abortar por su cuenta (el coordinador pudo haber registrado ya la confirmación). Si el coordinador está caído, el participante debe esperar, reteniendo sus candados. Por eso a 2PC se le llama un protocolo [bloqueante](https://en.wikipedia.org/wiki/Blocking_(computing)).
 
 ## Estructura
 
@@ -239,9 +239,9 @@ Dos detalles sostienen la corrección. El coordinador escribe su decisión antes
 ## Cuándo usarlo
 
 - Una sola operación de negocio debe actualizar varios recursos transaccionales de forma atómica, y un estado intermedio visible para otros es inaceptable.
-- Todos los participantes están bajo tu control, están cerca entre sí en una red confiable y admiten preparar, confirmar y abortar (bases de datos XA, transacciones preparadas de PostgreSQL, brokers transaccionales).
+- Todos los participantes están bajo tu control, están cerca entre sí en una red fiable y admiten preparar, confirmar y abortar (bases de datos XA, transacciones preparadas de PostgreSQL, brokers transaccionales).
 - Las transacciones son cortas, así que retener candados durante los dos viajes de ida y vuelta es tolerable.
-- Estás construyendo los internos de una base de datos distribuida, donde cada fragmento es a su vez un grupo replicado tolerante a fallas y el estado del coordinador también se replica.
+- Estás construyendo los internos de una base de datos distribuida, donde cada fragmento es a su vez un grupo replicado tolerante a fallos y el estado del coordinador también se replica.
 
 ## Cuándo no usarlo
 
@@ -249,14 +249,14 @@ Dos detalles sostienen la corrección. El coordinador escribe su decisión antes
 - Solo necesitas actualizar una base de datos y publicar un evento. Una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) te da atomicidad con una sola transacción local.
 - Las transacciones son de larga duración (minutos, aprobación humana). Retener candados tanto tiempo congela el sistema.
 - La alta disponibilidad importa más que la consistencia inmediata. Un participante inalcanzable bloquea cada transacción de la que forma parte.
-- Necesitas que los nodos se pongan de acuerdo sobre un valor a pesar de las fallas, en lugar de que acepten un cambio por unanimidad. Eso es consenso, el trabajo de [Paxos](../paxos/).
+- Necesitas que los nodos se pongan de acuerdo sobre un valor a pesar de los fallos, en lugar de que acepten un cambio por unanimidad. Eso es consenso, el trabajo de [Paxos](../paxos/).
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Atomicidad fuerte entre recursos independientes | Bloqueante: los participantes en duda retienen candados hasta que devuelve el coordinador |
-| El código de la aplicación se ve como transacciones comunes | Al menos dos viajes de ida y vuelta y varias escrituras forzadas en el registro por confirmación |
+| Atomicidad fuerte entre recursos independientes | Bloqueante: los participantes en duda retienen candados hasta que vuelve el coordinador |
+| El código de la aplicación parece de transacciones comunes | Al menos dos viajes de ida y vuelta y varias escrituras forzadas en el registro por confirmación |
 | Bien estandarizado (XA) y soportado por bases de datos maduras | El rendimiento lo limita el participante más lento |
 | Semántica de recuperación clara a partir de registros durables | La disponibilidad es el producto de la disponibilidad de cada participante |
 | Sin lógica de compensación que escribir o probar | Las decisiones heurísticas de quienes operan pueden romper la atomicidad |
@@ -268,9 +268,9 @@ La tensión central está entre la atomicidad y la disponibilidad. 2PC te da res
 - **Registra antes de enviar.** La decisión del coordinador debe ser durable antes de que cualquier participante la escuche. Los participantes deben registrar de forma durable «preparado» antes de votar que sí.
 - **Haz la fase 2 idempotente e implacable.** Las decisiones se reintentan hasta que se confirman; los participantes deben tratar una confirmación o un aborto repetido como una operación sin efecto. Un ID de transacción al estilo de la [Clave de idempotencia](../clave-de-idempotencia/) hace esto natural.
 - **Aborto presunto.** Si el coordinador no tiene registro de una transacción, la respuesta es abortar. Esta optimización, del sistema R*, le permite al coordinador omitir el registro de los abortos.
-- **Vigila las transacciones preparadas huérfanas.** Una transacción preparada cuyo coordinador desapareció retiene candados para siempre. Monitoréalas (PostgreSQL las lista en `pg_prepared_xacts`) y ten un runbook.
+- **Vigila las transacciones preparadas huérfanas.** Una transacción preparada cuyo coordinador desapareció retiene candados para siempre. Supervísalas (PostgreSQL las lista en `pg_prepared_xacts`) y ten un runbook.
 - **Evita los resultados heurísticos.** Algunos gestores de transacciones permiten que alguien que opera fuerce a una transacción en duda a confirmar o abortar. Eso rompe la atomicidad si la suposición es incorrecta; úsalo solo con pleno conocimiento del registro del coordinador.
-- **Haz al coordinador tolerante a fallas.** El coordinador es el único punto de bloqueo. Las bases de datos distribuidas replican su estado con consenso; Paxos Commit, de Gray y Lamport, elimina por completo la ventana de bloqueo.
+- **Haz al coordinador tolerante a fallos.** El coordinador es el único punto de bloqueo. Las bases de datos distribuidas replican su estado con consenso; Paxos Commit, de Gray y Lamport, elimina por completo la ventana de bloqueo.
 - **La confirmación en tres fases no es una solución en la práctica.** La [confirmación en tres fases](https://en.wikipedia.org/wiki/Three-phase_commit_protocol) evita el bloqueo solo bajo suposiciones (retrasos acotados, sin particiones) que las redes reales violan.
 
 ## Usos conocidos
@@ -287,7 +287,7 @@ La tensión central está entre la atomicidad y la disponibilidad. 2PC te da res
 - [Transacción compensatoria](../transacción-compensatoria/): el paso de deshacer que ejecuta una saga en lugar de la reversión de 2PC.
 - [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): evita 2PC entre una base de datos y un broker escribiendo el mensaje en la misma transacción local.
 - [Registro de escritura anticipada](../registro-de-escritura-anticipada/): cómo los participantes y los coordinadores hacen durables los estados preparados y las decisiones.
-- [Paxos](../paxos/): el consenso tolera las fallas de una minoría; 2PC requiere unanimidad. Se combinan en Paxos Commit y en Spanner.
+- [Paxos](../paxos/): el consenso tolera los fallos de una minoría; 2PC requiere unanimidad. Se combinan en Paxos Commit y en Spanner.
 - [Clave de idempotencia](../clave-de-idempotencia/): hace seguros los mensajes reintentados de la fase 2.
 - [Tiempo de espera](../tiempo-de-espera/): convierte a un participante silencioso en un voto de abortar en la fase 1.
 - [Candado distribuido](../candado-distribuido/): los participantes preparados de hecho retienen candados en nombre de un coordinador remoto, con riesgos de vida similares.

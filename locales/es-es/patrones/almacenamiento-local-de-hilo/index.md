@@ -37,22 +37,22 @@ Almacenamiento específico de hilo (Thread-Specific Storage), el nombre que usa 
 
 ## Intención
 
-Permitir que varios hilos usen un punto de acceso lógicamente global para obtener un objeto que es local a cada hilo, sin incurrir en el costo de un candado en cada acceso y sin pasar el objeto por la firma de cada función.
+Permitir que varios hilos usen un punto de acceso lógicamente global para obtener un objeto que es local a cada hilo, sin incurrir en el coste de un candado en cada acceso y sin pasar el objeto por la firma de cada función.
 
 ## Problema
 
-Un servicio de agendas multiinquilino maneja solicitudes de citas para cientos de clínicas. Cada línea de registro debe llevar el ID de correlación y el ID del inquilino de la solicitud para que soporte pueda rastrear una queja. Cada consulta a la base de datos debe ir al esquema del inquilino. Cada llamada saliente al proveedor de SMS debe reenviar el ID de correlación en un encabezado.
+Un servicio de agendas multiinquilino gestiona solicitudes de citas para cientos de clínicas. Cada línea de registro debe llevar el ID de correlación y el ID del inquilino de la solicitud para que soporte pueda seguir una queja. Cada consulta a la base de datos debe ir al esquema del inquilino. Cada llamada saliente al proveedor de SMS debe reenviar el ID de correlación en un encabezado.
 
 La primera versión pasaba un parámetro `ctx` por cada función. Funcionaba, pero `ctx` ahora aparece en cuatrocientas firmas, incluidas funciones auxiliares puras que solo lo pasan para que algo tres capas más abajo pueda registrar. Agregar un campo al contexto no toca nada, pero agregar registro a una función auxiliar que no recibía `ctx` significa cambiar a cada quien la llama hacia arriba en la pila.
 
-Alguien propuso un `let currentTenant` a nivel de módulo. Eso funciona en una prueba y falla en producción: el servicio maneja muchas solicitudes de forma concurrente, y mientras la solicitud A espera a la base de datos, la solicitud B sobrescribe `currentTenant`. Cuando A se reanuda, escribe la cita de A en la clínica de B. Una variable global compartida entre trabajo concurrente es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) con una ergonomía excelente.
+Alguien propuso un `let currentTenant` a nivel de módulo. Eso funciona en una prueba y falla en producción: el servicio atiende muchas solicitudes de forma concurrente, y mientras la solicitud A espera a la base de datos, la solicitud B sobrescribe `currentTenant`. Cuando A se reanuda, escribe la cita de A en la clínica de B. Una variable global compartida entre trabajo concurrente es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) con una ergonomía excelente.
 
 Lo que quieres es algo que se lea como una variable global pero sea privado para cada unidad de trabajo concurrente.
 
 ## Contexto y fuerzas
 
 - **Algunos datos son ambientales.** Los IDs de correlación, la persona usuaria actual, la configuración regional, un manejador de transacción y los spans de trazas son relevantes en todas partes y no le pertenecen a ninguna función en particular.
-- **Los parámetros explícitos son honestos pero ruidosos.** Hacen visibles las dependencias y también entierran el código de negocio bajo la plomería.
+- **Los parámetros explícitos son honestos pero ruidosos.** Hacen visibles las dependencias y también entierran el código de negocio bajo la fontanería.
 - **Las variables globales compartidas son cómodas pero inseguras** en cuanto hay más de una solicitud en vuelo.
 - **Los candados alrededor de una variable global compartida no ayudan.** El problema no son las escrituras a medias; es que cada solicitud necesita un valor distinto.
 - **El estado escondido daña la facilidad de prueba.** Todo lo que una función lee de forma implícita debe prepararse en cada prueba que la llama.
@@ -209,19 +209,19 @@ createServer((req, res) => {
 }).listen(8080);
 ```
 
-Dos solicitudes para clínicas distintas pueden intercalarse en cada `await` de arriba, y cada una todavía registra, consulta y llama hacia afuera con su propio inquilino e ID de correlación. Las funciones de negocio se mantienen libres de plomería, y el único lugar que sabe cómo se crea el contexto es la frontera de la solicitud.
+Dos solicitudes para clínicas distintas pueden intercalarse en cada `await` de arriba, y cada una todavía registra, consulta y llama hacia afuera con su propio inquilino e ID de correlación. Las funciones de negocio se mantienen libres de fontanería, y el único lugar que sabe cómo se crea el contexto es la frontera de la solicitud.
 
 ## Cuándo usarlo
 
 - Datos transversales con alcance de solicitud (IDs de correlación, spans de trazas, inquilino, configuración regional, la persona usuaria actual) se necesitan en lo profundo de la pila de llamadas por código que por lo demás no tiene nada que ver con ellos.
 - Una caché o un búfer por hilo evita la contención de candados en un camino crítico, por ejemplo, un generador de números aleatorios, un formateador de fechas o una arena de asignación por hilo.
-- Estás envolviendo una API heredada que reporta resultados mediante una variable global, como el [errno](https://en.wikipedia.org/wiki/Errno.h) de C, y debes hacerla segura para hilos.
+- Estás envolviendo una API heredada que devuelve resultados mediante una variable global, como el [errno](https://en.wikipedia.org/wiki/Errno.h) de C, y debes hacerla segura para hilos.
 - Un framework necesita atar un recurso, como una transacción de base de datos, a la unidad de trabajo actual para que las llamadas anidadas se unan a ella automáticamente.
 
 ## Cuándo no usarlo
 
 - Los datos son una entrada real de la lógica de la función. Un cálculo de precio que depende de la moneda del cliente debería recibir la moneda como parámetro, para que la dependencia sea visible y fácil de probar.
-- Los hilos vienen de un [Pool de hilos](../pool-de-hilos/) y no puedes limpiar de forma confiable los valores al final de cada tarea. Los valores se filtran a la siguiente tarea que reutiliza el hilo, que es como los datos de un cliente terminan en la línea de registro de otro.
+- Los hilos vienen de un [Pool de hilos](../pool-de-hilos/) y no puedes limpiar de forma fiable los valores al final de cada tarea. Los valores se filtran a la siguiente tarea que reutiliza el hilo, que es como los datos de un cliente terminan en la línea de registro de otro.
 - Necesitas compartir estado entre hilos. Eso pide un [Objeto monitor](../objeto-monitor/) u otra estructura sincronizada, no copias privadas.
 - El «contexto» en realidad es configuración global que nunca varía por solicitud. Una constante simple de módulo o un [Singleton](../singleton/) es más simple.
 - En los entornos de ejecución asíncronos, no uses en absoluto el almacenamiento local de hilo para los datos de las solicitudes; usa la variante local asíncrona, porque muchas solicitudes comparten un solo hilo.
@@ -231,9 +231,9 @@ Dos solicitudes para clínicas distintas pueden intercalarse en cada `await` de 
 | Ventajas | Desventajas |
 | --- | --- |
 | Sin candados: cada hilo o cadena de llamadas es dueño de su copia | Dependencia escondida: las funciones leen datos que no aparecen en su firma |
-| Quita los parámetros de contexto de cientos de firmas | Las pruebas deben preparar el contexto, o el código falla a la distancia |
+| Quita los parámetros de contexto de cientos de firmas | Las pruebas deben preparar el contexto, o el código falla a distancia |
 | Hace seguras para hilos las APIs heredadas basadas en variables globales | Los valores se filtran entre tareas cuando no se limpian los hilos de un pool |
-| Permite que los frameworks propaguen trazas y transacciones automáticamente | Las variantes asíncronas tienen un costo extra medible por operación asíncrona |
+| Permite que los frameworks propaguen trazas y transacciones automáticamente | Las variantes asíncronas tienen un coste extra medible por operación asíncrona |
 | Un solo punto de acceso es fácil de encontrar y cambiar | Fácil de usar en exceso hasta que se vuelve un cajón de sastre de estado global |
 
 La tensión central está entre lo explícito y la comodidad. Cada valor que mueves al almacenamiento local de hilo desaparece de las firmas de las funciones, lo que quita ruido y también quita información. Resérvalo para los datos verdaderamente ambientales (quién, qué inquilino, qué traza) y conserva en los parámetros todo lo que cambie el resultado de una función.

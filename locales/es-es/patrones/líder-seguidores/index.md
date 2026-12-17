@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Líder/seguidores es un modelo de concurrencia para servidores que leen eventos de un conjunto compartido de fuentes. Un pool de hilos se turna: exactamente un hilo, el líder, espera en las fuentes de eventos. Cuando llega un evento, el líder promueve a uno de los seguidores que esperan para que sea el nuevo líder, y luego procesa el evento él mismo. Como el hilo que detecta un evento también es el hilo que lo maneja, no hay cola entre ellos y ningún dato pasa de un hilo a otro.
+Líder/seguidores es un modelo de concurrencia para servidores que leen eventos de un conjunto compartido de fuentes. Un pool de hilos se turna: exactamente un hilo, el líder, espera en las fuentes de eventos. Cuando llega un evento, el líder promueve a uno de los seguidores que esperan para que sea el nuevo líder, y luego procesa el evento él mismo. Como el hilo que detecta un evento también es el hilo que lo procesa, no hay cola entre ellos y ningún dato pasa de un hilo a otro.
 
 ## También conocido como
 
@@ -41,7 +41,7 @@ Permitir que varios hilos compartan un conjunto de fuentes de eventos de forma e
 
 Una pasarela de órdenes en una casa de bolsa recibe órdenes de las mesas de operación por unas cuantas conexiones TCP de vida larga. Cada orden debe decodificarse, revisarse contra los límites de riesgo y enrutarse a una bolsa dentro de un presupuesto de latencia estricto medido en microsegundos en la mediana y en unos cuantos milisegundos en la cola de la distribución.
 
-El primer diseño fue el natural: un hilo de E/S lee tramas de los sockets y las pone en una cola, y un pool de hilos worker las toma y las procesa. Esto es [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/), y funciona. Pero la medición mostró que una gran parte de la latencia de cada orden se gastaba en la cola misma: bloquearla, asignar un nodo de la cola, despertar a un worker dormido y cambiar el CPU a ese worker, que luego traía los bytes de la trama a su propia caché del CPU porque se habían leído en otro núcleo.
+El primer diseño fue el natural: un hilo de E/S lee tramas de los sockets y las pone en una cola, y un pool de hilos worker las toma y las procesa. Esto es [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/), y funciona. Pero la medición mostró que una gran parte de la latencia de cada orden se gastaba en la cola misma: bloquearla, asignar un nodo de la cola, despertar a un worker dormido y cambiar la CPU a ese worker, que luego traía los bytes de la trama a su propia caché de la CPU porque se habían leído en otro núcleo.
 
 El otro diseño obvio, dejar que cada worker llame a `read` directamente sobre los sockets, se rompe de otra forma. Dos hilos que leen el mismo flujo TCP intercalan bytes, y con muchos hilos bloqueados en el mismo descriptor, un solo evento puede despertarlos a todos (el [problema de la manada atronadora](https://en.wikipedia.org/wiki/Thundering_herd_problem)) solo para que todos menos uno vuelvan a dormir.
 
@@ -49,9 +49,9 @@ Necesitas una forma de que muchos hilos compartan un conjunto de fuentes de even
 
 ## Contexto y fuerzas
 
-- **Los traspasos cuestan latencia.** Cada paso de un evento de un hilo a otro agrega bloqueos, asignación, un despertar y pérdida de localidad en la [caché del CPU](https://en.wikipedia.org/wiki/CPU_cache).
+- **Los traspasos cuestan latencia.** Cada paso de un evento de un hilo a otro agrega bloqueos, asignación, un despertar y pérdida de localidad en la [caché de la CPU](https://en.wikipedia.org/wiki/CPU_cache).
 - **Las fuentes de eventos a menudo no deben leerse de forma concurrente.** Un flujo con tramas, un demultiplexor como `select` o `epoll`, o una sesión de un intermediario de mensajes solo pueden tener un lector a la vez.
-- **El procesamiento debería correr en paralelo.** Una vez que se leyó un evento, manejarlo no debería impedir que se lea el siguiente.
+- **El procesamiento debería correr en paralelo.** Una vez que se leyó un evento, procesarlo no debería impedir que se lea el siguiente.
 - **Despertar a todos los hilos por un evento desperdicia CPU.** Solo un hilo debería estar esperando en las fuentes en cualquier momento.
 - **El número de hilos debería estar acotado,** independientemente del número de conexiones.
 
@@ -61,15 +61,15 @@ Mantén un pool fijo de hilos, y dale a cada hilo tres roles posibles:
 
 - **Líder**: el único hilo que espera en el conjunto de descriptores. Cuando llega un evento, lo toma, promueve a un seguidor a líder y se vuelve un procesador.
 - **Seguidores**: hilos que esperan volverse el líder. No tocan las fuentes de eventos.
-- **Procesando**: un hilo que maneja un evento que leyó como líder. Cuando termina, vuelve con los seguidores (o se vuelve líder de inmediato si no hay ninguno).
+- **Procesando**: un hilo que procesa un evento que leyó como líder. Cuando termina, vuelve con los seguidores (o se vuelve líder de inmediato si no hay ninguno).
 
 Los otros participantes son:
 
 - **Conjunto de descriptores**: las fuentes de eventos (sockets, un demultiplexor, un lector de tramas) en las que espera el líder.
 - **Manejador de eventos**: el código de aplicación que procesa un evento.
-- **Conjunto de hilos**: la sincronización que rastrea quién es el líder y deja que los seguidores esperen su promoción. Es en esencia un candado sobre el conjunto de descriptores que el líder libera en cuanto tiene un evento, en lugar de después de procesarlo.
+- **Conjunto de hilos**: la sincronización que registra quién es el líder y deja que los seguidores esperen su promoción. Es en esencia un candado sobre el conjunto de descriptores que el líder libera en cuanto tiene un evento, en lugar de después de procesarlo.
 
-La jugada clave es el orden de las operaciones: detectar el evento, promover al siguiente líder y luego procesar. Promover antes de procesar es lo que permite que el siguiente evento se lea mientras este se maneja, y procesar en el mismo hilo es lo que elimina la cola.
+La jugada clave es el orden de las operaciones: detectar el evento, promover al siguiente líder y luego procesar. Promover antes de procesar es lo que permite que el siguiente evento se lea mientras este se procesa, y procesar en el mismo hilo es lo que elimina la cola.
 
 ## Estructura
 
@@ -212,16 +212,16 @@ Una nota sobre lo que este ejemplo muestra y lo que no. En un solo bucle de even
 
 ## Cuándo usarlo
 
-- Un servidor con hilos reales del sistema operativo maneja muchas solicitudes cortas, y la medición muestra la cola entre los hilos de E/S y los workers como una parte medible de la latencia.
+- Un servidor con hilos reales del sistema operativo atiende muchas solicitudes cortas, y la medición muestra la cola entre los hilos de E/S y los workers como una parte medible de la latencia.
 - Las fuentes de eventos deben leerse o demultiplexarse por un hilo a la vez, pero el procesamiento puede correr en paralelo.
 - Quieres un número acotado de hilos sin asignaciones por evento en el camino crítico.
-- Los eventos son independientes y puede manejarlos de principio a fin el hilo que los haya recibido.
+- Los eventos son independientes y puede procesarlos de principio a fin el hilo que los haya recibido.
 
 ## Cuándo no usarlo
 
-- Las solicitudes son largas o pesadas en CPU. El costo del traspaso es entonces ruido, y [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/) es más simple de construir, observar y afinar.
+- Las solicitudes son largas o pesadas en CPU. El coste del traspaso es entonces ruido, y [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/) es más simple de construir, observar y afinar.
 - Necesitas un búfer entre la lectura y el procesamiento, por ejemplo, para absorber ráfagas o para aplicar prioridades. Líder/seguidores no tiene una cola donde guardar.
-- Los eventos de una conexión deben procesarse en orden. Dos tramas consecutivas pueden manejarse por hilos distintos de forma concurrente; necesitas serialización por conexión encima.
+- Los eventos de una conexión deben procesarse en orden. Dos tramas consecutivas pueden procesarse por hilos distintos de forma concurrente; necesitas serialización por conexión encima.
 - Tu entorno de ejecución es un solo bucle de eventos con E/S no bloqueante. Un [Reactor](../reactor/) hace el trabajo con menos maquinaria.
 - El sistema operativo ya le entrega cada evento a exactamente un hilo que espera, como con los completion ports. Un [Proactor](../proactor/) sobre esa facilidad obtiene el mismo beneficio gratis.
 
@@ -230,12 +230,12 @@ Una nota sobre lo que este ejemplo muestra y lo que no. En un solo bucle de even
 | Ventajas | Desventajas |
 | --- | --- |
 | Sin cola, sin asignación y sin traspaso entre hilos por evento | Más difícil de implementar correctamente que un pool alimentado por una cola |
-| Los datos del evento se quedan en la caché del CPU del hilo que los leyó | Sin búfer, así que sin priorización ni suavizado de ráfagas |
+| Los datos del evento se quedan en la caché de la CPU del hilo que los leyó | Sin búfer, así que sin priorización ni suavizado de ráfagas |
 | Evita la manada atronadora: solo el líder espera en las fuentes | Se pierde el orden entre eventos de una misma fuente |
 | Número de hilos acotado independientemente del número de conexiones | La promoción en sí necesita sincronización, lo que puede volverse un punto caliente |
 | Funciona con cualquier demultiplexor que permita solo uno que espera | Más difícil de observar: no hay profundidad de cola que graficar |
 
-La tensión central está entre la eficiencia bruta y la flexibilidad. Quitar la cola quita sus costos y también sus beneficios: el búfer que absorbe ráfagas, el lugar para medir el trabajo acumulado y el desacoplamiento que permite afinar las dos mitades por separado. Elige líder/seguidores cuando hayas medido que el traspaso importa, y mitad síncrono, mitad asíncrono en los demás casos.
+La tensión central está entre la eficiencia bruta y la flexibilidad. Quitar la cola quita sus costes y también sus beneficios: el búfer que absorbe ráfagas, el lugar para medir el trabajo acumulado y el desacoplamiento que permite afinar las dos mitades por separado. Elige líder/seguidores cuando hayas medido que el traspaso importa, y mitad síncrono, mitad asíncrono en los demás casos.
 
 ## Notas de implementación
 
@@ -253,7 +253,7 @@ La tensión central está entre la eficiencia bruta y la flexibilidad. Quitar la
 
 ## Patrones relacionados
 
-- [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/): la alternativa basada en colas; más simple y flexible, con un costo de traspaso por evento.
+- [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/): la alternativa basada en colas; más simple y flexible, con un coste de traspaso por evento.
 - [Reactor](../reactor/): demultiplexa y despacha eventos en un solo hilo; líder/seguidores deja que varios hilos compartan por turnos el conjunto de descriptores de un Reactor.
 - [Proactor](../proactor/): con los completion ports, el sistema operativo hace el trabajo del líder de entregarle cada finalización a un hilo.
 - [Pool de hilos](../pool-de-hilos/): líder/seguidores es un pool de hilos en el que los hilos buscan su propio trabajo en lugar de tomarlo de una cola.

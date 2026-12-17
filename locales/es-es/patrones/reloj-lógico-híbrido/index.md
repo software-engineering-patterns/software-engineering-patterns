@@ -43,9 +43,9 @@ Darle a cada evento una marca de tiempo compacta y monotónica que respete la ca
 
 Un libro mayor de pagos se ejecuta en dos regiones. La réplica de base de datos de cada región marca las entradas del libro mayor para poder atender lecturas de instantáneas consistentes, la columna vertebral del [control de concurrencia multiversión](https://en.wikipedia.org/wiki/Multiversion_concurrency_control): «muestra el saldo de esta cuenta a las 15:00». Finanzas también quiere informes de cierre del día por hora de pared.
 
-Primero pruebas con marcas de tiempo de reloj de pared. El reloj de la región B va 40 milisegundos atrás del de la región A. Una clienta deposita 100 dólares en la región A, marcado 15:00:00.010. El depósito se replica a la región B, donde un retiro de 80 dólares que depende de él queda marcado 14:59:59.995 por el reloj atrasado de B. Ahora una instantánea «a las 15:00:00.000» muestra el retiro sin el depósito, y la cuenta parece sobregirada. Peor aún, cuando NTP mueve hacia atrás el reloj de B, dos escrituras consecutivas en B pueden obtener marcas de tiempo decrecientes.
+Primero pruebas con marcas de tiempo de reloj de pared. El reloj de la región B va 40 milisegundos por detrás del de la región A. Una clienta deposita 100 dólares en la región A, marcado 15:00:00.010. El depósito se replica a la región B, donde un retiro de 80 dólares que depende de él queda marcado 14:59:59.995 por el reloj atrasado de B. Ahora una instantánea «a las 15:00:00.000» muestra el retiro sin el depósito, y la cuenta parece sobregirada. Peor aún, cuando NTP mueve hacia atrás el reloj de B, dos escrituras consecutivas en B pueden obtener marcas de tiempo decrecientes.
 
-Luego pruebas con un reloj de Lamport. La causalidad queda resuelta, pero las marcas de tiempo son contadores pelones. El contador de la región A está en 8,412,331 y el de B en 2,190,004; ninguno significa nada para el equipo de finanzas, y «a las 15:00» no puede traducirse a un valor de contador.
+Luego pruebas con un reloj de Lamport. La causalidad queda resuelta, pero las marcas de tiempo son simples contadores. El contador de la región A está en 8 412 331 y el de B en 2 190 004; ninguno significa nada para el equipo de finanzas, y «a las 15:00» no puede traducirse a un valor de contador.
 
 Necesitas ambas propiedades en una sola marca de tiempo.
 
@@ -95,7 +95,7 @@ sequenceDiagram
     Note over A,B: snapshot at 15:00:00.000 shows neither; at 15:00:00.011 shows both
 ```
 
-El reloj físico de la región B va atrasado, pero recibir el depósito tira hacia adelante el `wallTime` de B hasta el valor de A. El siguiente evento local de B, el retiro, obtiene el mismo `wallTime` y un contador mayor, así que se ordena después del depósito. Una vez que el reloj físico de B pasa de 15:00:00.010, sus marcas de tiempo vuelven a seguir su propio reloj con un contador en cero.
+El reloj físico de la región B va atrasado, pero recibir el depósito empuja hacia adelante el `wallTime` de B hasta el valor de A. El siguiente evento local de B, el retiro, obtiene el mismo `wallTime` y un contador mayor, así que se ordena después del depósito. Una vez que el reloj físico de B pasa de 15:00:00.010, sus marcas de tiempo vuelven a seguir su propio reloj con un contador en cero.
 
 ## Ejemplo
 
@@ -228,13 +228,13 @@ El retiro se ordena después del depósito aunque el reloj físico de la región
 - Versionas datos con marcas de tiempo para lecturas de instantáneas o MVCC y necesitas que las versiones respeten la causalidad entre nodos.
 - Las personas usuarias o los sistemas posteriores consultan por hora de pared («a la fecha de», tiempo de vida, retención) y también necesitas un orden causal correcto.
 - Quieres una sola marca de tiempo de 64 bits y ordenable que funcione como clave de base de datos, como orden de eventos y como campo de log que las personas puedan leer.
-- Tus relojes están sincronizados mediante NTP o un servicio de hora en la nube, con una cota de desfase que puedes monitorear, pero no tienes hardware de tiempo especializado.
+- Tus relojes están sincronizados mediante NTP o un servicio de hora en la nube, con una cota de desfase que puedes supervisar, pero no tienes hardware de tiempo especializado.
 - Fusionas eventos de muchos servicios y quieres tanto el orden causal como una ubicación aproximada en tiempo real.
 
 ## Cuándo no usarlo
 
 - Necesitas detectar las actualizaciones concurrentes y conservar ambas. HLC las ordena de forma arbitraria, como los relojes de Lamport; usa un [Vector de versiones](../vector-de-versiones/).
-- Necesitas consistencia externa estricta para transacciones que no se comunican. HLC por sí solo no basta; agrega manejo de incertidumbre o una [Espera acotada por reloj](../espera-acotada-por-reloj/).
+- Necesitas consistencia externa estricta para transacciones que no se comunican. HLC por sí solo no basta; agrega gestión de incertidumbre o una [Espera acotada por reloj](../espera-acotada-por-reloj/).
 - No puedes acotar en absoluto el desfase de relojes, por ejemplo, en dispositivos de personas usuarias con relojes arbitrarios. Entonces la parte `wallTime` significa poco, y un reloj de Lamport puro es más honesto.
 - El significado de hora de pared no te importa. Un [Reloj de Lamport](../reloj-de-lamport/) simple es más sencillo y más pequeño.
 - Un solo líder ya asigna cada versión, como en un [Registro replicado](../registro-replicado/); su índice es el orden.
@@ -245,11 +245,11 @@ El retiro se ordena después del depósito aunque el reloj físico de la región
 | --- | --- |
 | Respeta la causalidad como un reloj de Lamport | Sigue dependiendo de relojes físicos razonablemente sincronizados |
 | Las marcas de tiempo están cerca del tiempo real y se pueden leer como fechas | Los eventos concurrentes se ordenan por relojes desfasados, no por la verdad |
-| Monotónico incluso cuando el reloj físico se mueve hacia atrás | Un nodo con un reloj rápido extrae a los demás hacia adelante hasta que el tiempo real lo alcanza |
-| Cabe en 64 bits; sirve como clave de ordenamiento y versión de MVCC | Requiere un desfase máximo configurado y monitoreo para hacerlo cumplir |
+| Monotónico incluso cuando el reloj físico se mueve hacia atrás | Un nodo con un reloj rápido arrastra a los demás hacia adelante hasta que el tiempo real lo alcanza |
+| Cabe en 64 bits; sirve como clave de ordenamiento y versión de MVCC | Requiere un desfase máximo configurado y supervisión para hacerlo cumplir |
 | No requiere hardware especial | No da consistencia externa por sí solo |
 
-La tensión central está entre cuánto confías en los relojes físicos y cuánto necesitas de las marcas de tiempo. HLC confía en los relojes justo lo suficiente para mantener significativas las marcas de tiempo, y nunca tanto como para que un reloj atrasado pueda reordenar la causa y el efecto. El precio es que la corrección para los eventos no relacionados sigue descansando en una cota de desfase. Spanner elimina esa dependencia esperando a que pase un intervalo de incertidumbre respaldado por hardware; los sistemas basados en HLC en cambio hacen explícita la cota, la monitorean y manejan las lecturas que caen dentro de ella con reintentos o reinicios por incertidumbre. Elige HLC cuando el desfase acotado sea una suposición que puedas defender y monitorear.
+La tensión central está entre cuánto confías en los relojes físicos y cuánto necesitas de las marcas de tiempo. HLC confía en los relojes justo lo suficiente para mantener significativas las marcas de tiempo, y nunca tanto como para que un reloj atrasado pueda reordenar la causa y el efecto. El precio es que la corrección para los eventos no relacionados sigue descansando en una cota de desfase. Spanner elimina esa dependencia esperando a que pase un intervalo de incertidumbre respaldado por hardware; los sistemas basados en HLC en cambio hacen explícita la cota, la supervisan y gestionan las lecturas que caen dentro de ella con reintentos o reinicios por incertidumbre. Elige HLC cuando el desfase acotado sea una suposición que puedas defender y supervisar.
 
 ## Notas de implementación
 
@@ -265,7 +265,7 @@ La tensión central está entre cuánto confías en los relojes físicos y cuán
 - CockroachDB usa marcas de tiempo HLC para las versiones de MVCC y el orden de las transacciones, con un desfase máximo de reloj configurado.
 - YugabyteDB usa relojes lógicos híbridos para sus transacciones distribuidas y su MVCC.
 - El cluster time de MongoDB, usado para las sesiones de consistencia causal desde la versión 3.6, es un reloj lógico híbrido descrito por Tyulenev y sus colegas.
-- El catálogo de Joshi describe un reloj híbrido para versionar los valores en un almacén de llave-valor, construido sobre los relojes de Lamport.
+- El catálogo de Joshi describe un reloj híbrido para versionar los valores en un almacén de clave-valor, construido sobre los relojes de Lamport.
 
 ## Patrones relacionados
 

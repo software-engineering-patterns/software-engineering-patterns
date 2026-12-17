@@ -43,7 +43,7 @@ Hacer rápidas las consultas sobre campos que no son clave en almacenes de datos
 
 Una tienda de abarrotes en línea guarda su historial de pedidos en un [almacén clave-valor](https://en.wikipedia.org/wiki/Key%E2%80%93value_database) particionado por ID de pedido. Buscar el pedido `ord_7f3a...` es una lectura de un solo dígito de milisegundos, sin importar cuántos miles de millones de pedidos haya. Esa fue toda la razón para elegir el almacén.
 
-Luego producto pide tres pantallas nuevas. Los clientes quieren «mis pedidos», que necesita cada pedido de un ID de cliente. Los agentes de soporte quieren encontrar un pedido por el código de rastreo del repartidor. Operaciones quiere cada pedido en estatus `picking` en una tienda dada, para equilibrar al personal. Ninguna de estas consultas usa el ID del pedido. La única respuesta del almacén es un escaneo completo de todas las particiones, que tarda minutos y cuesta dinero en cada llamada. Ejecutarlo desde una página de cara a los clientes está fuera de discusión.
+Luego producto pide tres pantallas nuevas. Los clientes quieren «mis pedidos», que necesita cada pedido de un ID de cliente. Los agentes de soporte quieren encontrar un pedido por el código de seguimiento del repartidor. Operaciones quiere cada pedido en estado `picking` en una tienda dada, para equilibrar al personal. Ninguna de estas consultas usa el ID del pedido. La única respuesta del almacén es un escaneo completo de todas las particiones, que tarda minutos y cuesta dinero en cada llamada. Ejecutarlo desde una página de cara a los clientes está fuera de discusión.
 
 Una base de datos relacional agregaría un índice y seguiría adelante. Este almacén no puede, o solo puede indexar dentro de una partición, lo que no ayuda cuando los pedidos de un cliente están repartidos en miles de particiones.
 
@@ -64,7 +64,7 @@ Hay tres formas comunes de una entrada de índice:
 
 - **Solo la clave (normalizada)**: la entrada guarda solo la clave primaria del registro principal. La más pequeña y la más fácil de mantener correcta, pero cada consulta necesita una segunda búsqueda por resultado.
 - **Totalmente desnormalizada**: la entrada guarda una copia completa del registro. Una búsqueda responde la consulta, pero cada actualización del registro debe actualizar cada copia. Esto es la [Desnormalización](../desnormalización/) aplicada a la indexación.
-- **Parcialmente desnormalizada**: la entrada guarda la clave primaria más los campos que muestra la consulta más común (para «mis pedidos»: fecha, total, estatus). La mayoría de las consultas se responden desde el índice; la página de detalle obtiene el registro completo.
+- **Parcialmente desnormalizada**: la entrada guarda la clave primaria más los campos que muestra la consulta más común (para «mis pedidos»: fecha, total, estado). La mayoría de las consultas se responden desde el índice; la página de detalle obtiene el registro completo.
 
 Los participantes son:
 
@@ -92,7 +92,7 @@ Las escrituras van a la tabla principal y a cada tabla de índices. La consulta 
 
 ## Ejemplo
 
-El repositorio de abajo mantiene un índice parcialmente desnormalizado de «pedidos por cliente» y un índice de solo clave de «pedidos por código de rastreo» encima de una interfaz clave-valor genérica. Escribe primero el registro principal, luego los índices, y al leer verifica los aciertos del índice contra la tabla principal, para que una entrada de índice desactualizada o huérfana nunca muestre datos incorrectos.
+El repositorio de abajo mantiene un índice parcialmente desnormalizado de «pedidos por cliente» y un índice de solo clave de «pedidos por código de seguimiento» encima de una interfaz clave-valor genérica. Escribe primero el registro principal, luego los índices, y al leer verifica los aciertos del índice contra la tabla principal, para que una entrada de índice desactualizada o huérfana nunca muestre datos incorrectos.
 
 ```typescript
 interface KeyValueStore {
@@ -182,7 +182,7 @@ const order = await repo.findByTrackingCode("TRK-88K2-Q9");
 console.log(order ? `${order.id}: ${order.lines.length} lines, ${order.status}` : "no such tracking code");
 ```
 
-Vale la pena notar dos cosas. La clave del índice de clientes incluye `placedAt`, así que una lectura por rango de prefijo devuelve los pedidos ya ordenados por tiempo, que es como obtienes «los 20 más recientes» sin ordenar en memoria. Y como el estatus en ese índice es una copia desnormalizada, una caída después del paso 1 puede mostrar brevemente «placed» cuando el pedido ya está en «picking». El campo `version` permite que un reconciliador en segundo plano encuentre y arregle esas entradas; para una etiqueta de estatus en una lista de historial, unos segundos de desactualización son aceptables. Para la búsqueda por rastreo, donde los datos incorrectos enviarían a un agente de soporte al pedido equivocado, el código verifica contra la tabla principal cada vez.
+Vale la pena notar dos cosas. La clave del índice de clientes incluye `placedAt`, así que una lectura por rango de prefijo devuelve los pedidos ya ordenados por tiempo, que es como obtienes «los 20 más recientes» sin ordenar en memoria. Y como el estado en ese índice es una copia desnormalizada, una caída después del paso 1 puede mostrar brevemente «placed» cuando el pedido ya está en «picking». El campo `version` permite que un reconciliador en segundo plano encuentre y corrija esas entradas; para una etiqueta de estado en una lista de historial, unos segundos de desactualización son aceptables. Para la búsqueda por seguimiento, donde los datos incorrectos enviarían a un agente de soporte al pedido equivocado, el código verifica contra la tabla principal cada vez.
 
 ## Cuándo usarlo
 
@@ -196,7 +196,7 @@ Vale la pena notar dos cosas. La clave del índice de clientes incluye `placedAt
 
 - Tu base de datos ya proporciona índices secundarios que cubren tus necesidades. Úsalos; la base de datos los mantiene consistentes por ti, a menudo de forma atómica.
 - Los datos cambian muy a menudo, sobre todo los campos indexados. Cada cambio se vuelve un borrado y una inserción en cada índice, y la sobrecarga puede superar el ahorro en las lecturas.
-- El campo indexado tiene una cardinalidad muy baja, como un booleano o un estatus de cinco valores sobre miles de millones de filas. Cada clave del índice se vuelve una partición caliente que guarda una lista enorme; agrega un segundo componente (ID de tienda, cubeta de fecha) o usa otro enfoque.
+- El campo indexado tiene una cardinalidad muy baja, como un booleano o un estado de cinco valores sobre miles de millones de filas. Cada clave del índice se vuelve una partición caliente que guarda una lista enorme; agrega un segundo componente (ID de tienda, cubeta de fecha) o usa otro enfoque.
 - Las consultas son improvisadas e impredecibles, como la exploración de analistas o la búsqueda de texto completo. Usa un almacén analítico o un motor de búsqueda alimentado por la [Captura de datos de cambios](../captura-de-datos-de-cambios/).
 - Necesitas una consistencia estricta y atómica entre el registro y su índice y tu almacén no puede proporcionar transacciones de varias claves. Estarás peleando contra el almacén.
 
@@ -210,21 +210,21 @@ Vale la pena notar dos cosas. La clave del índice de clientes incluye `placedAt
 | Las claves de índice ordenables permiten consultas por rango eficientes | Cada nueva forma de consulta necesita un índice nuevo y un relleno |
 | Cada índice puede particionarse según su propio patrón de acceso | Las claves de baja cardinalidad crean particiones calientes |
 
-La tensión central es la velocidad de lectura contra el costo y la corrección de las escrituras. Cada índice hace barata una consulta y cada escritura más cara y más frágil. Mantén pequeño el conjunto de índices y guiado por consultas reales, elige la forma menos desnormalizada que cumpla tu meta de latencia y decide por índice si los lectores deben verificar contra la tabla principal o pueden tolerar una desactualización breve.
+La tensión central es la velocidad de lectura contra el coste y la corrección de las escrituras. Cada índice hace barata una consulta y cada escritura más cara y más frágil. Mantén pequeño el conjunto de índices y guiado por consultas reales, elige la forma menos desnormalizada que cumpla tu meta de latencia y decide por índice si los lectores deben verificar contra la tabla principal o pueden tolerar una desactualización breve.
 
 ## Notas de implementación
 
-- **Ordena las escrituras a propósito.** Escribe primero el registro principal, luego los índices, para que las fallas produzcan entradas faltantes o desactualizadas en lugar de entradas que apuntan a nada. O escribe mediante una bandeja de salida y deja que un consumidor actualice los índices de forma asíncrona.
+- **Ordena las escrituras a propósito.** Escribe primero el registro principal, luego los índices, para que los fallos produzcan entradas faltantes o desactualizadas en lugar de entradas que apuntan a nada. O escribe mediante una bandeja de salida y deja que un consumidor actualice los índices de forma asíncrona.
 - **Usa transacciones donde estén disponibles.** Algunos almacenes permiten transacciones de varios elementos dentro de ciertos límites, como las transacciones de DynamoDB o las transacciones de grupos de entidades de Azure Table storage dentro de una partición. Úsalas cuando el índice y el registro puedan compartir una partición o los límites lo permitan.
 - **Haz idempotentes las actualizaciones del índice.** Usa claves deterministas para que una actualización reintentada sobrescriba en lugar de duplicar.
 - **Reconcilia en segundo plano.** Un proceso periódico que compara las entradas del índice con la tabla principal encuentra los huérfanos y las copias desactualizadas antes que las personas usuarias.
 - **Rellena los índices nuevos de forma segura.** Empieza primero con la escritura dual, luego escanea los datos existentes para poblar el índice, luego cambia a los lectores.
 - **Evita las claves calientes.** Reparte los valores de baja cardinalidad agregando un sufijo de cubeta y consultando todas las cubetas.
-- **Considera las alternativas administradas.** Los índices secundarios globales de DynamoDB y los storage-attached indexes de Cassandra mantienen tablas de índices por ti, normalmente con consistencia eventual.
+- **Considera las alternativas gestionadas.** Los índices secundarios globales de DynamoDB y los storage-attached indexes de Cassandra mantienen tablas de índices por ti, normalmente con consistencia eventual.
 
 ## Usos conocidos
 
-- Los índices secundarios globales de Amazon DynamoDB son tablas de índices administradas, mantenidas de forma asíncrona por el servicio, con sus propias claves de partición y de ordenamiento.
+- Los índices secundarios globales de Amazon DynamoDB son tablas de índices gestionadas, mantenidas de forma asíncrona por el servicio, con sus propias claves de partición y de ordenamiento.
 - La guía de diseño de Azure Table storage de Microsoft describe patrones de índices secundarios dentro de una partición y entre particiones, y un patrón de «entidades de índice» para consultar sobre propiedades que no son clave.
 - La guía de modelado de datos de Apache Cassandra favorece las tablas específicas por consulta, que son tablas de índices mantenidas a mano e indexadas por el predicado de la consulta.
 - Los motores de búsqueda como Apache Lucene construyen [índices invertidos](https://en.wikipedia.org/wiki/Inverted_index), la misma idea aplicada a cada término de un documento.
@@ -235,7 +235,7 @@ La tensión central es la velocidad de lectura contra el costo y la corrección 
 - [Fragmentación](../fragmentación/): particiona los datos entre almacenes; una tabla de índices tipo búsqueda puede registrar qué fragmento guarda cada clave.
 - [Desnormalización](../desnormalización/): copiar datos para acelerar las lecturas, lo que aplican las entradas de índice total y parcialmente desnormalizadas.
 - [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/): separa los modelos de lectura del modelo de escritura; las tablas de índices son un tipo simple de modelo de lectura.
-- [Captura de datos de cambios](../captura-de-datos-de-cambios/): una forma confiable de mantener actualizadas las tablas de índices a partir del flujo de cambios de la tabla principal.
+- [Captura de datos de cambios](../captura-de-datos-de-cambios/): una forma fiable de mantener actualizadas las tablas de índices a partir del flujo de cambios de la tabla principal.
 - [Caché lateral](../caché-lateral/): otra forma de acelerar las lecturas, guardando resultados en caché bajo demanda en lugar de mantener un índice en cada escritura.
 
 ## Referencias y lecturas adicionales

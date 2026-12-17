@@ -47,7 +47,7 @@ Una cadena regional de supermercados tiene un sistema de gestión de almacenes e
 - Los mensajes que cruzan de la red de una tienda hacia las oficinas centrales deben ir firmados, para que el receptor pueda distinguir un informe real de uno falsificado.
 - Los mensajes con más de diez minutos de antigüedad deben descartarse, porque los niveles de inventario obsoletos causan pedidos malos.
 
-El sistema del almacén no puede cambiarse sin una contratación con el proveedor que nadie quiere pagar. El servicio de reabastecimiento, por su parte, debería ocuparse de los niveles de inventario, no de firmas ni de formatos de encabezados. Si cada lado maneja por su cuenta las reglas de la infraestructura, el sistema heredado necesita cambios que no puede obtener y el servicio nuevo se llena de preocupaciones de transporte. Y cuando la plataforma cambia su algoritmo de firma, cada productor y cada consumidor cambian también.
+El sistema del almacén no puede cambiarse sin una contratación con el proveedor que nadie quiere pagar. El servicio de reabastecimiento, por su parte, debería ocuparse de los niveles de inventario, no de firmas ni de formatos de encabezados. Si cada lado gestiona por su cuenta las reglas de la infraestructura, el sistema heredado necesita cambios que no puede obtener y el servicio nuevo se llena de preocupaciones de transporte. Y cuando la plataforma cambia su algoritmo de firma, cada productor y cada consumidor cambian también.
 
 ## Contexto y fuerzas
 
@@ -56,7 +56,7 @@ El sistema del almacén no puede cambiarse sin una contratación con el proveedo
 - **Los receptores quieren datos limpios.** El código de negocio no debería analizar metadatos de transporte.
 - **Los metadatos y los datos tienen dueños distintos.** El equipo de plataforma es dueño de los encabezados y la seguridad; los equipos de negocio son dueños de las cargas.
 - **Las capas ayudan.** Las redes han demostrado durante décadas que el [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(networking)) permite que cada capa agregue y quite su propio encabezado sin entender las capas de arriba ni de abajo.
-- **Cada envoltura es un costo adicional.** Bytes extra, CPU para firmar o cifrar, y un paso de transformación más.
+- **Cada envoltura es un coste adicional.** Bytes extra, CPU para firmar o cifrar, y un paso de transformación más.
 
 ## Solución
 
@@ -214,7 +214,7 @@ El sistema del almacén no cambió, y `planReplenishment` no tiene idea de que e
 ## Cuándo usarlo
 
 - Una aplicación heredada o empaquetada debe enviar o recibir mensajes en una infraestructura que requiere encabezados, codificación o seguridad que la aplicación no puede producir.
-- Quieres que los enrutadores, la auditoría y el monitoreo funcionen a partir de un conjunto estándar de encabezados, sea cual sea el formato de la carga.
+- Quieres que los enrutadores, la auditoría y la supervisión funcionen a partir de un conjunto estándar de encabezados, sea cual sea el formato de la carga.
 - Los mensajes cruzan una frontera de confianza y necesitan que se les aplique y se les revise una firma o un cifrado en un solo lugar consistente.
 - Las cargas son binarias o están en un formato que el transporte no puede llevar directamente, y necesitan codificarse.
 - Haces de puente entre sistemas de mensajería que usan convenciones de sobre distintas.
@@ -224,7 +224,7 @@ El sistema del almacén no cambió, y `planReplenishment` no tiene idea de que e
 - Tu producto de mensajería ya ofrece los encabezados que necesitas como propiedades nativas del mensaje. Usa esas en lugar de construir un segundo sobre dentro del cuerpo.
 - Cada productor y cada consumidor son código moderno que puede fijar encabezados por sí mismo mediante una biblioteca compartida. Una [Pasarela de mensajería](../pasarela-de-mensajería/) puede ser la costura más limpia.
 - Necesitas cambiar la estructura o el significado de la carga. Eso es un [Traductor de mensajes](../traductor-de-mensajes/) o un [Enriquecedor de contenido](../enriquecedor-de-contenido/), no un sobre.
-- La carga es muy grande. Envolverla no ayuda; guárdala en otro lado y envía una referencia con un [Comprobante de reclamo](../comprobante-de-reclamo/).
+- La carga es muy grande. Envolverla no ayuda; guárdala en otro sitio y envía una referencia con un [Comprobante de reclamo](../comprobante-de-reclamo/).
 - La seguridad a nivel de transporte, como TLS mutuo entre todas las partes, ya te da las garantías que ibas a agregar por mensaje.
 
 ## Ventajas y desventajas
@@ -233,9 +233,9 @@ El sistema del almacén no cambió, y `planReplenishment` no tiene idea de que e
 | --- | --- |
 | Las aplicaciones sin cambios pueden unirse a un intercambio con requisitos estrictos | Agrega tamaño, CPU y un paso de transformación a cada mensaje |
 | La infraestructura funciona a partir de un conjunto estándar de encabezados | El envolvedor y el desenvolvedor deben coincidir exactamente en el formato y las claves |
-| La seguridad y la codificación se aplican de forma consistente en un solo lugar | Los sobres anidados pueden hacer más difíciles la depuración y el rastreo |
+| La seguridad y la codificación se aplican de forma consistente en un solo lugar | Los sobres anidados pueden hacer más difíciles la depuración y la traza |
 | Los receptores obtienen datos limpios, libres de preocupaciones de transporte | Duplica funciones nativas del broker si se aplica sin pensar |
-| El formato del sobre puede evolucionar sin tocar las cargas | Perder el sobre al desenvolver puede tirar metadatos útiles, como el ID de correlación |
+| El formato del sobre puede evolucionar sin tocar las cargas | Perder el sobre al desenvolver puede descartar metadatos útiles, como el ID de correlación |
 
 La tensión central está entre la separación y la duplicación. Un sobre limpio permite que la plataforma y el negocio evolucionen de forma independiente, y esa separación es lo que hace que valga la pena envolver para los sistemas heredados y el tráfico que cruza fronteras. Pero cada producto de mensajería ya tiene algún sobre propio, y envolver un sobre dentro de otro que tú controlas debería ser una decisión deliberada. Usa los encabezados nativos donde basten, y agrega tu propia capa solo para lo que no pueden expresar, como las firmas de extremo a extremo que sobreviven a un salto por un broker distinto.
 
@@ -243,7 +243,7 @@ La tensión central está entre la separación y la duplicación. Un sobre limpi
 
 - **Firma una forma canónica.** El orden de las claves y los espacios en blanco de JSON no son estables. Firma una cadena determinista, como arriba, o firma los bytes de la carga codificada más una lista fija de encabezados.
 - **Deja pasar los metadatos útiles.** El desenvolvedor debería entregarle el ID de correlación y el ID de mensaje al contexto de logging del receptor, aunque el código de negocio nunca vea el sobre. Consulta [Identificador de correlación](../identificador-de-correlación/).
-- **Versiona el sobre.** Un campo `specversion` te permite cambiar el sobre sin romper a los consumidores viejos.
+- **Versiona el sobre.** Un campo `specversion` te permite cambiar el sobre sin romper a los consumidores antiguos.
 - **Usa un estándar donde puedas.** CloudEvents define atributos y vinculaciones para HTTP, AMQP, Kafka y otros, así que las herramientas de ambos lados ya entienden el sobre.
 - **Revisa la expiración al desenvolver.** Envolver es el lugar natural para fijar una expiración y desenvolver es el lugar natural para hacerla cumplir (consulta [Expiración de mensajes](../expiración-de-mensajes/)).
 - **Prueba los viajes de ida y vuelta.** Para cada tipo de carga, envuelve, luego desenvuelve y compara los bytes. Agrega una prueba de manipulación que cambie un byte y espere `bad-signature`.
@@ -262,7 +262,7 @@ La tensión central está entre la separación y la duplicación. Un sobre limpi
 - [Traductor de mensajes](../traductor-de-mensajes/): el patrón general de transformación; una envoltura de sobre es un traductor que agrega y quita una capa.
 - [Indicador de formato](../indicador-de-formato/): el encabezado que les dice a los receptores cómo leer la carga, normalmente llevado en el sobre.
 - [Adaptador de canal](../adaptador-de-canal/): conecta una aplicación con un canal, y es un lugar común para envolver y desenvolver.
-- [Pasarela de mensajería](../pasarela-de-mensajería/): oculta la mensajería del código de la aplicación, incluido el manejo del sobre.
+- [Pasarela de mensajería](../pasarela-de-mensajería/): oculta la mensajería del código de la aplicación, incluida la gestión del sobre.
 - [Comprobante de reclamo](../comprobante-de-reclamo/): reemplaza una carga grande con una referencia; a menudo se combina con un sobre.
 - [Enriquecedor de contenido](../enriquecedor-de-contenido/): agrega datos de negocio a la propia carga en lugar de envolverla.
 - [Identificador de correlación](../identificador-de-correlación/): uno de los encabezados más importantes que lleva un sobre.

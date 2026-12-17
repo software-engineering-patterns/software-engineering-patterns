@@ -41,9 +41,9 @@ Hacer de la interfaz una decisión de diseño deliberada que los consumidores pu
 
 ## Problema
 
-Una empresa de agendas para clínicas está construyendo un nuevo servicio de citas. El equipo de backend empieza a programar el lunes. Modela la base de datos, escribe los manejadores y agrega anotaciones para que un framework pueda generar un documento OpenAPI. Tres semanas después publica el documento.
+Una empresa de software de citas para clínicas está construyendo un nuevo servicio de citas. El equipo de backend empieza a programar el lunes. Modela la base de datos, escribe los gestores y añade anotaciones para que un framework pueda generar un documento OpenAPI. Tres semanas después publica el documento.
 
-Ahora salen a la luz los problemas. El equipo móvil necesitaba buscar horarios libres por clínica y especialidad; la API solo lista las citas por paciente. Las fechas devuelven como cadenas de hora local sin desfase, que el front end no puede ubicar en un calendario entre zonas horarias. Los errores son una mezcla de mensajes de texto simple y JSON improvisado. Los nombres de los campos filtran la base de datos: `appt_dt`, `prov_fk`. El equipo de integraciones con socios, que estaba esperando la API, descubre que crear una cita no es seguro de reintentar.
+Ahora salen a la luz los problemas. El equipo móvil necesitaba buscar horarios libres por clínica y especialidad; la API solo lista las citas por paciente. Las fechas se devuelven como cadenas de hora local sin desfase, que el front end no puede ubicar en un calendario entre zonas horarias. Los errores son una mezcla de mensajes de texto simple y JSON improvisado. Los nombres de los campos filtran la base de datos: `appt_dt`, `prov_fk`. El equipo de integraciones con socios, que estaba esperando la API, descubre que crear una cita no es seguro de reintentar.
 
 Cada corrección es ahora un cambio incompatible en código que ya está probado y medio desplegado. El equipo móvil ha estado construyendo contra un mock escrito a mano que no coincide con la realidad, así que su trabajo también necesita rehacerse. El documento generado describe con precisión lo que hace el servicio, pero nadie decidió nunca lo que debería hacer.
 
@@ -52,9 +52,9 @@ Cada corrección es ahora un cambio incompatible en código que ya está probado
 - **Las interfaces sobreviven a las implementaciones.** Una vez que los consumidores externos dependen de una API, su forma es cara de cambiar, mientras que el código detrás se puede reescribir con libertad.
 - **Los consumidores saben lo que necesitan.** Las personas que llaman a la API entienden sus casos de uso mejor que las personas que la implementan, pero los flujos de código primero las escuchan al final.
 - **Los equipos quieren trabajar en paralelo.** Los equipos de front end, móvil y de socios no deberían esperar a que se termine un backend para poder empezar.
-- **La consistencia importa a escala.** Una organización con 200 APIs quiere que todas paginen, se versionen y reporten errores de la misma forma.
+- **La consistencia importa a escala.** Una organización con 200 APIs quiere que todas paginen, se versionen e informen de los errores de la misma forma.
 - **Los documentos se desvían.** Una especificación que nadie verifica contra el servicio en ejecución pronto describe una API que no existe.
-- **El diseño toma tiempo.** Revisar un contrato por adelantado retrasa la primera línea de código y puede sentirse como ceremonia para endpoints pequeños e internos.
+- **El diseño lleva tiempo.** Revisar un contrato por adelantado retrasa la primera línea de código y puede sentirse como ceremonia para endpoints pequeños e internos.
 
 ## Solución
 
@@ -64,7 +64,7 @@ Un flujo de trabajo típico:
 
 1. **Diseña** el contrato a partir de los casos de uso de los consumidores: recursos, operaciones, esquemas de petición y respuesta, formatos de error y requisitos de seguridad.
 2. **Revísalo** como un pull request, con los consumidores como revisores. Aquí es donde se discuten los nombres, la paginación y la idempotencia, mientras los cambios todavía no cuestan nada.
-3. **Pásalo por el linter** de forma automática contra las guías de APIs de la organización, para que una máquina haga cumplir las reglas de estilo y las revisiones puedan enfocarse en el significado.
+3. **Pásalo por el linter** de forma automática contra las guías de APIs de la organización, para que una máquina haga cumplir las reglas de estilo y las revisiones puedan centrarse en el significado.
 4. **Haz un mock** a partir de él. Un servidor mock generado a partir del contrato permite que los consumidores se integren desde el primer día.
 5. **Genera** a partir de él los tipos, los SDKs de cliente y los stubs del servidor, para que ningún lado copie a mano los nombres de los campos.
 6. **Verifica** que la implementación cumpla: valida las peticiones y las respuestas contra el contrato en las pruebas, y haz fallar el build ante cualquier desviación.
@@ -78,7 +78,7 @@ Los participantes son:
 - **Consumidores**: los equipos cliente y los socios, que construyen contra los clientes generados y el mock.
 - **Cadena de herramientas**: linter, servidor mock, generador de código, detector de cambios incompatibles y ejecutor de pruebas de contrato, todos guiados por el contrato.
 
-El cambio importante es tanto social como técnico. El contrato se vuelve el lugar donde se encuentran el proveedor y el consumidor, y las herramientas evitan que ese punto de encuentro se desvíe.
+El cambio importante es tanto social como técnico. El contrato pasa a ser el lugar donde se encuentran el proveedor y el consumidor, y las herramientas evitan que ese punto de encuentro se desvíe.
 
 ## Estructura
 
@@ -101,7 +101,7 @@ Los casos de uso y las guías alimentan el contrato. El linter y la revisión lo
 
 ## Ejemplo
 
-Aquí hay un fragmento del contrato de agendas, escrito antes de que exista cualquier manejador. Fija los formatos de hora, hace que la creación sea segura de reintentar con una clave de idempotencia y usa [Detalles del problema](../detalles-del-problema/) para los errores.
+Aquí hay un fragmento del contrato de citas, escrito antes de que exista cualquier gestor. Fija los formatos de hora, hace que la creación sea segura de reintentar con una clave de idempotencia y usa [Detalles del problema](../detalles-del-problema/) para los errores.
 
 ```yaml
 openapi: 3.1.0
@@ -156,7 +156,7 @@ components:
         detail: { type: string }
 ```
 
-Correr `npx openapi-typescript scheduling.yaml -o src/generated/scheduling.ts` convierte el contrato en tipos de TypeScript. El consumidor usa un cliente tipado pequeño, así que una ruta mal escrita, un encabezado faltante o una forma de cuerpo equivocada son un error de compilación:
+Ejecutar `npx openapi-typescript scheduling.yaml -o src/generated/scheduling.ts` convierte el contrato en tipos de TypeScript. El consumidor usa un cliente tipado pequeño, así que una ruta mal escrita, un encabezado faltante o una forma de cuerpo equivocada son un error de compilación:
 
 ```typescript
 // booking-client.ts (consumer side)
@@ -179,7 +179,7 @@ export async function bookSlot(slotId: string, patientId: string): Promise<Appoi
 }
 ```
 
-El proveedor implementa la operación contra los mismos tipos generados. Si el contrato cambia y el manejador ya no coincide, se rompe el build del proveedor, no producción:
+El proveedor implementa la operación contra los mismos tipos generados. Si el contrato cambia y el gestor ya no coincide, se rompe el build del proveedor, no producción:
 
 ```typescript
 // create-appointment.ts (provider side)
@@ -222,12 +222,12 @@ export function makeCreateAppointment(slots: SlotRepository) {
 }
 ```
 
-Mientras el proveedor todavía escribe el repositorio, el equipo móvil apunta su aplicación a un servidor mock generado a partir del mismo archivo (por ejemplo Prism, que se corre como `prism mock scheduling.yaml`), que devuelve respuestas de ejemplo y rechaza las peticiones que violan el esquema. En la CI, un linter como Spectral verifica el contrato contra las reglas de la empresa (IDs de operación presentes, rutas en kebab-case, Detalles del problema para cada 4xx), y una prueba de contrato envía peticiones reales al proveedor y valida cada respuesta contra el documento.
+Mientras el proveedor todavía escribe el repositorio, el equipo móvil apunta su aplicación a un servidor mock generado a partir del mismo archivo (por ejemplo Prism, que se ejecuta como `prism mock scheduling.yaml`), que devuelve respuestas de ejemplo y rechaza las peticiones que violan el esquema. En la CI, un linter como Spectral verifica el contrato contra las reglas de la empresa (IDs de operación presentes, rutas en kebab-case, Detalles del problema para cada 4xx), y una prueba de contrato envía peticiones reales al proveedor y valida cada respuesta contra el documento.
 
 ## Cuándo usarlo
 
 - La API va a tener consumidores fuera del equipo que la implementa: otros equipos, aplicaciones móviles, socios o el público.
-- Varios equipos necesitan construir en paralelo, y esperar un backend terminado volvería secuencial el trabajo.
+- Varios equipos necesitan construir en paralelo, y esperar un backend terminado haría secuencial el trabajo.
 - Tu organización publica muchas APIs y quiere nombres, errores, paginación y seguridad consistentes.
 - Quieres clientes y SDKs generados en varios lenguajes a partir de una sola definición.
 - La API es un producto por derecho propio, donde su diseño es parte de lo que juzgan los clientes.
@@ -237,7 +237,7 @@ Mientras el proveedor todavía escribe el repositorio, el equipo móvil apunta s
 
 - Un endpoint privado que usa solo el propio front end del mismo equipo, desplegado junto con él, donde un flujo de código primero con documentación generada es más rápido y suficientemente bueno.
 - Prototipos desechables cuyo propósito es descubrir cómo debería ser la API. Diseña el contrato una vez que el prototipo te haya enseñado algo.
-- Cuando nadie va a mantener las verificaciones del contrato. Un documento de diseño primero sin pruebas de conformidad se vuelve ficción en cuestión de meses, lo que es peor que no tener documento.
+- Cuando nadie va a mantener las verificaciones del contrato. Un documento de diseño primero sin pruebas de conformidad se convierte en ficción en cuestión de meses, lo que es peor que no tener documento.
 - Cuando tu pila ya hace del código el contrato con seguridad de tipos completa de punta a punta (por ejemplo un monorepo de TypeScript que usa tipos compartidos entre el cliente y el servidor), y no existe ningún consumidor externo.
 - Como sustituto de hablar con los consumidores. Un contrato perfectamente pasado por el linter pero diseñado de forma aislada repite el error del código primero un paso antes.
 
@@ -252,14 +252,14 @@ Mientras el proveedor todavía escribe el repositorio, el equipo móvil apunta s
 | Los cambios incompatibles son visibles en un diff antes de fusionar | Puede deslizarse hacia un gran diseño por adelantado para endpoints internos simples |
 | El contrato es un artefacto revisable para la seguridad y la gobernanza | Algún comportamiento (orden, límites de tasa, consistencia) es difícil de expresar en un esquema |
 
-La tensión central está entre decidir temprano y aprender tarde. El diseño API primero te pide comprometerte con una interfaz antes de haber construido nada, que es justo cuando los consumidores todavía pueden influir en ella de forma barata. También es cuando menos sabes de las restricciones de la implementación. Los equipos que lo hacen bien mantienen pequeño el primer contrato, marcan las primeras operaciones como experimentales y usan el mock para obtener retroalimentación real rápido. Los equipos que lo hacen mal sostienen meses de juntas de diseño y producen una especificación perfecta para una API que nadie ha probado. Mantén el contrato como la fuente de verdad, pero deja que cambie rápido hasta que el primer consumidor externo dependa de él.
+La tensión central está entre decidir pronto y aprender tarde. El diseño API primero te pide comprometerte con una interfaz antes de haber construido nada, que es justo cuando los consumidores todavía pueden influir en ella de forma barata. También es cuando menos sabes de las restricciones de la implementación. Los equipos que lo hacen bien mantienen pequeño el primer contrato, marcan las primeras operaciones como experimentales y usan el mock para obtener retroalimentación real rápido. Los equipos que lo hacen mal sostienen meses de reuniones de diseño y producen una especificación perfecta para una API que nadie ha probado. Mantén el contrato como la fuente de verdad, pero deja que cambie rápido hasta que el primer consumidor externo dependa de él.
 
 ## Notas de implementación
 
-- **Diseño primero frente a código primero es un espectro.** Algunos equipos escriben el contrato a mano; otros escriben primero código anotado pero revisan el contrato generado antes de fusionar cualquier lógica de los manejadores. Lo que importa es que el contrato se revise antes de salir, y que un solo artefacto tenga la autoridad.
+- **Diseño primero frente a código primero es un espectro.** Algunos equipos escriben el contrato a mano; otros escriben primero código anotado pero revisan el contrato generado antes de fusionar cualquier lógica de los gestores. Lo que importa es que el contrato se revise antes de salir, y que un solo artefacto tenga la autoridad.
 - **Codifica tus guías.** Las guías publicadas como las RESTful API Guidelines de Zalando o las Microsoft REST API Guidelines son buenos puntos de partida. Convierte las reglas en verificaciones de linter, o no se van a seguir.
-- **Detecta los cambios incompatibles de forma mecánica.** Compara el contrato en cada pull request. Quitar un campo, endurecer la validación o agregar un parámetro obligatorio debería fallar a menos que el cambio vaya acompañado de una versión nueva (consulta [Versionado de API](../versionado-de-api/)) y de un plan de deprecación.
-- **Prueba la conformidad en ambas direcciones.** Valida las respuestas reales del proveedor contra el contrato, y valida también las peticiones de los consumidores. Para la vista del consumidor sobre la compatibilidad, agrega [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/), que capturan lo que de verdad usa cada consumidor.
+- **Detecta los cambios incompatibles de forma mecánica.** Compara el contrato en cada pull request. Quitar un campo, endurecer la validación o añadir un parámetro obligatorio debería fallar a menos que el cambio vaya acompañado de una versión nueva (consulta [Versionado de API](../versionado-de-api/)) y de un plan de deprecación.
+- **Prueba la conformidad en ambas direcciones.** Valida las respuestas reales del proveedor contra el contrato, y valida también las peticiones de los consumidores. Para la vista del consumidor sobre la compatibilidad, añade [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/), que capturan lo que de verdad usa cada consumidor.
 - **Recuerda que los clientes van a leer con indulgencia.** Anima a los consumidores a ser [Lectores tolerantes](../lector-tolerante/) que ignoren los campos desconocidos, para que los cambios aditivos sigan sin romper nada.
 - **Incluye ejemplos.** Los ejemplos en el contrato alimentan al servidor mock y a la documentación, y a menudo son la parte más leída de la referencia de la API.
 - **Usa el lenguaje correcto para el estilo.** OpenAPI encaja con el [Diseño orientado a recursos](../diseño-orientado-a-recursos/) sobre HTTP; AsyncAPI describe canales de mensajes; GraphQL SDL cumple el mismo papel en la [Federación de esquemas](../federación-de-esquemas/), donde los esquemas de los subgrafos se revisan antes de escribir los resolvers.

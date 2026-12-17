@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-La [Twelve-Factor App](https://en.wikipedia.org/wiki/Twelve-Factor_App_methodology) es un conjunto de doce prácticas, puesto por escrito por Adam Wiggins y sus colegas en Heroku en 2011, para construir servicios de red que una plataforma pueda compilar, configurar, ejecutar, escalar y reemplazar sin un manejo especial. Sus movimientos centrales son: un código base por app, dependencias explícitas, configuración en el entorno, servicios de respaldo como recursos adjuntos, separación estricta entre compilación, publicación y ejecución, procesos sin estado y desechables, y registros como flujos de eventos. La mayor parte de lo que significa «cloud-native» en la práctica viene de ahí.
+La [Twelve-Factor App](https://en.wikipedia.org/wiki/Twelve-Factor_App_methodology) es un conjunto de doce prácticas, puesto por escrito por Adam Wiggins y sus colegas en Heroku en 2011, para construir servicios de red que una plataforma pueda compilar, configurar, ejecutar, escalar y reemplazar sin un tratamiento especial. Sus movimientos centrales son: un código base por app, dependencias explícitas, configuración en el entorno, servicios de respaldo como recursos adjuntos, separación estricta entre compilación, publicación y ejecución, procesos sin estado y desechables, y registros como flujos de eventos. La mayor parte de lo que significa «cloud-native» en la práctica viene de ahí.
 
 ## También conocido como
 
@@ -60,7 +60,7 @@ El equipo quiere pasar a contenedores y ejecutar cinco instancias detrás de un 
 
 Aplica los doce factores como restricciones de diseño:
 
-1. **Código base**: un código base por app, rastreado en control de versiones, desplegado muchas veces. El código compartido se vuelve una biblioteca.
+1. **Código base**: un código base por app, gestionado con control de versiones, desplegado muchas veces. El código compartido se vuelve una biblioteca.
 2. **Dependencias**: declara todas las dependencias de forma explícita (un lockfile) y aíslalas; nunca dependas de paquetes instalados en todo el sistema.
 3. **Configuración**: guarda en el entorno, no en el código, todo lo que varía entre despliegues.
 4. **Servicios de respaldo**: trata las bases de datos, las colas, las cachés y los servicios de correo como recursos adjuntos identificados por URL, intercambiables sin cambios de código.
@@ -90,11 +90,11 @@ flowchart LR
     Web1 & Web2 & Worker & Admin -->|stdout| Logs[Log router]
 ```
 
-Un commit produce un artefacto de compilación. Combinarlo con la configuración de un entorno da una publicación, que es inmutable y tiene un identificador al que puedes devolver. La plataforma ejecuta tantos procesos de cada tipo como se necesiten a partir de esa publicación. Cada proceso encuentra sus servicios de respaldo mediante la configuración, no guarda nada importante de forma local y escribe los registros en la salida estándar para que la plataforma los recolecte. Las tareas de administración se ejecutan como procesos de vida corta de la misma publicación, así que ven el mismo código y la misma configuración que la app.
+Un commit produce un artefacto de compilación. Combinarlo con la configuración de un entorno da una publicación, que es inmutable y tiene un identificador al que puedes volver. La plataforma ejecuta tantos procesos de cada tipo como se necesiten a partir de esa publicación. Cada proceso encuentra sus servicios de respaldo mediante la configuración, no guarda nada importante de forma local y escribe los registros en la salida estándar para que la plataforma los recolecte. Las tareas de administración se ejecutan como procesos de vida corta de la misma publicación, así que ven el mismo código y la misma configuración que la app.
 
 ## Ejemplo
 
-Aquí está el servicio de facturación rehecho alrededor de los factores que más afectan al código: configuración (III), servicios de respaldo (IV), procesos y vinculación de puertos (VI, VII), desechabilidad (IX), registros (XI) y procesos de administración (XII). Primero, la configuración se lee del entorno una vez, se valida al arrancar, y la falla es inmediata y ruidosa.
+Aquí está el servicio de facturación rehecho alrededor de los factores que más afectan al código: configuración (III), servicios de respaldo (IV), procesos y vinculación de puertos (VI, VII), desechabilidad (IX), registros (XI) y procesos de administración (XII). Primero, la configuración se lee del entorno una vez, se valida al arrancar, y el fallo es inmediato y ruidoso.
 
 ```typescript
 export interface Config {
@@ -218,7 +218,7 @@ Fuera del código, el pipeline compila una imagen de contenedor por commit (fact
 | Un contrato claro entre personas desarrolladoras y operadoras | Escrita en 2011; dice poco sobre observabilidad, seguridad o APIs |
 | Incorporación fácil: una persona desarrolladora nueva necesita el repo y unas cuantas variables | La adherencia literal (por ejemplo, «un código base por app») choca con los monorepos |
 
-La tensión central está entre la portabilidad y la riqueza. Los factores hacen que una aplicación sea fácil de ejecutar para cualquier plataforma manteniendo muy pequeño su contrato con el mundo exterior: variables de entorno de entrada, un puerto y la salida estándar de salida, URLs hacia los servicios de respaldo. Ese contrato pequeño es lo que hace durable el enfoque, y también es lo que se siente delgado conforme crecen los sistemas: las variables de entorno no pueden expresar configuración estructurada o dinámica, la salida estándar lleva los registros pero no las métricas ni las trazas, y la falta de estado solo mueve el estado a otro lado. Trata los factores como valores por defecto de los que te apartas de forma consciente, conservando el espíritu (sin dependencias ocultas de máquinas, publicaciones inmutables, procesos desechables) incluso cuando cambia la letra.
+La tensión central está entre la portabilidad y la riqueza. Los factores hacen que una aplicación sea fácil de ejecutar para cualquier plataforma manteniendo muy pequeño su contrato con el mundo exterior: variables de entorno de entrada, un puerto y la salida estándar de salida, URLs hacia los servicios de respaldo. Ese contrato pequeño es lo que hace durable el enfoque, y también es lo que se queda corto conforme crecen los sistemas: las variables de entorno no pueden expresar configuración estructurada o dinámica, la salida estándar lleva los registros pero no las métricas ni las trazas, y la falta de estado solo mueve el estado a otro sitio. Trata los factores como valores por defecto de los que te apartas de forma consciente, conservando el espíritu (sin dependencias ocultas de máquinas, publicaciones inmutables, procesos desechables) incluso cuando cambia la letra.
 
 ## Notas de implementación
 
@@ -226,11 +226,11 @@ La tensión central está entre la portabilidad y la riqueza. Los factores hacen
 - **Mantén los secretos fuera de las variables de entorno simples cuando puedas.** Muchas plataformas te permiten montar los secretos como archivos o inyectarlos desde un vault; el principio del factor (configuración fuera del código) todavía se cumple.
 - **Compila una vez.** Etiqueta los artefactos por commit y promueve el mismo artefacto entre entornos, como se describe en [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/).
 - **Registra eventos estructurados.** Un objeto JSON por línea en la salida estándar, recolectado por la [Agregación de registros](../agregación-de-registros/). Consulta [Registro estructurado](../registro-estructurado/).
-- **Maneja `SIGTERM` como se debe.** Deja de aceptar trabajo nuevo, termina o devuelve el trabajo en vuelo, cierra las conexiones y sal dentro del periodo de gracia de la plataforma. Haz idempotente el trabajo para que la muerte súbita sea sobrevivible.
+- **Gestiona `SIGTERM` como se debe.** Deja de aceptar trabajo nuevo, termina o devuelve el trabajo en vuelo, cierra las conexiones y sal dentro del periodo de gracia de la plataforma. Haz idempotente el trabajo para que la muerte súbita sea sobrevivible.
 - **Sin sesiones pegajosas.** Guarda las sesiones en un almacén compartido o en tokens firmados.
-- **Ejecuta las migraciones como procesos de administración.** Usa la misma imagen y configuración que la publicación, y haz las migraciones compatibles hacia atrás para que los procesos viejos y nuevos puedan ejecutarse lado a lado durante un despliegue progresivo.
+- **Ejecuta las migraciones como procesos de administración.** Usa la misma imagen y configuración que la publicación, y haz las migraciones compatibles hacia atrás para que los procesos antiguos y nuevos puedan ejecutarse lado a lado durante un despliegue progresivo.
 - **Usa contenedores para la paridad.** Ejecuta localmente los motores reales de base de datos y de colas en lugar de sustitutos ligeros.
-- **Codifica el contrato.** Un [Chasis de microservicios](../chasis-de-microservicios/) o una plantilla de servicio puede integrar la carga de configuración, el registro, las revisiones de salud y el manejo del apagado en cada servicio nuevo.
+- **Codifica el contrato.** Un [Chasis de microservicios](../chasis-de-microservicios/) o una plantilla de servicio puede integrar la carga de configuración, el registro, las revisiones de salud y la gestión del apagado en cada servicio nuevo.
 
 ## Usos conocidos
 

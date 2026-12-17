@@ -25,32 +25,32 @@ related:
 
 ## Resumen
 
-Un mensaje de comando es un [Mensaje](../mensaje/) cuyo propósito es hacer que otra aplicación haga algo. Nombra una operación, como «apartar inventario» o «emitir reembolso», y lleva los argumentos que esa operación necesita. Viaja por un canal de mensajería en lugar de una llamada directa, así que el emisor puede delegar el trabajo de forma confiable aunque el receptor esté ocupado o desconectado.
+Un mensaje de comando es un [Mensaje](../mensaje/) cuyo propósito es hacer que otra aplicación haga algo. Nombra una operación, como «reservar inventario» o «emitir reembolso», y lleva los argumentos que esa operación necesita. Viaja por un canal de mensajería en lugar de una llamada directa, así que el emisor puede delegar el trabajo de forma fiable aunque el receptor esté ocupado o desconectado.
 
 ## Intención
 
-Invocar un procedimiento en otra aplicación de forma confiable y asíncrona, convirtiendo la llamada en un mensaje que un sistema de mensajería puede guardar, entregar y reintentar.
+Invocar un procedimiento en otra aplicación de forma fiable y asíncrona, convirtiendo la llamada en un mensaje que un sistema de mensajería puede guardar, entregar y reintentar.
 
 ## Problema
 
-Tu servicio de pedidos necesita que el servicio de inventario aparte inventario cuando un cliente paga. El enfoque obvio es una llamada HTTP síncrona: `POST /reservations`. Eso funciona hasta que el servicio de inventario se está desplegando, está sobrecargado o es brevemente inalcanzable. Entonces el pago falla, o se cuelga, o (peor) agota su tiempo de espera después de que el servicio de inventario sí hizo la reserva, y nadie sabe si intentar de nuevo.
+Tu servicio de pedidos necesita que el servicio de inventario reserve inventario cuando un cliente paga. El enfoque obvio es una llamada HTTP síncrona: `POST /reservations`. Eso funciona hasta que el servicio de inventario se está desplegando, está sobrecargado o es brevemente inalcanzable. Entonces el pago falla, o se cuelga, o (peor) agota su tiempo de espera después de que el servicio de inventario sí hizo la reserva, y nadie sabe si intentar de nuevo.
 
-Podrías agregar reintentos y tiempos de espera alrededor de la llamada HTTP, y deberías hacerlo si la conservas. Pero el problema de fondo es que el servicio de pedidos solo necesita que la reserva ocurra tarde o temprano y de forma confiable. No necesita que el servicio de inventario esté arriba en el mismo momento. Una [llamada a procedimiento remoto](https://en.wikipedia.org/wiki/Remote_procedure_call) acopla los dos servicios en el tiempo: ambos deben estar en ejecución, ser alcanzables y ser rápidos para que la solicitud tenga éxito.
+Podrías agregar reintentos y tiempos de espera alrededor de la llamada HTTP, y deberías hacerlo si la conservas. Pero el problema de fondo es que el servicio de pedidos solo necesita que la reserva ocurra tarde o temprano y de forma fiable. No necesita que el servicio de inventario esté activo en el mismo momento. Una [llamada a procedimiento remoto](https://en.wikipedia.org/wiki/Remote_procedure_call) acopla los dos servicios en el tiempo: ambos deben estar en ejecución, ser alcanzables y ser rápidos para que la solicitud tenga éxito.
 
-La mensajería elimina ese acoplamiento temporal, pero un canal de mensajes crudo solo mueve bytes. Si pones «algunos datos sobre el pedido 1042» en una cola, el receptor tiene que adivinar qué quieres que haga con ellos. Necesitas una forma de decir «por favor haz esta cosa específica» mediante un canal que no requiera que el receptor esté escuchando en este momento.
+La mensajería elimina ese acoplamiento temporal, pero un canal de mensajes en bruto solo mueve bytes. Si pones «algunos datos sobre el pedido 1042» en una cola, el receptor tiene que adivinar qué quieres que haga con ellos. Necesitas una forma de decir «por favor haz esta cosa específica» mediante un canal que no requiera que el receptor esté escuchando en este momento.
 
 ## Contexto y fuerzas
 
-- **El acoplamiento temporal es costoso.** Las llamadas síncronas fallan cada vez que quien es llamado no está disponible, y la disponibilidad se multiplica: dos servicios al 99.9 por ciento te dan juntos menos del 99.9 por ciento.
-- **Parte del trabajo debe ocurrir, en efecto, exactamente una vez.** Apartar inventario dos veces o cobrarle dos veces a una tarjeta es un error de negocio real, y sin embargo los sistemas de mensajería normalmente entregan al menos una vez.
+- **El acoplamiento temporal es costoso.** Las llamadas síncronas fallan cada vez que quien es llamado no está disponible, y la disponibilidad se multiplica: dos servicios al 99,9 por ciento te dan juntos menos del 99,9 por ciento.
+- **Parte del trabajo debe ocurrir, en efecto, exactamente una vez.** Reservar inventario dos veces o cobrarle dos veces a una tarjeta es un error de negocio real, y sin embargo los sistemas de mensajería normalmente entregan al menos una vez.
 - **El emisor sabe lo que quiere.** A diferencia de un evento, un comando expresa la intención desde el punto de vista del emisor, y el emisor asume la responsabilidad de esa solicitud.
 - **El receptor es dueño de la decisión.** El servicio de inventario todavía puede rechazar una reserva (sin inventario, almacén desconocido). Un comando es una solicitud, no una garantía.
 - **A menudo se necesitan resultados.** Muchos comandos necesitan una respuesta tarde o temprano, lo que trae consigo canales de respuesta y correlación.
-- **Los comandos se vuelven obsoletos.** Un comando de «apartar inventario para el pago» que se queda seis horas en una cola puede ser peor que inútil para cuando se ejecuta.
+- **Los comandos se vuelven obsoletos.** Un comando de «reservar inventario para el pago» que se queda seis horas en una cola puede ser peor que inútil para cuando se ejecuta.
 
 ## Solución
 
-Empaca la solicitud como un mensaje cuyo cuerpo (o un encabezado) nombra la operación y cuyo cuerpo lleva los argumentos. Envíalo por un [Canal punto a punto](../canal-punto-a-punto/), para que exactamente un consumidor procese cada comando. La aplicación receptora lee el mensaje, despacha según el nombre de la operación al manejador correcto y realiza el trabajo.
+Empaqueta la solicitud como un mensaje cuyo cuerpo (o un encabezado) nombra la operación y cuyo cuerpo lleva los argumentos. Envíalo por un [Canal punto a punto](../canal-punto-a-punto/), para que exactamente un consumidor procese cada comando. La aplicación receptora lee el mensaje, despacha según el nombre de la operación al manejador correcto y realiza el trabajo.
 
 En *Enterprise Integration Patterns*, Gregor Hohpe y Bobby Woolf describen el mensaje de comando como la contraparte en mensajería de una llamada a procedimiento, y señalan que los sistemas de mensajería no tienen ningún tipo de mensaje especial de «comando»: un mensaje de comando es un mensaje ordinario cuyo contenido resulta ser un comando. La distinción vive en tu diseño y en tus nombres, no en el broker. Un mensaje de solicitud SOAP es un ejemplo clásico.
 
@@ -274,22 +274,22 @@ Dos detalles importan. La secuencia de `has` y luego `add` no es atómica: en pr
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Elimina el acoplamiento temporal: el receptor no necesita estar arriba cuando se envía el comando | El emisor ya no sabe de inmediato si la acción tuvo éxito |
-| El broker guarda y vuelve a entregar, así que las fallas transitorias no pierden trabajo | La entrega al menos una vez obliga a tener manejadores idempotentes o deduplicación |
-| Las colas absorben las ráfagas y permiten que los receptores escalen como consumidores en competencia | Agrega un broker que operar, monitorear y asegurar |
+| Elimina el acoplamiento temporal: el receptor no necesita estar activo cuando se envía el comando | El emisor ya no sabe de inmediato si la acción tuvo éxito |
+| El broker guarda y vuelve a entregar, así que los fallos transitorios no pierden trabajo | La entrega al menos una vez obliga a tener manejadores idempotentes o deduplicación |
+| Las colas absorben las ráfagas y permiten que los receptores escalen como consumidores en competencia | Agrega un broker que operar, supervisar y asegurar |
 | Las operaciones explícitas y tipadas dejan claro el contrato entre servicios | El emisor y el receptor comparten un vocabulario de comandos, una forma de acoplamiento |
 | Encaja de forma natural con la orquestación y el trabajo de larga duración | Más difícil de depurar que una traza de pila de una llamada directa |
 
-La tensión central está entre la confiabilidad y la inmediatez. Un mensaje de comando cambia una respuesta instantánea por la garantía de que la solicitud se procesará tarde o temprano, incluso a través de caídas. Es un buen intercambio cuando el negocio puede tolerar «reserva pendiente» por unos segundos, y uno malo cuando una persona usuaria está mirando un indicador de carga esperando un sí o un no. Decide por operación, no por sistema: muchos equipos usan llamadas síncronas para las consultas y mensajes de comando para los cambios de estado que importan.
+La tensión central está entre la fiabilidad y la inmediatez. Un mensaje de comando cambia una respuesta instantánea por la garantía de que la solicitud se procesará tarde o temprano, incluso a través de caídas. Es un buen intercambio cuando el negocio puede tolerar «reserva pendiente» por unos segundos, y uno malo cuando una persona usuaria está mirando un indicador de carga esperando un sí o un no. Decide por operación, no por sistema: muchos equipos usan llamadas síncronas para las consultas y mensajes de comando para los cambios de estado que importan.
 
 ## Notas de implementación
 
 - **Nombra los comandos en imperativo.** `ReserveStock`, `IssueRefund`, `SendInvoice`. Los nombres en pasado (`StockReserved`) pertenecen a los eventos, y mezclarlos confunde a todos.
-- **Versiona el tipo.** Pon una versión en el tipo de mensaje o en un encabezado de [Indicador de formato](../indicador-de-formato/), para que los receptores puedan admitir las formas vieja y nueva durante un despliegue.
+- **Versiona el tipo.** Pon una versión en el tipo de mensaje o en un encabezado de [Indicador de formato](../indicador-de-formato/), para que los receptores puedan admitir las formas antigua y nueva durante un despliegue.
 - **Fija una expiración.** Los comandos ligados a una acción de la persona usuaria pierden valor rápido. Un encabezado de [Expiración de mensajes](../expiración-de-mensajes/) permite que el broker o el receptor los descarten.
 - **Trata el rechazo como un resultado normal.** «Sin inventario» es un resultado de negocio, no una excepción. Envíalo como una respuesta o un evento; no dejes que haga rebotar el mensaje a la cola de mensajes muertos para siempre.
 - **Enruta los mensajes venenosos.** Un comando que falla repetidamente debería caer en un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) después de un número acotado de intentos, con suficientes encabezados para diagnosticarlo.
-- **Publica de forma confiable.** Si el emisor cambia su propia base de datos y envía un comando, usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que ambos no puedan divergir.
+- **Publica de forma fiable.** Si el emisor cambia su propia base de datos y envía un comando, usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que ambos no puedan divergir.
 - **Prueba el manejador sin el broker.** Como el procesador recibe un `Message` simple, las pruebas unitarias pueden alimentarlo directamente con mensajes, incluidos duplicados y expirados.
 
 ## Usos conocidos

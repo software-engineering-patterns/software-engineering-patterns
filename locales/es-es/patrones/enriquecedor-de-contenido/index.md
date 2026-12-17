@@ -197,7 +197,7 @@ class DeliveryEnricher {
 }
 ```
 
-Conectarlo a un flujo de mensajes: las fallas de enriquecimiento que no se van a arreglar solas (un SKU desconocido) van a un canal de mensajes inválidos, mientras que los tiempos de espera agotados se vuelven a lanzar para que el broker vuelva a entregar después.
+Conectarlo a un flujo de mensajes: los fallos de enriquecimiento que no se van a arreglar solos (un SKU desconocido) van a un canal de mensajes inválidos, mientras que los tiempos de espera agotados se vuelven a lanzar para que el broker vuelva a entregar después.
 
 ```typescript
 interface Bus {
@@ -248,14 +248,14 @@ bus.consume<OrderPlaced>("orders.placed", async (order) => {
 | Los receptores obtienen mensajes completos en la forma que necesitan | El enriquecedor depende de cada recurso que consulta, y cualquiera de ellos puede romperlo |
 | Los eventos siguen siendo esbeltos y reutilizables entre consumidores | Los datos buscados pueden ser más nuevos que el evento al que se adjuntan |
 | Un solo lugar sabe dónde viven los datos de referencia | Las cachés agregan problemas de obsolescencia y de memoria |
-| El enriquecimiento puede variar por camino de receptor | Las fallas necesitan un manejo cuidadoso: reintentar, apartar o reenviar de forma parcial |
+| El enriquecimiento puede variar por camino de receptor | Los fallos necesitan una gestión cuidadosa: reintentar, apartar o reenviar de forma parcial |
 
 La tensión central está entre los mensajes esbeltos y la exactitud temporal. Enriquecer en el borde mantiene pequeños los eventos y mantiene a cada emisor ignorante de las necesidades posteriores, lo cual es una gran ganancia para la capacidad de evolución. Pero el enriquecedor busca las cosas después de que ocurrió el evento, así que puede adjuntar datos que no eran ciertos cuando ocurrió el evento. Para los datos de referencia que cambian rara vez (dimensiones de productos, códigos de región), ese riesgo es pequeño y enriquecer es la decisión correcta. Para los datos que definen el hecho de negocio (precios, direcciones confirmadas), el emisor debería incluirlos.
 
 ## Notas de implementación
 
 - **Decide qué pasa cuando faltan datos.** Falla y aparta el mensaje, reenvíalo con una bandera o reintenta después. Toma la decisión por campo; un número de teléfono faltante puede ser tolerable, una dirección faltante no.
-- **Distingue las fallas transitorias de las permanentes.** Los tiempos de espera agotados merecen un reintento; un SKU desconocido no va a aparecer por sí solo.
+- **Distingue los fallos transitorios de las permanentes.** Los tiempos de espera agotados merecen un reintento; un SKU desconocido no va a aparecer por sí solo.
 - **Acota cada búsqueda con un tiempo de espera.** Un recurso lento no debería tener secuestrado el canal de mensajes. Consulta [Tiempo de espera](../tiempo-de-espera/).
 - **Guarda en caché los datos de referencia, no los transaccionales.** Los atributos de productos funcionan bien en caché; los saldos y los niveles de inventario no.
 - **Agrupa las búsquedas.** Obtén todos los SKUs en una sola llamada en lugar de una por línea.

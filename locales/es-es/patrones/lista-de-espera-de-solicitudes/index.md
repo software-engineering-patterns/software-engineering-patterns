@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una lista de espera de solicitudes retiene las solicitudes de clientes que todavía no pueden responderse porque la respuesta depende de otros nodos. Cada entrada registra la clave que espera, el callback que le responde al cliente y una fecha límite. Cuando llegan confirmaciones de los seguidores u otros eventos, el servidor revisa qué entradas ya están satisfechas y las completa; un barrido periódico hace fallar las que esperaron demasiado. El hilo del servidor que manejó la solicitud nunca se bloquea.
+Una lista de espera de solicitudes retiene las solicitudes de clientes que todavía no pueden responderse porque la respuesta depende de otros nodos. Cada entrada registra la clave que espera, el callback que le responde al cliente y una fecha límite. Cuando llegan confirmaciones de los seguidores u otros eventos, el servidor revisa qué entradas ya están satisfechas y las completa; un barrido periódico hace fallar las que esperaron demasiado. El hilo del servidor que procesó la solicitud nunca se bloquea.
 
 ## También conocido como
 
@@ -45,7 +45,7 @@ Un clúster de tres nodos guarda los pedidos de los clientes. Las escrituras van
 
 La primera implementación hace lo obvio. El manejador de solicitudes anexa la entrada, la envía a los seguidores y espera las confirmaciones antes de responder. En un servidor con un hilo por solicitud, cada escritura ahora retiene un hilo durante todo un viaje de ida y vuelta de replicación, y bajo carga el pool de hilos se agota. En un bucle de eventos o en una [Cola de actualización singular](../cola-de-actualización-singular/), es peor: mientras el manejador espera a los seguidores, la cola no puede aplicar la siguiente escritura, así que el rendimiento se desploma a una escritura por viaje de ida y vuelta y la canalización pierde sentido.
 
-Hay un segundo problema. Los seguidores confirman posiciones del registro, no solicitudes de clientes individuales. Una confirmación que dice «tengo todo hasta el índice 1,042» satisface a cada cliente cuya entrada está en ese índice o por debajo, quizá cientos de ellos. Y un seguidor que se cayó nunca va a confirmar nada, así que el líder necesita una forma de dejar de esperar.
+Hay un segundo problema. Los seguidores confirman posiciones del registro, no solicitudes de clientes individuales. Una confirmación que dice «tengo todo hasta el índice 1042» satisface a cada cliente cuya entrada está en ese índice o por debajo, quizá cientos de ellos. Y un seguidor que se cayó nunca va a confirmar nada, así que el líder necesita una forma de dejar de esperar.
 
 ## Contexto y fuerzas
 
@@ -58,7 +58,7 @@ Hay un segundo problema. Los seguidores confirman posiciones del registro, no so
 
 ## Solución
 
-Divide el manejo de las solicitudes en dos fases. En la primera fase, el servidor hace su trabajo local (anexar al registro, enviar a los seguidores) y luego, en lugar de esperar, agrega una entrada a la lista de espera y devuelve. En la segunda fase, que se ejecuta cada vez que llega un evento relevante, el servidor le pide a la lista de espera que complete cada entrada cuya condición ya se cumple.
+Divide la gestión de las solicitudes en dos fases. En la primera fase, el servidor hace su trabajo local (anexar al registro, enviar a los seguidores) y luego, en lugar de esperar, agrega una entrada a la lista de espera y devuelve. En la segunda fase, que se ejecuta cada vez que llega un evento relevante, el servidor le pide a la lista de espera que complete cada entrada cuya condición ya se cumple.
 
 Los participantes son:
 
@@ -233,7 +233,7 @@ Con tres nodos, la lista ordenada tiene tres índices y el del medio es el índi
 
 - El servidor puede responder de inmediato a partir del estado local. Una lista de espera solo agrega contabilidad.
 - Las respuestas vienen de una sola llamada posterior que tu entorno de ejecución ya puede esperar sin bloquear nada, y no hay finalización acumulativa. Una promesa simple con un [Tiempo de espera](../tiempo-de-espera/) basta.
-- Quien debería esperar es el cliente, no el servidor, por ejemplo, para trabajos que tardan minutos. Devuelve en su lugar una URL de estatus, como en la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/).
+- Quien debería esperar es el cliente, no el servidor, por ejemplo, para trabajos que tardan minutos. Devuelve en su lugar una URL de estado, como en la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/).
 - Necesitas combinar el contenido de varias respuestas en un mensaje en un sistema de mensajería. Eso es un [Agregador](../agregador/) o una [Dispersión-recolección](../dispersión-recolección/), que trabajan a nivel de mensajes y no dentro de un servidor.
 
 ## Ventajas y desventajas
@@ -244,15 +244,15 @@ Con tres nodos, la lista ordenada tiene tres índices y el del medio es el índi
 | Una confirmación completa muchas solicitudes de forma eficiente | Los tiempos de espera son ambiguos: la escritura todavía puede confirmarse después de que el cliente se rindió |
 | Lugar natural para hacer cumplir las fechas límite y acotar la memoria | Debe hacer fallar correctamente todas las entradas ante un cambio de liderazgo o un apagado |
 | Funciona con la canalización, ya que las solicitudes se completan sin importar el orden de llegada | Barrer por clave necesita una estructura ordenada; las listas ingenuas cuestan O(n) por inserción |
-| Hace observable el trabajo pendiente (tamaño, antigüedad) para el monitoreo | Los clientes deben estar listos para reintentar, así que las escrituras deben ser idempotentes |
+| Hace observable el trabajo pendiente (tamaño, antigüedad) para la supervisión | Los clientes deben estar listos para reintentar, así que las escrituras deben ser idempotentes |
 
-La tensión central está entre la capacidad de respuesta y la certeza. La lista de espera permite que el servidor siga atendiendo mientras espera, y la fecha límite evita que los clientes esperen para siempre, pero un tiempo de espera agotado no significa «no se escribió». Significa «no se confirmó a tiempo». La entrada todavía puede llegar a un quórum un momento después. Diseña para esa ambigüedad: dale a cada escritura una identidad idempotente, deja que los clientes reintenten de forma segura y documenta que un tiempo de espera agotado significa «resultado desconocido», no «falla».
+La tensión central está entre la capacidad de respuesta y la certeza. La lista de espera permite que el servidor siga atendiendo mientras espera, y la fecha límite evita que los clientes esperen para siempre, pero un tiempo de espera agotado no significa «no se escribió». Significa «no se confirmó a tiempo». La entrada todavía puede llegar a un quórum un momento después. Diseña para esa ambigüedad: dale a cada escritura una identidad idempotente, deja que los clientes reintenten de forma segura y documenta que un tiempo de espera agotado significa «resultado desconocido», no «fallo».
 
 ## Notas de implementación
 
 - **Elección de la clave.** Para las escrituras por quórum, indexa por el índice del registro y completa con la [Marca de agua alta](../marca-de-agua-alta/). Para las solicitudes de leer después de escribir o de obtención, indexa por offset. Para las lecturas en varios nodos, indexa por ID de solicitud y cuenta las respuestas por entrada.
-- **Estructura de datos.** Los índices del registro crecen, así que los anexados suelen ser al final y la finalización quita desde el frente, algo que una deque maneja en tiempo constante. Para claves arbitrarias, usa un mapa ordenado o una cola de prioridad. Kafka usa ruedas de temporización jerárquicas para gestionar millones de operaciones diferidas de forma barata.
-- **Expiración.** Barre periódicamente en lugar de crear un temporizador por entrada cuando la lista es grande. Reporta la antigüedad y el tamaño como métricas; una lista que crece suele ser la primera señal de que un seguidor está rezagado.
+- **Estructura de datos.** Los índices del registro crecen, así que los anexados suelen ser al final y la finalización quita desde el frente, algo que una deque gestiona en tiempo constante. Para claves arbitrarias, usa un mapa ordenado o una cola de prioridad. Kafka usa ruedas de temporización jerárquicas para gestionar millones de operaciones diferidas de forma barata.
+- **Expiración.** Barre periódicamente en lugar de crear un temporizador por entrada cuando la lista es grande. Publica la antigüedad y el tamaño como métricas; una lista que crece suele ser la primera señal de que un seguidor está rezagado.
 - **Cambios de liderazgo.** Cuando un líder deja su puesto, haz fallar cada entrada pendiente con un error que le diga al cliente que reintente contra el nuevo líder, como hace `stepDown` en el ejemplo. Un [Reloj de generación](../reloj-de-generación/) ayuda a detectar que el nodo ya no es líder.
 - **Orden de las respuestas.** En una conexión canalizada, puede que las respuestas deban salir en el orden de las solicitudes. Si las entradas se completan fuera de orden, almacena en búfer las respuestas por conexión hasta que se completen las anteriores.
 - **Pruebas.** Inyecta un reloj. Comprueba que las confirmaciones completen exactamente las entradas correctas, que las entradas expiradas se rechacen y que `failAll` deje vacía la lista.

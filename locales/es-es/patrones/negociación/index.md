@@ -3,7 +3,7 @@ title: Negociación
 slug: negociación
 category: resilience
 kind: pattern
-summary: Permite que un servidor les diga a sus clientes, antes de que envíen trabajo, si puede tomar ese trabajo, para que quienes llaman esperen o vayan a otro lado en lugar de amontonarse sobre un servidor ocupado.
+summary: Permite que un servidor les diga a sus clientes, antes de que envíen trabajo, si puede tomar ese trabajo, para que quienes llaman esperen o vayan a otro sitio en lugar de amontonarse sobre un servidor ocupado.
 aliases:
   - Negociación de capacidad
   - Negociación de admisión
@@ -33,17 +33,17 @@ La negociación agrega un intercambio corto entre cliente y servidor en el que e
 
 ## También conocido como
 
-Negociación de capacidad (capacity handshake) o negociación de admisión (admission handshake). La idea general de un [handshake](https://en.wikipedia.org/wiki/Handshake_(computing)) en los protocolos es mucho más vieja: las líneas seriales usaban la negociación por hardware (RTS/CTS) exactamente para este propósito, para que un emisor no desbordara a un receptor.
+Negociación de capacidad (capacity handshake) o negociación de admisión (admission handshake). La idea general de un [handshake](https://en.wikipedia.org/wiki/Handshake_(computing)) en los protocolos es mucho más antigua: las líneas seriales usaban la negociación por hardware (RTS/CTS) exactamente para este propósito, para que un emisor no desbordara a un receptor.
 
 ## Intención
 
-Darle a un servidor una forma de rechazar o diferir el trabajo pronto y de forma barata, y darles a los clientes una señal confiable con la que puedan actuar, para que un servidor saturado temporalmente se libre en lugar de quedar sepultado, y quienes llaman dediquen su tiempo a servidores que de verdad puedan ayudarlos.
+Darle a un servidor una forma de rechazar o diferir el trabajo pronto y de forma barata, y darles a los clientes una señal fiable con la que puedan actuar, para que un servidor saturado temporalmente se libre en lugar de quedar sepultado, y quienes llaman dediquen su tiempo a servidores que de verdad puedan ayudarlos.
 
 ## Problema
 
 Un servicio de conversión de documentos convierte archivos de oficina cargados en PDF. Cada conversión usa mucha memoria, así que cada worker puede ejecutar de forma segura cuatro conversiones a la vez. Un pool de seis workers está detrás de un balanceador de carga que reparte las solicitudes por turnos (round robin).
 
-Un cliente inicia una importación masiva de 3,000 documentos. El balanceador de carga sigue enviando alegremente cargas a cada worker, sin importar qué tan ocupado esté. Cada carga es un archivo de 20 MB. Un worker que ya ejecuta cuatro conversiones acepta la quinta carga, la guarda en memoria, la encola, luego la sexta, luego la décima. Su memoria sube, las pausas de recolección de basura se alargan, las conversiones se hacen lentas y, al final, el proceso se mata por quedarse sin memoria, llevándose consigo su trabajo en curso. El balanceador de carga marca el worker como no sano, y su parte del tráfico cae sobre los cinco restantes, que ahora están todavía más ocupados.
+Un cliente inicia una importación masiva de 3000 documentos. El balanceador de carga sigue enviando alegremente cargas a cada worker, sin importar lo ocupado que esté. Cada carga es un archivo de 20 MB. Un worker que ya ejecuta cuatro conversiones acepta la quinta carga, la guarda en memoria, la encola, luego la sexta, luego la décima. Su memoria sube, las pausas de recolección de basura se alargan, las conversiones se hacen lentas y, al final, el proceso se mata por quedarse sin memoria, llevándose consigo su trabajo en curso. El balanceador de carga marca el worker como no sano, y su parte del tráfico cae sobre los cinco restantes, que ahora están todavía más ocupados.
 
 El servidor no tenía forma de decir «estoy lleno» antes de recibir los 20 MB. El cliente no tenía forma de preguntar. Las únicas señales disponibles eran los tiempos de espera agotados y las caídas, que llegan tarde y salen caras. Como la mayoría de los servicios usan HTTP, no hay una negociación integrada: un servidor solo puede rechazar una solicitud después de haber empezado a recibirla.
 
@@ -52,7 +52,7 @@ El servidor no tenía forma de decir «estoy lleno» antes de recibir los 20 MB.
 - **La capacidad es finita y varía.** La capacidad real de un servidor depende del trabajo actual, la memoria y las dependencias, no solo de una configuración estática.
 - **Rechazar tarde es caro.** Para cuando un servidor rechaza una solicitud, ya aceptó la conexión, leyó los encabezados y tal vez el cuerpo, y gastó memoria en ella.
 - **Los clientes a menudo tienen alternativas.** Otro worker, otra región o simplemente esperar unos segundos pueden estar bien, si tan solo el cliente lo supiera.
-- **Los viajes de ida y vuelta extra cuestan latencia.** Una negociación antes de cada solicitud pequeña duplica lo conversador de un protocolo.
+- **Los viajes de ida y vuelta extra cuestan latencia.** Una negociación antes de cada solicitud pequeña duplica la verbosidad de un protocolo.
 - **Las señales pueden estar desactualizadas.** Entre que el servidor dice «sí» y el cliente envía el trabajo, el servidor puede llenarse.
 - **Los clientes deben cooperar.** Una señal solo es útil si quienes llaman la respetan; un cliente que no coopera puede ignorarla.
 
@@ -61,14 +61,14 @@ El servidor no tenía forma de decir «estoy lleno» antes de recibir los 20 MB.
 Dale al servidor una forma barata de expresar que está listo, y enséñales a los clientes a consultarla y respetarla. La negociación puede tomar varias formas, de la más fuerte a la más débil:
 
 - **Reserva explícita.** El cliente pide un espacio («¿puedo enviar un trabajo de conversión de 20 MB?»). El servidor otorga un token de reserva de vida corta o se niega con una sugerencia de reintento. Luego el cliente envía el trabajo con el token.
-- **Negociación a nivel de protocolo.** El encabezado `Expect: 100-continue` de HTTP permite que un cliente envíe solo los encabezados, espere el `100 Continue` provisional del servidor y envíe el cuerpo solo si el servidor está de acuerdo. De lo contrario, el servidor puede responder con un estatus de error, como `503`, antes de que se transfiera cualquier cuerpo.
+- **Negociación a nivel de protocolo.** El encabezado `Expect: 100-continue` de HTTP permite que un cliente envíe solo los encabezados, espere el `100 Continue` provisional del servidor y envíe el cuerpo solo si el servidor está de acuerdo. De lo contrario, el servidor puede responder con un estado de error, como `503`, antes de que se transfiera cualquier cuerpo.
 - **Señalización de preparación.** El servidor publica su estado mediante un extremo de preparación que los balanceadores de carga y los orquestadores sondean, sacándolo de rotación mientras está saturado.
 - **Rechazo con orientación.** Cuando debe rechazar, el servidor responde rápido con `503 Service Unavailable` o `429 Too Many Requests`, más un encabezado `Retry-After` que le dice al cliente cuándo volver a intentarlo.
 
 Los participantes son:
 
 - **Servidor (proveedor)**: conoce su propia capacidad y decide si acepta trabajo.
-- **Controlador de admisión**: dentro del servidor, rastrea la carga actual y las reservas, y responde a las solicitudes de negociación.
+- **Controlador de admisión**: dentro del servidor, registra la carga actual y las reservas, y responde a las solicitudes de negociación.
 - **Cliente (quien llama)**: pregunta antes de enviar trabajo caro, y respeta los rechazos y las sugerencias de reintento.
 - **Intermediarios**: los balanceadores de carga y los orquestadores que leen las señales de preparación y enrutan en consecuencia.
 
@@ -90,7 +90,7 @@ sequenceDiagram
     Note over W1: readiness probe returns 503 while full
 ```
 
-El cliente le pide un espacio al worker 1, y el worker 1 se niega de inmediato con una sugerencia de devolver en cinco segundos. No se cargó ningún archivo, así que el rechazo no costó casi nada. El cliente prueba con el worker 2, que otorga un espacio que expira en diez segundos, y el cliente carga el documento a ese worker con el identificador del espacio. Mientras tanto, el extremo de preparación del worker 1 también reporta «no listo», así que el balanceador de carga deja de enviarle tráfico nuevo hasta que se vacíe.
+El cliente le pide un espacio al worker 1, y el worker 1 se niega de inmediato con una sugerencia de volver en cinco segundos. No se cargó ningún archivo, así que el rechazo no costó casi nada. El cliente prueba con el worker 2, que otorga un espacio que expira en diez segundos, y el cliente carga el documento a ese worker con el identificador del espacio. Mientras tanto, el extremo de preparación del worker 1 también indica «no listo», así que el balanceador de carga deja de enviarle tráfico nuevo hasta que se vacíe.
 
 ## Ejemplo
 
@@ -260,7 +260,7 @@ La reserva cuesta una solicitud pequeña. A cambio, un worker lleno nunca recibe
 
 ## Cuándo usarlo
 
-- Solicitudes caras, en tamaño de carga útil o en costo de procesamiento, donde un rechazo tardío desperdicia mucho trabajo en ambos lados.
+- Solicitudes caras, en tamaño de carga útil o en coste de procesamiento, donde un rechazo tardío desperdicia mucho trabajo en ambos lados.
 - Servidores con límites de concurrencia duros y conocidos: workers de conversión, servidores de inferencia con GPU, procesadores por lotes, servicios limitados por las conexiones a la base de datos.
 - Pools de workers equivalentes donde un cliente puede elegir otro si el primero dice que no.
 - Sistemas internos donde controlas tanto el cliente como el servidor, así que la cooperación puede garantizarse.
@@ -269,7 +269,7 @@ La reserva cuesta una solicitud pequeña. A cambio, un worker lleno nunca recibe
 ## Cuándo no usarlo
 
 - Solicitudes baratas y pequeñas donde la negociación costaría tanto como la propia solicitud. Confía en respuestas `503` o `429` rápidas en su lugar.
-- APIs públicas con clientes que no son de confianza y que pueden ignorar la señal. Haz cumplir los límites del lado del servidor con la [Limitación de tasa](../limitación-de-tasa/) y el [Descarte de carga](../descarte-de-carga/); la negociación puede ser, a lo más, consultiva.
+- APIs públicas con clientes que no son de confianza y que pueden ignorar la señal. Haz cumplir los límites del lado del servidor con la [Limitación de tasa](../limitación-de-tasa/) y el [Descarte de carga](../descarte-de-carga/); la negociación puede ser, como mucho, consultiva.
 - Sistemas de streaming con flujo continuo, donde la [Contrapresión](../contrapresión/) mediante créditos o señales de demanda encaja mejor que la negociación por elemento.
 - Caminos críticos en latencia donde un viaje de ida y vuelta extra rompe el presupuesto.
 - Cuando el trabajo simplemente puede encolarse de forma durable y procesarse después; la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) desacopla la tasa sin negociación.
@@ -279,7 +279,7 @@ La reserva cuesta una solicitud pequeña. A cambio, un worker lleno nunca recibe
 | Ventajas | Desventajas |
 | --- | --- |
 | Los servidores rechazan el trabajo de forma barata, antes de que consuma recursos | Un viaje de ida y vuelta extra por unidad de trabajo |
-| Los clientes aprenden rápido a esperar o ir a otro lado | Las señales pueden estar desactualizadas para cuando llega el trabajo |
+| Los clientes aprenden rápido a esperar o ir a otro sitio | Las señales pueden estar desactualizadas para cuando llega el trabajo |
 | Protege a los servidores ocupados para que puedan vaciarse y recuperarse | Requiere la cooperación de los clientes; los clientes rebeldes la evitan |
 | Les da a los balanceadores de carga una señal de preparación significativa | Las reservas agregan estado que debe expirar correctamente |
 | Las sugerencias de reintento reparten los reintentos en el tiempo | La oscilación de la preparación puede hacer que el tráfico oscile entre servidores |
@@ -290,19 +290,19 @@ La tensión central está entre la cooperación y la aplicación forzosa. La neg
 
 - **Haz que las reservas expiren.** Un espacio otorgado debe agotar su tiempo, o un cliente que se cae entre la negociación y la carga fuga capacidad. Mantén corto el TTL, de unos cuantos segundos a decenas de segundos.
 - **Vuelve a revisar a la llegada.** Incluso con una reserva, el servidor debería verificar la capacidad cuando llega el trabajo y estar listo para rechazar.
-- **Ten cuidado con la preparación.** Las revisiones de preparación deberían reportar la saturación, no las fallas de las dependencias posteriores. De lo contrario, una base de datos lenta saca de rotación a todas las instancias a la vez.
-- **Agrega histéresis.** Reporta «no listo» al, digamos, 100% de la capacidad y «listo» de nuevo solo por debajo del 75%, para que las instancias no entren y salgan de rotación una y otra vez.
+- **Ten cuidado con la preparación.** Las revisiones de preparación deberían indicar la saturación, no los fallos de las dependencias posteriores. De lo contrario, una base de datos lenta saca de rotación a todas las instancias a la vez.
+- **Agrega histéresis.** Indica «no listo» al, digamos, 100 % de la capacidad y «listo» de nuevo solo por debajo del 75 %, para que las instancias no entren y salgan de rotación una y otra vez.
 - **Respeta `Retry-After` con fluctuación.** Los clientes que reintentan todos exactamente en el segundo sugerido crean un nuevo pico. Consulta [Reintento](../reintento/) y [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/).
 - **Considera `Expect: 100-continue`.** Para las cargas HTTP, da una negociación más ligera sin un extremo separado, aunque el soporte de los proxies y servidores varía, así que prueba todo el camino.
 - **Distingue a los vecinos.** El [Estrangulamiento](../estrangulamiento/) limita cuánto puede usar un consumidor a lo largo del tiempo; la [Limitación de tasa](../limitación-de-tasa/) hace cumplir una tasa de solicitudes por cliente; la [Contrapresión](../contrapresión/) propaga continuamente las señales de capacidad a través de un flujo; el [Descarte de carga](../descarte-de-carga/) descarta el trabajo después de que llega. La negociación es el «¿puedo?» explícito antes de que se envíe el trabajo.
-- **Combínala con un interruptor automático.** Un [Interruptor automático](../interruptor-automático/) en el cliente reacciona a las fallas; una negociación reacciona a la capacidad. Juntos cubren al servidor roto y al servidor que solo está ocupado.
+- **Combínala con un interruptor automático.** Un [Interruptor automático](../interruptor-automático/) en el cliente reacciona a los fallos; una negociación reacciona a la capacidad. Juntos cubren al servidor roto y al servidor que solo está ocupado.
 
 ## Usos conocidos
 
 - *Release It!* de Michael Nygard describe la negociación (handshaking) como un patrón de estabilidad y sugiere las revisiones de salud que consultan los balanceadores de carga como una forma práctica para los servicios HTTP.
 - El mecanismo `Expect: 100-continue` de HTTP, definido en el RFC 9110, permite que un servidor rechace una solicitud antes de que el cliente envíe su cuerpo.
 - TCP y HTTP/2 integran en el protocolo un control de flujo dirigido por el receptor, con ventanas anunciadas que limitan cuánto puede transmitir un emisor.
-- Las sondas de preparación de Kubernetes quitan un pod de los extremos del servicio mientras reporta que no está listo.
+- Las sondas de preparación de Kubernetes quitan un pod de los extremos del servicio mientras indica que no está listo.
 - La negociación por hardware RTS/CTS de la comunicación serial pausa a un emisor cuando el búfer del receptor está lleno.
 
 ## Patrones relacionados
@@ -312,7 +312,7 @@ La tensión central está entre la cooperación y la aplicación forzosa. La neg
 - [Estrangulamiento](../estrangulamiento/): limita el uso de recursos a lo largo del tiempo; una negociación pregunta por la capacidad en este momento.
 - [Limitación de tasa](../limitación-de-tasa/): hace cumplir una tasa de solicitudes fija por cliente, sin importar la carga actual del servidor.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): el extremo de preparación es una forma en que un servidor publica su señal de negociación.
-- [Interruptor automático](../interruptor-automático/): la reacción del lado del cliente ante la falla, que complementa la señal de capacidad del servidor.
+- [Interruptor automático](../interruptor-automático/): la reacción del lado del cliente ante el fallo, que complementa la señal de capacidad del servidor.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): una alternativa que absorbe las ráfagas en una cola durable en lugar de negociar.
 - [Reintento](../reintento/): cómo deberían actuar los clientes ante las sugerencias de `Retry-After`.
 

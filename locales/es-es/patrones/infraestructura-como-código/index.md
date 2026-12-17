@@ -36,39 +36,39 @@ IaC. Kief Morris y otras personas también hablan de «infraestructura programab
 
 ## Intención
 
-Hacer que la infraestructura sea reproducible, revisable y repetible convirtiéndola en texto que las máquinas ejecutan, para que cualquier ambiente se pueda reconstruir a partir de su definición y cada cambio quede registrado.
+Hacer que la infraestructura sea reproducible, revisable y repetible convirtiéndola en texto que las máquinas ejecutan, para que cualquier entorno se pueda reconstruir a partir de su definición y cada cambio quede registrado.
 
 ## Problema
 
-Imagina un equipo que opera un servicio de pedidos en tres ambientes: desarrollo, staging y producción. Cada uno se construyó a mano a lo largo de dos años. Alguien creó la base de datos de producción desde la consola de la nube con un tamaño de instancia más grande y la recuperación a un punto en el tiempo encendida. Staging recibió una instancia más pequeña y nadie recuerda si los respaldos están activos. El timeout de visibilidad de una cola se subió en producción durante un incidente y nunca se anotó. Las reglas del firewall se agregaron un ticket a la vez.
+Imagina un equipo que opera un servicio de pedidos en tres entornos: desarrollo, staging y producción. Cada uno se construyó a mano a lo largo de dos años. Alguien creó la base de datos de producción desde la consola de la nube con un tamaño de instancia más grande y la recuperación a un punto en el tiempo encendida. Staging recibió una instancia más pequeña y nadie recuerda si las copias de seguridad están activas. El timeout de visibilidad de una cola se subió en producción durante un incidente y nunca se anotó. Las reglas del firewall se añadieron un ticket a la vez.
 
-Ahora un regulador le pide al equipo que levante la misma pila en una segunda región. Nadie puede decir con exactitud qué es «la misma pila». La única especificación es el sistema en ejecución, y leerla de vuelta desde la consola es lento y propenso a errores. Cuando un bug de staging no se reproduce, el equipo sospecha de las diferencias entre ambientes pero no puede listarlas. Cuando un ingeniero junior borra por accidente un grupo de seguridad, la recuperación depende de la memoria de alguien.
+Ahora un regulador le pide al equipo que levante la misma pila en una segunda región. Nadie puede decir con exactitud qué es «la misma pila». La única especificación es el sistema en ejecución, y leerla de vuelta desde la consola es lento y propenso a errores. Cuando un bug de staging no se reproduce, el equipo sospecha de las diferencias entre entornos pero no puede listarlas. Cuando un ingeniero junior borra por accidente un grupo de seguridad, la recuperación depende de la memoria de alguien.
 
-Cada uno de esos ambientes se ha vuelto un [Servidor copo de nieve](../servidor-copo-de-nieve/) a la escala de toda una cuenta: único, frágil e imposible de recrear con confianza. La causa de fondo es que la fuente de verdad es el sistema en vivo, y el sistema en vivo no se explica a sí mismo.
+Cada uno de esos entornos se ha convertido en un [Servidor copo de nieve](../servidor-copo-de-nieve/) a la escala de toda una cuenta: único, frágil e imposible de recrear con confianza. La causa de fondo es que la fuente de verdad es el sistema en vivo, y el sistema en vivo no se explica a sí mismo.
 
 ## Contexto y fuerzas
 
-- **Los recursos en la nube se crean con llamadas a una API.** Si una persona puede dar clic en un botón para crear una base de datos, un programa puede hacer la misma llamada, más rápido y de forma más consistente.
-- **Los ambientes deberían coincidir.** Las pruebas en staging valen solo tanto como staging se parezca a producción.
+- **Los recursos en la nube se crean con llamadas a una API.** Si una persona puede hacer clic en un botón para crear una base de datos, un programa puede hacer la misma llamada, más rápido y de forma más consistente.
+- **Los entornos deberían coincidir.** Las pruebas en staging valen solo tanto como staging se parezca a producción.
 - **Los cambios necesitan un rastro de auditoría.** Los equipos de seguridad y de cumplimiento quieren saber quién cambió qué, cuándo y por qué.
-- **El trabajo manual no escala.** Diez servicios en tres ambientes y dos regiones son sesenta pilas; hacer eso a mano garantiza la deriva.
+- **El trabajo manual no escala.** Diez servicios en tres entornos y dos regiones son sesenta pilas; hacer eso a mano garantiza la deriva.
 - **La recuperación debe ser rápida.** Después de una caída o de perder una cuenta, reconstruir a partir de una definición es mucho más rápido que reconstruir de memoria.
-- **La infraestructura tiene estado.** Las bases de datos guardan datos y los nombres DNS se referencian en otros lados, así que «borrar y recrear» no siempre es aceptable. Las herramientas tienen que calcular cambios cuidadosos e incrementales.
-- **Las definiciones también se pudren.** El código que nadie corre con regularidad se aleja de la realidad igual que las wikis.
+- **La infraestructura tiene estado.** Las bases de datos guardan datos y los nombres DNS se referencian en otros sitios, así que «borrar y recrear» no siempre es aceptable. Las herramientas tienen que calcular cambios cuidadosos e incrementales.
+- **Las definiciones también se pudren.** El código que nadie ejecuta con regularidad se aleja de la realidad igual que las wikis.
 
 ## Solución
 
-Escribe la infraestructura deseada como archivos de definición y haz responsable a una herramienta de hacer converger el ambiente real hacia ellos. Las definiciones suelen ser [declarativas](https://en.wikipedia.org/wiki/Declarative_programming): declaras que debe existir una cola con una cola de mensajes muertos y un límite de cinco reintentos, no la secuencia de llamadas a la API para crearla. La herramienta compara la definición con lo que existe, produce un plan de creaciones, actualizaciones y borrados, y aplica ese plan. Aplicar la misma definición dos veces no debería cambiar nada la segunda vez; esa propiedad es la [idempotencia](https://en.wikipedia.org/wiki/Idempotence), y es lo que hace seguro volver a aplicar.
+Escribe la infraestructura deseada como archivos de definición y haz responsable a una herramienta de hacer converger el entorno real hacia ellos. Las definiciones suelen ser [declarativas](https://en.wikipedia.org/wiki/Declarative_programming): declaras que debe existir una cola con una cola de mensajes muertos y un límite de cinco reintentos, no la secuencia de llamadas a la API para crearla. La herramienta compara la definición con lo que existe, produce un plan de creaciones, actualizaciones y borrados, y aplica ese plan. Aplicar la misma definición dos veces no debería cambiar nada la segunda vez; esa propiedad es la [idempotencia](https://en.wikipedia.org/wiki/Idempotence), y es lo que hace seguro volver a aplicar.
 
-Luego trata esos archivos como cualquier otro código. Mantenlos bajo [control de versiones](https://en.wikipedia.org/wiki/Version_control). Revisa los cambios en pull requests, con el plan generado adjunto. Corre verificaciones automatizadas. Entrégalos mediante un [Pipeline de despliegue](../pipeline-de-despliegue/), promoviendo el mismo cambio de desarrollo a staging y a producción. Parametriza de forma explícita las diferencias entre ambientes (tamaños de instancia, número de réplicas, nombres de dominio), para que todo lo demás sea idéntico por construcción.
+Después trata esos archivos como cualquier otro código. Mantenlos bajo [control de versiones](https://en.wikipedia.org/wiki/Version_control). Revisa los cambios en pull requests, con el plan generado adjunto. Ejecuta verificaciones automatizadas. Entrégalos mediante un [Pipeline de despliegue](../pipeline-de-despliegue/), promoviendo el mismo cambio de desarrollo a staging y a producción. Parametriza de forma explícita las diferencias entre entornos (tamaños de instancia, número de réplicas, nombres de dominio), para que todo lo demás sea idéntico por construcción.
 
 Los participantes son:
 
 - **Archivos de definición**: la fuente de verdad, escrita en un lenguaje de dominio específico (el HCL de Terraform, Azure Bicep, las plantillas de CloudFormation) o en un lenguaje de propósito general (AWS CDK, Pulumi).
-- **Parámetros del ambiente**: el conjunto pequeño y explícito de valores que legítimamente difieren entre ambientes.
+- **Parámetros del entorno**: el conjunto pequeño y explícito de valores que legítimamente difieren entre entornos.
 - **Herramienta de aprovisionamiento**: lee las definiciones, lee el estado actual, calcula un plan y lo aplica mediante la API del proveedor.
 - **Registro de estado**: lo que la herramienta cree que existe, ya sea un archivo de estado que la herramienta mantiene o el registro propio del proveedor, usado para calcular las diferencias.
-- **Pipeline**: corre la validación, las pruebas y los planes en cada cambio, y aplica los cambios aprobados.
+- **Pipeline**: ejecuta la validación, las pruebas y los planes en cada cambio, y aplica los cambios aprobados.
 - **Control de versiones**: la historia de cada cambio y el lugar donde ocurre la revisión.
 
 ## Estructura
@@ -85,11 +85,11 @@ flowchart LR
     Cloud -->|current state| Pipeline
 ```
 
-Una persona ingeniera cambia una definición y abre un pull request. El pipeline valida la sintaxis, corre pruebas unitarias contra las definiciones sintetizadas y calcula un plan comparando el estado deseado con el estado registrado y el real. Quienes revisan leen el código y el plan juntos, lo que importa porque un cambio de una línea puede implicar reemplazar una base de datos. Una vez aprobado, el pipeline aplica el plan mediante la API del proveedor y actualiza el registro de estado. Nadie necesita acceso de escritura a la consola de producción para el trabajo rutinario.
+Una persona ingeniera cambia una definición y abre un pull request. El pipeline valida la sintaxis, ejecuta pruebas unitarias contra las definiciones sintetizadas y calcula un plan comparando el estado deseado con el estado registrado y el real. Quienes revisan leen el código y el plan juntos, lo que importa porque un cambio de una línea puede implicar reemplazar una base de datos. Una vez aprobado, el pipeline aplica el plan mediante la API del proveedor y actualiza el registro de estado. Nadie necesita acceso de escritura a la consola de producción para el trabajo rutinario.
 
 ## Ejemplo
 
-Este ejemplo usa el AWS Cloud Development Kit (CDK), que te permite escribir las definiciones en TypeScript. Las mismas ideas aplican a Terraform, Pulumi o Bicep. La pila define un servicio de procesamiento de pedidos: una tabla, una cola con una cola de mensajes muertos y una función, con las diferencias entre ambientes capturadas en un solo objeto de configuración tipado.
+Este ejemplo usa el AWS Cloud Development Kit (CDK), que te permite escribir las definiciones en TypeScript. Las mismas ideas se aplican a Terraform, Pulumi o Bicep. La pila define un servicio de procesamiento de pedidos: una tabla, una cola con una cola de mensajes muertos y una función, con las diferencias entre entornos capturadas en un solo objeto de configuración tipado.
 
 ```typescript
 import { App, CfnOutput, Duration, RemovalPolicy, Stack, Tags, type StackProps } from "aws-cdk-lib";
@@ -169,7 +169,7 @@ for (const settings of Object.values(environments)) {
 }
 ```
 
-Como la definición es código ordinario, puedes hacerle pruebas unitarias antes de que algo toque la nube. Estas pruebas usan la biblioteca de aserciones del CDK para revisar la plantilla sintetizada.
+Como la definición es código ordinario, puedes hacerle pruebas unitarias antes de que algo toque la nube. Estas pruebas usan la biblioteca de aserciones del CDK para comprobar la plantilla sintetizada.
 
 ```typescript
 import { App } from "aws-cdk-lib";
@@ -199,49 +199,49 @@ describe("OrdersStack", () => {
 });
 ```
 
-En el pipeline, `cdk diff` produce el plan para revisión y `cdk deploy` lo aplica. Levantar la pila en una segunda región se vuelve un cambio de una línea al valor `env`, revisado como cualquier otro.
+En el pipeline, `cdk diff` produce el plan para revisión y `cdk deploy` lo aplica. Levantar la pila en una segunda región se convierte en un cambio de una línea al valor `env`, revisado como cualquier otro.
 
 ## Cuándo usarlo
 
 - Operas sobre una plataforma de nube o de virtualización donde la infraestructura se crea mediante APIs.
-- Necesitas más de un ambiente, o más de una copia de un ambiente, y deben coincidir.
+- Necesitas más de un entorno, o más de una copia de un entorno, y deben coincidir.
 - Los auditores, los equipos de seguridad o tus propias revisiones de incidentes necesitan una historia de los cambios a la infraestructura.
-- Quieres recuperarte de perder un ambiente, una cuenta o una región reconstruyendo en lugar de reconstituir.
+- Quieres recuperarte de perder un entorno, una cuenta o una región reconstruyendo en lugar de reconstituir.
 - Varios equipos comparten una plataforma y necesitan una forma revisable de pedir y hacer cambios.
 
 ## Cuándo no usarlo
 
-- Para un experimento de una sola vez que vas a borrar dentro de una hora. Dar clics es más rápido, siempre que de verdad se borre.
-- Para recursos que tus herramientas no pueden administrar bien (algunos appliances heredados, licencias o hardware), donde un [Manual de operaciones](../manual-de-operaciones/) documentado es más honesto que un script que funciona a medias.
-- Cuando nadie va a correr el código con regularidad. Una definición aplicada por última vez hace un año es un documento histórico, no infraestructura como código.
+- Para un experimento de una sola vez que vas a borrar dentro de una hora. Hacer clic es más rápido, siempre que de verdad se borre.
+- Para recursos que tus herramientas no pueden gestionar bien (algunos appliances heredados, licencias o hardware), donde un [Manual de operaciones](../manual-de-operaciones/) documentado es más honesto que un script que funciona a medias.
+- Cuando nadie va a ejecutar el código con regularidad. Una definición aplicada por última vez hace un año es un documento histórico, no infraestructura como código.
 - Como sustituto de entender la plataforma. El código que envuelve un diseño de red mal entendido reproduce fielmente el malentendido.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los ambientes son reproducibles y consistentes por construcción | Esfuerzo inicial para aprender las herramientas y codificar los entornos existentes |
-| Cada cambio se revisa y queda registrado en el control de versiones | Los archivos de estado y la deriva agregan sus propios modos de falla |
-| Recuperarse significa volver a correr código en lugar de recordar pasos | Un cambio malo ahora puede romper muchos ambientes rápido |
-| Las pruebas y el análisis estático atrapan errores antes de que se entreguen | Los planes pueden esconder reemplazos destructivos detrás de diferencias inocentes |
+| Los entornos son reproducibles y consistentes por construcción | Esfuerzo inicial para aprender las herramientas y codificar los entornos existentes |
+| Cada cambio se revisa y queda registrado en el control de versiones | Los archivos de estado y la deriva añaden sus propios modos de fallo |
+| Recuperarse significa volver a ejecutar código en lugar de recordar pasos | Un cambio malo ahora puede romper muchos entornos rápido |
+| Las pruebas y el análisis estático detectan errores antes de que se entreguen | Los planes pueden esconder reemplazos destructivos detrás de diferencias inocentes |
 | Las definiciones documentan el sistema con precisión | Las abstracciones sobre los proveedores tienen fugas, y actualizar las herramientas cuesta trabajo |
 
-La tensión central está entre la velocidad de un solo cambio y la seguridad de todos los cambios. Editar una configuración en la consola toma treinta segundos; escribir, revisar y aplicar código toma más. La recompensa llega la segunda, la décima y la centésima vez, y con los incidentes que nunca ocurren porque el cambio se revisó y el ambiente se podía reconstruir. Los equipos obtienen el beneficio solo cuando se comprometen por completo: si las ediciones en la consola por fuera del código siguen siendo normales, el código y el mundo divergen, y el código se vuelve un riesgo porque la gente confía en él mientras miente.
+La tensión central está entre la velocidad de un solo cambio y la seguridad de todos los cambios. Editar una configuración en la consola lleva treinta segundos; escribir, revisar y aplicar código lleva más. La recompensa llega la segunda, la décima y la centésima vez, y con los incidentes que nunca ocurren porque el cambio se revisó y el entorno se podía reconstruir. Los equipos obtienen el beneficio solo cuando se comprometen por completo: si las ediciones en la consola por fuera del código siguen siendo normales, el código y el mundo divergen, y el código se convierte en un riesgo porque la gente confía en él mientras miente.
 
 ## Notas de implementación
 
-- **Detecta la deriva.** Corre un plan de forma programada y alerta cuando no esté vacío. Una diferencia inesperada significa que alguien cambió el mundo por fuera del código. [GitOps](../gitops/) lleva esto más lejos con un ciclo de reconciliación continua.
+- **Detecta la deriva.** Ejecuta un plan de forma programada y alerta cuando no esté vacío. Una diferencia inesperada significa que alguien cambió el mundo por fuera del código. [GitOps](../gitops/) lleva esto más lejos con un bucle de reconciliación continua.
 - **Lee los planes con cuidado.** Algunos cambios de propiedades fuerzan el reemplazo de un recurso. Haz que los reemplazos de recursos con estado (bases de datos, buckets, zonas DNS) hagan fallar el pipeline a menos que se permitan de forma explícita, idealmente mediante [Políticas como código](../políticas-como-código/).
 - **Mantén las pilas pequeñas.** Divide las definiciones por ciclo de vida y por propiedad: la red cambia rara vez, los recursos de la aplicación cambian a diario. Las pilas pequeñas dan un radio de impacto pequeño y planes rápidos.
 - **Protege el estado.** Si tu herramienta guarda un archivo de estado, almacénalo de forma remota con bloqueo, cifrado y versionado. Nunca lo subas al repositorio; puede contener secretos.
 - **Mantén los secretos fuera de las definiciones.** Referencia un almacén de secretos en su lugar; consulta [Gestión de secretos](../gestión-de-secretos/).
-- **Elige lo declarativo donde puedas.** Los scripts imperativos que llaman APIs en secuencia son IaC en el sentido estrecho, pero rara vez manejan bien «ya existe» o «creado a medias».
+- **Elige lo declarativo donde puedas.** Los scripts imperativos que llaman APIs en secuencia son IaC en el sentido estrecho, pero rara vez gestionan bien «ya existe» o «creado a medias».
 - **Combínala con la inmutabilidad.** La IaC describe la infraestructura; la [Infraestructura inmutable](../infraestructura-inmutable/) decide que los servidores construidos a partir de ella se reemplacen en lugar de modificarse.
-- **Prueba en varios niveles.** Las pruebas unitarias sobre las plantillas sintetizadas son rápidas. Las pruebas de integración que crean un ambiente de vida corta y corren pruebas de humo son más lentas y atrapan sorpresas específicas del proveedor.
+- **Prueba en varios niveles.** Las pruebas unitarias sobre las plantillas sintetizadas son rápidas. Las pruebas de integración que crean un entorno de vida corta y ejecutan pruebas de humo son más lentas y detectan sorpresas específicas del proveedor.
 
 ## Usos conocidos
 
-- HashiCorp Terraform y su fork de código abierto OpenTofu usan definiciones en HCL con un flujo de planear y aplicar sobre muchos proveedores.
+- HashiCorp Terraform y su fork de código abierto OpenTofu usan definiciones en HCL con un flujo de planificar y aplicar sobre muchos proveedores.
 - AWS CloudFormation y el AWS CDK definen recursos de AWS; el CDK sintetiza plantillas de CloudFormation a partir de TypeScript y otros lenguajes.
 - Las plantillas de Azure Resource Manager y Bicep hacen lo mismo para Azure.
 - Pulumi te permite escribir las definiciones en TypeScript, Python, Go y lenguajes de .NET.
@@ -256,14 +256,14 @@ La tensión central está entre la velocidad de un solo cambio y la seguridad de
 - [Servidor copo de nieve](../servidor-copo-de-nieve/): el antipatrón que la IaC existe para prevenir.
 - [Pipeline de despliegue](../pipeline-de-despliegue/): el mecanismo de entrega para los cambios de infraestructura, igual que para los cambios de aplicación.
 - [Sellos de despliegue](../sellos-de-despliegue/): la IaC hace práctico producir copias idénticas de una pila.
-- [Configuración externalizada](../configuración-externalizada/): la contraparte del lado de la aplicación, que mantiene las diferencias entre ambientes fuera del build.
+- [Configuración externalizada](../configuración-externalizada/): la contraparte del lado de la aplicación, que mantiene las diferencias entre entornos fuera del build.
 
 ## Referencias y lecturas adicionales
 
 - Kief Morris, *Infrastructure as Code: Dynamic Systems for the Cloud Age*, 2.ª edición, O'Reilly Media, 2020. El tratamiento estándar con la extensión de un libro.
 - Martin Fowler, «InfrastructureAsCode», martinfowler.com, 2016. <https://martinfowler.com/bliki/InfrastructureAsCode.html>
 - Martin Fowler, «SnowflakeServer», martinfowler.com, 2012. <https://martinfowler.com/bliki/SnowflakeServer.html>
-- Jez Humble y David Farley, *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*, Addison-Wesley, 2010. El capítulo 11 trata la gestión de la infraestructura y los ambientes. <https://martinfowler.com/books/continuousDelivery.html>
+- Jez Humble y David Farley, *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*, Addison-Wesley, 2010. El capítulo 11 trata la gestión de la infraestructura y los entornos. <https://martinfowler.com/books/continuousDelivery.html>
 - Microsoft, «What is infrastructure as code (IaC)?», Microsoft Learn. <https://learn.microsoft.com/en-us/devops/deliver/what-is-infrastructure-as-code>
 - AWS, «What is the AWS CDK?», AWS Cloud Development Kit Developer Guide. <https://docs.aws.amazon.com/cdk/v2/guide/home.html>
 - HashiCorp, documentación de Terraform. <https://developer.hashicorp.com/terraform/docs>

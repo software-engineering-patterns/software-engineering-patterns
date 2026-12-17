@@ -33,15 +33,15 @@ Permitir que un sistema reciba el mismo tipo de mensaje de negocio de muchos or�
 
 ## Problema
 
-Considera una empresa de logística que rastrea paquetes enviados por varias paqueterías. Cada paquetería empuja actualizaciones de rastreo a un extremo de [webhook](https://en.wikipedia.org/wiki/Webhook), y cada una habla su propio dialecto:
+Considera una empresa de logística que sigue paquetes enviados por varias paqueterías. Cada paquetería empuja actualizaciones de seguimiento a un extremo de [webhook](https://en.wikipedia.org/wiki/Webhook), y cada una habla su propio dialecto:
 
 - La paquetería A envía JSON con `trackingNumber`, una marca de tiempo [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) y códigos de estado como `"OUT_FOR_DELIVERY"`.
 - La paquetería B envía JSON con `awb` (guía aérea), una marca de tiempo Unix en segundos y códigos de estado numéricos donde `30` significa «en tránsito».
 - La paquetería C, un socio regional más antiguo, sube líneas de texto separadas por punto y coma con un formato de fecha local y una columna de estado en texto libre.
 
-Las tres describen el mismo evento: «el paquete X alcanzó el estado Y en el momento Z, en la ubicación L». Aun así, si cada formato fluye directo hacia el servicio de rastreo, el servicio de notificaciones a clientes y el pipeline de analítica de entregas, cada uno de esos consumidores crece con tres ramas de análisis. Agregar una cuarta paquetería implica cambiarlos todos. Peor aún, las ramas se separan: analítica asigna el código `35` de la paquetería B a «retrasado» mientras que notificaciones lo trata como «en tránsito», y los clientes reciben correos que contradicen el tablero.
+Las tres describen el mismo evento: «el paquete X alcanzó el estado Y en el momento Z, en la ubicación L». Aun así, si cada formato fluye directo hacia el servicio de seguimiento, el servicio de notificaciones a clientes y el pipeline de analítica de entregas, cada uno de esos consumidores crece con tres ramas de análisis. Agregar una cuarta paquetería implica cambiarlos todos. Peor aún, las ramas se separan: analítica asigna el código `35` de la paquetería B a «retrasado» mientras que notificaciones lo trata como «en tránsito», y los clientes reciben correos que contradicen el panel.
 
-Lo que quieres es un solo lugar donde «una actualización de rastreo de una paquetería en el formato que sea» se convierta en «un evento de rastreo en nuestro formato».
+Lo que quieres es un solo lugar donde «una actualización de rastreo de una paquetería en el formato que sea» se convierta en «un evento de seguimiento en nuestro formato».
 
 ## Contexto y fuerzas
 
@@ -50,7 +50,7 @@ Lo que quieres es un solo lugar donde «una actualización de rastreo de una paq
 - **Los consumidores no deberían saber de los orígenes.** Un consumidor que debe reconocer cada formato de origen se acopla a cada socio.
 - **Los orígenes nuevos llegan con el tiempo.** Agregar uno debería ser un cambio local.
 - **Detectar el formato no siempre es trivial.** A veces un encabezado, un extremo o un canal identifica el formato; a veces debes olfatear el contenido.
-- **La entrada no reconocida debe ir a algún lado.** Descartar en silencio o analizar a medias un mensaje es peor que rechazarlo ruidosamente.
+- **La entrada no reconocida debe ir a algún sitio.** Descartar en silencio o analizar a medias un mensaje es peor que rechazarlo ruidosamente.
 
 ## Solución
 
@@ -79,11 +79,11 @@ flowchart LR
     TC --> OUT
 ```
 
-El detector se ubica delante de los traductores y nunca cambia un mensaje; solo clasifica. Cada traductor maneja un origen y emite el formato común. Los consumidores posteriores se suscriben al único canal de salida y nunca ven un mensaje específico de una paquetería. Agregar una paquetería implica agregar un traductor y una regla de detección.
+El detector se ubica delante de los traductores y nunca cambia un mensaje; solo clasifica. Cada traductor gestiona un origen y emite el formato común. Los consumidores posteriores se suscriben al único canal de salida y nunca ven un mensaje específico de una paquetería. Agregar una paquetería implica agregar un traductor y una regla de detección.
 
 ## Ejemplo
 
-Este normalizador en TypeScript maneja los tres formatos de paquetería del problema. Las reglas de detección usan el encabezado de origen del webhook cuando está presente y, si no, recurren a olfatear el contenido. Cada traductor es un objeto pequeño con una revisión `canHandle` y una función `translate`, así que agregar una paquetería es cuestión de agregar una entrada a la lista.
+Este normalizador en TypeScript gestiona los tres formatos de paquetería del problema. Las reglas de detección usan el encabezado de origen del webhook cuando está presente y, si no, recurren a olfatear el contenido. Cada traductor es un objeto pequeño con una revisión `canHandle` y una función `translate`, así que agregar una paquetería es cuestión de agregar una entrada a la lista.
 
 ```typescript
 export type TrackingStatus = "label-created" | "in-transit" | "out-for-delivery" | "delivered" | "exception";
@@ -235,7 +235,7 @@ Observa que el encabezado de origen gana sobre el olfateo. Olfatear el contenido
 - Solo hay un formato de origen. Un solo [Traductor de mensajes](../traductor-de-mensajes/) basta.
 - Los mensajes no son semánticamente equivalentes. Forzar un pedido y una factura en un solo esquema produce un tipo unión vago que no le sirve a nadie. Usa canales separados y un [Canal por tipo de datos](../canal-por-tipo-de-datos/) por tipo.
 - Los orígenes difieren solo en campos opcionales que un [Lector tolerante](../lector-tolerante/) puede ignorar.
-- Los consumidores de verdad necesitan detalles específicos del origen que el formato común descartaría, como los campos de diagnóstico propietarios de una paquetería. Normaliza el núcleo común y pasa el original junto con él, o deja que ese consumidor lea la fuente cruda.
+- Los consumidores de verdad necesitan detalles específicos del origen que el formato común descartaría, como los campos de diagnóstico propietarios de una paquetería. Normaliza el núcleo común y pasa el original junto con él, o deja que ese consumidor lea la fuente en bruto.
 - Cada origen ya tiene su propio canal y tú controlas ambos extremos. Un traductor en cada canal es más simple que un enrutador más traductores.
 
 ## Ventajas y desventajas
@@ -248,16 +248,16 @@ Observa que el encabezado de origen gana sobre el olfateo. Olfatear el contenido
 | La entrada no reconocida falla de forma visible en un solo lugar | Los traductores que asignan en silencio valores desconocidos a valores predeterminados pueden ocultar problemas de calidad de datos |
 | Fácil de probar: cada traductor es una función pura con entradas de muestra | Los cambios al formato común se propagan por cada traductor |
 
-La tensión central está entre la uniformidad y la fidelidad. Entre más agresivamente normalices, más simples se vuelven los consumidores, y más matices del origen descartas. Elige el formato de salida según lo que los consumidores realmente necesitan, conserva una copia cruda del original (o una referencia a él) para el diagnóstico, y enruta todo lo que no puedas asignar con confianza a un estado de excepción explícito o al canal de inválidos en lugar de adivinar.
+La tensión central está entre la uniformidad y la fidelidad. Cuanto más agresivamente normalices, más simples se vuelven los consumidores, y más matices del origen descartas. Elige el formato de salida según lo que los consumidores realmente necesitan, conserva una copia en bruto del original (o una referencia a él) para el diagnóstico, y enruta todo lo que no puedas asignar con confianza a un estado de excepción explícito o al canal de inválidos en lugar de adivinar.
 
 ## Notas de implementación
 
 - **Prefiere la identificación explícita del formato.** Los extremos separados por origen, un encabezado de origen o un [Indicador de formato](../indicador-de-formato/) son mejores que olfatear el contenido. Olfatea solo como último recurso, y haz que las reglas sean mutuamente excluyentes.
 - **Mantén puros los traductores.** Un traductor que solo convierte datos es fácil de probar unitariamente con mensajes de muestra grabados de cada origen. Guarda esas muestras en el repositorio como datos de prueba.
 - **Cuenta los valores desconocidos.** Asignar un código de estado no reconocido a `"exception"` es razonable, pero emite una métrica cuando pase, o el nuevo código de un socio pasará desapercibido durante meses.
-- **Conserva la procedencia.** Lleva el nombre del origen y el ID del mensaje original en la salida normalizada para que el personal de soporte pueda rastrear un evento extraño hasta su entrada cruda.
+- **Conserva la procedencia.** Lleva el nombre del origen y el ID del mensaje original en la salida normalizada para que el personal de soporte pueda rastrear un evento extraño hasta su entrada en bruto.
 - **Normaliza en el borde.** Pon el normalizador tan cerca del punto de entrada como sea posible, con el mismo espíritu que una [Capa anticorrupción](../capa-anticorrupción/), para que los formatos ajenos nunca se filtren hacia dentro.
-- **Versiona la salida.** Cuando el formato común cambie, publica la nueva versión junto a la vieja hasta que los consumidores migren.
+- **Versiona la salida.** Cuando el formato común cambie, publica la nueva versión junto a la antigua hasta que los consumidores migren.
 
 ## Usos conocidos
 

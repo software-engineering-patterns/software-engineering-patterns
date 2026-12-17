@@ -3,7 +3,7 @@ title: Spike
 slug: spike
 category: organizational
 kind: pattern
-summary: Dedica una cantidad de tiempo corta y fija a escribir código desechable para responder una pregunta específica, para que un trabajo riesgoso o imposible de estimar se vuelva algo que puedas planear.
+summary: Dedica una cantidad de tiempo corta y fija a escribir código desechable para responder una pregunta específica, para que un trabajo arriesgado o imposible de estimar se convierta en algo que puedas planificar.
 aliases:
   - Solución spike
   - Spike técnico
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un spike es un experimento pequeño y deliberadamente desechable: unas cuantas horas o días de código escrito solo para responder una pregunta que el equipo no puede responder pensando o leyendo. Tiene una pregunta precisa, un tiempo acotado fijo y un resultado escrito. El código se tira; lo que conservas es el conocimiento, y por lo general una mejor estimación.
+Un spike es un experimento pequeño y deliberadamente desechable: unas cuantas horas o días de código escrito solo para responder una pregunta que el equipo no puede responder pensando o leyendo. Tiene una pregunta precisa, un tiempo acotado fijo y un resultado escrito. El código se desecha; lo que conservas es el conocimiento, y por lo general una mejor estimación.
 
 ## También conocido como
 
@@ -41,16 +41,16 @@ Reducir de forma rápida y barata la incertidumbre sobre un enfoque técnico o f
 
 ## Problema
 
-A tu equipo le piden que los clientes puedan subir un CSV de hasta 200,000 filas de productos al sistema de inventario. Durante la planeación, la historia recibe estimaciones que van de dos días a tres semanas. El desacuerdo no es sobre el esfuerzo; es sobre hechos que nadie tiene. ¿El parser de streaming del que ya dependes puede manejar campos entre comillas con saltos de línea dentro? ¿Validar cada fila contra el servicio de catálogo va a reventar el límite de 30 segundos por solicitud? ¿El bulk insert de la base de datos aguanta el ritmo, o necesitas un trabajo en segundo plano?
+A tu equipo le piden que los clientes puedan subir un CSV de hasta 200 000 filas de productos al sistema de inventario. Durante la planificación, la historia recibe estimaciones que van de dos días a tres semanas. El desacuerdo no es sobre el esfuerzo; es sobre hechos que nadie tiene. ¿El parser de streaming del que ya dependes puede gestionar campos entre comillas con saltos de línea dentro? ¿Validar cada fila contra el servicio de catálogo va a reventar el límite de 30 segundos por solicitud? ¿El bulk insert de la base de datos aguanta el ritmo, o necesitas un trabajo en segundo plano?
 
 Podrías debatir una hora, leer documentación un día o empezar a construir la funcionalidad y descubrir las respuestas a la mitad, después de haberte comprometido con un diseño. Lo primero y lo segundo rara vez resuelven algo. Lo tercero es peor: para cuando descubres que el parser se atraganta con los saltos de línea dentro de los campos, tienes un controlador a medio construir, una migración y un compromiso de sprint que suponía el camino fácil.
 
 ## Contexto y fuerzas
 
-- **Algunas preguntas solo las puede responder el código.** El rendimiento, el comportamiento de una biblioteca con tus datos y las peculiaridades de una API son empíricos. Las opiniones no convergen hasta que alguien corre un experimento.
-- **Las estimaciones necesitan conocimiento.** Una estimación hecha en la ignorancia es una suposición disfrazada de número. La planeación construida sobre ella hereda el error.
+- **Algunas preguntas solo las puede responder el código.** El rendimiento, el comportamiento de una biblioteca con tus datos y las peculiaridades de una API son empíricos. Las opiniones no convergen hasta que alguien ejecuta un experimento.
+- **Las estimaciones necesitan conocimiento.** Una estimación hecha en la ignorancia es una suposición disfrazada de número. La planificación construida sobre ella hereda el error.
 - **La investigación se expande hasta llenar el tiempo disponible.** Sin un límite, la investigación deriva en leerlo todo y en construir la funcionalidad «solo para estar seguros».
-- **El código experimental es de baja calidad por diseño.** Se salta las pruebas, el manejo de errores y la estructura. Si se filtra a producción, se vuelve un pasivo.
+- **El código experimental es de baja calidad por diseño.** Se salta las pruebas, la gestión de errores y la estructura. Si se filtra a producción, se convierte en un pasivo.
 - **El aprendizaje se debe compartir.** Una tarde de descubrimiento de un desarrollador vale poco si el resto del equipo nunca se entera del resultado.
 - **No toda incógnita merece un spike.** Los spikes cuestan capacidad que podría ir a entregar valor.
 
@@ -60,21 +60,21 @@ Extreme Programming, como lo describió Kent Beck y lo documentó Don Wells, tra
 
 Un buen spike tiene cuatro partes:
 
-- **Una pregunta.** Una pregunta precisa y respondible con una decisión asociada, como «¿Podemos validar 200,000 filas en menos de 30 segundos con el servicio de catálogo actual, sí o no?». Las metas vagas como «investigar la importación de CSV» producen resultados vagos.
-- **Un tiempo acotado.** Un presupuesto fijo, a menudo de un día o dos, acordado antes de empezar. Cuando se acaba, te detienes y reportas lo que sabes. Consulta [Tiempo acotado](../tiempo-acotado/).
+- **Una pregunta.** Una pregunta precisa y respondible con una decisión asociada, como «¿Podemos validar 200 000 filas en menos de 30 segundos con el servicio de catálogo actual, sí o no?». Los objetivos vagos como «investigar la importación de CSV» producen resultados vagos.
+- **Un tiempo acotado.** Un presupuesto fijo, a menudo de un día o dos, acordado antes de empezar. Cuando se acaba, te detienes e informas de lo que sabes. Consulta [Tiempo acotado](../tiempo-acotado/).
 - **Código desechable.** Lo mínimo necesario para responder la pregunta, escrito fuera del código principal o en una rama que nunca se va a fusionar. Fija valores en el código, sáltate las pruebas, copia y pega.
 - **Un resultado registrado.** La respuesta, la evidencia, la nueva estimación y cualquier decisión de seguimiento, escritos donde el equipo los vaya a encontrar. Una decisión de diseño significativa a menudo merece un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/).
 
 Los participantes son:
 
-- **El equipo o la persona dueña del producto**, que decide que la pregunta vale el costo y acuerda el tiempo acotado.
-- **Quien hace el spike**, por lo general una persona o una pareja, que corre el experimento.
-- **El elemento de spike** en el backlog, que hace visible el trabajo y explícito su costo.
+- **El equipo o la persona dueña del producto**, que decide que la pregunta vale el coste y acuerda el tiempo acotado.
+- **Quien hace el spike**, por lo general una persona o una pareja, que ejecuta el experimento.
+- **El elemento de spike** en el backlog, que hace visible el trabajo y explícito su coste.
 - **La historia de seguimiento**, que ahora se puede estimar, reescribir, dividir o descartar según el resultado.
 
 ### En qué se distingue de sus vecinos
 
-Una [Bala trazadora](../bala-trazadora/) y un [Esqueleto ambulante](../esqueleto-ambulante/) también son piezas de código tempranas y delgadas, pero se conservan y se hacen crecer hasta volverse el producto. Un spike se tira, que es justo lo que lo libera para ser rápido y sucio. Un [Producto mínimo viable](../producto-mínimo-viable/) pone a prueba una hipótesis de negocio con clientes reales; un spike pone a prueba una hipótesis técnica o de diseño con código, por lo general sin clientes involucrados. Una [prueba de concepto](https://en.wikipedia.org/wiki/Proof_of_concept) es cercana en espíritu, pero el término a menudo implica un artefacto más grande y demostrable dirigido a las partes interesadas, mientras que un spike existe para la toma de decisiones del propio equipo.
+Una [Bala trazadora](../bala-trazadora/) y un [Esqueleto ambulante](../esqueleto-ambulante/) también son piezas de código tempranas y delgadas, pero se conservan y se hacen crecer hasta convertirse en el producto. Un spike se desecha, que es justo lo que le permite ser rápido y sucio. Un [Producto mínimo viable](../producto-mínimo-viable/) pone a prueba una hipótesis de negocio con clientes reales; un spike pone a prueba una hipótesis técnica o de diseño con código, por lo general sin clientes involucrados. Una [prueba de concepto](https://en.wikipedia.org/wiki/Proof_of_concept) es cercana en espíritu, pero el término a menudo implica un artefacto más grande y demostrable dirigido a las partes interesadas, mientras que un spike existe para la toma de decisiones del propio equipo.
 
 ## Estructura
 
@@ -93,11 +93,11 @@ flowchart TD
     E -. code is discarded .-> X[Delete branch]
 ```
 
-El flujo empieza con una incógnita concreta que bloquea la planeación. El equipo la reduce a una pregunta y un presupuesto, y alguien escribe el experimento más pequeño que podría responderla. Si el tiempo se acaba primero, quien hace el spike igual reporta, y el equipo decide de forma consciente si vale la pena otro bloque de tiempo. De cualquier forma, el producto es una decisión registrada y una mejor historia, y el código experimental se borra.
+El flujo empieza con una incógnita concreta que bloquea la planificación. El equipo la reduce a una pregunta y un presupuesto, y alguien escribe el experimento más pequeño que podría responderla. Si el tiempo se acaba primero, quien hace el spike informa igualmente, y el equipo decide de forma consciente si vale la pena otro bloque de tiempo. De cualquier forma, el producto es una decisión registrada y una mejor historia, y el código experimental se borra.
 
 ## Ejemplo
 
-El spike de importación de CSV pregunta: «Con nuestro stack actual, ¿podemos leer y validar 200,000 filas en 30 segundos, y si no, en qué se va el tiempo?». Aquí está el tipo de TypeScript desechable que un desarrollador podría escribir en un directorio de pruebas. Toma deliberadamente atajos que el código de producción no debe tomar: sin reintentos, sin manejo de errores más allá de contar, configuración en constantes.
+El spike de importación de CSV pregunta: «Con nuestro stack actual, ¿podemos leer y validar 200 000 filas en 30 segundos, y si no, en qué se va el tiempo?». Aquí está el tipo de TypeScript desechable que un desarrollador podría escribir en un directorio de pruebas. Toma deliberadamente atajos que el código de producción no debe tomar: sin reintentos, sin gestión de errores más allá de contar, configuración en constantes.
 
 ```typescript
 // spikes/csv-import/measure.ts : throwaway, do not merge
@@ -162,7 +162,7 @@ console.table({
 });
 ```
 
-Correr esto contra un archivo de prueba realista, incluidas filas con saltos de línea entre comillas, responde la pregunta con números. Supón que leer tomó 4 segundos y validar 41 segundos, dominados por 400 llamadas secuenciales al servicio de catálogo. El verdadero entregable del spike es entonces el resultado escrito, guardado con la historia:
+Ejecutar esto contra un archivo de prueba realista, incluidas filas con saltos de línea entre comillas, responde la pregunta con números. Supón que leer tardó 4 segundos y validar 41 segundos, dominados por 400 llamadas secuenciales al servicio de catálogo. El verdadero entregable del spike es entonces el resultado escrito, guardado con la historia:
 
 ```typescript
 // docs/spikes/2026-11-csv-import.ts : the recorded outcome, typed so tooling can index it
@@ -195,12 +195,12 @@ Una suposición de tres semanas se convirtió en tres historias estimables y una
 - Debes elegir entre dos bibliotecas, protocolos o diseños, y el factor decisivo es empírico (velocidad, corrección con tus datos, facilidad de integración).
 - La documentación de una API de terceros es escasa o contradictoria y necesitas ver cómo se comporta de verdad.
 - Una pregunta funcional, como si una interacción propuesta es usable siquiera, se puede responder con una maqueta burda en la que se pueda hacer clic.
-- Un supuesto riesgoso está debajo de un trabajo planeado grande y quieres ponerlo a prueba antes de comprometerte.
+- Un supuesto arriesgado está debajo de un trabajo planificado grande y quieres ponerlo a prueba antes de comprometerte.
 
 ## Cuándo no usarlo
 
 - La pregunta se puede responder leyendo documentación media hora o preguntándole a alguien que sabe. Haz eso.
-- Ya sabes la respuesta y el «spike» es en realidad el primer pedazo de la funcionalidad. Llámalo historia y escríbelo bien.
+- Ya sabes la respuesta y el «spike» es en realidad el primer trozo de la funcionalidad. Llámalo historia y escríbelo bien.
 - La incógnita trata de lo que los clientes quieren o por lo que van a pagar. Eso pide investigación con personas usuarias o un experimento de [Producto mínimo viable](../producto-mínimo-viable/), no código.
 - Necesitas una base sobre la cual construir. Construye una [Bala trazadora](../bala-trazadora/), para que el trabajo se conserve.
 - El equipo está usando los spikes para posponer indefinidamente las decisiones difíciles. Eso es [Parálisis por análisis](../parálisis-por-análisis/) con etiqueta de backlog.
@@ -212,19 +212,19 @@ Una suposición de tres semanas se convirtió en tres historias estimables y una
 | Convierte suposiciones en estimaciones basadas en evidencia | Consume capacidad sin entregar valor visible para las personas usuarias |
 | Expone los riesgos decisivos antes de comprometerte | Es tentador conservar el código desechable, y se filtra a producción |
 | La libertad de tomar atajos hace rápidos los experimentos | Un experimento estrecho puede dar una respuesta engañosamente optimista |
-| El tiempo acotado pone un tope al costo de la incertidumbre | Los equipos pueden abusar de los spikes para evitar comprometerse |
-| Los resultados registrados difunden el conocimiento en el equipo | Los resultados se vuelven obsoletos si el entorno cambia antes de que empiece el trabajo real |
+| El tiempo acotado pone un tope al coste de la incertidumbre | Los equipos pueden abusar de los spikes para evitar comprometerse |
+| Los resultados registrados difunden el conocimiento en el equipo | Los resultados quedan obsoletos si el entorno cambia antes de que empiece el trabajo real |
 
-La tensión central está entre la velocidad y la confiabilidad. Un spike es rápido porque ignora todo excepto la pregunta, pero los mismos atajos pueden hacer que su respuesta esté mal: una medición contra un servicio local inactivo, o un archivo de prueba con solo filas limpias, se va a ver mejor que la realidad. Mantén honestos los spikes decidiendo de antemano qué evidencia te haría cambiar de opinión, probando con datos realistas y declarando las condiciones junto al resultado. Luego protege el otro lado de la tensión borrando el código, para que sus atajos nunca se vuelvan comportamiento de producción.
+La tensión central está entre la velocidad y la fiabilidad. Un spike es rápido porque ignora todo excepto la pregunta, pero los mismos atajos pueden hacer que su respuesta esté mal: una medición contra un servicio local inactivo, o un archivo de prueba con solo filas limpias, va a parecer mejor que la realidad. Mantén honestos los spikes decidiendo de antemano qué evidencia te haría cambiar de opinión, probando con datos realistas y declarando las condiciones junto al resultado. Después protege el otro extremo de la tensión borrando el código, para que sus atajos nunca se conviertan en comportamiento de producción.
 
 ## Notas de implementación
 
 - **Escribe la pregunta como una decisión.** «¿Deberíamos usar la biblioteca A o la B para generar PDF?» es mejor que «revisar bibliotecas de PDF», porque te dice cuándo terminaste.
-- **Haz visibles los spikes.** Ponlos en el tablero como elementos propios para que su costo se vea en la planeación. Muchos equipos le dan a un spike un tiempo acotado fijo en lugar de puntos de historia, ya que el esfuerzo tiene un tope en lugar de estimarse.
+- **Haz visibles los spikes.** Ponlos en el panel como elementos propios para que su coste se vea en la planificación. Muchos equipos le dan a un spike un tiempo acotado fijo en lugar de puntos de historia, ya que el esfuerzo tiene un tope en lugar de estimarse.
 - **Mantén corto el tiempo.** Uno o dos días es lo típico. Si un spike necesita dos semanas, la pregunta es demasiado amplia; divídela.
 - **Borra el código de forma deliberada.** Pon los spikes en un directorio de pruebas o en una rama con un nombre como `spike/` y bórralo una vez escrito el resultado. Conserva los archivos o datos de prueba útiles.
-- **Haz pareja en los spikes riesgosos.** Dos personas interpretan los resultados con más escepticismo que una.
-- **Reporta incluso cuando se acabe el tiempo.** «No pudimos hacer que el SDK se autenticara en un día» es un resultado válido y valioso.
+- **Haz pareja en los spikes arriesgados.** Dos personas interpretan los resultados con más escepticismo que una.
+- **Informa incluso cuando se acabe el tiempo.** «No pudimos hacer que el SDK se autenticara en un día» es un resultado válido y valioso.
 
 ## Patrones relacionados
 
@@ -233,12 +233,12 @@ La tensión central está entre la velocidad y la confiabilidad. Un spike es rá
 - [Esqueleto ambulante](../esqueleto-ambulante/): el sistema de producción mínimo de punta a punta que a menudo sigue a una ronda de spikes.
 - [Producto mínimo viable](../producto-mínimo-viable/): pone a prueba hipótesis de mercado y de clientes en lugar de técnicas.
 - [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/): un lugar duradero para registrar qué decidió un spike de diseño y por qué.
-- [Historia de usuario](../historia-de-usuario/): el elemento de trabajo que un spike vuelve estimable.
+- [Historia de usuario](../historia-de-usuario/): el elemento de trabajo que un spike hace estimable.
 - [Parálisis por análisis](../parálisis-por-análisis/): el antipatrón que los spikes contrarrestan, y en el que se pueden convertir si se abusa de ellos.
 
 ## Referencias y lecturas adicionales
 
-- Kent Beck, *Extreme Programming Explained: Embrace Change*, Addison-Wesley, 1999. Introduce las soluciones spike como parte de la planeación de XP.
+- Kent Beck, *Extreme Programming Explained: Embrace Change*, Addison-Wesley, 1999. Introduce las soluciones spike como parte de la planificación de XP.
 - Kent Beck y Cynthia Andres, *Extreme Programming Explained: Embrace Change*, 2.ª edición, Addison-Wesley, 2004.
 - Kent Beck y Martin Fowler, *Planning Extreme Programming*, Addison-Wesley, 2000. Trata los spikes como una forma de estimar historias desconocidas.
 - Mike Cohn, *Agile Estimating and Planning*, Prentice Hall, 2005.

@@ -56,7 +56,7 @@ Agregar una réplica de lectura en Asia ayuda con las lecturas pero no con las e
 - **Las réplicas en espera pasivas se pudren.** La capacidad que no atiende tráfico es cara y tiende a estar rota cuando por fin la necesitas.
 - **Escribir en todos lados significa conflictos.** Si dos regiones aceptan escrituras al mismo registro de forma concurrente, alguien debe decidir cuál es el resultado.
 - **La consistencia cuesta latencia.** Las escrituras fuertes y globalmente consistentes necesitan coordinación entre regiones, lo que reintroduce la latencia que intentabas quitar (la disyuntiva formalizada por el [teorema CAP](https://en.wikipedia.org/wiki/CAP_theorem) y su extensión enfocada en la latencia, PACELC).
-- **El costo se multiplica.** Cada geodo ejecuta una pila completa, y el tráfico de replicación entre regiones se cobra.
+- **El coste se multiplica.** Cada geodo ejecuta una pila completa, y el tráfico de replicación entre regiones se cobra.
 
 ## Solución
 
@@ -64,8 +64,8 @@ Construye cada geodo como un despliegue completo y sin estado de tu capa de cóm
 
 Los participantes son:
 
-- **Geodo**: un despliegue regional del backend completo. Es autosuficiente para atender solicitudes y no depende de que ninguna otra región esté arriba.
-- **Almacén de datos replicado globalmente**: una base de datos multirregión con lecturas locales y escrituras locales o multirregión, más una política de resolución de conflictos. Ejemplos administrados incluyen Azure Cosmos DB con escrituras multirregión, las tablas globales de Amazon DynamoDB y Apache Cassandra con varios centros de datos.
+- **Geodo**: un despliegue regional del backend completo. Es autosuficiente para atender solicitudes y no depende de que ninguna otra región esté activa.
+- **Almacén de datos replicado globalmente**: una base de datos multirregión con lecturas locales y escrituras locales o multirregión, más una política de resolución de conflictos. Ejemplos gestionados incluyen Azure Cosmos DB con escrituras multirregión, las tablas globales de Amazon DynamoDB y Apache Cassandra con varios centros de datos.
 - **Enrutador global**: enrutamiento por latencia basado en DNS, una puerta de entrada [anycast](https://en.wikipedia.org/wiki/Anycast) o un balanceador de carga global que envía a cada persona usuaria al geodo sano más cercano y deja de enviar tráfico a uno que no está sano.
 - **Señal de salud**: cada geodo expone un extremo de salud que el enrutador usa para tomar esa decisión.
 
@@ -214,15 +214,15 @@ El saldo que ve un socio en un geodo que no es su región de origen puede ir uno
 - Tus personas usuarias están repartidas entre continentes y la latencia hacia una sola región daña la experiencia.
 - Necesitas seguir atendiendo tras la pérdida de una región de nube completa, con una recuperación medida en segundos en lugar de una conmutación manual.
 - La mayoría de tus operaciones son lecturas, o son escrituras que pueden diseñarse para fusionarse (anexados, contadores, conjuntos, campos donde gana el último escritor cuando eso es aceptable).
-- Ya dependes, o puedes adoptar, una base de datos administrada con replicación multirregión y un modelo de resolución de conflictos documentado.
+- Ya dependes, o puedes adoptar, una base de datos gestionada con replicación multirregión y un modelo de resolución de conflictos documentado.
 - Tu capa de cómputo no tiene estado y es idéntica entre regiones, así que desplegarla muchas veces es barato de automatizar.
 
 ## Cuándo no usarlo
 
-- Tus personas usuarias están concentradas en una geografía; una sola región con zonas de disponibilidad da la mayor parte de la resiliencia a una fracción del costo.
-- Tus operaciones centrales requieren consistencia fuerte en todas las escrituras, como el libro de un banco donde cada transferencia debe ver cada transferencia anterior. De todos modos terminarás serializando a través de una región.
+- Tus personas usuarias están concentradas en una geografía; una sola región con zonas de disponibilidad da la mayor parte de la resiliencia a una fracción del coste.
+- Tus operaciones centrales requieren consistencia fuerte en todas las escrituras, como el libro de un banco donde cada transferencia debe ver cada transferencia anterior. Igualmente terminarás serializando a través de una región.
 - Las reglas de residencia de datos prohíben replicar algunos datos fuera de su jurisdicción de origen. Particiona esos datos por región con la [Fragmentación](../fragmentación/) o con [Sellos de despliegue](../sellos-de-despliegue/) en su lugar.
-- Tu equipo todavía no puede operar bien una región. El activo-activo multirregión multiplica la complejidad operativa; domina primero la confiabilidad de una sola región.
+- Tu equipo todavía no puede operar bien una región. El activo-activo multirregión multiplica la complejidad operativa; domina primero la fiabilidad de una sola región.
 - El presupuesto es ajustado. Ejecutar N pilas completas más la replicación entre regiones puede costar varias veces un despliegue de una sola región.
 
 ## Ventajas y desventajas
@@ -231,7 +231,7 @@ El saldo que ve un socio en un geodo que no es su región de origen puede ir uno
 | --- | --- |
 | Baja latencia para las personas usuarias en todos lados | Las escrituras concurrentes en distintas regiones pueden entrar en conflicto |
 | Sobrevive a las caídas regionales sin un runbook de conmutación | El retraso de replicación muestra datos desactualizados entre regiones |
-| Sin capacidad en espera ociosa; cada región atiende tráfico | Costo de N pilas completas y de la transferencia de datos entre regiones |
+| Sin capacidad en espera ociosa; cada región atiende tráfico | Coste de N pilas completas y de la transferencia de datos entre regiones |
 | El tráfico puede moverse entre regiones para mantenimiento | Pruebas más difíciles: las particiones, el retraso y los conflictos son difíciles de reproducir |
 | Cada geodo es idéntico, lo que simplifica la automatización del despliegue | Algunas operaciones todavía necesitan una sola región de origen, lo que complica el enrutamiento |
 
@@ -243,7 +243,7 @@ La tensión central está entre la localidad y la consistencia. Cada operación 
 - **Aprovisiona para la carga de la conmutación.** Cuando una región falla, sus personas usuarias caen en las otras. Dimensiona cada geodo, o sus límites de escalado automático, para absorber ese aumento.
 - **Diseña para la idempotencia.** Los clientes reintentan después de una conmutación regional, posiblemente contra un geodo distinto. Las claves de idempotencia que se vuelven IDs de registros hacen que los reintentos replicados colapsen en una sola escritura.
 - **Elige la resolución de conflictos de forma explícita.** Que gane el último escritor descarta actualizaciones en silencio; los datos de solo anexado y los CRDT convergen sin pérdida; los procedimientos de fusión personalizados son flexibles y difíciles de probar.
-- **Las revisiones de salud deben ser significativas.** Reporta que no está sano cuando el geodo no puede alcanzar su réplica local de datos, no solo cuando el proceso está arriba. Consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
+- **Las revisiones de salud deben ser significativas.** Indica que no está sano cuando el geodo no puede alcanzar su réplica local de datos, no solo cuando el proceso está activo. Consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/).
 - **Ejercita la conmutación con regularidad.** Drena una región a propósito en producción en horario laboral. Los caminos de conmutación que no se ejercitan fallan.
 - **Cuida las suposiciones sobre los relojes.** Las marcas de tiempo de distintas regiones no son comparables al milisegundo; no dependas de ellas para ordenar escrituras concurrentes a menos que tu almacén proporcione relojes lógicos híbridos o algo parecido.
 
@@ -260,7 +260,7 @@ La tensión central está entre la localidad y la consistencia. Cada operación 
 - [Replicación multilíder](../replicación-multilíder/): el modelo de replicación que hace posibles los geodos que escriben en cualquier lado, con sus problemas de conflictos.
 - [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/): estructuras de datos que permiten que las escrituras regionales concurrentes converjan de forma automática.
 - [Conmutación por error](../conmutación-por-error/): la alternativa tradicional activo-pasivo que los geodos reemplazan con activo-activo.
-- [Estabilidad estática](../estabilidad-estática/): la propiedad que cada geodo necesita para que las fallas de otras regiones no lo afecten.
+- [Estabilidad estática](../estabilidad-estática/): la propiedad que cada geodo necesita para que los fallos de otras regiones no lo afecten.
 - [Enrutamiento en la pasarela](../enrutamiento-en-la-pasarela/): enruta las solicitudes dentro de una aplicación; el enrutador global de un despliegue de geodos enruta entre regiones.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): proporciona la señal que el enrutador global usa para evitar los geodos que no están sanos.
 - [Fragmentación](../fragmentación/): particiona los datos por clave o por región cuando replicarlo todo en todos lados no es posible o no está permitido.
@@ -269,7 +269,7 @@ La tensión central está entre la localidad y la consistencia. Cada operación 
 
 - Microsoft, «Geode pattern», Azure Architecture Center. <https://learn.microsoft.com/en-us/azure/architecture/patterns/geodes>
 - Microsoft, «Distribute data globally with Azure Cosmos DB», Microsoft Learn. <https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally>
-- Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017. El capítulo 5 trata la replicación multilíder y el manejo de conflictos. <https://dataintensive.net/>
+- Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017. El capítulo 5 trata la replicación multilíder y la gestión de conflictos. <https://dataintensive.net/>
 - Giuseppe DeCandia y colegas, «Dynamo: Amazon's Highly Available Key-value Store», *Proceedings of the 21st ACM Symposium on Operating Systems Principles (SOSP)*, 2007.
 - Werner Vogels, «Eventually Consistent», *Communications of the ACM*, 2009.
 - Marc Shapiro, Nuno Preguiça, Carlos Baquero y Marek Zawirski, «Conflict-Free Replicated Data Types», *Stabilization, Safety, and Security of Distributed Systems (SSS)*, 2011.

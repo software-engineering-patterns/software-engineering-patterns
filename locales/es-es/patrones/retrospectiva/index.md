@@ -41,26 +41,26 @@ Darle al equipo un tiempo protegido y recurrente para inspeccionar su proceso, s
 
 ## Problema
 
-Un equipo de pagos ha entregado cada dos semanas durante un año. Las mismas quejas salen en las charlas de pasillo: el ambiente de staging siempre está roto el lunes, las revisiones de código se quedan dos días, la rotación de guardia es injusta y nadie sabe quién es dueño de la prueba de conciliación inestable. Todos están de acuerdo en que son problemas. Nadie tiene tiempo de arreglarlos, porque arreglarlos no es trabajo de nadie y cada sprint está lleno de funcionalidades.
+Un equipo de pagos ha entregado cada dos semanas durante un año. Las mismas quejas salen en las charlas de pasillo: el entorno de staging siempre está roto el lunes, las revisiones de código se quedan dos días, la rotación de guardia es injusta y nadie sabe quién es dueño de la prueba de conciliación inestable. Todos están de acuerdo en que son problemas. Nadie tiene tiempo de arreglarlos, porque arreglarlos no es trabajo de nadie y cada sprint está lleno de funcionalidades.
 
-De vez en cuando una crisis obliga a un cambio. Después de una caída grave, la gerencia convoca una reunión, reparte culpas de forma implícita y anuncia un paso de aprobación nuevo. El paso de aprobación frena a todos, las causas originales quedan intactas, y la gente aprende a quedarse callada en la siguiente reunión. La mejora solo ocurre a través del dolor, y los cambios que produce a menudo son los equivocados.
+De vez en cuando una crisis obliga a un cambio. Después de una caída grave, la dirección convoca una reunión, reparte culpas de forma implícita y anuncia un paso de aprobación nuevo. El paso de aprobación frena a todos, las causas originales quedan intactas, y la gente aprende a quedarse callada en la siguiente reunión. La mejora solo ocurre a través del dolor, y los cambios que produce a menudo son los equivocados.
 
 Lo que falta es una forma rutinaria y de bajo riesgo para que las personas que hacen el trabajo noten la fricción, hablen de ella con seguridad y cambien una cosa a la vez.
 
 ## Contexto y fuerzas
 
 - **Los equipos no pueden ver su propio proceso mientras lo ejecutan.** En el día a día, la atención va al trabajo, no a cómo se hace el trabajo.
-- **Las pequeñas molestias se acumulan.** Un retraso de dos días en la revisión o un ambiente roto cuestan un poco cada día y mucho cada trimestre.
+- **Las pequeñas molestias se acumulan.** Un retraso de dos días en la revisión o un entorno roto cuestan un poco cada día y mucho cada trimestre.
 - **La gente necesita seguridad para hablar.** La discusión honesta sobre los errores y la fricción solo ocurre cuando la gente no teme a la culpa. Esto es la [seguridad psicológica](https://en.wikipedia.org/wiki/Psychological_safety).
 - **Las reuniones cuestan tiempo.** Una hora con ocho personas es un día completo de trabajo, así que la reunión debe producir algo.
 - **El cambio necesita dueños.** Las ideas sin dueños ni fechas se evaporan para el siguiente sprint.
-- **El ritual se desgasta.** El mismo formato cada dos semanas se vuelve aburrido, y los equipos aburridos dejan de plantear problemas reales.
+- **El ritual se desgasta.** El mismo formato cada dos semanas se hace aburrido, y los equipos aburridos dejan de plantear problemas reales.
 
 ## Solución
 
 Haz una retrospectiva con una cadencia fija, por lo general al final de cada iteración, con un tiempo acotado fijo (a menudo de 45 a 90 minutos para una iteración de dos semanas). Sigue una estructura que vaya de los datos a las decisiones. Esther Derby y Diana Larsen describen cinco etapas:
 
-1. **Prepara el escenario.** Declara la meta y el tiempo acotado, y haz una ronda inicial para que todos hablen temprano. Muchos equipos leen la Directiva Primaria de Norm Kerth, que pide a todos suponer que las personas hicieron el mejor trabajo que pudieron con lo que sabían, sus habilidades, los recursos disponibles y la situación del momento.
+1. **Prepara el escenario.** Declara el objetivo y el tiempo acotado, y haz una ronda inicial para que todos hablen pronto. Muchos equipos leen la Directiva Primaria de Norm Kerth, que pide a todos suponer que las personas hicieron el mejor trabajo que pudieron con lo que sabían, sus habilidades, los recursos disponibles y la situación del momento.
 2. **Reúne datos.** Construye un panorama compartido de lo que pasó: una línea de tiempo, métricas o preguntas sencillas como «salió bien / nos desconcertó / salió mal». Primero los hechos, después las interpretaciones.
 3. **Genera ideas.** Busca patrones y causas. Técnicas como los [cinco porqués](https://en.wikipedia.org/wiki/Five_whys) o un diagrama de espina de pescado ayudan a pasar de los síntomas a las causas.
 4. **Decide qué hacer.** Elige de uno a tres experimentos, cada uno con un dueño, un primer paso concreto y una forma de saber si funcionó.
@@ -68,9 +68,9 @@ Haz una retrospectiva con una cadencia fija, por lo general al final de cada ite
 
 Los participantes son:
 
-- **El equipo**: todas las personas que hacen el trabajo. Los gerentes asisten por invitación, porque su presencia puede cambiar lo que la gente está dispuesta a decir.
+- **El equipo**: todas las personas que hacen el trabajo. Los responsables asisten por invitación, porque su presencia puede cambiar lo que la gente está dispuesta a decir.
 - **Facilitador**: lleva el tiempo, elige las actividades y se asegura de que se escuchen las voces más calladas. Rotar el papel, o pedir prestado un facilitador de otro equipo, evita que quien facilita dirija el resultado.
-- **Acciones**: el producto. Van al tablero o al backlog del equipo junto al trabajo de funcionalidades, para que compitan abiertamente por el tiempo.
+- **Acciones**: el producto. Van al panel o al backlog del equipo junto al trabajo de funcionalidades, para que compitan abiertamente por el tiempo.
 - **Acciones anteriores**: se revisan al inicio de cada retrospectiva. Una acción que nunca avanza también es un dato.
 
 Una retrospectiva no es un [Postmortem sin culpa](../postmortem-sin-culpa/). Un postmortem investiga a fondo un incidente, por lo general poco después de que ocurre, y puede involucrar a muchos equipos. Una retrospectiva mira un periodo de trabajo ordinario de un equipo, de forma programada, haya salido algo mal o no. Los dos comparten un espíritu sin culpa y se alimentan mutuamente: las lecciones de un postmortem a menudo aparecen como temas de retrospectiva.
@@ -89,11 +89,11 @@ flowchart LR
     Actions -->|reviewed first| Stage
 ```
 
-Cada iteración de trabajo termina en las cinco etapas. El producto es una lista corta de acciones con dueño, que vuelve a la siguiente iteración como trabajo real. La siguiente retrospectiva empieza revisando esas acciones, así que el ciclo se cierra: el equipo aprende si sus experimentos funcionaron, no solo si tuvo buenas ideas.
+Cada iteración de trabajo termina en las cinco etapas. El producto es una lista corta de acciones con dueño, que vuelve a la siguiente iteración como trabajo real. La siguiente retrospectiva empieza revisando esas acciones, así que el bucle se cierra: el equipo aprende si sus experimentos funcionaron, no solo si tuvo buenas ideas.
 
 ## Ejemplo
 
-Una retrospectiva es una conversación, pero los equipos a menudo mantienen una herramienta pequeña para evitar que las acciones desaparezcan en silencio. Este módulo de TypeScript sigue las acciones de las retrospectivas a lo largo de las iteraciones, señala las que se estancaron y arma la sección inicial de «revisar las acciones de la vez pasada» de la siguiente agenda, con un plan con tiempo acotado para las cinco etapas.
+Una retrospectiva es una conversación, pero los equipos a menudo mantienen una herramienta pequeña para evitar que las acciones desaparezcan en silencio. Este módulo de TypeScript sigue las acciones de las retrospectivas a lo largo de las iteraciones, señala las que se estancaron y monta la sección inicial de «revisar las acciones de la vez pasada» de la siguiente agenda, con un plan con tiempo acotado para las cinco etapas.
 
 ```typescript
 type ActionStatus = "open" | "done" | "dropped";
@@ -207,7 +207,7 @@ for (const item of log.agenda(16, 60, "Timeline of sprint 16 with incident and d
 //  6 min  Close: Summarize decisions; quick return-on-time-invested vote
 ```
 
-Dos decisiones de diseño llevan la lección. Cada acción requiere un dueño y una señal de éxito, porque «mejorar las revisiones» es un deseo y «mediana del tiempo a la primera revisión por debajo de 4 horas» es un experimento. Y las acciones estancadas salen a la luz al principio mismo, así que el equipo debe terminarlas, replanearlas o descartarlas de forma explícita en lugar de dejar que la lista crezca hasta volverse un cementerio.
+Dos decisiones de diseño llevan la lección. Cada acción requiere un dueño y una señal de éxito, porque «mejorar las revisiones» es un deseo y «mediana del tiempo a la primera revisión por debajo de 4 horas» es un experimento. Y las acciones estancadas salen a la luz al principio mismo, así que el equipo debe terminarlas, replanificarlas o descartarlas de forma explícita en lugar de dejar que la lista crezca hasta convertirse en un cementerio.
 
 ## Cuándo usarlo
 
@@ -230,28 +230,28 @@ Dos decisiones de diseño llevan la lección. Cada acción requiere un dueño y 
 | Ventajas | Desventajas |
 | --- | --- |
 | Hace que la mejora sea rutina en lugar de depender de las crisis | Le cuesta a todo el equipo una hora o más en cada ciclo |
-| Saca a la luz los problemas temprano, mientras son baratos de corregir | Los formatos repetitivos se vuelven mecánicos y dejan de sacar a la luz problemas reales |
+| Saca a la luz los problemas temprano, mientras son baratos de corregir | Los formatos repetitivos se hacen mecánicos y dejan de sacar a la luz problemas reales |
 | Construye una propiedad compartida del proceso del equipo | Las acciones a menudo exceden la autoridad del equipo, lo que lleva a la frustración |
 | Los experimentos pequeños son seguros de probar y fáciles de revertir | Las voces dominantes pueden dirigir el resultado sin una buena facilitación |
 | Crea un registro de lo que el equipo probó y aprendió | Sin seguimiento, las acciones se amontonan y la reunión pierde credibilidad |
 
-La tensión central está entre hablar y cambiar. Una retrospectiva es fácil de hacer y difícil de hacer que importe. El valor está por completo en las pocas acciones que el equipo de verdad completa, así que una retrospectiva corta con un experimento terminado le gana a una larga con diez ideas olvidadas. Mantén diminuta la lista de acciones, pon las acciones en el mismo tablero que el trabajo de funcionalidades y empieza cada retrospectiva revisando qué pasó con las últimas.
+La tensión central está entre hablar y cambiar. Una retrospectiva es fácil de hacer y difícil de hacer que importe. El valor está por completo en las pocas acciones que el equipo de verdad completa, así que una retrospectiva corta con un experimento terminado le gana a una larga con diez ideas olvidadas. Mantén diminuta la lista de acciones, pon las acciones en el mismo panel que el trabajo de funcionalidades y empieza cada retrospectiva revisando qué pasó con las últimas.
 
 ## Notas de implementación
 
-- **Varía las actividades.** Rota los formatos (líneas de tiempo, velero, estrella de mar, enojado/triste/contento, revisión de métricas) para que la reunión no se vuelva rancia. El libro de Derby y Larsen y el sitio web Retromat son fuentes ricas.
-- **Trae datos.** El tiempo de ciclo, la frecuencia de despliegue, los conteos de incidentes y los resultados de la [Encuesta de experiencia de desarrollo](../encuesta-de-experiencia-de-desarrollo/) anclan la conversación en hechos en lugar de en la memoria.
+- **Varía las actividades.** Rota los formatos (líneas de tiempo, velero, estrella de mar, enfadado/triste/contento, revisión de métricas) para que la reunión no se vuelva rancia. El libro de Derby y Larsen y el sitio web Retromat son fuentes ricas.
+- **Trae datos.** El tiempo de ciclo, la frecuencia de despliegue, los recuentos de incidentes y los resultados de la [Encuesta de experiencia de desarrollo](../encuesta-de-experiencia-de-desarrollo/) anclan la conversación en hechos en lugar de en la memoria.
 - **Limita también el trabajo en curso de las mejoras.** Dos acciones como máximo por retrospectiva es un [Límite de trabajo en curso](../límite-de-trabajo-en-curso/) sensato.
 - **Acota el tiempo con rigor.** Una disciplina de [Tiempo acotado](../tiempo-acotado/) mantiene la reunión lo bastante corta para que la gente quiera volver.
 - **Escala de forma sistemática.** Mantén una lista aparte de los problemas fuera del control del equipo y dásela a alguien que pueda actuar sobre ellos, con fechas.
-- **Los equipos remotos** pueden usar un tablero en línea compartido, pero igual deberían mantener las cámaras opcionales y la posibilidad de aportar de forma anónima para los temas delicados.
+- **Los equipos remotos** pueden usar un panel en línea compartido, pero igual deberían mantener las cámaras opcionales y la posibilidad de aportar de forma anónima para los temas delicados.
 - **Vigila la tendencia.** Si el mismo tema aparece en tres retrospectivas seguidas, los experimentos son demasiado pequeños, o la causa está fuera del equipo. En cualquier caso, dilo.
 - **Revisa la carga de trabajo.** Las retrospectivas son un lugar natural para notar que el equipo se alejó de un [Ritmo sostenible](../ritmo-sostenible/).
 
 ## Usos conocidos
 
 - La Guía de Scrum define la Sprint Retrospective como uno de los eventos de Scrum, que se hace al final de cada sprint.
-- El duodécimo principio del Manifiesto Ágil pide a los equipos reflexionar a intervalos regulares sobre cómo volverse más efectivos y ajustarse en consecuencia.
+- El duodécimo principio del Manifiesto Ágil pide a los equipos reflexionar a intervalos regulares sobre cómo ser más efectivos y ajustarse en consecuencia.
 - La [revisión después de la acción](https://en.wikipedia.org/wiki/After-action_review) del Ejército de los Estados Unidos es una práctica más antigua y muy relacionada que influyó en las retrospectivas de software.
 - Las retrospectivas de proyecto de Norm Kerth, descritas en su libro de 2001, eran sesiones de varios días al final de proyectos grandes; los equipos ágiles las acortaron a la forma frecuente de latido.
 

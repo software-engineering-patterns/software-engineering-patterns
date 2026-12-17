@@ -39,15 +39,15 @@ Desacoplar la ingeniería de características del desarrollo de modelos, garanti
 
 ## Problema
 
-Una empresa de pagos opera un modelo de fraude que califica cada transacción con tarjeta antes de la autorización. Dos de sus [características](https://en.wikipedia.org/wiki/Feature_(machine_learning)) más fuertes son «número de transacciones que hizo esta tarjeta en la última hora» y «monto promedio que gastó este cliente en los últimos 30 días».
+Una empresa de pagos opera un modelo de fraude que califica cada transacción con tarjeta antes de la autorización. Dos de sus [características](https://en.wikipedia.org/wiki/Feature_(machine_learning)) más fuertes son «número de transacciones que hizo esta tarjeta en la última hora» y «importe medio que gastó este cliente en los últimos 30 días».
 
 La científica de datos que construyó el modelo las calculó en un notebook con SQL contra el almacén de datos. Para entregar el modelo, un ingeniero de backend las reimplementó en el servicio de autorización en TypeScript, leyendo de la base de datos de transacciones. Seis meses después, la precisión fuera de línea es excelente y la precisión en producción es mediocre. La investigación encuentra tres problemas:
 
 - El SQL contaba las transacciones rechazadas; el servicio no. Esto es un desfase entre entrenamiento y servicio: el mismo nombre de característica, dos cálculos distintos.
-- La consulta de entrenamiento calculaba «promedio de los últimos 30 días» usando el almacén de datos tal como estaba el día en que corrió la consulta, no tal como estaba en el momento de cada transacción. Para las transacciones más viejas, la característica incluía compras que ocurrieron *después* de ellas. El modelo aprendió de información que nunca podría tener al momento de predecir, una forma de [filtración](https://en.wikipedia.org/wiki/Leakage_(machine_learning)).
+- La consulta de entrenamiento calculaba «media de los últimos 30 días» usando el almacén de datos tal como estaba el día en que se ejecutó la consulta, no tal como estaba en el momento de cada transacción. Para las transacciones más antiguas, la característica incluía compras que ocurrieron *después* de ellas. El modelo aprendió de información que nunca podría tener al momento de predecir, una forma de [filtración](https://en.wikipedia.org/wiki/Leakage_(machine_learning)).
 - Mientras tanto el equipo de contracargos construyó su propio «transacciones en la última hora» con una tercera definición, y el equipo de marketing tiene una cuarta.
 
-Cada problema es una falla de disciplina, pero se repiten porque la arquitectura los facilita. Las características son código sin dueño, calculado dos veces en dos lenguajes, contra dos fuentes de datos, sin una noción compartida del tiempo.
+Cada problema es un fallo de disciplina, pero se repiten porque la arquitectura los facilita. Las características son código sin dueño, calculado dos veces en dos lenguajes, contra dos fuentes de datos, sin una noción compartida del tiempo.
 
 ## Contexto y fuerzas
 
@@ -59,7 +59,7 @@ Cada problema es una falla de disciplina, pero se repiten porque la arquitectura
 
 ## Solución
 
-Haz de la definición de la característica la unidad de trabajo. Una definición de característica nombra una entidad (tarjeta, cliente, comercio), un cálculo, un requisito de frescura y un tiempo de vida. La plataforma corre el cálculo y escribe los resultados con marcas de tiempo en un almacén fuera de línea. Un trabajo de materialización copia el valor más reciente por entidad a un almacén en línea. Los trabajos de entrenamiento piden las características mediante una unión en un punto en el tiempo; el código de servicio las pide por la clave de la entidad.
+Haz de la definición de la característica la unidad de trabajo. Una definición de característica nombra una entidad (tarjeta, cliente, comercio), un cálculo, un requisito de frescura y un tiempo de vida. La plataforma ejecuta el cálculo y escribe los resultados con marcas de tiempo en un almacén fuera de línea. Un trabajo de materialización copia el valor más reciente por entidad a un almacén en línea. Los trabajos de entrenamiento piden las características mediante una unión en un punto en el tiempo; el código de servicio las pide por la clave de la entidad.
 
 Los participantes son:
 
@@ -225,12 +225,12 @@ export async function scoreAuthorization(cardId: string, amount: number, now = D
 }
 ```
 
-Fíjate en que el TTL y el valor predeterminado vienen del registro en ambos caminos. Si un flujo se atrasa y un valor se vuelve obsoleto, el servicio recurre al mismo valor predeterminado que usó el entrenamiento para el historial faltante, en lugar de darle en silencio al modelo un número viejo.
+Fíjate en que el TTL y el valor predeterminado vienen del registro en ambos caminos. Si un flujo se retrasa y un valor queda obsoleto, el servicio recurre al mismo valor predeterminado que usó el entrenamiento para el historial faltante, en lugar de darle en silencio al modelo un número antiguo.
 
 ## Cuándo usarlo
 
-- Varios modelos o equipos necesitan características que se traslapan, como agregados de clientes, comercios o productos.
-- Los modelos hacen predicciones en tiempo real a partir de características que son caras de calcular en el camino de la solicitud (conteos móviles, promedios de ventanas largas, embeddings).
+- Varios modelos o equipos necesitan características que se solapan, como agregados de clientes, comercios o productos.
+- Los modelos hacen predicciones en tiempo real a partir de características que son caras de calcular en el camino de la solicitud (recuentos móviles, medias de ventanas largas, embeddings).
 - Viste, o temes, un desfase entre entrenamiento y servicio por lógica de características duplicada.
 - Los datos de entrenamiento necesitan corrección en el tiempo porque las etiquetas llegan mucho después de los eventos (fraude, abandono, riesgo crediticio).
 - Necesitas gobernanza: linaje, propiedad y control de acceso para las características construidas con datos sensibles.
@@ -238,38 +238,38 @@ Fíjate en que el TTL y el valor predeterminado vienen del registro en ambos cam
 ## Cuándo no usarlo
 
 - Un solo modelo con unas cuantas características calculadas a partir de la propia solicitud. Empaqueta la lógica con el modelo usando [Transformación](../transformación/).
-- Calificación solo por lotes donde el entrenamiento y la calificación corren el mismo SQL en el mismo data warehouse. Una consulta bien probada y el [Servicio por lotes](../servicio-por-lotes/) bastan.
-- La experimentación temprana, cuando todavía no sabes qué características importan. Formaliza después, una vez que las características se estabilicen.
-- Un equipo pequeño sin la capacidad de operar otra plataforma con estado. Una oferta administrada o tablas simples con convenciones claras pueden servir mejor.
+- Calificación solo por lotes donde el entrenamiento y la calificación ejecutan el mismo SQL en el mismo data warehouse. Una consulta bien probada y el [Servicio por lotes](../servicio-por-lotes/) bastan.
+- La experimentación inicial, cuando todavía no sabes qué características importan. Formaliza después, una vez que las características se estabilicen.
+- Un equipo pequeño sin la capacidad de operar otra plataforma con estado. Una oferta gestionada o tablas simples con convenciones claras pueden servir mejor.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Una definición por característica, usada en el entrenamiento y en el servicio | Una plataforma considerable que construir o comprar, y que operar |
-| Las uniones en un punto en el tiempo evitan la filtración en los datos de entrenamiento | Las características de streaming agregan complejidad y modos de falla |
-| Acceso de baja latencia a las características para la inferencia en línea | El almacén en línea agrega costo y otra dependencia en el camino de la solicitud |
-| Las características se vuelven descubribles y reutilizables | Las características compartidas necesitan propiedad y gestión de cambios, o el cambio de un equipo rompe el modelo de otro |
-| Linaje y monitoreo de la frescura y la deriva de las características | Puede fomentar la proliferación de características si nada se retira |
+| Las uniones en un punto en el tiempo evitan la filtración en los datos de entrenamiento | Las características de streaming añaden complejidad y modos de fallo |
+| Acceso de baja latencia a las características para la inferencia en línea | El almacén en línea añade coste y otra dependencia en el camino de la solicitud |
+| Las características pasan a ser descubribles y reutilizables | Las características compartidas necesitan propiedad y gestión de cambios, o el cambio de un equipo rompe el modelo de otro |
+| Linaje y monitorización de la frescura y la deriva de las características | Puede fomentar la proliferación de características si nada se retira |
 
-La tensión central es la consistencia compartida contra la autonomía y la velocidad de los equipos. Centralizar las características elimina la lógica duplicada y el desfase, pero cada característica compartida se vuelve una interfaz de la que dependen otros equipos, lo que frena el cambio. Trata las características como APIs públicas: versiónalas, dales dueños, depréciales de forma deliberada y deja que los equipos mantengan privadas las características experimentales hasta que valga la pena compartirlas.
+La tensión central es la consistencia compartida contra la autonomía y la velocidad de los equipos. Centralizar las características elimina la lógica duplicada y el desfase, pero cada característica compartida se convierte en una interfaz de la que dependen otros equipos, lo que frena el cambio. Trata las características como APIs públicas: versiónalas, dales dueños, depréciales de forma deliberada y deja que los equipos mantengan privadas las características experimentales hasta que valga la pena compartirlas.
 
 ## Notas de implementación
 
-- **Guarda el tiempo del evento, no el tiempo de procesamiento.** Las uniones en un punto en el tiempo solo funcionan si cada valor trae el momento en que se volvió cierto.
-- **Usa TTLs.** Un valor más viejo que su TTL debería tratarse como faltante, tanto en el entrenamiento como en el servicio.
-- **Versiona las definiciones.** Cambiar un cálculo crea una nueva versión de la característica; los modelos viejos siguen leyendo la vieja hasta que se reentrenen.
-- **Rellena con cuidado.** Cuando agregas una característica, calcula el historial para la ventana de entrenamiento. Ten presente que los valores rellenados no deben usar datos que llegaron después del momento del evento que dicen representar.
-- **Monitorea la frescura y el desfase.** Alerta cuando la materialización se atrase, y compara las distribuciones de las características en línea con las distribuciones de entrenamiento para atrapar la deriva.
+- **Guarda el tiempo del evento, no el tiempo de procesamiento.** Las uniones en un punto en el tiempo solo funcionan si cada valor trae el momento en que pasó a ser cierto.
+- **Usa TTLs.** Un valor más antiguo que su TTL debería tratarse como faltante, tanto en el entrenamiento como en el servicio.
+- **Versiona las definiciones.** Cambiar un cálculo crea una nueva versión de la característica; los modelos antiguos siguen leyendo la antigua hasta que se reentrenen.
+- **Rellena con cuidado.** Cuando añades una característica, calcula el historial para la ventana de entrenamiento. Ten presente que los valores rellenados no deben usar datos que llegaron después del momento del evento que dicen representar.
+- **Monitoriza la frescura y el desfase.** Alerta cuando la materialización se retrase, y compara las distribuciones de las características en línea con las distribuciones de entrenamiento para detectar la deriva.
 - **Registra las características servidas.** Registrar las características exactas usadas en cada predicción te da datos de entrenamiento libres de desfase para el siguiente modelo.
-- **Mantén separadas las características bajo demanda.** Los valores que dependen de la propia solicitud (el monto de la transacción) se calculan al momento de la solicitud; solo los agregados precalculados pertenecen al almacén.
+- **Mantén separadas las características bajo demanda.** Los valores que dependen de la propia solicitud (el importe de la transacción) se calculan al momento de la solicitud; solo los agregados precalculados pertenecen al almacén.
 - **Los embeddings también encajan.** Los [Embeddings](../embeddings/) precalculados de personas usuarias y de elementos son un tipo común de característica.
 
 ## Usos conocidos
 
 - La plataforma Michelangelo de Uber, descrita en 2017, incluía un almacén de características centralizado en el que los equipos crean y comparten características canónicas, con datos fuera de línea en un data lake de HDFS consultado mediante Spark y Hive, y características en línea precalculadas guardadas en Cassandra.
 - Feast es un almacén de características de código abierto con almacenes fuera de línea y en línea, un registro y uniones en un punto en el tiempo.
-- Las principales plataformas de aprendizaje automático en la nube, incluidas Google Vertex AI, Amazon SageMaker y Databricks, ofrecen almacenes de características administrados.
+- Las principales plataformas de aprendizaje automático en la nube, incluidas Google Vertex AI, Amazon SageMaker y Databricks, ofrecen almacenes de características gestionados.
 - Tecton ofrece una plataforma comercial de características fundada por integrantes del equipo de Michelangelo.
 
 ## Patrones relacionados

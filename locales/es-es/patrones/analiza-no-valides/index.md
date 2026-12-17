@@ -3,7 +3,7 @@ title: Analiza, no valides
 slug: analiza-no-valides
 category: functional
 kind: pattern
-summary: Revisa la entrada no confiable una sola vez en la frontera convirtiéndola en un tipo más preciso, para que el resto del programa reciba la prueba de que las revisiones pasaron en lugar de volver a revisar.
+summary: Revisa la entrada no fiable una sola vez en la frontera convirtiéndola en un tipo más preciso, para que el resto del programa reciba la prueba de que las revisiones pasaron en lugar de volver a revisar.
 aliases:
   - Analizar en la frontera
   - Parse
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un validador mira la entrada y responde sí o no, y luego pasa el *mismo valor con tipos laxos* hacia adelante. Un analizador mira la entrada y falla o devuelve un *valor nuevo y más preciso* cuyo tipo registra lo que se revisó. Analiza, no valides dice: en cada frontera donde los datos no confiables entran a tu programa, escribe analizadores, no validadores, para que el código posterior pueda depender de los tipos en lugar de la esperanza de que alguien, en algún lugar, haya revisado.
+Un validador mira la entrada y responde sí o no, y luego pasa el *mismo valor con tipos laxos* hacia adelante. Un analizador mira la entrada y falla o devuelve un *valor nuevo y más preciso* cuyo tipo registra lo que se revisó. Analiza, no valides dice: en cada frontera donde los datos no fiables entran a tu programa, escribe analizadores, no validadores, para que el código posterior pueda depender de los tipos en lugar de la esperanza de que alguien, en algún lugar, haya revisado.
 
 ## También conocido como
 
@@ -58,7 +58,7 @@ Esta dispersión de revisiones por todo el código de procesamiento es lo que la
 
 ## Contexto y fuerzas
 
-- **La entrada no es confiable.** Cualquier cosa de la red, un archivo, una cola o una variable de entorno puede estar mal formada o ser hostil.
+- **La entrada no es fiable.** Cualquier cosa de la red, un archivo, una cola o una variable de entorno puede estar mal formada o ser hostil.
 - **El código de dominio quiere garantías.** La lógica de precios debería poder asumir una lista no vacía de cantidades positivas sin volver a revisar.
 - **Las revisiones se alejan de los usos.** Cuando la validación y el uso están separados, agregar un campo nuevo o un camino nuevo rompe el vínculo sin ningún error.
 - **Falla temprano, falla una vez.** Rechazar la entrada mala antes de cualquier efecto secundario evita las solicitudes procesadas a medias.
@@ -74,7 +74,7 @@ Escribe una función para cada tipo de frontera que reciba `unknown` y devuelva 
 - Un correo electrónico se vuelve `Email`, no `string`.
 - Las opciones mutuamente excluyentes se vuelven una unión, siguiendo [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/).
 
-Llama al analizador una vez, en el borde: el manejador HTTP, el consumidor de mensajes, el cargador de configuración. Todo lo de adentro acepta solo los tipos analizados. Si una función necesita una lista no vacía, su tipo de parámetro lo dice, y la única forma de obtener una es mediante un analizador o un [Constructor inteligente](../constructor-inteligente/).
+Llama al analizador una vez, en el borde: el manejador HTTP, el consumidor de mensajes, el cargador de configuración. Todo lo de dentro acepta solo los tipos analizados. Si una función necesita una lista no vacía, su tipo de parámetro lo dice, y la única forma de obtener una es mediante un analizador o un [Constructor inteligente](../constructor-inteligente/).
 
 Los participantes son:
 
@@ -207,12 +207,12 @@ async function handlePlaceOrder(request: Request): Promise<Response> {
 }
 ```
 
-Una solicitud con un arreglo `lines` vacío y una cantidad de cero recibe una sola respuesta 400 que enumera ambos problemas con sus rutas. Una solicitud que pasa se le entrega a código cuyos tipos demuestran que está bien formada.
+Una solicitud con un array `lines` vacío y una cantidad de cero recibe una sola respuesta 400 que enumera ambos problemas con sus rutas. Una solicitud que pasa se le entrega a código cuyos tipos demuestran que está bien formada.
 
 ## Cuándo usarlo
 
 - Los datos cruzan una frontera de confianza: cuerpos HTTP, cadenas de consulta, contenidos de mensajes, archivos, variables de entorno, filas de bases de datos escritas por otros sistemas.
-- Varias funciones posteriores de otro modo volverían a revisar las mismas condiciones o, peor aún, asumirían que alguien más lo hizo.
+- Varias funciones posteriores de otro modo volverían a revisar las mismas condiciones o, peor aún, asumirían que otra parte lo hizo.
 - Tienes invariantes que los tipos pueden llevar: no vacío, rangos, formatos, opciones mutuamente excluyentes.
 - Carga de configuración: analiza `process.env` a un objeto de configuración con tipos al arrancar y falla rápido si falta algo, en lugar de leer cadenas sobre la marcha por todo el código.
 - Quieres respuestas de error que enumeren todos los problemas con sus ubicaciones.
@@ -221,9 +221,9 @@ Una solicitud con un arreglo `lines` vacío y una cantidad de cero recibe una so
 
 - La revisión depende de un estado externo mutable que puede cambiar después del análisis, como «el código de cupón existe y no se ha usado». Analiza el *formato* en la frontera, pero revisa la *disponibilidad* en el punto de uso, dentro de la transacción.
 - Los datos son opacos para ti, como un blob que guardas y devuelves sin cambios. Revisa los límites de tamaño y sigue adelante.
-- Las llamadas internas entre módulos que ya intercambian tipos precisos. Analizar otra vez agrega costo y ninguna seguridad.
+- Las llamadas internas entre módulos que ya intercambian tipos precisos. Analizar otra vez agrega coste y ninguna seguridad.
 - El sistema de tipos no puede llevar la propiedad de forma útil y un tipo con marca sería ruido, por ejemplo, un comentario de texto libre cuya única regla es una longitud máxima. Una revisión simple está bien.
-- Los caminos calientes donde la entrada ya es confiable y asignar objetos nuevos por mensaje es demasiado caro. Mide primero; normalmente no lo es.
+- Los caminos calientes donde la entrada ya es fiable y asignar objetos nuevos por mensaje es demasiado caro. Mide primero; normalmente no lo es.
 
 ## Ventajas y desventajas
 
@@ -232,7 +232,7 @@ Una solicitud con un arreglo `lines` vacío y una cantidad de cero recibe una so
 | Las revisiones ocurren una vez, en un lugar conocido, antes de cualquier efecto secundario | Requiere tipos precisos, marcas y código de análisis para cada tipo de frontera |
 | El código posterior no puede recibir datos sin revisar, por construcción | Las marcas necesitan conversiones forzadas dentro de los analizadores, que la revisión debe mantener honestas |
 | No hay revisiones defensivas dispersas por el código de dominio | Analizar asigna valores nuevos; normalmente es despreciable, a veces se puede medir |
-| Los errores pueden recolectarse y reportarse con sus rutas | Los tipos demasiado precisos pueden hacer verbosa la preparación de las pruebas simples |
+| Los errores pueden recolectarse y notificarse con sus rutas | Los tipos demasiado precisos pueden hacer verbosa la preparación de las pruebas simples |
 | Cierra la clase de errores de seguridad de «se olvidó validar en este camino» | Solo revisa lo que puede saberse al momento del análisis; el momento de la revisión contra el momento del uso sigue aplicando al estado externo |
 
 La tensión central está entre la precisión y la comodidad. Un analizador que devuelve `PlaceOrder` en lugar de `void` te obliga a nombrar y definir los tipos precisos, lo que es más código el primer día. A cambio, el sistema de tipos lleva la garantía a todas partes después, que es exactamente donde fallan los validadores: no en la revisión, sino en la distancia entre la revisión y el uso.

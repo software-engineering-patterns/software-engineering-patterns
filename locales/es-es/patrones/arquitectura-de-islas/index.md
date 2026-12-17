@@ -35,13 +35,13 @@ Islas de componentes (Component Islands), el término que acuñó Katie Sylor-Mi
 
 ## Intención
 
-Entregar páginas cargadas de contenido con la velocidad del HTML estático, conservando una interactividad rica donde se necesita, haciendo que el costo de JavaScript sea proporcional a las partes interactivas de la página y no a la página completa.
+Entregar páginas cargadas de contenido con la velocidad del HTML estático, conservando una interactividad rica donde se necesita, haciendo que el coste de JavaScript sea proporcional a las partes interactivas de la página y no a la página completa.
 
 ## Problema
 
-Imagina la página de un producto en una tienda de equipo para actividades al aire libre. Tiene un encabezado, migas de pan, una descripción larga, especificaciones, una galería de fotos, un selector de talla con un botón «Agregar al carrito», reseñas de clientes y un pie de página. Quizá un 10 por ciento reacciona a la entrada de la persona usuaria.
+Imagina la página de un producto en una tienda de equipo para actividades al aire libre. Tiene un encabezado, migas de pan, una descripción larga, especificaciones, una galería de fotos, un selector de talla con un botón «Añadir al carrito», reseñas de clientes y un pie de página. Quizá un 10 % reacciona a la entrada de la persona usuaria.
 
-El equipo la construyó con una configuración típica de [Renderizado del lado del servidor](../renderizado-del-lado-del-servidor/) para un framework de componentes. El servidor dibuja la página completa a HTML, que llega rápido. Luego el navegador descarga el JavaScript de cada componente de la página, incluidos la descripción y el pie de página, e [hidrata](https://en.wikipedia.org/wiki/Hydration_(web_development)) todo el árbol: vuelve a ejecutar cada componente para conectar los manejadores de eventos y reconstruir el estado en memoria. En un teléfono de gama media, eso toma varios segundos. Durante ese tiempo el botón «Agregar al carrito» está visible y muerto, y los toques se pierden o se retrasan. Interaction to Next Paint, una de las Core Web Vitals, se ve terrible.
+El equipo la construyó con una configuración típica de [Renderizado del lado del servidor](../renderizado-del-lado-del-servidor/) para un framework de componentes. El servidor dibuja la página completa a HTML, que llega rápido. Después el navegador descarga el JavaScript de cada componente de la página, incluidos la descripción y el pie de página, e [hidrata](https://en.wikipedia.org/wiki/Hydration_(web_development)) todo el árbol: vuelve a ejecutar cada componente para conectar los gestores de eventos y reconstruir el estado en memoria. En un teléfono de gama media, eso tarda varios segundos. Durante ese tiempo el botón «Añadir al carrito» está visible y muerto, y los toques se pierden o se retrasan. Interaction to Next Paint, una de las Core Web Vitals, sale fatal.
 
 El problema es estructural. La hidratación en el modelo clásico es de todo o nada: una raíz, un bundle, una pasada. Las partes estáticas de la página pagan el mismo impuesto de JavaScript que las interactivas.
 
@@ -63,10 +63,10 @@ Los participantes son:
 - **Shell estático.** El HTML de la página dibujado en el servidor, incluido el HTML inicial de cada isla. No entrega JavaScript propio.
 - **Isla.** Un componente interactivo con su propio módulo de entrada y sus props serializadas. Se hidrata de forma independiente de las demás islas.
 - **Marcador de isla.** Un elemento o un conjunto de atributos en el HTML que nombra el componente, lleva sus props y declara la estrategia de hidratación.
-- **Cargador de islas.** Un pequeño script del cliente que descubre los marcadores y programa la hidratación: de inmediato, cuando el navegador está desocupado, cuando la isla se vuelve visible o cuando coincide una media query.
+- **Cargador de islas.** Un pequeño script del cliente que descubre los marcadores y programa la hidratación: de inmediato, cuando el navegador está desocupado, cuando la isla pasa a ser visible o cuando coincide una media query.
 - **Dibujador.** El código del lado del servidor (a menudo un framework como Astro o Fresh) que dibuja los componentes y emite los marcadores.
 
-Jason Miller, quien popularizó el término en 2020, lo contrasta con la hidratación progresiva de una sola aplicación: las islas son raíces separadas, así que una isla lenta o rota no puede bloquear a otra, y el contenido estático nunca se vuelve parte de ningún árbol de JavaScript.
+Jason Miller, quien popularizó el término en 2020, lo contrasta con la hidratación progresiva de una sola aplicación: las islas son raíces separadas, así que una isla lenta o rota no puede bloquear a otra, y el contenido estático nunca pasa a formar parte de ningún árbol de JavaScript.
 
 ## Estructura
 
@@ -87,7 +87,7 @@ flowchart LR
     Loader -->|"IntersectionObserver, then import"| I2
 ```
 
-El servidor produce HTML completo, así que la página se puede leer antes de que corra cualquier script. El cargador busca los marcadores, y para cada isla aplica la estrategia declarada. La isla de «Agregar al carrito» se carga de inmediato. La isla de reseñas espera un callback de un [IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API), así que su código nunca se descarga si el cliente se va antes de desplazarse. El encabezado, la descripción y el pie de página nunca se hidratan.
+El servidor produce HTML completo, así que la página se puede leer antes de que se ejecute cualquier script. El cargador busca los marcadores, y para cada isla aplica la estrategia declarada. La isla de «Añadir al carrito» se carga de inmediato. La isla de reseñas espera un callback de un [IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API), así que su código nunca se descarga si el cliente se va antes de desplazarse. El encabezado, la descripción y el pie de página nunca se hidratan.
 
 ## Ejemplo
 
@@ -219,7 +219,7 @@ function schedule(root: HTMLElement): void {
 document.querySelectorAll<HTMLElement>("[data-island]").forEach(schedule);
 ```
 
-En esta página, el navegador descarga el cargador y la isla del carrito de inmediato, la isla de reseñas solo si el cliente se desplaza cerca de ella, y nada en absoluto para el título y la descripción. Una falla en una isla deja en su lugar el HTML del servidor y no afecta a la otra.
+En esta página, el navegador descarga el cargador y la isla del carrito de inmediato, la isla de reseñas solo si el cliente se desplaza cerca de ella, y nada en absoluto para el título y la descripción. Un fallo en una isla deja en su lugar el HTML del servidor y no afecta a la otra.
 
 ## Cuándo usarlo
 
@@ -231,22 +231,22 @@ En esta página, el navegador descarga el cargador y la isla del carrito de inme
 
 ## Cuándo no usarlo
 
-- Aplicaciones muy interactivas como editores, tableros, chats o herramientas de diseño, donde la mayor parte de la pantalla tiene estado. Una [aplicación de página única](https://en.wikipedia.org/wiki/Single-page_application) o el SSR completo con hidratación encajan mejor.
+- Aplicaciones muy interactivas como editores, paneles de control, chats o herramientas de diseño, donde la mayor parte de la pantalla tiene estado. Una [aplicación de página única](https://en.wikipedia.org/wiki/Single-page_application) o el SSR completo con hidratación encajan mejor.
 - Las islas necesitan compartir mucho estado, como un panel de filtros que reescribe una cuadrícula de resultados en cada pulsación. Coordinar muchas islas cuesta más que una sola raíz.
 - La navegación del lado del cliente con estado persistente entre páginas es un requisito central (por ejemplo, un reproductor de música que sigue sonando). Las páginas con islas normalmente son aplicaciones de varias páginas.
-- Tu equipo está comprometido con un framework cuyo dibujador de servidor no puede emitir raíces independientes, y el costo de cambiar supera la ganancia de rendimiento.
+- Tu equipo está comprometido con un framework cuyo dibujador de servidor no puede emitir raíces independientes, y el coste de cambiar supera la ganancia de rendimiento.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El costo de JavaScript escala con la interactividad, no con el tamaño de la página | Compartir estado entre islas necesita plomería explícita (eventos, almacenes, URLs) |
+| El coste de JavaScript escala con la interactividad, no con el tamaño de la página | Compartir estado entre islas necesita fontanería explícita (eventos, almacenes, URLs) |
 | Primer pintado rápido e interactividad temprana para las partes que importan | Navegaciones de página completa por omisión; las transiciones tipo aplicación requieren trabajo extra |
 | El contenido estático funciona sin JavaScript y se puede indexar por completo | Decidir las fronteras y las estrategias de las islas es una tarea de diseño por sí misma |
 | Las islas fallan de forma independiente | Cada isla repite parte del runtime del framework a menos que el bundler lo comparta |
 | Las estrategias diferidas evitan cargar código que la persona usuaria nunca necesita | Herramientas menos maduras y menos ejemplos que los frameworks de SPA |
 
-La tensión central está entre el rendimiento a nivel de página y la cohesión a nivel de aplicación. Un solo árbol hidratado hace fáciles el estado entre componentes, las transiciones y el enrutamiento, y lo cobra en cada vista de página. Las islas hacen barata cada página y te pasan a ti el costo de la coordinación cada vez que dos partes interactivas necesitan hablar. Elige islas cuando la página es sobre todo un documento; elige una sola aplicación cuando la página es sobre todo una aplicación.
+La tensión central está entre el rendimiento a nivel de página y la cohesión a nivel de aplicación. Un solo árbol hidratado hace fáciles el estado entre componentes, las transiciones y el enrutamiento, y lo cobra en cada vista de página. Las islas hacen barata cada página y te pasan a ti el coste de la coordinación cada vez que dos partes interactivas necesitan hablar. Elige islas cuando la página es sobre todo un documento; elige una sola aplicación cuando la página es sobre todo una aplicación.
 
 ## Notas de implementación
 

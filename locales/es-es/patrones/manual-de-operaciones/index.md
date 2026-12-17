@@ -3,7 +3,7 @@ title: Manual de operaciones
 slug: manual-de-operaciones
 category: devops
 kind: pattern
-summary: Escribe por adelantado los pasos concretos para diagnosticar y manejar una situación operativa específica, enlázalos desde la alerta que la señala y automatiza los pasos conforme se estabilizan.
+summary: Escribe por adelantado los pasos concretos para diagnosticar y gestionar una situación operativa específica, enlázalos desde la alerta que la señala y automatiza los pasos conforme se estabilizan.
 aliases:
   - Playbook
   - Procedimiento operativo estándar
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un manual de operaciones (runbook) es un procedimiento escrito para una situación operativa: qué significa una alerta, cómo confirmar el problema, qué revisar, qué acciones son seguras y cuándo escalar. Lo escriben en condiciones tranquilas personas que entienden el sistema, para que quien esté de guardia a las 3 a.m. pueda actuar rápido y de forma segura sin redescubrirlo todo. Los buenos manuales de operaciones se enlazan directamente desde las alertas, se guardan junto al código, se prueban en la práctica y poco a poco se convierten en automatización.
+Un manual de operaciones (runbook) es un procedimiento escrito para una situación operativa: qué significa una alerta, cómo confirmar el problema, qué comprobar, qué acciones son seguras y cuándo escalar. Lo escriben en condiciones tranquilas personas que entienden el sistema, para que quien esté de guardia a las 3:00 pueda actuar rápido y de forma segura sin redescubrirlo todo. Los buenos manuales de operaciones se enlazan directamente desde las alertas, se guardan junto al código, se prueban en la práctica y poco a poco se convierten en automatización.
 
 ## También conocido como
 
@@ -36,23 +36,23 @@ Playbook (el término que usan los libros de SRE de Google para la guía especí
 
 ## Intención
 
-Reducir el tiempo y el riesgo de manejar situaciones operativas conocidas capturando el conocimiento experto como pasos explícitos, accionables y verificados, disponibles justo donde y cuando quien responde los necesita.
+Reducir el tiempo y el riesgo de gestionar situaciones operativas conocidas capturando el conocimiento experto como pasos explícitos, accionables y verificados, disponibles justo donde y cuando quien responde los necesita.
 
 ## Problema
 
-Una plataforma de entrega de comida llama a su ingeniera de guardia a las 2:40 a.m.: `PaymentEventsConsumerLag high`. Ella entró al equipo hace tres semanas. La alerta no tiene descripción. Abre el tablero del consumidor y ve que el retraso sube, pero no sabe si es urgente, si afecta a los clientes ni cuáles son las causas habituales. Busca en el historial del chat y encuentra un hilo de hace ocho meses donde alguien reinició «el consumidor» y las cosas mejoraron. Lo reinicia. El retraso baja durante cinco minutos y luego vuelve a subir. A las 3:30 despierta a un ingeniero sénior, que lo sabe de inmediato: un mensaje venenoso está atorado al inicio de una partición, y la solución es moverlo al tema de mensajes muertos con un comando de administración y luego agregar una regla de reintento. El ingeniero sénior ya ha hecho esto cuatro veces. El conocimiento vivía en la cabeza de una persona.
+Una plataforma de entrega de comida llama a su ingeniera de guardia a las 2:40: `PaymentEventsConsumerLag high`. Ella entró al equipo hace tres semanas. La alerta no tiene descripción. Abre el panel del consumidor y ve que el retraso sube, pero no sabe si es urgente, si afecta a los clientes ni cuáles son las causas habituales. Busca en el historial del chat y encuentra un hilo de hace ocho meses donde alguien reinició «el consumidor» y las cosas mejoraron. Lo reinicia. El retraso baja durante cinco minutos y después vuelve a subir. A las 3:30 despierta a un ingeniero sénior, que lo sabe de inmediato: un mensaje venenoso está atascado al inicio de una partición, y la solución es moverlo al tema de mensajes muertos con un comando de administración y después añadir una regla de reintento. El ingeniero sénior ya ha hecho esto cuatro veces. El conocimiento vivía en la cabeza de una persona.
 
-Cada repetición de este incidente cuesta una hora de servicio degradado, el sueño de dos personas y una acción improvisada riesgosa. Peor aún, el reinicio que pareció ayudar era dañino: disparó un rebalanceo que también detuvo por un momento las particiones sanas.
+Cada repetición de este incidente cuesta una hora de servicio degradado, el sueño de dos personas y una acción improvisada arriesgada. Peor aún, el reinicio que pareció ayudar era dañino: disparó un rebalanceo que también detuvo por un momento las particiones sanas.
 
 ## Contexto y fuerzas
 
-- **El estrés degrada el juicio.** Las personas despertadas en la noche, bajo presión, con clientes afectados, cometen errores que nunca cometerían de día. Las listas de verificación ayudan, como documenta Atul Gawande en *The Checklist Manifesto*.
-- **La experiencia está distribuida de forma desigual.** Las rotaciones de guardia incluyen a integrantes nuevos del equipo y a personas de otros equipos que conocen un servicio solo por sus tableros.
-- **El tiempo importa.** La introducción del libro de SRE reporta que registrar las buenas prácticas en un playbook por adelantado produjo una mejora de alrededor del triple en el tiempo medio de reparación comparado con improvisar.
+- **El estrés degrada el juicio.** Las personas despertadas de noche, bajo presión, con clientes afectados, cometen errores que nunca cometerían de día. Las listas de verificación ayudan, como documenta Atul Gawande en *The Checklist Manifesto*.
+- **La experiencia está distribuida de forma desigual.** Las rotaciones de guardia incluyen a integrantes nuevos del equipo y a personas de otros equipos que conocen un servicio solo por sus paneles.
+- **El tiempo importa.** La introducción del libro de SRE informa de que registrar las buenas prácticas en un playbook por adelantado produjo una mejora de alrededor del triple en el tiempo medio de reparación comparado con improvisar.
 - **Los sistemas cambian.** Un manual escrito para la arquitectura del año pasado puede ser activamente peligroso hoy.
 - **Escribir es barato; mantener no.** Cien manuales que nadie revisa se van a pudrir más rápido que los sistemas que describen.
 - **La repetición señala automatización.** Un procedimiento que se sigue a mano cada semana es [trabajo penoso](https://sre.google/sre-book/eliminating-toil/) (toil), y el manual que lo describe es una especificación del programa que debería reemplazarlo.
-- **No toda situación se puede poner en un script.** Las fallas nuevas necesitan diagnóstico y criterio, no una receta.
+- **No toda situación se puede poner en un script.** Los fallos nuevos necesitan diagnóstico y criterio, no una receta.
 
 ## Solución
 
@@ -61,10 +61,10 @@ Para cada alerta y cada tarea operativa recurrente, escribe un procedimiento cor
 Un manual de operaciones útil contiene:
 
 - **Título y disparador**: qué alerta o situación cubre, y un enlace de vuelta a esa alerta.
-- **Impacto**: qué viven las personas usuarias cuando esto se dispara, y qué tan urgente es. Esto permite a quien responde decidir rápido si declarar un incidente y llamar al [Comando de incidentes](../comando-de-incidentes/).
-- **Diagnóstico**: verificaciones concretas con los comandos, las consultas o los enlaces a tableros exactos, y lo que significa cada resultado. Ordénalas de la más probable y barata a la menos probable y más cara.
-- **Mitigación**: acciones que reducen rápido y de forma segura el impacto en las personas usuarias, como revertir, conmutar por falla, escalar hacia fuera o desactivar una funcionalidad, cada una con sus riesgos y con cómo verificar que funcionó.
-- **Escalamiento**: cuándo dejar de seguir el manual y a quién llamar, incluidas las personas dueñas de las dependencias.
+- **Impacto**: qué viven las personas usuarias cuando esto se dispara, y lo urgente que es. Esto permite a quien responde decidir rápido si declarar un incidente y llamar al [Comando de incidentes](../comando-de-incidentes/).
+- **Diagnóstico**: verificaciones concretas con los comandos, las consultas o los enlaces a paneles exactos, y lo que significa cada resultado. Ordénalas de la más probable y barata a la menos probable y más cara.
+- **Mitigación**: acciones que reducen rápido y de forma segura el impacto en las personas usuarias, como revertir, conmutar por error, escalar hacia fuera o desactivar una funcionalidad, cada una con sus riesgos y con cómo verificar que funcionó.
+- **Escalado**: cuándo dejar de seguir el manual y a quién llamar, incluidas las personas dueñas de las dependencias.
 - **Contexto**: unas cuantas líneas sobre cómo funciona el componente y enlaces a los documentos de arquitectura, para quienes necesiten razonar más allá de los pasos.
 - **Metadatos**: responsable, fecha de la última revisión y última vez que se usó.
 
@@ -74,9 +74,9 @@ Los participantes son:
 - **Manual de operaciones**: el documento, versionado junto con el servicio e idealmente revisado como código ([Documentación como código](../documentación-como-código/)).
 - **Quien responde**: la persona ingeniera de guardia que lo sigue y registra lo que hizo.
 - **Automatización**: scripts o herramientas que implementan pasos, empezando por diagnósticos de solo lectura y avanzando hacia remediaciones seguras.
-- **Ciclo de retroalimentación**: los postmortems, los días de simulacro y cada turno de guardia actualizan el manual cuando la realidad difiere de la página.
+- **Bucle de retroalimentación**: los postmortems, los días de simulacro y cada turno de guardia actualizan el manual cuando la realidad difiere de la página.
 
-Los manuales de operaciones evolucionan a lo largo de un espectro: una página escrita, luego una página con comandos para copiar y pegar, luego una herramienta que corre los diagnósticos y ofrece remediaciones para aprobar y, por último, una remediación por completo automatizada donde la alerta ya no necesita a una persona.
+Los manuales de operaciones evolucionan a lo largo de un espectro: una página escrita, después una página con comandos para copiar y pegar, después una herramienta que ejecuta los diagnósticos y ofrece remediaciones para aprobar y, por último, una remediación por completo automatizada donde la alerta ya no necesita a una persona.
 
 ## Estructura
 
@@ -95,11 +95,11 @@ flowchart LR
     Review -->|edits and automation| RB
 ```
 
-La alerta enlaza directo a su manual. Quien responde corre los diagnósticos, que identifican una causa conocida con una mitigación documentada o muestran que la situación es nueva, en cuyo caso el trabajo del manual es pasar rápido al escalamiento. Cada uso termina con un registro de lo que pasó, y la revisión que sigue devuelve correcciones y automatización nueva al manual.
+La alerta enlaza directo a su manual. Quien responde ejecuta los diagnósticos, que identifican una causa conocida con una mitigación documentada o muestran que la situación es nueva, en cuyo caso el trabajo del manual es pasar rápido al escalado. Cada uso termina con un registro de lo que pasó, y la revisión que sigue devuelve correcciones y automatización nueva al manual.
 
 ## Ejemplo
 
-Los manuales de operaciones suelen empezar como Markdown, y eso está bien. Una vez que los pasos se estabilizan, codificarlos como código te da procedimientos tipados, probables y auditables. El TypeScript de abajo modela un manual como una secuencia de pasos, donde los pasos de diagnóstico corren automáticamente y en solo lectura, y los pasos que modifican requieren la confirmación explícita de quien responde. Cada paso se escribe en la línea de tiempo del incidente.
+Los manuales de operaciones suelen empezar como Markdown, y eso está bien. Una vez que los pasos se estabilizan, codificarlos como código te da procedimientos tipados, probables y auditables. El TypeScript de abajo modela un manual como una secuencia de pasos, donde los pasos de diagnóstico se ejecutan automáticamente y en solo lectura, y los pasos que modifican requieren la confirmación explícita de quien responde. Cada paso se escribe en la línea de tiempo del incidente.
 
 ```typescript
 type StepKind = "diagnostic" | "mitigation";
@@ -157,7 +157,7 @@ export async function execute(runbook: Runbook, ctx: StepContext): Promise<"reso
 }
 ```
 
-Aquí está el manual para la alerta de retraso del consumidor del problema, con el conocimiento del ingeniero sénior puesto por escrito. Los diagnósticos distinguen un mensaje venenoso (una partición atorada) de la falta de capacidad (todas las particiones con retraso), y solo entonces proponen la acción correspondiente.
+Aquí está el manual para la alerta de retraso del consumidor del problema, con el conocimiento del ingeniero sénior puesto por escrito. Los diagnósticos distinguen un mensaje venenoso (una partición atascada) de la falta de capacidad (todas las particiones con retraso), y solo entonces proponen la acción correspondiente.
 
 ```typescript
 interface PartitionLag { partition: number; lag: number; committedOffsetAgeSeconds: number }
@@ -232,15 +232,15 @@ La nota «do NOT restart the consumer» codifica la lección del incidente donde
 ## Cuándo usarlo
 
 - Una alerta se puede disparar, y quien responda puede ser alguien que no construyó el servicio.
-- Una situación operativa se repite: un modo de falla conocido, una rotación de certificados, una conmutación por falla, un relleno de datos.
-- Una tarea es lo bastante riesgosa o rara como para que la gente olvide los detalles entre una vez y otra, como una conmutación regional o la restauración de una base de datos.
+- Una situación operativa se repite: un modo de fallo conocido, una rotación de certificados, una conmutación por error, un relleno de datos.
+- Una tarea es lo bastante arriesgada o rara como para que la gente olvide los detalles entre una vez y otra, como una conmutación regional o la restauración de una base de datos.
 - Quieres repartir la guardia en una rotación más grande, incluidas personas ingenieras más nuevas, sin aumentar el riesgo.
 - Vas en camino a automatizar un procedimiento manual y primero necesitas una especificación acordada.
 
 ## Cuándo no usarlo
 
-- Como sustituto de corregir la causa. Si el mismo manual se corre cada semana, el manual está documentando un bug o trabajo penoso; automatiza o elimina el problema.
-- Para los incidentes nuevos. Un manual no puede anticiparlo todo; intentar escribir uno para cada falla concebible produce una biblioteca en la que nadie puede buscar. Invierte en buenos diagnósticos, en las [Señales doradas](../señales-doradas/) y en el escalamiento.
+- Como sustituto de corregir la causa. Si el mismo manual se ejecuta cada semana, el manual está documentando un bug o trabajo penoso; automatiza o elimina el problema.
+- Para los incidentes nuevos. Un manual no puede anticiparlo todo; intentar escribir uno para cada fallo concebible produce una biblioteca en la que nadie puede buscar. Invierte en buenos diagnósticos, en las [Señales doradas](../señales-doradas/) y en el escalado.
 - Cuando nadie es responsable de él ni lo revisa. Un manual desactualizado que le dice a quien responde que conmute a una región dada de baja es peor que no tener ninguno.
 - Como una narración larga. Si quien responde tiene que leer tres páginas para encontrar la primera acción, reescríbelo.
 - Para las alertas que no deberían existir. Si el primer paso del manual es «ignora esto a menos que dure una hora», corrige la alerta.
@@ -249,42 +249,42 @@ La nota «do NOT restart the consumer» codifica la lección del incidente donde
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Acorta el tiempo para mitigar los modos de falla conocidos | Debe mantenerse conforme cambia el sistema, o se vuelve peligroso |
+| Acorta el tiempo para mitigar los modos de fallo conocidos | Debe mantenerse conforme cambia el sistema, o pasa a ser peligroso |
 | Permite a quienes tienen menos experiencia actuar de forma segura | Puede fomentar seguir los pasos de forma mecánica cuando se necesita criterio |
 | Captura el conocimiento tribal antes de que la gente se vaya | Escribir buenos manuales le quita tiempo a gente que ya está ocupada |
-| Crea una especificación para la automatización | Las colecciones grandes de manuales se vuelven difíciles de buscar y de confiar |
+| Crea una especificación para la automatización | Las colecciones grandes de manuales se vuelven difíciles de buscar y poco fiables |
 | Hace consistentes y auditables las acciones durante los incidentes | Quien responde puede dejar de explorar una vez que se acaban los pasos del manual |
 
-La tensión central está entre la receta y el entendimiento. Un manual es más valioso cuando es lo bastante específico para seguirlo medio dormido, pero las situaciones que más duelen son las que no coinciden con ninguna receta. Resuélvelo manteniendo los manuales cortos y específicos para las situaciones conocidas, incluyendo siempre el «por qué» junto al «qué» para que quien responde pueda razonar cuando se acaben los pasos, y escribiendo un punto claro de escalamiento en cada manual para que seguirlo nunca se vuelva una razón para tardar en pedir ayuda.
+La tensión central está entre la receta y el entendimiento. Un manual es más valioso cuando es lo bastante específico para seguirlo medio dormido, pero las situaciones que más duelen son las que no coinciden con ninguna receta. Resuélvelo manteniendo los manuales cortos y específicos para las situaciones conocidas, incluyendo siempre el «por qué» junto al «qué» para que quien responde pueda razonar cuando se acaben los pasos, y escribiendo un punto claro de escalado en cada manual para que seguirlo nunca se convierta en una razón para tardar en pedir ayuda.
 
 ## Notas de implementación
 
 - **Enlaza cada alerta que llama a alguien con un manual.** Muchos equipos hacen de la URL del manual un campo obligatorio para cualquier alerta que pueda llamar a alguien, y tratan la falta de enlace como una verificación fallida en la revisión de la configuración de alertas.
-- **Empieza con la primera acción.** Pon el impacto y el primer paso de diagnóstico hasta arriba. El contexto va hasta abajo.
-- **Deja los comandos listos para copiar y pegar.** Incluye los comandos exactos con los marcadores de posición claramente señalados, y enlaces a tableros y consultas de logs ya filtrados.
+- **Empieza con la primera acción.** Pon el impacto y el primer paso de diagnóstico arriba del todo. El contexto va al final.
+- **Deja los comandos listos para copiar y pegar.** Incluye los comandos exactos con los marcadores de posición claramente señalados, y enlaces a paneles y consultas de logs ya filtrados.
 - **Marca los pasos peligrosos.** Di qué acciones son irreversibles, cuáles necesitan a una segunda persona y cómo revertir.
 - **Guarda los manuales junto con el código.** Tratarlos como [Documentación como código](../documentación-como-código/) significa que se versionan, se revisan y se actualizan en el mismo pull request que el cambio que los vuelve incorrectos.
-- **Practícalos.** Un [Día de simulacro](../día-de-simulacro/) que inyecta la falla y pone a alguien a seguir el manual es la única prueba confiable de que funciona.
+- **Practícalos.** Un [Día de simulacro](../día-de-simulacro/) que inyecta el fallo y pone a alguien a seguir el manual es la única prueba fiable de que funciona.
 - **Actualízalos después de cada uso.** Termina cada revisión de incidente con «¿qué estaba mal o faltaba en el manual?». El [Postmortem sin culpa](../postmortem-sin-culpa/) es el lugar natural.
-- **Automatiza de forma progresiva.** Automatiza primero los diagnósticos de solo lectura, porque son seguros y ahorran más tiempo. Agrega después las remediaciones confirmadas. Automatiza por completo solo las acciones bien entendidas, idempotentes y acotadas, y conserva una descripción legible por personas de lo que hace la automatización.
+- **Automatiza de forma progresiva.** Automatiza primero los diagnósticos de solo lectura, porque son seguros y ahorran más tiempo. Añade después las remediaciones confirmadas. Automatiza por completo solo las acciones bien entendidas, idempotentes y acotadas, y conserva una descripción legible por personas de lo que hace la automatización.
 - **Registra una fecha de revisión.** Marca los manuales que no se han revisado en seis meses, y aquellos cuyo servicio ha cambiado mucho desde entonces.
 
 ## Usos conocidos
 
 - Los equipos de SRE de Google mantienen entradas de playbook para las alertas, como se describe en el libro de SRE y en el capítulo de guardias del *Site Reliability Workbook*.
 - Los despliegues de Prometheus Alertmanager comúnmente adjuntan una anotación `runbook_url` a las reglas de alerta, y las alertas de kube-prometheus que mantiene la comunidad enlazan a manuales publicados para cada regla.
-- AWS Systems Manager Automation corre runbooks (antes llamados Automation documents) que realizan tareas operativas sobre recursos de AWS.
+- AWS Systems Manager Automation ejecuta runbooks (antes llamados Automation documents) que realizan tareas operativas sobre recursos de AWS.
 - Azure Automation ejecuta runbooks de PowerShell y Python para tareas operativas y de remediación.
-- PagerDuty Runbook Automation, basado en Rundeck, permite a quienes responden correr procedimientos predefinidos desde un incidente.
+- PagerDuty Runbook Automation, basado en Rundeck, permite a quienes responden ejecutar procedimientos predefinidos desde un incidente.
 
 ## Patrones relacionados
 
 - [Comando de incidentes](../comando-de-incidentes/): coordina a las personas durante un incidente mayor; los manuales guían las acciones técnicas dentro de él.
 - [Postmortem sin culpa](../postmortem-sin-culpa/): encuentra lo que salió mal y devuelve correcciones a los manuales.
-- [Día de simulacro](../día-de-simulacro/): ensaya las fallas para que los manuales se prueben antes de necesitarlos.
+- [Día de simulacro](../día-de-simulacro/): ensaya los fallos para que los manuales se prueben antes de necesitarlos.
 - [Documentación como código](../documentación-como-código/): la forma de guardar, revisar y versionar los manuales junto al servicio.
-- [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): las alertas basadas en SLO le dicen a quien responde qué tan urgente es la situación; el manual dice qué hacer.
-- [Señales doradas](../señales-doradas/): los tableros desde los que suelen partir los pasos de diagnóstico de un manual.
+- [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): las alertas basadas en SLO le dicen a quien responde lo urgente que es la situación; el manual dice qué hacer.
+- [Señales doradas](../señales-doradas/): los paneles desde los que suelen partir los pasos de diagnóstico de un manual.
 - [Monitoreo sintético](../monitoreo-sintético/): las verificaciones sintéticas que fallan deberían enlazar a un manual igual que cualquier otra alerta que llama a alguien.
 - [Infraestructura como código](../infraestructura-como-código/): el destino de muchos pasos de un manual una vez que se automatizan como cambios declarativos y revisados.
 

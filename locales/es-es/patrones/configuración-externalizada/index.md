@@ -43,9 +43,9 @@ Separar lo que hace la aplicación de dónde y cómo está configurada para ejec
 
 ## Problema
 
-Un equipo de pagos opera un servicio de reembolsos en tres entornos. La URL de la base de datos, el extremo del proveedor de pagos, los límites de reintentos y el monto máximo de reembolso sin aprobación de un gerente viven en un archivo `config.production.json` que va empaquetado dentro de la imagen del contenedor. Staging tiene su propio archivo, y cada persona desarrolladora conserva uno local que está más o menos sincronizado.
+Un equipo de pagos opera un servicio de reembolsos en tres entornos. La URL de la base de datos, el extremo del proveedor de pagos, los límites de reintentos y el importe máximo de reembolso sin aprobación de un gerente viven en un archivo `config.production.json` que va empaquetado dentro de la imagen del contenedor. Staging tiene su propio archivo, y cada persona desarrolladora conserva uno local que está más o menos sincronizado.
 
-Los problemas llegan puntualmente. Un proveedor rota su extremo, y el equipo debe recompilar y volver a desplegar cada servicio que habla con él, durante un congelamiento de cambios. Alguien compila por accidente la imagen de staging con el archivo de producción, y staging envía reembolsos de prueba al proveedor real. El departamento de finanzas quiere bajar el umbral de aprobación de 500 a 250 durante un pico de fraude, hoy, y le dicen que necesita una publicación. Y cuando doce instancias se ejecutan detrás de un balanceador de carga, no hay una forma fácil de asegurarse de que todas usan el mismo umbral, porque dos de ellas se arrancaron desde una imagen más vieja.
+Los problemas llegan puntualmente. Un proveedor rota su extremo, y el equipo debe recompilar y volver a desplegar cada servicio que habla con él, durante un congelamiento de cambios. Alguien compila por accidente la imagen de staging con el archivo de producción, y staging envía reembolsos de prueba al proveedor real. El departamento de finanzas quiere bajar el umbral de aprobación de 500 a 250 durante un pico de fraude, hoy, y le dicen que necesita una publicación. Y cuando doce instancias se ejecutan detrás de un balanceador de carga, no hay una forma fácil de asegurarse de que todas usan el mismo umbral, porque dos de ellas se arrancaron desde una imagen más antigua.
 
 Los ajustes no son realmente parte del código. Describen el entorno en el que se ejecuta el código, y cambian en otro calendario, decidido por otras personas.
 
@@ -274,7 +274,7 @@ function requiresApproval(amountCents: number): boolean {
 }
 ```
 
-Cuando finanzas baja el umbral a 25,000 centavos en el almacén de configuración, cada instancia lo recoge en menos de treinta segundos. Si alguien escribe «25k» por error, la actualización se rechaza, se registra un error y las instancias conservan el valor anterior en lugar de caerse o aprobarlo todo.
+Cuando finanzas baja el umbral a 25 000 centavos en el almacén de configuración, cada instancia lo recoge en menos de treinta segundos. Si alguien escribe «25k» por error, la actualización se rechaza, se registra un error y las instancias conservan el valor anterior en lugar de caerse o aprobarlo todo.
 
 ## Cuándo usarlo
 
@@ -287,7 +287,7 @@ Cuando finanzas baja el umbral a 25,000 centavos en el almacén de configuració
 
 ## Cuándo no usarlo
 
-- Para valores que en realidad son parte de la lógica del programa y deberían cambiar solo con revisión de código y pruebas, como constantes de algoritmos o reglas de negocio que de todos modos necesitan cambios de código. Externalizarlos esconde los cambios de la revisión.
+- Para valores que en realidad son parte de la lógica del programa y deberían cambiar solo con revisión de código y pruebas, como constantes de algoritmos o reglas de negocio que igualmente necesitan cambios de código. Externalizarlos esconde los cambios de la revisión.
 - Para secretos guardados en configuración simple. Guarda las credenciales en un almacén de secretos dedicado y haz referencia a ellas; consulta [Gestión de secretos](../gestión-de-secretos/).
 - Para una herramienta pequeña o un script de un solo entorno, donde un archivo local es más simple y un almacén remoto es una dependencia nueva.
 - Cuando no hay validación ni control de cambios sobre el almacén. Un almacén central sin validar permite que un error de dedo rompa todos los servicios a la vez.
@@ -304,7 +304,7 @@ Cuando finanzas baja el umbral a 25,000 centavos en el almacén de configuració
 | Separación limpia entre el código y el entorno | La recarga dinámica agrega preguntas de concurrencia y consistencia |
 | Permite controles operativos de emergencia | Proliferación: cientos de ajustes que nadie se atreve a quitar |
 
-La tensión central es la flexibilidad contra la seguridad. Cada ajuste que externalizas es un control que puedes mover rápido, y también una forma de romper cosas rápido sin las protecciones de la revisión de código, las pruebas y el despliegue por etapas. Trata los cambios de configuración con la misma disciplina que el código: esquemas tipados, validación al cargar, revisión de los cambios de producción, despliegue por etapas de los valores riesgosos y una forma rápida de volver a la versión anterior.
+La tensión central es la flexibilidad contra la seguridad. Cada ajuste que externalizas es un control que puedes mover rápido, y también una forma de romper cosas rápido sin las protecciones de la revisión de código, las pruebas y el despliegue por etapas. Trata los cambios de configuración con la misma disciplina que el código: esquemas tipados, validación al cargar, revisión de los cambios de producción, despliegue por etapas de los valores arriesgados y una forma rápida de volver a la versión anterior.
 
 ## Notas de implementación
 
@@ -314,7 +314,7 @@ La tensión central es la flexibilidad contra la seguridad. Cada ajuste que exte
 - **Conserva lo último bueno conocido.** Si el almacén no es alcanzable o devuelve datos inválidos, sigue ejecutándote con los valores actuales. Guarda en caché local la última instantánea buena para que las instancias puedan reiniciarse durante una caída del almacén.
 - **Define la precedencia de forma explícita.** Un orden común es: valores por defecto, luego el almacén compartido, luego el almacén específico del entorno, luego las variables de entorno. Documéntalo y registra al arrancar la fuente de cada valor (sin registrar los valores secretos).
 - **Versiona y etiqueta.** Usa etiquetas o espacios de nombres por entorno y por aplicación, conserva el historial y vincula las publicaciones con versiones de la configuración cuando deban cambiar juntas.
-- **Despliega gradualmente los cambios riesgosos.** Algunos almacenes admiten el despliegue por etapas de la configuración con reversión automática ante alarmas; AWS AppConfig es un ejemplo.
+- **Despliega gradualmente los cambios arriesgados.** Algunos almacenes admiten el despliegue por etapas de la configuración con reversión automática ante alarmas; AWS AppConfig es un ejemplo.
 - **Prueba la configuración.** Ejecuta la misma validación en el pipeline contra la configuración de cada entorno, para que un valor malo se detecte antes de llegar al almacén.
 
 ## Usos conocidos
@@ -322,13 +322,13 @@ La tensión central es la flexibilidad contra la seguridad. Cada ajuste que exte
 - La metodología Twelve-Factor App prescribe guardar la configuración en el entorno, separada del código.
 - Los ConfigMaps y Secrets de Kubernetes inyectan ajustes en los pods como variables de entorno o archivos montados.
 - Spring Cloud Config proporciona un servidor de configuración respaldado por Git u otros almacenes, con refresco del lado del cliente.
-- Azure App Configuration y AWS AppConfig son almacenes de configuración administrados con etiquetas, historial y feature flags.
+- Azure App Configuration y AWS AppConfig son almacenes de configuración gestionados con etiquetas, historial y feature flags.
 - El almacén clave-valor de HashiCorp Consul y etcd se usan con frecuencia como backends de configuración con soporte para vigilar cambios.
 
 ## Patrones relacionados
 
 - [Aplicación de doce factores](../aplicación-de-doce-factores/): su tercer factor, «Config», es el enunciado más citado de este patrón.
-- [Gestión de secretos](../gestión-de-secretos/): maneja el subconjunto de la configuración que debe mantenerse confidencial y rotarse.
+- [Gestión de secretos](../gestión-de-secretos/): gestiona el subconjunto de la configuración que debe mantenerse confidencial y rotarse.
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): usa ajustes externalizados para cambiar el comportamiento en tiempo de ejecución.
 - [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/): depende de que la configuración esté fuera del artefacto.
 - [Falla rápido](../falla-rápido/): niégate a arrancar con una configuración inválida.

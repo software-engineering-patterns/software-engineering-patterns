@@ -26,11 +26,11 @@ related:
 
 ## Resumen
 
-Modelo-vista-controlador (MVC, por Model-View-Controller) divide un programa interactivo en tres roles. El modelo guarda los datos y las reglas del dominio y no sabe nada de pantallas. Las vistas dibujan el modelo y se refrescan cuando cambia. Los controladores reciben la entrada de las personas usuarias y la traducen en operaciones sobre el modelo. El resultado es que puedes cambiar cómo se ve algo, o agregar una segunda forma de verlo, sin tocar las reglas de abajo.
+Modelo-vista-controlador (MVC, por Model-View-Controller) divide un programa interactivo en tres roles. El modelo guarda los datos y las reglas del dominio y no sabe nada de pantallas. Las vistas dibujan el modelo y se refrescan cuando cambia. Los controladores reciben la entrada de las personas usuarias y la traducen en operaciones sobre el modelo. El resultado es que puedes cambiar el aspecto de algo, o añadir una segunda forma de verlo, sin tocar las reglas de abajo.
 
 ## También conocido como
 
-MVC. Del lado del servidor, la variante que maneja peticiones a menudo se llama «MVC web» (Web MVC) o «Modelo 2» (Model 2), por la segunda arquitectura de JavaServer Pages que la popularizó.
+MVC. En el lado del servidor, la variante que gestiona peticiones a menudo se llama «MVC web» (Web MVC) o «Modelo 2» (Model 2), por la segunda arquitectura de JavaServer Pages que la popularizó.
 
 ## Intención
 
@@ -40,21 +40,21 @@ Mantener la lógica del dominio independiente de la presentación, para que vari
 
 Imagina una herramienta de inventario de almacén. Una pantalla de existencias muestra la cantidad disponible de cada producto, aparece un aviso de existencias bajas cuando algo cae por debajo de su punto de reorden, y una barra lateral muestra el valor total del almacén. Un empleado puede ajustar una cantidad escribiendo en un campo o escaneando un código de barras.
 
-La primera versión pone todo en una clase por pantalla. El manejador de clics del botón «Ajustar» analiza la caja de texto, verifica que el resultado no sea negativo, actualiza un arreglo, recalcula el total, decide si mostrar el aviso y reescribe tres partes de la página. El manejador del código de barras copia la mitad de esa lógica, de forma ligeramente distinta. Cuando alguien agrega una segunda ventana que muestra los mismos productos como gráfica, esta tiene su propia copia del arreglo, y las dos ventanas discrepan después del primer ajuste.
+La primera versión pone todo en una clase por pantalla. El gestor de clics del botón «Ajustar» analiza la caja de texto, verifica que el resultado no sea negativo, actualiza un array, recalcula el total, decide si mostrar el aviso y reescribe tres partes de la página. El gestor del código de barras copia la mitad de esa lógica, de forma ligeramente distinta. Cuando alguien añade una segunda ventana que muestra los mismos productos como gráfico, esta tiene su propia copia del array, y las dos ventanas discrepan después del primer ajuste.
 
-Hay tres problemas enredados. Las reglas (las cantidades no pueden ser negativas, existencias bajas significa por debajo del punto de reorden) viven dentro de los manejadores de eventos, así que no puedes probarlas sin simular clics. Cada pantalla que muestra los mismos datos tiene su propia copia, así que las pantallas se van separando. Y el manejo de la entrada está soldado al dibujado, así que agregar un nuevo método de entrada (el escáner de códigos de barras) implica tocar el código de visualización.
+Hay tres problemas enredados. Las reglas (las cantidades no pueden ser negativas, existencias bajas significa por debajo del punto de reorden) viven dentro de los gestores de eventos, así que no puedes probarlas sin simular clics. Cada pantalla que muestra los mismos datos tiene su propia copia, así que las pantallas se van separando. Y la gestión de la entrada está soldada al dibujado, así que añadir un nuevo método de entrada (el escáner de códigos de barras) implica tocar el código de visualización.
 
 ## Contexto y fuerzas
 
 - **Las reglas del dominio sobreviven a las pantallas.** La lógica de reorden sobrevivirá a tres rediseños de la página de existencias. No debería reescribirse cada vez.
-- **Los mismos datos aparecen en varios lugares a la vez.** Una tabla, una gráfica y un resumen deben coincidir después de cada cambio, sin sincronización manual.
+- **Los mismos datos aparecen en varios lugares a la vez.** Una tabla, un gráfico y un resumen deben coincidir después de cada cambio, sin sincronización manual.
 - **La entrada llega de muchas formas.** El teclado, el ratón, el escáner y los atajos de teclado expresan la misma intención («fija la cantidad en 12»).
-- **El código de presentación es difícil de probar.** Todo lo que necesita una ventana o un navegador real para correr es lento y frágil de probar, así que quieres la menor lógica posible ahí.
-- **Tres roles cuestan más que uno.** Para un solo diálogo pequeño, dividir en modelo, vista y controlador agrega archivos e indirección con poca recompensa.
+- **El código de presentación es difícil de probar.** Todo lo que necesita una ventana o un navegador real para ejecutarse es lento y frágil de probar, así que quieres la menor lógica posible ahí.
+- **Tres roles cuestan más que uno.** Para un solo diálogo pequeño, dividir en modelo, vista y controlador añade archivos e indirección con poca recompensa.
 
 ## Solución
 
-Separa el programa a lo largo de dos líneas. La primera y más importante corre entre el modelo y todo lo que es de presentación: esto es la [Separación de responsabilidades](../separación-de-responsabilidades/) aplicada a las interfaces de usuario, y Martin Fowler la llama presentación separada (Separated Presentation). La segunda línea corre entre la salida (las vistas) y la entrada (los controladores).
+Separa el programa a lo largo de dos líneas. La primera y más importante discurre entre el modelo y todo lo que es de presentación: esto es la [Separación de responsabilidades](../separación-de-responsabilidades/) aplicada a las interfaces de usuario, y Martin Fowler la llama presentación separada (Separated Presentation). La segunda línea discurre entre la salida (las vistas) y la entrada (los controladores).
 
 Los participantes son:
 
@@ -64,7 +64,7 @@ Los participantes son:
 
 La propiedad crucial es el flujo. La entrada va al controlador, el controlador cambia el modelo, el modelo notifica a cada vista y cada vista toma datos frescos. Ninguna vista actualiza a otra vista, y ningún controlador pica los widgets de una vista para «mantenerla sincronizada». Por eso dos ventanas que muestran los mismos productos nunca pueden discrepar: ninguna tiene su propia copia.
 
-El patrón se originó con Trygve Reenskaug en Xerox PARC en 1979, durante el trabajo en [Smalltalk](https://en.wikipedia.org/wiki/Smalltalk), y Glenn Krasner y Stephen Pope lo describieron en detalle para Smalltalk-80 en 1988. En esa forma original, cada vista tenía su propio controlador, y los controladores se encargaban de los eventos de ratón y teclado de bajo nivel. Los toolkits de widgets modernos manejan ellos mismos los eventos de bajo nivel, y por eso patrones posteriores como [Modelo-vista-presentador](../modelo-vista-presentador/) reformularon el rol del controlador.
+El patrón se originó con Trygve Reenskaug en Xerox PARC en 1979, durante el trabajo en [Smalltalk](https://en.wikipedia.org/wiki/Smalltalk), y Glenn Krasner y Stephen Pope lo describieron en detalle para Smalltalk-80 en 1988. En esa forma original, cada vista tenía su propio controlador, y los controladores se encargaban de los eventos de ratón y teclado de bajo nivel. Los toolkits de widgets modernos gestionan ellos mismos los eventos de bajo nivel, y por eso patrones posteriores como [Modelo-vista-presentador](../modelo-vista-presentador/) reformularon el rol del controlador.
 
 ## Estructura
 
@@ -79,7 +79,7 @@ flowchart LR
     View -- renders for --> User
 ```
 
-La persona usuaria actúa sobre una vista; el toolkit dirige el gesto al controlador de esa vista. El controlador llama a una operación del modelo. El modelo se actualiza y notifica a sus observadores. Cada vista, incluidas las vistas de las que el controlador nunca ha oído hablar, vuelve a leer el modelo y se vuelve a dibujar. Las dependencias apuntan hacia adentro: las vistas y los controladores conocen el modelo, y el modelo solo conoce una lista abstracta de oyentes.
+La persona usuaria actúa sobre una vista; el toolkit dirige el gesto al controlador de esa vista. El controlador llama a una operación del modelo. El modelo se actualiza y notifica a sus observadores. Cada vista, incluidas las vistas de las que el controlador nunca ha oído hablar, vuelve a leer el modelo y se vuelve a dibujar. Las dependencias apuntan hacia dentro: las vistas y los controladores conocen el modelo, y el modelo solo conoce una lista abstracta de oyentes.
 
 ## Ejemplo
 
@@ -219,13 +219,13 @@ controller.attachTo(table);
 scanner.on("scan", ({ sku, count }) => controller.onBarcodeScanned(sku, count));
 ```
 
-Fíjate en lo que falta. El camino del código de barras nunca menciona la tabla ni el resumen, y aun así ambos se refrescan. Las reglas están en `InventoryModel`, que puedes probar con llamadas a funciones normales. Y una tercera vista, una gráfica, solo necesitaría una clase nueva que se suscriba; nada de lo existente cambia.
+Fíjate en lo que falta. El camino del código de barras nunca menciona la tabla ni el resumen, y aun así ambos se refrescan. Las reglas están en `InventoryModel`, que puedes probar con llamadas a funciones normales. Y una tercera vista, un gráfico, solo necesitaría una clase nueva que se suscriba; nada de lo existente cambia.
 
 ## Cuándo usarlo
 
-- Varias vistas deben mostrar los mismos datos y mantenerse consistentes (una tabla, una gráfica y un resumen de un mismo conjunto de datos).
+- Varias vistas deben mostrar los mismos datos y mantenerse consistentes (una tabla, un gráfico y un resumen de un mismo conjunto de datos).
 - Las reglas del dominio son lo bastante sustanciales como para que quieras probarlas sin interfaz de usuario.
-- Esperas que la presentación cambie con más frecuencia que las reglas, o que haya que soportar más de una presentación (escritorio y web, por ejemplo).
+- Esperas que la presentación cambie con más frecuencia que las reglas, o que haya que admitir más de una presentación (escritorio y web, por ejemplo).
 - La misma intención puede llegar por varios canales de entrada (puntero, teclado, escáner, voz).
 - Estás construyendo una aplicación web del lado del servidor, donde el MVC web se corresponde de forma natural con la petición, la acción del controlador, el modelo y la plantilla dibujada.
 
@@ -233,7 +233,7 @@ Fíjate en lo que falta. El camino del código de barras nunca menciona la tabla
 
 - Un diálogo o un script pequeño de una sola vista donde cada uno de los tres roles contendría unas cuantas líneas. Un solo componente bien organizado es más claro.
 - Tu lógica de vista es sustancial y necesitas probarla: el MVC original deja dentro de las vistas el formato y el estado como «este botón está habilitado», y las vistas son difíciles de probar. Prefiere [Modelo-vista-presentador](../modelo-vista-presentador/), [Vista pasiva](../vista-pasiva/) o [Modelo de presentación](../modelo-de-presentación/).
-- Tu framework ya ofrece enlace de datos o un modelo de dibujar a partir del estado. Pelear con él para imponer controladores clásicos agrega ceremonia; sigue [Modelo-vista-modelo de vista](../modelo-vista-modelo-de-vista/) o [Modelo-vista-actualización](../modelo-vista-actualización/) en su lugar.
+- Tu framework ya ofrece enlace de datos o un modelo de dibujar a partir del estado. Pelear con él para imponer controladores clásicos añade ceremonia; sigue [Modelo-vista-modelo de vista](../modelo-vista-modelo-de-vista/) o [Modelo-vista-actualización](../modelo-vista-actualización/) en su lugar.
 - El modelo cambia con mucha frecuencia y las vistas son caras de volver a dibujar. El ingenuo «notifica todo, vuelve a dibujar todo» puede ser lento; necesitarás notificaciones más finas o una estrategia de actualización distinta.
 
 ## Ventajas y desventajas
@@ -242,11 +242,11 @@ Fíjate en lo que falta. El camino del código de barras nunca menciona la tabla
 | --- | --- |
 | Las reglas del dominio se pueden probar sin una pantalla | Las vistas siguen conteniendo lógica de presentación difícil de probar |
 | Varias vistas se mantienen consistentes de forma automática | Las cadenas de observadores hacen más difícil rastrear por qué se volvió a dibujar una vista |
-| Las vistas o los canales de entrada nuevos no requieren cambios en el modelo | Tres roles agregan indirección en pantallas simples |
+| Las vistas o los canales de entrada nuevos no requieren cambios en el modelo | Tres roles añaden indirección en pantallas simples |
 | La presentación se puede rediseñar sin tocar las reglas | El término está sobrecargado; «MVC» significa cosas distintas en Smalltalk, en Cocoa y en los frameworks web |
 | Vocabulario claro para dividir el trabajo entre quienes desarrollan | Las notificaciones en cascada pueden causar redibujados redundantes o fuera de orden |
 
-La tensión central está entre el desacoplamiento y la trazabilidad. Las actualizaciones basadas en observadores son lo que mantiene sincronizadas varias vistas sin costo, y también son lo que hace difícil responder «¿por qué ocurrió este redibujado, y en qué orden?». Mantén las notificaciones del modelo gruesas y predecibles, evita los modelos que notifican durante sus propias notificaciones, y pon el estado complejo específico de una vista en un objeto de presentación aparte en lugar de en la vista.
+La tensión central está entre el desacoplamiento y la trazabilidad. Las actualizaciones basadas en observadores son lo que mantiene sincronizadas varias vistas sin coste, y también son lo que hace difícil responder «¿por qué ocurrió este redibujado, y en qué orden?». Mantén las notificaciones del modelo gruesas y predecibles, evita los modelos que notifican durante sus propias notificaciones, y pon el estado complejo específico de una vista en un objeto de presentación aparte en lugar de en la vista.
 
 ## Notas de implementación
 
@@ -266,7 +266,7 @@ La tensión central está entre el desacoplamiento y la trazabilidad. Las actual
 ## Patrones relacionados
 
 - [Observador](../observador/): el mecanismo con el que las vistas se enteran de que el modelo cambió.
-- [Modelo-vista-presentador](../modelo-vista-presentador/): reemplaza el controlador con un presentador que también maneja la lógica de presentación y habla con la vista a través de una interfaz.
+- [Modelo-vista-presentador](../modelo-vista-presentador/): reemplaza el controlador con un presentador que también gestiona la lógica de presentación y habla con la vista a través de una interfaz.
 - [Modelo-vista-modelo de vista](../modelo-vista-modelo-de-vista/): reemplaza la lógica del controlador y de la vista con un modelo de vista enlazable, para frameworks con enlace de datos.
 - [Modelo-vista-actualización](../modelo-vista-actualización/): reemplaza los modelos mutables y los observadores con estado inmutable, mensajes y una función de actualización pura.
 - [Presentación-abstracción-control](../presentación-abstracción-control/): organiza una interfaz como una jerarquía de agentes que cooperan, cada uno con su propia presentación y su propio control.

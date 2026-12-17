@@ -33,7 +33,7 @@ Permitir que una aplicación exponga un servicio a clientes de mensajería sin p
 
 ## Problema
 
-Tu equipo de inventario tiene un método `InventoryService.reserve(sku, quantity, orderId)` bien probado. La tienda lo llama por HTTP. Ahora el pipeline de pedidos, que se ejecuta sobre un broker de mensajes, necesita apartar existencias de forma asíncrona, y un sistema de almacén quiere enviar comandos de reserva por otra cola con un sobre un poco distinto.
+Tu equipo de inventario tiene un método `InventoryService.reserve(sku, quantity, orderId)` bien probado. La tienda lo llama por HTTP. Ahora el pipeline de pedidos, que se ejecuta sobre un broker de mensajes, necesita reservar existencias de forma asíncrona, y un sistema de almacén quiere enviar comandos de reserva por otra cola con un sobre un poco distinto.
 
 El atajo tentador es hacer que `InventoryService` lea de la cola por su cuenta: suscribirse en el constructor, analizar JSON en el método, acusar recibo al final. En un mes, el servicio tiene importaciones del broker, banderas de reintento y nombres de colas de respuesta mezclados con la lógica de negocio. Las pruebas unitarias necesitan un broker falso. El camino HTTP empieza a llevar campos que solo tienen sentido para los mensajes. Y cuando llega la integración del almacén con su propio formato de mensaje, duplicas el método de negocio o le enseñas un segundo sobre.
 
@@ -42,11 +42,11 @@ La necesidad real es más estrecha: algo tiene que ubicarse entre el canal y el 
 ## Contexto y fuerzas
 
 - **La lógica de negocio debería ser agnóstica del transporte.** Un servicio que solo funciona cuando se llama desde una cola es más difícil de probar y reutilizar.
-- **La mensajería tiene sus propias preocupaciones.** La deserialización, el manejo de encabezados, el acuse de recibo, el direccionamiento de respuestas, la correlación, el enrutamiento de errores y las transacciones necesitan todos un hogar.
+- **La mensajería tiene sus propias preocupaciones.** La deserialización, la gestión de encabezados, el acuse de recibo, el direccionamiento de respuestas, la correlación, el enrutamiento de errores y las transacciones necesitan todos un hogar.
 - **Un servicio, muchos puntos de entrada.** La misma operación puede invocarse por HTTP, por un planificador y por varios canales con formatos de mensaje distintos.
 - **Servicios síncronos, quienes llaman asíncronos.** El servicio puede ser una llamada a método local y rápida; quien llama puede estar en otro continente y esperar una respuesta minutos después.
 - **Los errores significan cosas distintas.** Un mensaje mal formado no es lo mismo que un rechazo de negocio, y ninguno de los dos es lo mismo que una caída transitoria de la base de datos.
-- **Delgado es bueno, invisible es riesgoso.** Un activador muy genérico, basado en reflexión, ahorra código pero oculta qué mensajes llaman a qué métodos.
+- **Delgado es bueno, invisible es arriesgado.** Un activador muy genérico, basado en reflexión, ahorra código pero oculta qué mensajes llaman a qué métodos.
 
 ## Solución
 
@@ -205,14 +205,14 @@ Probar el servicio no necesita ningún broker. Probar el activador solo necesita
 - Tienes un servicio existente, a menudo en una [Capa de servicio](../capa-de-servicio/), que también debe ser alcanzable mediante mensajería.
 - La misma operación se invoca desde varios transportes o formatos de mensaje y quieres una sola implementación de la lógica de negocio.
 - Quieres las preocupaciones de mensajería (acuse de recibo, respuestas, correlación, canales de errores) en un solo lugar que pueda probarse.
-- Planeas cambiar de broker o ejecutar el servicio después en otro modelo de alojamiento, como una función serverless disparada por una cola.
+- Tienes previsto cambiar de broker o ejecutar el servicio después en otro modelo de alojamiento, como una función serverless disparada por una cola.
 - Los consumidores necesitan acceso asíncrono a un servicio que es síncrono internamente.
 
 ## Cuándo no usarlo
 
 - La aplicación que necesitas conectar es un sistema de terceros cuyo código no puedes cambiar. Eso pide un [Adaptador de canal](../adaptador-de-canal/), que conecta la API, los archivos o la base de datos existentes de una aplicación con el sistema de mensajería.
 - Tu aplicación es quien llama, enviando solicitudes hacia fuera mediante mensajería. Eso es una [Pasarela de mensajería](../pasarela-de-mensajería/), la imagen en espejo del activador.
-- El manejador es pura plomería de mensajería sin un servicio reutilizable detrás, por ejemplo, un paso de [Traductor de mensajes](../traductor-de-mensajes/) en un pipeline. Una capa de servicio separada sería pura ceremonia.
+- El manejador es pura fontanería de mensajería sin un servicio reutilizable detrás, por ejemplo, un paso de [Traductor de mensajes](../traductor-de-mensajes/) en un pipeline. Una capa de servicio separada sería pura ceremonia.
 - Un activador genérico, dirigido por reflexión, permitiría que cualquier mensaje invocara cualquier método. Eso convierte la cola en una superficie de llamadas a procedimientos remotos sin contrato; prefiere los mapeos explícitos.
 
 ## Ventajas y desventajas
@@ -231,9 +231,9 @@ La tensión central está entre la delgadez y la responsabilidad. El activador d
 
 - **Mapea los errores de forma deliberada.** Decide qué excepciones se vuelven respuestas, cuáles van al canal de mensajes inválidos y cuáles disparan la reentrega. Deja escrito ese mapeo y pruébalo.
 - **Cuida las transacciones.** Si el servicio escribe en una base de datos y el activador acusa recibo del mensaje, considera un [Cliente transaccional](../cliente-transaccional/) o un servicio idempotente para que una caída entre ambos no aplique el trabajo dos veces.
-- **Pasa el contexto de forma explícita.** Los IDs de correlación, los IDs de inquilino y los encabezados de rastreo deberían viajar de los encabezados del mensaje al servicio mediante un objeto de contexto explícito, no mediante variables globales.
+- **Pasa el contexto de forma explícita.** Los IDs de correlación, los IDs de inquilino y los encabezados de traza deberían viajar de los encabezados del mensaje al servicio mediante un objeto de contexto explícito, no mediante variables globales.
 - **Escala con consumidores.** Ejecutar varias instancias del activador sobre una cola te da gratis [Consumidores en competencia](../consumidores-en-competencia/), siempre que el servicio tolere la concurrencia.
-- **Las plataformas serverless son activadores.** Las funciones disparadas por colas, como AWS Lambda con Amazon SQS o Azure Functions con un disparador de Service Bus, implementan la mitad de recepción; el cuerpo de tu función de todos modos debería delegar en un servicio simple.
+- **Las plataformas serverless son activadores.** Las funciones disparadas por colas, como AWS Lambda con Amazon SQS o Azure Functions con un disparador de Service Bus, implementan la mitad de recepción; el cuerpo de tu función debería delegar igualmente en un servicio simple.
 - **Mantén separado el contrato del mensaje.** Define `ReserveStockCommand` como un esquema de mensaje, distinto de los parámetros del método del servicio, para que cada uno pueda evolucionar por su cuenta.
 
 ## Usos conocidos

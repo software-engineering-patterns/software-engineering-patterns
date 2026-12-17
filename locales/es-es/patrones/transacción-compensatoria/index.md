@@ -41,18 +41,18 @@ Restaurar un sistema a un estado consistente después de que falla una operació
 
 ## Problema
 
-Una tienda en línea levanta un pedido en tres pasos, cada uno a cargo de un servicio distinto con su propia base de datos: apartar existencias en inventario, cobrar a la tarjeta mediante pagos y reservar un mensajero mediante envíos. Cada paso se confirma de forma local en cuanto tiene éxito.
+Una tienda en línea levanta un pedido en tres pasos, cada uno a cargo de un servicio distinto con su propia base de datos: reservar existencias en inventario, cobrar a la tarjeta mediante pagos y reservar un mensajero mediante envíos. Cada paso se confirma de forma local en cuanto tiene éxito.
 
-Una tarde, el pago tiene éxito y las existencias quedan apartadas, pero el servicio de envíos rechaza la reserva porque la dirección de entrega está fuera del área de todos los mensajeros. El pedido no puede surtirse. Sin embargo, a la tarjeta del cliente ya se le cobraron $84.00, y tres unidades de existencias están retenidas para un pedido que nunca se enviará.
+Una tarde, el pago tiene éxito y las existencias quedan reservadas, pero el servicio de envíos rechaza la reserva porque la dirección de entrega está fuera del área de todos los mensajeros. El pedido no puede servirse. Sin embargo, a la tarjeta del cliente ya se le cobraron 84,00 $, y tres unidades de existencias están retenidas para un pedido que nunca se enviará.
 
 Una reversión de la base de datos no está disponible. En algunos casos el cargo se confirmó en un sistema distinto hace una hora, y ya aparece en la app bancaria del cliente. La transacción de inventario se cerró hace mucho. Una [confirmación en dos fases](https://en.wikipedia.org/wiki/Two-phase_commit_protocol) entre tres servicios y un proveedor de pagos externo no es realista: el proveedor no la admite, y retener candados entre servicios durante segundos o minutos paralizaría el rendimiento.
 
-Lo que la tienda necesita es una forma de decir, para cada paso que sí ocurrió, cuál es la acción de negocio opuesta, y una forma confiable de ejecutar esas acciones aunque el proceso se caiga a la mitad de la limpieza.
+Lo que la tienda necesita es una forma de decir, para cada paso que sí ocurrió, cuál es la acción de negocio opuesta, y una forma fiable de ejecutar esas acciones aunque el proceso se caiga a la mitad de la limpieza.
 
 ## Contexto y fuerzas
 
 - **No hay transacción global.** Los servicios son dueños de sus datos, y los sistemas externos no se unen a tus transacciones. Las garantías [ACID](https://en.wikipedia.org/wiki/ACID) terminan en la frontera de cada servicio.
-- **Los efectos son visibles de inmediato.** Otras personas usuarias y otros sistemas pueden haber visto el estado intermedio o haber actuado sobre él: el conteo de existencias bajó, el cargo se envió por correo.
+- **Los efectos son visibles de inmediato.** Otras personas usuarias y otros sistemas pueden haber visto el estado intermedio o haber actuado sobre él: el recuento de existencias bajó, el cargo se envió por correo.
 - **Deshacer no siempre es exacto.** Algunas acciones no pueden revertirse literalmente. Un correo enviado no puede «desenviarse»; un reembolso es una transacción nueva, no el borrado de la anterior; una reserva cancelada puede tener un cargo.
 - **La compensación también puede fallar.** La llamada de reembolso puede agotar su tiempo de espera. El proceso que ejecuta la compensación puede caerse.
 - **El orden importa.** Los pasos a menudo dependen de los anteriores, así que las reversiones normalmente se ejecutan en orden inverso.
@@ -66,14 +66,14 @@ La acción compensatoria es un inverso semántico, no uno físico:
 
 | Acción de avance | Acción compensatoria |
 | --- | --- |
-| Apartar 3 unidades del SKU-123 | Liberar la reserva |
-| Cobrar $84.00 | Reembolsar $84.00 (una transacción nueva que hace referencia al cargo) |
+| Reservar 3 unidades del SKU-123 | Liberar la reserva |
+| Cobrar 84,00 $ | Reembolsar 84,00 $ (una transacción nueva que hace referencia al cargo) |
 | Reservar la recolección del mensajero | Cancelar la reserva (posiblemente con un cargo) |
 | Enviar el correo de «pedido confirmado» | Enviar el correo de «pedido cancelado» |
 
 Los participantes son:
 
-- **Coordinador**: ejecuta los pasos de avance, registra el progreso, detecta la falla y conduce la compensación. Puede ser un orquestador central o los propios participantes reaccionando a eventos.
+- **Coordinador**: ejecuta los pasos de avance, registra el progreso, detecta el fallo y conduce la compensación. Puede ser un orquestador central o los propios participantes reaccionando a eventos.
 - **Registro de compensación**: un registro durable de qué pasos se completaron, con los datos que necesita cada compensación, como el ID del cargo o el ID de la reserva.
 - **Manejadores de pasos**: los servicios que realizan las acciones de avance y las compensatorias.
 - **Compensaciones**: operaciones idempotentes y reintentables que revierten el efecto de negocio de cada paso.
@@ -104,11 +104,11 @@ sequenceDiagram
     C->>L: step 1 compensated, order failed
 ```
 
-El coordinador escribe en el registro después de cada paso de avance y después de cada compensación, así que una caída en cualquier punto deja suficiente información para reanudar. Ante una falla, compensa los pasos completados en orden inverso. Si una compensación falla, la reintenta; si sigue fallando, la operación se estaciona para que una persona la atienda en lugar de abandonarse.
+El coordinador escribe en el registro después de cada paso de avance y después de cada compensación, así que una caída en cualquier punto deja suficiente información para reanudar. Ante un fallo, compensa los pasos completados en orden inverso. Si una compensación falla, la reintenta; si sigue fallando, la operación se estaciona para que una persona la atienda en lugar de abandonarse.
 
 ## Ejemplo
 
-El orquestador de abajo ejecuta los pasos en orden, persiste el progreso después de cada paso, compensa en orden inverso ante una falla, reintenta las compensaciones con retroceso y puede reanudar desde el registro después de una caída. Cada compensación recibe la salida de su paso de avance, como el ID del cargo.
+El orquestador de abajo ejecuta los pasos en orden, persiste el progreso después de cada paso, compensa en orden inverso ante un fallo, reintenta las compensaciones con retroceso y puede reanudar desde el registro después de una caída. Cada compensación recibe la salida de su paso de avance, como el ID del cargo.
 
 ```typescript
 export interface Step<Ctx, Out> {
@@ -264,7 +264,7 @@ declare const notifications: { send(customerId: string, template: string, data: 
 declare const postgresLogStore: LogStore;
 ```
 
-El flujo del problema ahora termina limpiamente: envíos rechaza la reserva, el orquestador reembolsa el cargo y libera las existencias, y el cliente recibe un mensaje claro en lugar de un cargo silencioso. Si el proceso se cae después del reembolso, un proceso de recuperación que llama a `run` con el mismo ID de pedido encuentra el registro en el estatus `compensating`, se salta el reembolso ya marcado como hecho y libera las existencias. La notificación de cara al cliente pertenece fuera de las compensaciones, porque «tu pedido no pudo enviarse» es un evento de negocio nuevo, no la reversión de uno anterior.
+El flujo del problema ahora termina limpiamente: envíos rechaza la reserva, el orquestador reembolsa el cargo y libera las existencias, y el cliente recibe un mensaje claro en lugar de un cargo silencioso. Si el proceso se cae después del reembolso, un proceso de recuperación que llama a `run` con el mismo ID de pedido encuentra el registro en el estado `compensating`, se salta el reembolso ya marcado como hecho y libera las existencias. La notificación de cara al cliente pertenece fuera de las compensaciones, porque «tu pedido no pudo enviarse» es un evento de negocio nuevo, no la reversión de uno anterior.
 
 ## Cuándo usarlo
 
@@ -272,14 +272,14 @@ El flujo del problema ahora termina limpiamente: envíos rechaza la reserva, el 
 - Cada paso tiene una reversión de negocio significativa: liberar, reembolsar, cancelar, abonar.
 - Retener candados a lo largo de todos los pasos sería demasiado lento, o imposible porque un participante es una API externa.
 - La operación puede tolerar ser temporalmente inconsistente y visible en estados intermedios.
-- Necesitas un registro confiable de lo que pasó y de lo que se deshizo, para soporte y auditoría.
+- Necesitas un registro fiable de lo que pasó y de lo que se deshizo, para soporte y auditoría.
 
 ## Cuándo no usarlo
 
 - Cuando todos los datos viven en una base de datos que admite transacciones. Usa una transacción local; es más simple y más fuerte.
 - Cuando un paso no puede revertirse de ninguna forma aceptable, como liberar un envío físico o publicar información. Reordena los pasos para que los irreversibles vengan al final, después de cada paso que puede fallar, y trátalos como el punto sin retorno.
 - Cuando los estados intermedios nunca deben ser visibles para nadie, por ejemplo, en un libro contable que siempre debe cuadrar. Usa una transacción o un diseño que evite el estado intermedio.
-- Cuando los pasos están tan acoplados que cada falla necesita una recuperación distinta y hecha a mano. Modela el proceso de forma explícita con un [Gestor de procesos](../gestor-de-procesos/) en lugar de fingir que cada paso tiene un inverso genérico.
+- Cuando los pasos están tan acoplados que cada fallo necesita una recuperación distinta y hecha a mano. Modela el proceso de forma explícita con un [Gestor de procesos](../gestor-de-procesos/) en lugar de fingir que cada paso tiene un inverso genérico.
 
 ## Ventajas y desventajas
 
@@ -297,9 +297,9 @@ La tensión central está entre la autonomía y el aislamiento. Las transaccione
 
 - **Haz [idempotentes](https://en.wikipedia.org/wiki/Idempotence) las compensaciones.** Una compensación puede ejecutarse más de una vez después de caídas y reintentos. Usa una [Clave de idempotencia](../clave-de-idempotencia/) por paso, como en el ejemplo.
 - **Persiste antes de actuar según el resultado.** Registra cada paso completado antes de empezar el siguiente. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) cuando la escritura local de un paso y su mensaje saliente deban confirmarse juntos.
-- **Maneja la compensación de resultados desconocidos.** Si una llamada de avance agotó su tiempo de espera, no sabes si ocurrió. Las compensaciones deberían tolerar «no hay nada que deshacer», por ejemplo, el reembolso de un cargo que no existe.
+- **Gestiona la compensación de resultados desconocidos.** Si una llamada de avance agotó su tiempo de espera, no sabes si ocurrió. Las compensaciones deberían tolerar «no hay nada que deshacer», por ejemplo, el reembolso de un cargo que no existe.
 - **Pon al final los pasos pivote.** Identifica el paso después del cual la operación debe completarse (como capturar el pago o despachar la mercancía), y asegúrate de que todo lo que venga después solo pueda reintentarse, nunca compensarse.
-- **Planea la resolución manual.** Algunas compensaciones fallarán de forma permanente. Envíalas a una cola que revisen las personas operadoras, con suficiente contexto en el registro para actuar.
+- **Planifica la resolución manual.** Algunas compensaciones fallarán de forma permanente. Envíalas a una cola que revisen las personas operadoras, con suficiente contexto en el registro para actuar.
 - **Considera los candados semánticos.** Marca los registros como pendientes (un pedido en estado `PENDING`, una reserva que expira) para que otras operaciones puedan distinguir el trabajo tentativo del final.
 - **Elige un estilo de coordinación.** Un coordinador central ([Orquestación](../orquestación/)) hace explícito y fácil de seguir el orden de compensación; los participantes dirigidos por eventos ([Coreografía](../coreografía/)) desacoplan los servicios pero reparten la lógica.
 
@@ -316,10 +316,10 @@ La tensión central está entre la autonomía y el aislamiento. Las transaccione
 - [Saga](../saga/): la secuencia de transacciones locales y compensaciones, y la coordinación a su alrededor.
 - [Confirmación en dos fases](../confirmación-en-dos-fases/): la alternativa atómica, viable solo cuando todos los participantes la admiten y el bloqueo es aceptable.
 - [Clave de idempotencia](../clave-de-idempotencia/): hace seguros de reintentar los pasos de avance y las compensaciones.
-- [Reintento](../reintento/): la primera respuesta ante una falla transitoria, antes de decidir compensar.
-- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): registra de forma confiable el progreso y publica juntos los eventos de los pasos.
+- [Reintento](../reintento/): la primera respuesta ante un fallo transitorio, antes de decidir compensar.
+- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): registra de forma fiable el progreso y publica juntos los eventos de los pasos.
 - [Orquestación](../orquestación/): un coordinador central que conduce los pasos y las compensaciones.
-- [Coreografía](../coreografía/): los participantes reaccionan a eventos, incluidos los eventos de falla que disparan la compensación.
+- [Coreografía](../coreografía/): los participantes reaccionan a eventos, incluidos los eventos de fallo que disparan la compensación.
 - [Gestor de procesos](../gestor-de-procesos/): modela un proceso de varios pasos con estado explícito cuando la lógica de recuperación es compleja.
 
 ## Referencias y lecturas adicionales

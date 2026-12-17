@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Reinventar la rueda significa escribir tu propia implementación de un problema resuelto cuando ya hay una solución confiable disponible: en la biblioteca estándar del lenguaje, en la plataforma, en un paquete de código abierto maduro o en un producto comercial. La versión casera toma tiempo escribirla, no contempla casos límite que la establecida resolvió hace años y se vuelve código que tu equipo debe mantener, documentar y asegurar para siempre. A menudo la rueda reinventada además es cuadrada: rueda, más o menos, en los casos que probó su autor.
+Reinventar la rueda significa escribir tu propia implementación de un problema resuelto cuando ya hay una solución fiable disponible: en la biblioteca estándar del lenguaje, en la plataforma, en un paquete de código abierto maduro o en un producto comercial. La versión casera lleva tiempo escribirla, no contempla casos límite que la establecida resolvió hace años y se convierte en código que tu equipo debe mantener, documentar y asegurar para siempre. A menudo la rueda reinventada además es cuadrada: rueda, más o menos, en los casos que probó su autor.
 
 ## También conocido como
 
@@ -49,18 +49,18 @@ Brown, Malveau, McCormick y Mowbray describen «Reinvent the Wheel» en *AntiPat
 
 - **No saber lo que existe.** Los desarrolladores nuevos en un lenguaje o una plataforma no conocen la biblioteca estándar, así que escriben lo que ya está ahí. Esta es la causa más común y la más perdonable.
 - **Parece fácil.** Analizar CSV, dar formato a dinero o comparar fechas parecen unas cuantas líneas. La dificultad está en la larga cola de casos, que son invisibles hasta que producción los encuentra.
-- **Desconfianza en el código de otros.** La preocupación por la calidad, las licencias, la seguridad o el abandono puede ser legítima, pero cuando se vuelve un reflejo es [No inventado aquí](../no-inventado-aquí/), el sesgo organizacional que impulsa buena parte de la reinvención.
+- **Desconfianza en el código de otros.** La preocupación por la calidad, las licencias, la seguridad o el abandono puede ser legítima, pero cuando se convierte en un reflejo es [No inventado aquí](../no-inventado-aquí/), el sesgo organizacional que impulsa buena parte de la reinvención.
 - **Aprendizaje y diversión.** Construir lo tuyo es educativo y satisfactorio. Es una buena razón para un proyecto personal y una mala razón para el código de producción.
-- **Fricción al adoptar dependencias.** Si agregar un paquete requiere semanas de aprobación, los desarrolladores escriben lo suyo para evitar el proceso.
-- **Desajuste con las herramientas existentes.** Una solución existente hace el 90 por ciento de lo que se necesita, y en lugar de adaptarla o envolverla, el equipo reconstruye el 100 por ciento.
+- **Fricción al adoptar dependencias.** Si añadir un paquete requiere semanas de aprobación, los desarrolladores escriben lo suyo para evitar el proceso.
+- **Desajuste con las herramientas existentes.** Una solución existente hace el 90 % de lo que se necesita, y en lugar de adaptarla o envolverla, el equipo reconstruye el 100 %.
 
 ## Consecuencias
 
-- **Entrega más lenta.** El tiempo dedicado a la plomería genérica es tiempo que no se dedica a lo que hace diferente al producto. El diseño guiado por el dominio llama a este tipo de problema un [Subdominio genérico](../subdominio-genérico/): necesario, pero no donde está tu ventaja.
+- **Entrega más lenta.** El tiempo dedicado a la fontanería genérica es tiempo que no se dedica a lo que hace diferente al producto. El diseño guiado por el dominio llama a este tipo de problema un [Subdominio genérico](../subdominio-genérico/): necesario, pero no donde está tu ventaja.
 - **Más defectos.** Las bibliotecas maduras encarnan años de informes de bugs de miles de personas usuarias. Una implementación nueva empieza esa curva de aprendizaje desde cero.
 - **Riesgo de seguridad.** La criptografía, la autenticación, la sanitización de la entrada y el análisis caseros son fuentes clásicas de vulnerabilidades.
-- **Mantenimiento continuo.** Cada componente reinventado necesita pruebas, documentación, actualizaciones y alguien que lo entienda. Cuando esa persona se va, se vuelve un [Ancla de barco](../ancla-de-barco/) o un misterio.
-- **Costo de incorporación.** Las personas recién contratadas ya conocen la herramienta estándar; tienen que aprender la tuya hecha a la medida.
+- **Mantenimiento continuo.** Cada componente reinventado necesita pruebas, documentación, actualizaciones y alguien que lo entienda. Cuando esa persona se va, se convierte en un [Ancla de barco](../ancla-de-barco/) o un misterio.
+- **Coste de incorporación.** Las personas recién contratadas ya conocen la herramienta estándar; tienen que aprender la tuya hecha a medida.
 - **Plataforma dentro de una plataforma.** Llevada lo bastante lejos, la reinvención reconstruye la plataforma anfitriona dentro de la aplicación: un lenguaje de consultas, un sistema de tipos o un motor de flujos de trabajo hechos en casa. Ese es el [Efecto de plataforma interna](../efecto-de-plataforma-interna/).
 
 ## Ejemplo
@@ -101,11 +101,11 @@ console.log(tracking); // ...ref=A&B 42&zip=97201 (the ampersand splits the para
 console.log(formatUsd(-1_050)); // "$-11.-50"
 ```
 
-Cinco funciones, cinco bugs latentes. Una referencia de cliente que contiene `&` corrompe la URL de rastreo. Un reembolso de 10.50 dólares se imprime como `$-11.-50`. Ocho caracteres en base 36 de `Math.random` van a colisionar con suficiente volumen, y los valores son lo bastante predecibles como para que nadie deba confiar en que sean difíciles de adivinar. Un nombre de proveedor como `"Acme, Inc."` desplaza cada columna de la lista de precios. Cada una fue fácil de escribir; ninguna fue fácil de hacer bien.
+Cinco funciones, cinco bugs latentes. Una referencia de cliente que contiene `&` corrompe la URL de seguimiento. Un reembolso de 10,50 dólares se imprime como `$-11.-50`. Ocho caracteres en base 36 de `Math.random` van a colisionar con suficiente volumen, y los valores son lo bastante predecibles como para que nadie deba confiar en que sean difíciles de adivinar. Un nombre de proveedor como `"Acme, Inc."` desplaza cada columna de la lista de precios. Cada una fue fácil de escribir; ninguna fue fácil de hacer bien.
 
 ## Solución refactorizada
 
-Antes de escribir código genérico, búscalo en este orden: el lenguaje y la plataforma, la biblioteca estándar, las bibliotecas bien mantenidas y luego los servicios comerciales. Envuelve lo que adoptes detrás de una interfaz pequeña propia cuando quieras conservar la opción de cambiarlo después, muy parecido a una [Capa anticorrupción](../capa-anticorrupción/) a menor escala.
+Antes de escribir código genérico, búscalo en este orden: el lenguaje y la plataforma, la biblioteca estándar, las bibliotecas bien mantenidas y después los servicios comerciales. Envuelve lo que adoptes detrás de una interfaz pequeña propia cuando quieras conservar la opción de cambiarlo después, muy parecido a una [Capa anticorrupción](../capa-anticorrupción/) a menor escala.
 
 ```typescript
 import { parse } from "csv-parse/sync"; // a mature, widely used CSV parser
@@ -139,15 +139,15 @@ console.log(formatUsd(-1_050)); // "-$10.50"
 console.log(parsePriceList('sku,supplier,priceCents\nKETTLE-2L,"Acme, Inc.",2499'));
 ```
 
-El módulo se volvió más corto y más correcto, y el código que queda trata del negocio (un id de pedido, una fila de precios) en lugar de cadenas. Para la decisión en sí, ayudan unas cuantas preguntas:
+El módulo quedó más corto y más correcto, y el código que queda trata del negocio (un id de pedido, una fila de precios) en lugar de cadenas. Para la decisión en sí, ayudan unas cuantas preguntas:
 
 1. **¿Esto es lo que nos diferencia?** Si los clientes te eligen por eso, construirlo puede estar justificado. Si no, cómpralo o tómalo prestado.
-2. **¿Cuál es el costo total de propiedad?** Compara escribir y mantener lo tuyo contra adoptar, actualizar y auditar una dependencia. Cuenta los parches de seguridad, no solo las funcionalidades.
-3. **¿Qué tan sano está el candidato?** Revisa la actividad de mantenimiento, la licencia, el historial de publicaciones y qué tan ampliamente se usa.
+2. **¿Cuál es el coste total de propiedad?** Compara escribir y mantener lo tuyo contra adoptar, actualizar y auditar una dependencia. Cuenta los parches de seguridad, no solo las funcionalidades.
+3. **¿Cómo de sano está el candidato?** Revisa la actividad de mantenimiento, la licencia, el historial de publicaciones y lo ampliamente que se usa.
 4. **¿Puedes envolverlo?** Un adaptador delgado mantiene la dependencia en el borde, así que reemplazarla después toca un solo archivo.
 5. **¿Puedes probarlo rápido?** Un [Spike](../spike/) con tiempo acotado que compare dos bibliotecas por lo general cuesta menos que la primera semana de escribir lo tuyo.
 
-La falla opuesta también es real. Agregar un paquete por cada función de tres líneas lleva al [Infierno de dependencias](../infierno-de-dependencias/), a superficies de ataque más grandes y al riesgo en la cadena de suministro. La meta es el criterio, no una regla de que nunca puedes escribir código que exista en otro lugar.
+El fallo opuesto también es real. Añadir un paquete por cada función de tres líneas lleva al [Infierno de dependencias](../infierno-de-dependencias/), a superficies de ataque más grandes y al riesgo en la cadena de suministro. El objetivo es el criterio, no una regla de que nunca puedes escribir código que exista en otro lugar.
 
 ## Cuándo usarlo
 
@@ -157,13 +157,13 @@ Construir lo tuyo es una elección razonable y deliberada en algunas situaciones
 - **Las opciones existentes de verdad no encajan.** Las restricciones de rendimiento, de huella, de licencias o regulatorias descartan lo disponible, y lo verificaste en lugar de suponerlo.
 - **La dependencia costaría más que el código.** Una función diminuta y estable quizá no justifique un paquete con sus propias dependencias transitivas, su ritmo de publicaciones y su exposición de seguridad.
 - **Para aprender.** Escribir tu propio servidor HTTP, analizador o base de datos es una forma excelente de entender uno. Mantenlo fuera de producción a menos que se gane su lugar.
-- **Cuando la rueda es obsoleta.** A veces la solución existente es vieja, está abandonada o se construyó para restricciones que ya no aplican, y un diseño nuevo es la decisión correcta. Sé honesto sobre si eso es cierto.
+- **Cuando la rueda es obsoleta.** A veces la solución existente es antigua, está abandonada o se construyó para restricciones que ya no aplican, y un diseño nuevo es la decisión correcta. Sé honesto sobre si eso es cierto.
 
 ## Cuándo no usarlo
 
 - **Para cualquier cosa sensible en seguridad.** La criptografía, la autenticación, el hash de contraseñas y la sanitización deberían venir de implementaciones bien revisadas.
 - **Para estándares con muchos casos límite.** Las fechas y las zonas horarias, Unicode, CSV, las URL, las direcciones de correo y el formato de dinero parecen simples y no lo son.
-- **Cuando la plataforma ya lo tiene.** Los entornos de ejecución modernos traen clonación, UUID, manejo de URL, internacionalización y fetch. Aprende primero la biblioteca estándar.
+- **Cuando la plataforma ya lo tiene.** Los entornos de ejecución modernos traen clonación, UUID, gestión de URL, internacionalización y fetch. Aprende primero la biblioteca estándar.
 - **Cuando el equipo es pequeño o la fecha límite está cerca.** Cada componente reinventado compite con el trabajo del producto por las mismas personas.
 - **Cuando la motivación es la desconfianza y no la evidencia.** Si nadie evaluó la opción existente, estás ante un caso de [No inventado aquí](../no-inventado-aquí/), no ante una decisión de construir o comprar.
 
@@ -172,8 +172,8 @@ Construir lo tuyo es una elección razonable y deliberada en algunas situaciones
 - [No inventado aquí](../no-inventado-aquí/): el sesgo cultural que a menudo causa la reinvención; NIH es la actitud, reinventar la rueda es el acto resultante.
 - [Efecto de plataforma interna](../efecto-de-plataforma-interna/): la reinvención llevada al extremo, que reconstruye la plataforma anfitriona dentro de la aplicación.
 - [Martillo de oro](../martillo-de-oro/): la imagen en espejo, que impone una herramienta familiar a cada problema en lugar de construir o elegir la correcta.
-- [Ancla de barco](../ancla-de-barco/): un componente reinventado que ya no se usa pero que es demasiado costoso de quitar.
-- [Infierno de dependencias](../infierno-de-dependencias/): el riesgo del otro lado, cuando la reutilización se lleva demasiado lejos.
+- [Ancla de barco](../ancla-de-barco/): un componente reinventado que ya no se usa pero que es demasiado caro de quitar.
+- [Infierno de dependencias](../infierno-de-dependencias/): el riesgo opuesto, cuando la reutilización se lleva demasiado lejos.
 - [Subdominio genérico](../subdominio-genérico/): el término del diseño guiado por el dominio para los problemas que se resuelven mejor con soluciones listas para usarse.
 - [Capa anticorrupción](../capa-anticorrupción/): una forma de adoptar una solución externa sin dejar que su modelo se filtre en el tuyo.
 - [Spike](../spike/): un experimento barato para evaluar las opciones existentes antes de decidir construir.

@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una gran bola de lodo es un sistema cuya arquitectura no puedes dibujar, porque no la hay. Los módulos comparten tablas, variables globales y funciones auxiliares privadas sin restricciones; las dependencias corren en todas direcciones; y el único mapa confiable del sistema vive en la cabeza de las personas que llevan más tiempo ahí. Brian Foote y Joseph Yoder le pusieron nombre en 1997 y observaron, de forma incómoda, que probablemente es la arquitectura más común en el software que funciona.
+Una gran bola de lodo es un sistema cuya arquitectura no puedes dibujar, porque no la hay. Los módulos comparten tablas, variables globales y funciones auxiliares privadas sin restricciones; las dependencias van en todas direcciones; y el único mapa fiable del sistema vive en la cabeza de las personas que llevan más tiempo ahí. Brian Foote y Joseph Yoder le pusieron nombre en 1997 y observaron, de forma incómoda, que probablemente es la arquitectura más común en el software que funciona.
 
 ## También conocido como
 
@@ -41,20 +41,20 @@ Foote y Yoder usan «shantytown» (barrio de chabolas) para la misma idea: vivie
 Una bola de lodo es una propiedad de todo el sistema, así que los síntomas aparecen en cómo se cambia el sistema y cómo se habla de él, no en un archivo en particular:
 
 - **Nadie puede dibujar la arquitectura.** Pídeles a tres ingenieros sénior un diagrama de cajas y flechas y obtienes tres dibujos distintos, cada uno con una caja llamada «core» a la que todo apunta.
-- **Las dependencias corren en todas direcciones.** Facturación importa pedidos, pedidos importa inventario, inventario importa facturación. Los ciclos son normales. Quitar cualquier módulo rompe la compilación en una docena de lugares sin relación.
-- **Datos compartidos sin dueño.** Cada módulo lee y escribe las mismas tablas de la base de datos. Una columna agregada para informes cambia el comportamiento del checkout porque ambos usan casualmente la misma fila.
-- **El estado global como mecanismo de integración.** Los módulos se comunican mediante singletons mutables, banderas de entorno y cachés compartidas en lugar de interfaces explícitas.
+- **Las dependencias van en todas direcciones.** Facturación importa pedidos, pedidos importa inventario, inventario importa facturación. Los ciclos son normales. Quitar cualquier módulo rompe la compilación en una docena de lugares sin relación.
+- **Datos compartidos sin dueño.** Cada módulo lee y escribe las mismas tablas de la base de datos. Una columna añadida para informes cambia el comportamiento del checkout porque ambos usan casualmente la misma fila.
+- **El estado global como mecanismo de integración.** Los módulos se comunican mediante singletons mutables, indicadores de entorno y cachés compartidas en lugar de interfaces explícitas.
 - **Los cambios se propagan de forma impredecible.** Una funcionalidad pequeña requiere ediciones en muchos lugares, el olor de la [Cirugía de escopeta](../cirugía-de-escopeta/) a escala de sistema, y solo encuentras el último lugar cuando se rompe producción.
 - **Conceptos duplicados con reglas ligeramente distintas.** Hay cuatro funciones que calculan el total de un pedido, y no se ponen de acuerdo sobre los descuentos.
 - **Incorporación por aprendizaje de oficio.** Las personas recién contratadas no pueden aprender el sistema a partir del código o la documentación; lo aprenden acompañando a alguien durante meses.
-- **Desarrollo guiado por el miedo.** Los ingenieros prefieren agregar una rama nueva junto al código viejo antes que cambiar el código viejo, porque nadie sabe qué más depende de él.
+- **Desarrollo guiado por el miedo.** Los ingenieros prefieren añadir una rama nueva junto al código antiguo antes que cambiar el código antiguo, porque nadie sabe qué más depende de él.
 
 ## Causas
 
-Foote y Yoder se cuidaron de decir que el lodo no es simplemente producto de malos ingenieros. Es el resultado natural de fuerzas que siente cada proyecto: tiempo, costo, experiencia, habilidad, visibilidad, complejidad, cambio y escala. Unas cuantas de esas fuerzas hacen la mayor parte del daño:
+Foote y Yoder se cuidaron de decir que el lodo no es simplemente producto de malos ingenieros. Es el resultado natural de fuerzas que siente cada proyecto: tiempo, coste, experiencia, habilidad, visibilidad, complejidad, cambio y escala. Unas cuantas de esas fuerzas hacen la mayor parte del daño:
 
-- **Código desechable que no se desechó.** Un prototipo o un script rápido demuestra su valor, consigue usuarios y se vuelve la base. Nada en él se diseñó para soportar peso.
-- **Crecimiento gradual sin administración.** Los sistemas crecen una funcionalidad a la vez. Cada funcionalidad cae donde ya vivía el código que necesitaba. Sin alguien que de vez en cuando le vuelva a dar forma al conjunto, la forma se vuelve un accidente de la historia. Las [leyes de Lehman de la evolución del software](https://en.wikipedia.org/wiki/Lehman%27s_laws_of_software_evolution) predicen exactamente esto: la complejidad de un programa que evoluciona aumenta a menos que se haga trabajo para reducirla.
+- **Código desechable que no se desechó.** Un prototipo o un script rápido demuestra su valor, consigue usuarios y se convierte en la base. Nada en él se diseñó para soportar peso.
+- **Crecimiento gradual sin gestión.** Los sistemas crecen una funcionalidad a la vez. Cada funcionalidad cae donde ya vivía el código que necesitaba. Sin alguien que de vez en cuando le vuelva a dar forma al conjunto, la forma se convierte en un accidente de la historia. Las [leyes de Lehman de la evolución del software](https://en.wikipedia.org/wiki/Lehman%27s_laws_of_software_evolution) predicen exactamente esto: la complejidad de un programa que evoluciona aumenta a menos que se haga trabajo para reducirla.
 - **La arquitectura es invisible para quienes la pagan.** Un cliente ve funcionalidades, no fronteras entre módulos. Bajo la presión de las fechas límite, el trabajo que nadie puede ver es el primero en irse, y la [deuda técnica](https://en.wikipedia.org/wiki/Technical_debt) se acumula.
 - **La rotación de personal.** Las personas que sabían por qué existía una frontera se van, y la siguiente persona la cruza porque nada se lo impide.
 - **Un lenguaje del dominio poco claro.** Cuando el equipo nunca se ha puesto de acuerdo sobre qué es una «cuenta» o un «pedido», no hay un lugar con fundamento para trazar una línea, así que no se traza ninguna.
@@ -62,12 +62,12 @@ Foote y Yoder se cuidaron de decir que el lodo no es simplemente producto de mal
 
 ## Consecuencias
 
-- **El cambio se vuelve más lento cada trimestre.** La hipótesis de la resistencia del diseño (Design Stamina Hypothesis) de Fowler captura la curva: un sistema sin un buen diseño interno puede ser más rápido de construir al principio, pero el costo de cada funcionalidad nueva sigue subiendo hasta que el equipo pasa la mayor parte de su tiempo rodeando el código.
-- **El riesgo es difícil de estimar.** Como nada está aislado, no puedes razonar sobre el radio de impacto de un cambio. Cada publicación es una apuesta, así que los equipos publican con menos frecuencia, lo que hace cada publicación más grande y más riesgosa.
-- **Las pruebas son caras.** Sin costuras entre los módulos, las únicas pruebas confiables son las de punta a punta, y son lentas y frágiles.
-- **El conocimiento se concentra en unas cuantas personas.** Esas personas se vuelven cuellos de botella y puntos únicos de falla.
-- **Hacer crecer el equipo no hace crecer la producción.** Agregar desarrolladores agrega conflictos de fusión y coordinación, porque todos están editando la misma maraña.
-- **Las reescrituras se ven tentadoras y por lo general fracasan.** El lodo contiene años de reglas de negocio sin documentar. Una [Reescritura total](../reescritura-total/) tiene que redescubrir todas mientras el sistema viejo sigue cambiando por debajo.
+- **El cambio se hace más lento cada trimestre.** La hipótesis de la resistencia del diseño (Design Stamina Hypothesis) de Fowler recoge la curva: un sistema sin un buen diseño interno puede ser más rápido de construir al principio, pero el coste de cada funcionalidad nueva sigue subiendo hasta que el equipo pasa la mayor parte de su tiempo rodeando el código.
+- **El riesgo es difícil de estimar.** Como nada está aislado, no puedes razonar sobre el radio de impacto de un cambio. Cada publicación es una apuesta, así que los equipos publican con menos frecuencia, lo que hace cada publicación más grande y más arriesgada.
+- **Las pruebas son caras.** Sin costuras entre los módulos, las únicas pruebas fiables son las de punta a punta, y son lentas y frágiles.
+- **El conocimiento se concentra en unas cuantas personas.** Esas personas se convierten en cuellos de botella y puntos únicos de fallo.
+- **Hacer crecer el equipo no hace crecer la producción.** Añadir desarrolladores añade conflictos de fusión y coordinación, porque todos están editando la misma maraña.
+- **Las reescrituras parecen tentadoras y por lo general fracasan.** El lodo contiene años de reglas de negocio sin documentar. Una [Reescritura total](../reescritura-total/) tiene que redescubrir todas mientras el sistema antiguo sigue cambiando por debajo.
 
 Vale la pena precisar en qué se diferencia una gran bola de lodo de sus vecinos en este catálogo. El [Código espagueti](../código-espagueti/) es un flujo de control enredado dentro de una función o un módulo; una bola de lodo son dependencias enredadas entre módulos, y por lo general contiene bastante espagueti. Un [Objeto dios](../objeto-dios/) es una clase que acapara responsabilidades; a menudo es el núcleo denso del lodo. Un [Monolito distribuido](../monolito-distribuido/) es lo que obtienes si divides una bola de lodo en servicios sin arreglar el acoplamiento: la misma maraña, ahora con llamadas de red.
 
@@ -213,12 +213,12 @@ Lo que cambió no es la cantidad de código sino la dirección del conocimiento.
 
 Una secuencia práctica para sistemas reales:
 
-1. **Estabiliza primero.** Envuelve los flujos más riesgosos en suites de [Prueba de caracterización](../prueba-de-caracterización/) para que puedas cambiar la estructura sin cambiar el comportamiento.
-2. **Nombra los dominios.** Haz una sesión de [Event Storming](../event-storming/) o algo parecido, y pónganse de acuerdo sobre las fronteras de cada [Contexto delimitado](../contexto-delimitado/) y su vocabulario.
-3. **Elige una frontera y hazla real.** Dale al módulo un archivo índice, pon sus tablas bajo su propiedad y enruta a los demás módulos a través de la interfaz. Agrega la verificación de importaciones para que no pueda haber regresiones.
+1. **Estabiliza primero.** Envuelve los flujos más arriesgados en suites de [Prueba de caracterización](../prueba-de-caracterización/) para que puedas cambiar la estructura sin cambiar el comportamiento.
+2. **Nombra los dominios.** Haz una sesión de [Event Storming](../event-storming/) o algo parecido, y poneos de acuerdo sobre las fronteras de cada [Contexto delimitado](../contexto-delimitado/) y su vocabulario.
+3. **Elige una frontera y hazla real.** Dale al módulo un archivo índice, pon sus tablas bajo su propiedad y enruta a los demás módulos a través de la interfaz. Añade la verificación de importaciones para que no pueda haber regresiones.
 4. **Barre el resto bajo la alfombra, de forma deliberada.** El «Sweeping It Under the Rug» de Foote y Yoder significa poner una fachada delante de la peor zona para que el desorden deje de extenderse, incluso antes de limpiarlo.
-5. **Haz crecer las funcionalidades nuevas fuera del lodo.** Usa el enfoque de [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/) o la [Rama por abstracción](../rama-por-abstracción/) para que el código nuevo caiga en módulos estructurados y el código viejo se retire conforme se mueven los llamadores.
-6. **Mantén a un administrador.** Alguien debe ser dueño de la forma del sistema a lo largo del tiempo, o el crecimiento gradual va a volver a producir lodo.
+5. **Haz crecer las funcionalidades nuevas fuera del lodo.** Usa el enfoque de [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/) o la [Rama por abstracción](../rama-por-abstracción/) para que el código nuevo caiga en módulos estructurados y el código antiguo se retire conforme se mueven los llamadores.
+6. **Mantén a un responsable.** Alguien debe ser dueño de la forma del sistema a lo largo del tiempo, o el crecimiento gradual va a volver a producir lodo.
 
 Resiste la tentación de saltar directo a los microservicios. Dividir una bola de lodo en servicios sin separar primero la propiedad de los datos te da un [Monolito distribuido](../monolito-distribuido/), con todo el acoplamiento y nada de la depuración dentro del proceso.
 
@@ -227,16 +227,16 @@ Resiste la tentación de saltar directo a los microservicios. Dividir una bola d
 Una bola de lodo nunca es algo a lo que aspirar, pero tolerar algo de lodo a menudo es la decisión correcta:
 
 - **Prototipos desechables y spikes.** Si el código existe para responder una pregunta y se va a borrar, la estructura es esfuerzo desperdiciado. El «Throwaway Code» (código desechable) de Foote y Yoder es un patrón legítimo, siempre y cuando de verdad lo deseches.
-- **El descubrimiento temprano del producto.** Cuando todavía no sabes cuál es el dominio, las fronteras prematuras a menudo son fronteras equivocadas. Una base de código pequeña y lodosa que una o dos personas entienden por completo puede ser más barata que una mal modularizada.
-- **Sistemas cerca del final de su vida útil.** Si un sistema se va a retirar en unos meses, invierte en contención y monitoreo, no en reestructuración.
+- **El descubrimiento inicial del producto.** Cuando todavía no sabes cuál es el dominio, las fronteras prematuras a menudo son fronteras equivocadas. Una base de código pequeña y lodosa que una o dos personas entienden por completo puede ser más barata que una mal modularizada.
+- **Sistemas cerca del final de su vida útil.** Si un sistema se va a retirar en unos meses, invierte en contención y monitorización, no en reestructuración.
 - **Herramientas internas diminutas.** Unos cuantos cientos de líneas que usa un solo equipo rara vez necesitan fronteras explícitas entre módulos.
 
 ## Cuándo no usarlo
 
 - **Cuando más de un equipo trabaja en la base de código.** Sin fronteras, los equipos se pisan constantemente y nadie puede ser dueño de nada.
-- **Cuando se espera que el sistema viva por años.** El costo de cada cambio sigue subiendo, y también el costo de introducir estructura más adelante.
+- **Cuando se espera que el sistema viva por años.** El coste de cada cambio sigue subiendo, y también el coste de introducir estructura más adelante.
 - **Cuando la corrección importa más que la velocidad.** Los pagos, los datos médicos y cualquier cosa regulada necesitan la capacidad de razonar sobre quién puede cambiar qué.
-- **Cuando planeas extraer servicios.** Las fronteras claras dentro del proceso son un requisito previo, no un subproducto, de una división sana en servicios.
+- **Cuando planificas extraer servicios.** Las fronteras claras dentro del proceso son un requisito previo, no un subproducto, de una división sana en servicios.
 - **Cuando el prototipo tiene clientes.** Ese es el momento en que el código desechable deja de ser desechable, y el momento de empezar a darle otra forma.
 
 ## Patrones relacionados
@@ -246,7 +246,7 @@ Una bola de lodo nunca es algo a lo que aspirar, pero tolerar algo de lodo a men
 - [Flujo de lava](../flujo-de-lava/): código endurecido e inexplicado que nadie se atreve a quitar, uno de los sedimentos de los que está hecha una bola de lodo.
 - [Monolito modular](../monolito-modular/): el destino sano más común cuando sales del lodo.
 - [Arquitectura en capas](../arquitectura-en-capas/): una estructura simple y ampliamente entendida que se puede imponer cuando no hay ninguna.
-- [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/): la estrategia de reemplazo incremental que evita una reescritura riesgosa.
+- [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/): la estrategia de reemplazo incremental que evita una reescritura arriesgada.
 - [Contexto delimitado](../contexto-delimitado/): la forma del diseño guiado por el dominio de decidir dónde van las fronteras entre módulos.
 - [Monolito distribuido](../monolito-distribuido/): el resultado de dividir el lodo en servicios sin desenredarlo primero.
 
@@ -256,7 +256,7 @@ Una bola de lodo nunca es algo a lo que aspirar, pero tolerar algo de lodo a men
 - William J. Brown, Raphael C. Malveau, Hays W. McCormick III y Thomas J. Mowbray, *AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis*, Wiley, 1998. Antipatrones a nivel de arquitectura que a menudo acompañan al lodo. <https://www.wiley.com/en-us/shop/general-introductory-computer-science/antipatterns-refactoring-software-architectures-and-projects-in-crisis-p-9780471197133>
 - Martin Fowler, «Design Stamina Hypothesis», martinfowler.com, 2007. <https://martinfowler.com/bliki/DesignStaminaHypothesis.html>
 - Martin Fowler, «Strangler Fig Application», martinfowler.com. <https://martinfowler.com/bliki/StranglerFigApplication.html>
-- Michael C. Feathers, *Working Effectively with Legacy Code*, Prentice Hall, 2004. Técnicas para agregar costuras y pruebas a código que no tiene ninguna de las dos.
+- Michael C. Feathers, *Working Effectively with Legacy Code*, Prentice Hall, 2004. Técnicas para añadir costuras y pruebas a código que no tiene ninguna de las dos.
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, Addison-Wesley, 2003. Contextos delimitados y mapas de contexto para trazar fronteras en un sistema existente.
 - John Ousterhout, *A Philosophy of Software Design*, Yaknyam Press, 2018. Sobre la complejidad como acumulación de dependencias y oscuridad.
 - Meir M. Lehman, «Programs, Life Cycles, and Laws of Software Evolution», *Proceedings of the IEEE*, 1980. La base empírica de «la complejidad aumenta a menos que se haga trabajo para reducirla».

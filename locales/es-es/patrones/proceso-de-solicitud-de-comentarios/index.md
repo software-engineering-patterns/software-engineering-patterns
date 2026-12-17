@@ -45,9 +45,9 @@ Sacar a la luz el conocimiento, las objeciones y las alternativas que existen en
 
 Una empresa de comercio electrónico creció de tres equipos a quince. El trimestre pasado, el equipo de checkout decidió adoptar un message broker nuevo para los eventos de pedidos. Lo eligieron en una reunión de dos horas con su líder técnico y un arquitecto, y empezaron a construir. Seis semanas después, el equipo de almacén descubrió la decisión cuando le pidieron consumir los eventos nuevos. Ya se había estandarizado en otro broker, tenía runbooks operativos para él y una rotación de guardia que lo conocía bien. El equipo de la plataforma de datos se enteró un mes después, cuando sus trabajos de ingesta no pudieron leer el formato nuevo.
 
-Nadie actuó de mala fe. El equipo de checkout tomó una decisión razonable con las personas que estaban en la sala. Pero la sala era demasiado pequeña, y nadie fuera de ella sabía que se estaba tomando una decisión. El costo de conciliar dos brokers se extendió por meses.
+Nadie actuó de mala fe. El equipo de checkout tomó una decisión razonable con las personas que estaban en la sala. Pero la sala era demasiado pequeña, y nadie fuera de ella sabía que se estaba tomando una decisión. El coste de conciliar dos brokers se extendió por meses.
 
-La falla contraria es igual de común: cada decisión entre equipos va a un comité de arquitectura semanal, donde un puñado de personas con agendas saturadas se vuelve un cuello de botella, y las decisiones solo ocurren tan rápido como se reúne el comité.
+El fallo contrario es igual de común: cada decisión entre equipos va a un comité de arquitectura semanal, donde un puñado de personas con agendas saturadas se convierte en un cuello de botella, y las decisiones solo ocurren tan rápido como se reúne el comité.
 
 ## Contexto y fuerzas
 
@@ -62,10 +62,10 @@ La falla contraria es igual de común: cada decisión entre equipos va a un comi
 
 Establece un proceso escrito y ligero para las decisiones que cruzan las fronteras entre equipos o que son difíciles de revertir:
 
-1. **Escribe.** Quien propone escribe un RFC a partir de una plantilla: problema, metas y no metas, diseño propuesto, alternativas consideradas, riesgos, plan de despliegue y preguntas abiertas.
+1. **Escribe.** Quien propone escribe un RFC a partir de una plantilla: problema, objetivos y no objetivos, diseño propuesto, alternativas consideradas, riesgos, plan de despliegue y preguntas abiertas.
 2. **Publica.** El RFC va a un lugar donde todos lo puedan encontrar, por lo general un repositorio (como pull request) o un espacio de documentos compartido, y se anuncia a las personas que probablemente se vean afectadas.
 3. **Discute.** Cualquiera puede comentar durante un periodo de revisión definido. El autor responde, revisa y registra lo que cambió.
-4. **Decide.** Una persona que decide, nombrada con claridad (el autor bajo un proceso de consejo, un grupo pequeño de aprobadores o un equipo de mantenedores), acepta, rechaza o pospone la propuesta. Algunos procesos agregan un periodo final de comentarios: una última ventana corta, anunciada de forma explícita, después de la cual la decisión queda firme.
+4. **Decide.** Una persona que decide, nombrada con claridad (el autor bajo un proceso de consejo, un grupo pequeño de aprobadores o un equipo de mantenedores), acepta, rechaza o pospone la propuesta. Algunos procesos añaden un periodo final de comentarios: una última ventana corta, anunciada de forma explícita, después de la cual la decisión queda firme.
 5. **Registra.** Se conserva el estado final del RFC, y la decisión a menudo se destila en un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/).
 
 Los participantes son:
@@ -96,11 +96,11 @@ stateDiagram-v2
     Postponed --> Draft: revisited later
 ```
 
-Un borrador se vuelve público cuando se anuncia. La revisión es iterativa y asíncrona. Cuando quien decide cree que la discusión convergió, anuncia un periodo final de comentarios con un resultado propuesto. El silencio durante esa ventana confirma la decisión; una preocupación genuinamente nueva reabre la revisión. Los RFC rechazados y pospuestos se quedan en el repositorio, lo que les ahorra a los futuros autores repetir discusiones viejas.
+Un borrador se hace público cuando se anuncia. La revisión es iterativa y asíncrona. Cuando quien decide cree que la discusión convergió, anuncia un periodo final de comentarios con un resultado propuesto. El silencio durante esa ventana confirma la decisión; una preocupación genuinamente nueva reabre la revisión. Los RFC rechazados y pospuestos se quedan en el repositorio, lo que les ahorra a los futuros autores repetir discusiones antiguas.
 
 ## Ejemplo
 
-Las reglas del proceso son más fáciles de mantener cuando un bot hace cumplir las partes aburridas. Este módulo de TypeScript modela el ciclo de vida de un RFC y las verificaciones que un bot del repositorio corre de forma programada: recordar las revisiones que se estancan y cerrar automáticamente los periodos finales de comentarios.
+Las reglas del proceso son más fáciles de mantener cuando un bot hace cumplir las partes aburridas. Este módulo de TypeScript modela el ciclo de vida de un RFC y las verificaciones que un bot del repositorio ejecuta de forma programada: recordar las revisiones que se estancan y cerrar automáticamente los periodos finales de comentarios.
 
 ```typescript
 type RfcStatus = "draft" | "in-review" | "final-comment" | "accepted" | "rejected" | "postponed";
@@ -200,29 +200,29 @@ El código codifica tres decisiones de proceso que importan más que el código 
 - La decisión es local a un equipo y fácil de revertir. Deja que el equipo decida; exigir un RFC ahí solo lo frena.
 - La pregunta necesita más experimentación rápida que discusión. Construye primero un [Spike](../spike/) y lleva la evidencia a un RFC si todavía hace falta.
 - La organización es lo bastante pequeña para que todas las personas afectadas ya hablen a diario. Una conversación más un ADR basta.
-- La cultura castiga el desacuerdo. Los comentarios escritos van a ser silenciosos o políticos, y el proceso se vuelve teatro.
-- Una emergencia necesita acción ya. Decide, actúa y escribe el RFC o el ADR después para capturar el razonamiento.
+- La cultura castiga el desacuerdo. Los comentarios escritos van a ser silenciosos o políticos, y el proceso se convierte en teatro.
+- Una emergencia necesita acción ya. Decide, actúa y escribe el RFC o el ADR después para recoger el razonamiento.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Reúne conocimiento de toda la organización antes del compromiso | Más lento que una decisión tomada en una sala |
-| Asíncrono: funciona entre zonas horarias y agendas | Escribir un buen RFC toma un esfuerzo real |
+| Asíncrono: funciona entre zonas horarias y agendas | Escribir un buen RFC requiere un esfuerzo real |
 | Deja un registro duradero y con búsqueda del razonamiento y las alternativas | Invita a la [Discusión del cobertizo para bicicletas](../discusión-del-cobertizo-para-bicicletas/) sobre detalles fáciles de discutir |
 | Les da a todos, no solo a las personas sénior, una forma de proponer cambios | Puede deslizarse hacia el [Diseño por comité](../diseño-por-comité/) sin alguien claro que decida |
 | Escribir expone las propuestas débiles antes de que alguien las construya | Sin fechas límite, la revisión deriva y las propuestas se estancan |
 
-La tensión central está entre la inclusión y la determinación. Entre más personas invitas, más conocimiento reúnes y más difícil es converger. Los procesos de RFC exitosos resuelven esto separando las aportaciones de la decisión: cualquiera puede comentar, una persona o un grupo nombrado decide, y el periodo de revisión tiene un final. La apertura sin alguien que decida produce parálisis; alguien que decide sin apertura reproduce la sala de reuniones.
+La tensión central está entre la inclusión y la determinación. Cuantas más personas invitas, más conocimiento reúnes y más difícil es converger. Los procesos de RFC exitosos resuelven esto separando las aportaciones de la decisión: cualquiera puede comentar, una persona o un grupo nombrado decide, y el periodo de revisión tiene un final. La apertura sin alguien que decida produce parálisis; alguien que decide sin apertura reproduce la sala de reuniones.
 
 ## Notas de implementación
 
 - **Define el umbral.** Anota qué decisiones necesitan un RFC (por ejemplo, almacenes de datos de producción nuevos, cambios a APIs públicas, cualquier cosa que afecte a más de un equipo). Todo lo demás es una decisión del equipo.
 - **Nombra de antemano a quien decide.** Cada RFC dice quién va a decidir. Bajo un proceso de consejo, el autor decide después de pedir consejo a todas las personas afectadas; el enfoque que describe Andrew Harmel-Law combina esto con los ADR.
-- **Usa una plantilla, y mantenla corta.** Problema, propuesta, alternativas, riesgos, despliegue. Pide las no metas de forma explícita; evitan las discusiones sobre el alcance.
+- **Usa una plantilla, y mantenla corta.** Problema, propuesta, alternativas, riesgos, despliegue. Pide los no objetivos de forma explícita; evitan las discusiones sobre el alcance.
 - **Separa las preocupaciones bloqueantes de las sugerencias.** Deja que los revisores marquen un comentario como bloqueante. Solo las preocupaciones bloqueantes se deben resolver antes de la aceptación.
 - **Acota el tiempo de la revisión.** De una a dos semanas es lo común, con un periodo final de comentarios más corto. Anuncia ambos con claridad.
-- **Haz que el archivo tenga búsqueda.** Numera los RFC y guárdalos en un repositorio o en un espacio indexado. Los RFC viejos rechazados son valiosos.
+- **Haz que el archivo tenga búsqueda.** Numera los RFC y guárdalos en un repositorio o en un espacio indexado. Los RFC antiguos rechazados son valiosos.
 - **Registra la decisión.** Una vez aceptado, resúmelo en un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/) para que el resultado sea fácil de encontrar sin releer toda la discusión.
 - **Átalo a la práctica.** Las propuestas basadas en código que funciona, a menudo de un estilo de trabajo de [El arquitecto también implementa](../el-arquitecto-también-implementa/), reciben revisiones mejores y más rápidas.
 

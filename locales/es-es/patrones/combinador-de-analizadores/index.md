@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una biblioteca de combinadores de analizadores representa un analizador como una función de la entrada a «un resultado y la entrada restante, o una falla». Los analizadores pequeños reconocen tokens individuales, y los combinadores como `seq`, `alt`, `many` y `map` los pegan en analizadores para lenguajes completos. La gramática se vuelve código ordinario en tu lenguaje anfitrión: con tipos, que se puede probar, refactorizar y sin un paso de generación separado.
+Una biblioteca de combinadores de analizadores representa un analizador como una función de la entrada a «un resultado y la entrada restante, o un fallo». Los analizadores pequeños reconocen tokens individuales, y los combinadores como `seq`, `alt`, `many` y `map` los pegan en analizadores para lenguajes completos. La gramática se vuelve código ordinario en tu lenguaje anfitrión: con tipos, que se puede probar, refactorizar y sin un paso de generación separado.
 
 ## También conocido como
 
@@ -41,9 +41,9 @@ Permitir que las personas desarrolladoras escriban un analizador para un lenguaj
 
 ## Problema
 
-El tablero de pedidos de una tienda en línea tiene un cuadro de búsqueda. El personal de soporte quiere escribir consultas como `status:paid amount>=100 -customer:"ACME Ltd"`. La primera implementación divide por espacios y luego por dos puntos. Falla con los nombres entre comillas que tienen espacios, no puede expresar `>=`, ignora en silencio los errores de dedo como `amout>100` y reporta cada problema como «consulta inválida». Un segundo intento usa una sola expresión regular grande. Maneja las comillas pero es ilegible, y nadie se atreve a agregar la sintaxis de rango `created:2026-03-01..2026-03-31` que pidió el equipo de finanzas.
+El panel de pedidos de una tienda en línea tiene un cuadro de búsqueda. El personal de soporte quiere escribir consultas como `status:paid amount>=100 -customer:"ACME Ltd"`. La primera implementación divide por espacios y luego por dos puntos. Falla con los nombres entre comillas que tienen espacios, no puede expresar `>=`, ignora en silencio los errores tipográficos como `amout>100` e informa de cada problema como «consulta inválida». Un segundo intento usa una sola expresión regular grande. Gestiona las comillas pero es ilegible, y nadie se atreve a agregar la sintaxis de rango `created:2026-03-01..2026-03-31` que pidió el equipo de finanzas.
 
-Un generador de analizadores como ANTLR o yacc manejaría la gramática, pero trae un paso de compilación, código generado que mantener sincronizado, un lenguaje de gramáticas separado que aprender y una biblioteca de tiempo de ejecución, todo para una gramática de diez reglas dentro de una aplicación web. Un [analizador de descenso recursivo](https://en.wikipedia.org/wiki/Recursive_descent_parser) escrito a mano es una opción razonable, pero cada regla reimplementa las mismas tareas: rastrear la posición, probar alternativas, retroceder, recolectar errores, saltarse los espacios en blanco.
+Un generador de analizadores como ANTLR o yacc resolvería la gramática, pero trae un paso de compilación, código generado que mantener sincronizado, un lenguaje de gramáticas separado que aprender y una biblioteca de tiempo de ejecución, todo para una gramática de diez reglas dentro de una aplicación web. Un [analizador de descenso recursivo](https://en.wikipedia.org/wiki/Recursive_descent_parser) escrito a mano es una opción razonable, pero cada regla reimplementa las mismas tareas: seguir la posición, probar alternativas, retroceder, recolectar errores, saltarse los espacios en blanco.
 
 Lo que quieres es la claridad de una gramática, la comodidad del código simple y una salida con tipos, sin el generador.
 
@@ -53,12 +53,12 @@ Lo que quieres es la claridad de una gramática, la comodidad del código simple
 - **Las gramáticas crecen.** Los operadores nuevos y la sintaxis nueva llegan con el tiempo; el analizador debe seguir siendo fácil de cambiar.
 - **Los mensajes de error importan.** Las personas usuarias necesitan saber dónde se equivocó la entrada y qué se esperaba.
 - **Los tipos deberían fluir.** La salida del analizador debería ser un [árbol de sintaxis abstracta](https://en.wikipedia.org/wiki/Abstract_syntax_tree) con tipos o un objeto del dominio, no cadenas sueltas.
-- **Costo de las herramientas.** Un archivo de gramática separado y un generador de código agregan complejidad de compilación que puede no pagarse sola.
+- **Coste de las herramientas.** Un archivo de gramática separado y un generador de código agregan complejidad de compilación que puede no pagarse sola.
 - **El rendimiento suele ser secundario,** pero no siempre: las entradas muy grandes o los caminos calientes favorecen a los analizadores generados o ajustados a mano.
 
 ## Solución
 
-Define un tipo de analizador, una función que recibe la entrada y una posición y devuelve un éxito (un valor y la nueva posición) o una falla (la posición y lo que se esperaba). Luego proporciona dos tipos de bloques de construcción:
+Define un tipo de analizador, una función que recibe la entrada y una posición y devuelve un éxito (un valor y la nueva posición) o un fallo (la posición y lo que se esperaba). Luego proporciona dos tipos de bloques de construcción:
 
 - **Analizadores primitivos**: `literal(">=")`, `regex(/[a-z]+/)`, `eof`. Cada uno reconoce un pequeño trozo de la entrada.
 - **Combinadores**: [funciones de orden superior](https://en.wikipedia.org/wiki/Higher-order_function) que reciben analizadores y devuelven analizadores nuevos. `seq(a, b, c)` ejecuta analizadores en orden y devuelve una tupla de resultados. `alt(a, b)` prueba alternativas. `many(p)` repite. `optional(p)` hace algo opcional. `map(p, f)` transforma un resultado. `lazy(() => p)` permite gramáticas recursivas.
@@ -88,7 +88,7 @@ flowchart TB
     Value --> Word["word = regex(non-space)"]
 ```
 
-El árbol de analizadores refleja la gramática. Las hojas son analizadores primitivos; los nodos internos son combinadores que deciden cómo se secuencian, eligen o repiten los resultados de sus hijos. Ejecutar `query` sobre la entrada llama hacia abajo por el árbol, y cada analizador reporta un éxito con un valor y una nueva posición, o una falla con lo que esperaba.
+El árbol de analizadores refleja la gramática. Las hojas son analizadores primitivos; los nodos internos son combinadores que deciden cómo se secuencian, eligen o repiten los resultados de sus hijos. Ejecutar `query` sobre la entrada llama hacia abajo por el árbol, y cada analizador devuelve un éxito con un valor y una nueva posición, o un fallo con lo que esperaba.
 
 ## Ejemplo
 
@@ -245,14 +245,14 @@ Agregar la sintaxis de rango de fechas después es un analizador nuevo (`seq(dat
 - Necesitas analizar un lenguaje pequeño o mediano: consultas de búsqueda, expresiones de filtro, formatos de configuración, sintaxis de plantillas, unidades y cantidades, expresiones de calendario o un [lenguaje específico de dominio](https://en.wikipedia.org/wiki/Domain-specific_language) propio.
 - Quieres que la salida del analizador sean valores del dominio con tipos, y quieres que la gramática viva junto al código que la usa.
 - La gramática cambia seguido y debe seguir siendo legible para personas que no son especialistas en análisis sintáctico.
-- Quieres buenos mensajes de error que conozcan la posición sin escribir a mano el rastreo de errores en cada regla.
+- Quieres buenos mensajes de error que conozcan la posición sin escribir a mano el seguimiento de errores en cada regla.
 - Tu lenguaje tiene funciones de primera clase y un sistema de tipos que puede llevar los tipos de resultado de los analizadores.
 
 ## Cuándo no usarlo
 
 - Una expresión regular o `split` de verdad bastan, como extraer un número de versión de un formato conocido.
 - Un formato estándar ya tiene un analizador maduro: JSON, YAML, CSV, XML, URL, fechas. Usa la biblioteca.
-- La gramática es grande, ambigua o recursiva por la izquierda (por ejemplo, un lenguaje de programación completo con muchos niveles de precedencia). Un generador de analizadores o un analizador escrito a mano con cuidado puede ser más claro y más rápido; los combinadores necesitan trabajo extra para manejar la recursión por la izquierda.
+- La gramática es grande, ambigua o recursiva por la izquierda (por ejemplo, un lenguaje de programación completo con muchos niveles de precedencia). Un generador de analizadores o un analizador escrito a mano con cuidado puede ser más claro y más rápido; los combinadores necesitan trabajo extra para gestionar la recursión por la izquierda.
 - El rendimiento es crítico (registros de varios gigabytes, protocolos de red a velocidad de línea). Los combinadores ingenuos asignan memoria en cada paso y retroceden; prefiere un analizador especializado y ajustado.
 - El equipo necesita una especificación de gramática que compartan personas que no programan u otros lenguajes. Un archivo de gramática que usa un generador es un mejor artefacto compartido.
 
@@ -261,12 +261,12 @@ Agregar la sintaxis de rango de fechas después es un analizador nuevo (`seq(dat
 | Ventajas | Desventajas |
 | --- | --- |
 | La gramática es código simple: con tipos, refactorizable, que se puede probar pieza por pieza | Las implementaciones ingenuas retroceden y asignan memoria, así que pueden ser lentas |
-| No hay generador de código ni un paso de compilación separado | Las reglas recursivas por la izquierda entran en un ciclo infinito a menos que se reescriban o tengan soporte especial |
-| Los resultados son valores con tipos, no cadenas que procesar después | Los mensajes de error necesitan un diseño deliberado (la falla más lejana, etiquetas, puntos de compromiso) |
+| No hay generador de código ni un paso de compilación separado | Las reglas recursivas por la izquierda entran en un bucle infinito a menos que se reescriban o tengan soporte especial |
+| Los resultados son valores con tipos, no cadenas que procesar después | Los mensajes de error necesitan un diseño deliberado (el fallo más lejana, etiquetas, puntos de compromiso) |
 | Fácil de extender con combinadores nuevos y auxiliares específicos del dominio | Los combinadores profundamente anidados pueden producir errores de tipos confusos |
 | Las reglas pequeñas pueden reutilizarse entre varias gramáticas | Quienes leen deben aprender el vocabulario de combinadores de la biblioteca elegida |
 
-La tensión central está entre la comodidad y el control. Los combinadores hacen que un analizador sea fácil de escribir y cambiar porque la gramática y el código son la misma cosa. Esa comodidad esconde decisiones que un generador o un analizador escrito a mano harían explícitas: cuánto retroceso ocurre, dónde se reportan los errores, cómo se resuelve la precedencia. Elige una biblioteca con una semántica clara para la elección y el compromiso, etiqueta tus reglas para que los errores se lean bien y mide el rendimiento antes de usarla con entradas grandes.
+La tensión central está entre la comodidad y el control. Los combinadores hacen que un analizador sea fácil de escribir y cambiar porque la gramática y el código son la misma cosa. Esa comodidad esconde decisiones que un generador o un analizador escrito a mano harían explícitas: cuánto retroceso ocurre, dónde se notifican los errores, cómo se resuelve la precedencia. Elige una biblioteca con una semántica clara para la elección y el compromiso, etiqueta tus reglas para que los errores se lean bien y mide el rendimiento antes de usarla con entradas grandes.
 
 ## Notas de implementación
 
@@ -275,7 +275,7 @@ La tensión central está entre la comodidad y el control. Los combinadores hace
 - **Maneja los espacios en blanco en un solo lugar.** Un envoltorio `token` que se salta los espacios finales mantiene la gramática libre del ruido de `ws`.
 - **Elimina la recursión por la izquierda.** Reescribe `expr = expr "+" term | term` como `term (("+") term)*` y pliega los resultados, o usa el auxiliar de precedencia de operadores de una biblioteca (Megaparsec y Parsec proporcionan uno).
 - **Usa `lazy` para la recursión.** Las reglas recursivas como las expresiones entre paréntesis necesitan una referencia diferida para que la constante del analizador esté definida antes de usarse.
-- **Reporta la falla más lejana.** Rastrear la posición más profunda alcanzada y el conjunto de tokens esperados ahí da mensajes que apuntan al problema real.
+- **Reporta el fallo más lejana.** Rastrear la posición más profunda alcanzada y el conjunto de tokens esperados ahí da mensajes que apuntan al problema real.
 - **Valida después de analizar.** Mantén la gramática enfocada en la sintaxis; revisa la semántica (campos desconocidos, tipos que no coinciden) sobre el árbol con tipos, como hace `toPredicate`. Esto es [Analiza, no valides](../analiza-no-valides/) aplicado al texto.
 - **Prueba de abajo hacia arriba.** Cada analizador es una función, así que prueba las primitivas y las reglas pequeñas directamente, y luego toda la gramática con pruebas de ida y vuelta basadas en propiedades si también tienes un impresor.
 

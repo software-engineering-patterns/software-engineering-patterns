@@ -41,20 +41,20 @@ Darle a un proveedor una imagen precisa y ejecutable de cómo lo usan de verdad 
 
 ## Problema
 
-Tu servicio de inventario expone `GET /v2/stock/{sku}`. Cinco servicios lo llaman: el checkout, la tienda, el tablero del almacén, un proceso de reabastecimiento y el feed del marketplace. El equipo de inventario quiere reestructurar la respuesta, porque el campo plano `available` ya no tiene sentido ahora que las existencias se dividen entre almacenes.
+Tu servicio de inventario expone `GET /v2/stock/{sku}`. Cinco servicios lo llaman: el checkout, la tienda, el panel del almacén, un proceso de reabastecimiento y el feed del marketplace. El equipo de inventario quiere reestructurar la respuesta, porque el campo plano `available` ya no tiene sentido ahora que las existencias se dividen entre almacenes.
 
 ¿Qué campos pueden cambiar? Nadie lo sabe. El documento OpenAPI lista cada campo que produce el proveedor, lo que no dice nada de cuáles leen los consumidores. El equipo pregunta en el chat. Tres equipos responden; dos están ocupados. Entregan un martes, y el feed del marketplace, que resultó leer `available` y el no documentado `lastCountedAt`, empieza a publicar existencias en cero a un socio.
 
-La corrección habitual es un entorno compartido de punta a punta donde los seis servicios se despliegan juntos y una suite de pruebas de integración se ejecuta contra ellos. Ese entorno es lento, inestable y constantemente roto por el cambio a medio terminar de alguien más. Las pruebas ahí te dicen que algo se rompió, días después, sin decirte quién ni por qué. Peor aún, empujan a los equipos de vuelta a publicar juntos, que es de lo que querías escapar al pasar a microservicios.
+La corrección habitual es un entorno compartido de punta a punta donde los seis servicios se despliegan juntos y una suite de pruebas de integración se ejecuta contra ellos. Ese entorno es lento, inestable y constantemente roto por el cambio a medio terminar de otro equipo. Las pruebas ahí te dicen que algo se rompió, días después, sin decirte quién ni por qué. Peor aún, empujan a los equipos de vuelta a publicar juntos, que es de lo que querías escapar al pasar a microservicios.
 
 ## Contexto y fuerzas
 
 - **El proveedor no puede ver el código de sus consumidores.** Su documentación describe lo que ofrece, no lo que se usa.
 - **Los consumidores usan subconjuntos distintos.** Cada uno depende de unos cuantos campos y comportamientos; juntos dependen de buena parte de la interfaz, pero ninguno por sí solo.
 - **El despliegue independiente es la meta.** Cualquier red de seguridad que requiera desplegar todo junto lo socava.
-- **Las pruebas de punta a punta son caras.** Son lentas de ejecutar, difíciles de mantener estables y malas para ubicar la falla.
+- **Las pruebas de punta a punta son caras.** Son lentas de ejecutar, difíciles de mantener estables y malas para ubicar el fallo.
 - **Los mocks derivan.** Un consumidor que prueba contra su propio stub del proveedor escrito a mano puede pasar para siempre mientras el proveedor real ya cambió.
-- **Los equipos necesitan una conversación, no solo una barrera.** Una falla de contrato debería iniciar una charla entre dos equipos con nombre, no bloquear una publicación de forma misteriosa.
+- **Los equipos necesitan una conversación, no solo una barrera.** Un fallo de contrato debería iniciar una charla entre dos equipos con nombre, no bloquear una publicación de forma misteriosa.
 
 ## Solución
 
@@ -75,7 +75,7 @@ Los participantes son:
 - **Broker**: guarda los contratos y los resultados de verificación por versión, y responde «¿es seguro desplegar?».
 - **Estados del proveedor**: ganchos de preparación con nombre que ponen los datos del proveedor en la situación que supone cada interacción.
 
-Este patrón se combina de forma natural con el [Lector tolerante](../lector-tolerante/). Un lector tolerante ignora lo que no usa; un contrato dirigido por el consumidor publica lo que sí usa. Juntos permiten que un proveedor cambie con confianza cualquier cosa fuera de la unión de los contratos de los consumidores. Los contratos dirigidos por el consumidor también son distintos de las revisiones basadas en esquemas dirigidas por el proveedor (validar las respuestas contra un documento OpenAPI), que confirman que el proveedor coincide con su propia descripción pero no dicen nada de lo que necesitan los consumidores. Y complementan el [Versionado de API](../versionado-de-api/): los contratos te dicen cuándo un cambio rompe a alguien, y el versionado es una forma de entregarlo de todos modos.
+Este patrón se combina de forma natural con el [Lector tolerante](../lector-tolerante/). Un lector tolerante ignora lo que no usa; un contrato dirigido por el consumidor publica lo que sí usa. Juntos permiten que un proveedor cambie con confianza cualquier cosa fuera de la unión de los contratos de los consumidores. Los contratos dirigidos por el consumidor también son distintos de las revisiones basadas en esquemas dirigidas por el proveedor (validar las respuestas contra un documento OpenAPI), que confirman que el proveedor coincide con su propia descripción pero no dicen nada de lo que necesitan los consumidores. Y complementan el [Versionado de API](../versionado-de-api/): los contratos te dicen cuándo un cambio rompe a alguien, y el versionado es una forma de entregarlo igualmente.
 
 ## Estructura
 
@@ -232,7 +232,7 @@ Ahora el equipo de inventario puede reestructurar la respuesta con confianza. Si
 - Un solo equipo es dueño de ambos lados y los despliega juntos; las pruebas de integración ordinarias son más simples.
 - La interacción está dominada por comportamiento complejo y con estado (flujos largos, tiempos) que los contratos de solicitud y respuesta describen mal.
 - Los consumidores escribirían contratos que codifican toda la respuesta del proveedor, convirtiendo los contratos en una copia frágil del esquema del proveedor. Corrige primero ese hábito, o los contratos bloquearán cada cambio.
-- No hay voluntad organizacional para actuar ante las fallas. Un contrato fallido sin dueño y sin conversación es ruido.
+- No hay voluntad organizacional para actuar ante los fallos. Un contrato fallido sin dueño y sin conversación es ruido.
 
 ## Ventajas y desventajas
 
@@ -249,13 +249,13 @@ La tensión central está entre la precisión y el acoplamiento. Los contratos s
 ## Notas de implementación
 
 - **Escribe los contratos a partir del código cliente real del consumidor.** Los contratos generados al ejercitar el cliente real no pueden reclamar dependencias que el código no tiene.
-- **Usa matchers, no valores literales,** excepto donde el valor exacto sea el punto (un enum de estatus, un código de error).
+- **Usa matchers, no valores literales,** excepto donde el valor exacto sea el punto (un enum de estado, un código de error).
 - **Nombra los estados del proveedor en términos de negocio** y mantén pequeña su preparación. Son la parte más difícil de mantener.
 - **Verifica contra las versiones correctas del consumidor.** Revisa los contratos de la rama principal del consumidor y de las versiones desplegadas actualmente, para que no te bloqueen ramas abandonadas ni rompas lo que se está ejecutando.
 - **Condiciona los despliegues, no las fusiones.** La mayoría de los equipos dejan que un contrato fallido bloquee el despliegue a producción mientras todavía permiten el trabajo en las ramas de funcionalidades.
-- **Trata las fallas como conversaciones.** Un contrato fallido nombra a un consumidor. Habla con ese equipo: a menudo el consumidor puede dejar de depender del campo, o el proveedor puede conservarlo con un cambio de [Expandir y contraer](../expandir-y-contraer/).
+- **Trata los fallos como conversaciones.** Un contrato fallido nombra a un consumidor. Habla con ese equipo: a menudo el consumidor puede dejar de depender del campo, o el proveedor puede conservarlo con un cambio de [Expandir y contraer](../expandir-y-contraer/).
 - **Los contratos no son pruebas funcionales.** Revisan la forma y el significado de las interacciones, no que la aritmética del inventario sea correcta. Conserva las propias pruebas del proveedor para eso.
-- **La mensajería también funciona.** Para los eventos, el consumidor declara la forma de mensaje que puede manejar, y el proveedor verifica que su código productor emita un mensaje compatible.
+- **La mensajería también funciona.** Para los eventos, el consumidor declara la forma de mensaje que puede procesar, y el proveedor verifica que su código productor emita un mensaje compatible.
 
 ## Usos conocidos
 

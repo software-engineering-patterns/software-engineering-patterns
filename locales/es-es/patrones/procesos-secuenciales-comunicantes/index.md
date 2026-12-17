@@ -38,13 +38,13 @@ CSP; «canales» (channels) en la charla cotidiana de programación. La comunida
 
 ## Intención
 
-Reemplazar los candados alrededor de los datos compartidos con comunicación explícita, para que cada pieza de código concurrente sea un ciclo secuencial simple y cada interacción entre piezas sea visible como un envío o una recepción sobre un canal con nombre.
+Reemplazar los candados alrededor de los datos compartidos con comunicación explícita, para que cada pieza de código concurrente sea un bucle secuencial simple y cada interacción entre piezas sea visible como un envío o una recepción sobre un canal con nombre.
 
 ## Problema
 
-Un servicio de procesamiento de pedidos recibe pedidos desde un extremo HTTP, envía cada uno a una API de puntuación de fraude y luego lo envía o lo retiene para revisión manual. La entrada llega en ráfagas: un correo de marketing puede traer 2,000 pedidos en un minuto. La API de fraude es lenta (unos 300 ms por llamada) y el contrato permite como máximo cuatro llamadas concurrentes.
+Un servicio de procesamiento de pedidos recibe pedidos desde un extremo HTTP, envía cada uno a una API de puntuación de fraude y luego lo envía o lo retiene para revisión manual. La entrada llega en ráfagas: un correo de marketing puede traer 2000 pedidos en un minuto. La API de fraude es lenta (unos 300 ms por llamada) y el contrato permite como máximo cuatro llamadas concurrentes.
 
-La primera versión mete los pedidos en un arreglo compartido, y un conjunto de temporizadores sondea el arreglo, revisa un contador de llamadas de fraude en curso y mete los resultados en un segundo arreglo para la preparación de pedidos. El código funciona en un día tranquilo. Durante la ráfaga, el primer arreglo crece sin límite porque nada le dice a la entrada que vaya más lento. Dos sondeadores de vez en cuando toman el mismo pedido porque el paso de «tomar del arreglo» y el paso de «marcar como tomado» están separados por un `await`. El apagado es una adivinanza: el proceso espera cinco segundos y espera que los arreglos estén vacíos. Cada uno de estos errores vive en el código de coordinación, no en la lógica de negocio, y el código de coordinación está embarrado en tres módulos.
+La primera versión mete los pedidos en un array compartido, y un conjunto de temporizadores sondea el array, revisa un contador de llamadas de fraude en curso y mete los resultados en un segundo array para la preparación de pedidos. El código funciona en un día tranquilo. Durante la ráfaga, el primer array crece sin límite porque nada le dice a la entrada que vaya más lento. Dos sondeadores de vez en cuando toman el mismo pedido porque el paso de «tomar del array» y el paso de «marcar como tomado» están separados por un `await`. El apagado es una adivinanza: el proceso espera cinco segundos y espera que los arrays estén vacíos. Cada uno de estos errores vive en el código de coordinación, no en la lógica de negocio, y el código de coordinación está embarrado en tres módulos.
 
 ## Contexto y fuerzas
 
@@ -52,7 +52,7 @@ La primera versión mete los pedidos en un arreglo compartido, y un conjunto de 
 - **La concurrencia debe limitarse.** Las APIs externas, las bases de datos y los CPUs tienen límites de capacidad que debes respetar.
 - **Las colas compartidas necesitan bloqueo cuidadoso.** Las carreras de «revisar y luego tomar» aparecen cada vez que varios workers comparten una estructura mutable.
 - **El apagado debe ser ordenado.** Cada elemento en curso debería terminar, y cada etapa debería enterarse de que ya no viene más entrada.
-- **El código secuencial es fácil de leer.** Un ciclo que recibe, procesa y envía es algo que cualquiera del equipo puede seguir.
+- **El código secuencial es fácil de leer.** Un bucle que recibe, procesa y envía es algo que cualquiera del equipo puede seguir.
 - **La coordinación debería ser visible.** Quieres ver la estructura de comunicación del sistema, no reconstruirla a partir de banderas y contadores.
 
 ## Solución
@@ -61,7 +61,7 @@ El artículo de 1978 de Tony Hoare, «Communicating Sequential Processes», prop
 
 El patrón de trabajo tiene unas cuantas reglas:
 
-- **Los procesos** son código secuencial: un ciclo que recibe de algunos canales y envía a otros. Tienen su propio estado local y no comparten nada.
+- **Los procesos** son código secuencial: un bucle que recibe de algunos canales y envía a otros. Tienen su propio estado local y no comparten nada.
 - **Los canales** llevan valores entre procesos. Un canal *sin búfer* es un encuentro: quien envía espera hasta que un receptor toma el valor. Un canal *con búfer* de capacidad *n* permite que quien envía se adelante *n* elementos y luego lo bloquea, lo que es [Contrapresión](../contrapresión/) integrada.
 - **Cerrar** un canal les dice a los receptores que ya no vendrán más valores. Los receptores vacían lo que está en el búfer y luego se detienen, lo que te da un apagado limpio gratis.
 - **La elección** (el `select` de Go, heredado de los comandos con guarda de Hoare) permite que un proceso espere en varios canales a la vez y proceda con el que esté listo primero, que es como se expresan los tiempos de espera y la cancelación.
@@ -84,7 +84,7 @@ flowchart LR
     W4 -- scored --> F
 ```
 
-El proceso de entrada envía cada pedido a un canal `orders` con búfer. Cuatro procesos de puntuación reciben del mismo canal, así que cada pedido va exactamente a uno de ellos, lo que da distribución sin ningún paso de «marcar como tomado». Todos los procesos de puntuación envían a un solo canal `scored` (concentración) que vacía un único proceso de preparación de pedidos. Cuando la API es lenta, los búferes de `scored` y `orders` se llenan, y los envíos de la entrada empiezan a esperar: la desaceleración viaja río arriba por sí sola. Cuando la entrada termina, cierra `orders`; los procesos de puntuación salen de sus ciclos después de que el búfer se vacía; cuando todos terminan, el código de cableado cierra `scored`, y la preparación de pedidos termina.
+El proceso de entrada envía cada pedido a un canal `orders` con búfer. Cuatro procesos de puntuación reciben del mismo canal, así que cada pedido va exactamente a uno de ellos, lo que da distribución sin ningún paso de «marcar como tomado». Todos los procesos de puntuación envían a un solo canal `scored` (concentración) que vacía un único proceso de preparación de pedidos. Cuando la API es lenta, los búferes de `scored` y `orders` se llenan, y los envíos de la entrada empiezan a esperar: la desaceleración viaja río arriba por sí sola. Cuando la entrada termina, cierra `orders`; los procesos de puntuación salen de sus bucles después de que el búfer se vacía; cuando todos terminan, el código de cableado cierra `scored`, y la preparación de pedidos termina.
 
 ## Ejemplo
 
@@ -162,7 +162,7 @@ export class Channel<T> implements AsyncIterable<T> {
 }
 ```
 
-Con los canales a la mano, el pipeline de pedidos son tres pequeños ciclos secuenciales y unas cuantas líneas de cableado. Cada ciclo se lee como código de un solo hilo.
+Con los canales a la mano, el pipeline de pedidos son tres pequeños bucles secuenciales y unas cuantas líneas de cableado. Cada bucle se lee como código de un solo hilo.
 
 ```typescript
 interface Order { id: string; customerId: string; totalCents: number }
@@ -215,12 +215,12 @@ export async function runOrderPipeline(
 }
 ```
 
-Mira lo que falta. No hay un contador «en curso», porque existen exactamente cuatro ciclos de puntuación y cada uno maneja un pedido a la vez. No hay sondeo, porque las recepciones esperan. No hay temporizador de apagado, porque el cierre se propaga en cascada desde la entrada hasta la preparación de pedidos. Y la memoria se mantiene acotada a unos 120 pedidos en los búferes, sin importar qué tan grande sea la ráfaga.
+Mira lo que falta. No hay un contador «en curso», porque existen exactamente cuatro bucles de puntuación y cada uno procesa un pedido a la vez. No hay sondeo, porque las recepciones esperan. No hay temporizador de apagado, porque el cierre se propaga en cascada desde la entrada hasta la preparación de pedidos. Y la memoria se mantiene acotada a unos 120 pedidos en los búferes, sin importar lo grande que sea la ráfaga.
 
 ## Cuándo usarlo
 
 - El trabajo fluye por etapas (analizar, enriquecer, puntuar, guardar) que van a velocidades distintas y necesitan búferes acotados entre ellas.
-- Necesitas un número fijo de workers concurrentes que extraen de una fuente compartida, con cada elemento manejado exactamente una vez.
+- Necesitas un número fijo de workers concurrentes que extraen de una fuente compartida, con cada elemento procesado exactamente una vez.
 - El apagado y el vaciado deben ser predecibles: terminar lo que está en curso y luego detenerse.
 - Quieres expresar los tiempos de espera, la cancelación y «lo que llegue primero» como esperar en varios canales.
 - Quieres que la estructura de comunicación del sistema sea lo bastante explícita para dibujarla, revisarla o incluso verificarla con modelos.
@@ -243,13 +243,13 @@ Mira lo que falta. No hay un contador «en curso», porque existen exactamente c
 | La distribución y la concentración no necesitan candados ni banderas de «tomado» | Fugas al estilo de las goroutines: un proceso bloqueado para siempre en un canal que nadie lee |
 | El grafo de comunicación es explícito y puede analizarse formalmente | La elección sobre muchos canales (`select`) es difícil de implementar bien sin soporte del entorno de ejecución |
 
-La tensión central está entre la sincronización explícita y el acoplamiento oculto. CSP hace visible cada punto de coordinación como un envío o una recepción, lo que es un gran avance frente a los candados dispersos por las estructuras de datos. Esa explicitud también significa que un envío bloqueado es una espera real, y que un receptor olvidado es un cuelgue real. Mantén acíclicos los grafos cuando puedas, dale a cada canal exactamente un responsable de cerrarlo (el proceso o el código de cableado dueño de sus productores) y trata la cancelación como una entrada de primera clase de cada ciclo.
+La tensión central está entre la sincronización explícita y el acoplamiento oculto. CSP hace visible cada punto de coordinación como un envío o una recepción, lo que es un gran avance frente a los candados dispersos por las estructuras de datos. Esa explicitud también significa que un envío bloqueado es una espera real, y que un receptor olvidado es un cuelgue real. Mantén acíclicos los grafos cuando puedas, dale a cada canal exactamente un responsable de cerrarlo (el proceso o el código de cableado dueño de sus productores) y trata la cancelación como una entrada de primera clase de cada bucle.
 
 ## Notas de implementación
 
 - **Un responsable de cerrar por canal.** Cierra un canal desde el lado productor, y solo cuando todos los productores hayan terminado, como hace `scoringDone` arriba. Los receptores nunca deberían cerrar.
 - **Propaga los errores a propósito.** Si `scoreOrder` lanza un error, ese proceso de puntuación se detiene mientras los demás continúan, y si todos se detienen, la entrada espera para siempre en un canal lleno. El código de producción debería pasarle un `AbortSignal` a cada proceso y cerrar o vaciar los canales al abortar, que es lo que automatizan los alcances de la [Concurrencia estructurada](../concurrencia-estructurada/).
-- **Elige los tamaños de búfer con intención.** Cero significa entrega al mismo paso. Un búfer pequeño suaviza las variaciones. Un búfer grande es una cola, y las colas necesitan monitoreo.
+- **Elige los tamaños de búfer con intención.** Cero significa entrega al mismo paso. Un búfer pequeño suaviza las variaciones. Un búfer grande es una cola, y las colas necesitan supervisión.
 - **`select` requiere cuidado.** Implementar `select` correctamente significa registrar interés en varios canales y retirarse de todos los demás en cuanto uno se dispara. Usa una biblioteca o un entorno de ejecución que lo proporcione en lugar de poner promesas a competir, lo que puede perder valores.
 - **Prefiere pasar la propiedad.** Envía un valor y deja de usarlo. En los lenguajes con montículos compartidos, enviar un objeto mutable y seguir modificándolo reintroduce las carreras de datos.
 - **Prueba con búferes diminutos.** Ejecutar las pruebas con capacidad cero o uno saca a la luz las suposiciones de orden y los interbloqueos que esconden los búferes grandes.

@@ -3,7 +3,7 @@ title: Marca de agua baja
 slug: marca-de-agua-baja
 category: distributed-systems
 kind: pattern
-summary: Rastrea el índice más bajo del registro que alguien todavía necesita, y trata todo lo que esté por debajo como seguro de descartar.
+summary: Sigue el índice más bajo del registro que alguien todavía necesita, y trata todo lo que esté por debajo como seguro de descartar.
 aliases:
   - Marca baja
   - Offset de inicio del registro
@@ -40,21 +40,21 @@ Permitir que un [Registro de escritura anticipada](../registro-de-escritura-anti
 
 ## Problema
 
-Imagina un servicio de emparejamiento de órdenes de tres nodos que replica su registro desde un líder hacia dos seguidores. Cada 10 minutos, cada nodo toma una instantánea de su libro de órdenes. El registro en disco sigue creciendo, así que una persona ingeniera agrega un cron job que borra los segmentos del registro más viejos que la última instantánea.
+Imagina un servicio de emparejamiento de órdenes de tres nodos que replica su registro desde un líder hacia dos seguidores. Cada 10 minutos, cada nodo toma una instantánea de su libro de órdenes. El registro en disco sigue creciendo, así que una persona ingeniera agrega un cron job que borra los segmentos del registro más antiguos que la última instantánea.
 
-Funciona durante semanas. Luego un seguidor se pausa para una actualización del kernel que toma 25 minutos. Mientras está abajo, el líder toma dos instantáneas y borra el registro detrás de ellas. Cuando el seguidor devuelve y pide las entradas desde el índice 1,804,220 en adelante, ya no existen. El líder no puede ayudar, el seguidor no puede ponerse al día, y alguien de operaciones tiene que reconstruirlo a mano a las 3 de la mañana.
+Funciona durante semanas. Luego un seguidor se pausa para una actualización del kernel que toma 25 minutos. Mientras está caído, el líder toma dos instantáneas y borra el registro detrás de ellas. Cuando el seguidor vuelve y pide las entradas desde el índice 1 804 220 en adelante, ya no existen. El líder no puede ayudar, el seguidor no puede ponerse al día, y alguien de operaciones tiene que reconstruirlo a mano a las 3 de la mañana.
 
 El error opuesto es igual de real. Un slot de replicación de PostgreSQL de una réplica de analítica dada de baja impide que el primario quite cualquier WAL que no haya consumido. Nadie se da cuenta hasta que el disco del primario se llena y la base de datos deja de aceptar escrituras.
 
-Ambas fallas vienen del mismo hueco: ningún valor único y explícito dice qué tan atrás debe llegar el registro, calculado a partir de quién todavía lo necesita.
+Ambos fallos vienen del mismo hueco: ningún valor único y explícito dice hasta dónde debe llegar el registro, calculado a partir de quién todavía lo necesita.
 
 ## Contexto y fuerzas
 
 - **Los discos son finitos.** Un registro que nunca se limpia tarde o temprano detiene el servicio.
-- **Varias partes dependen de las entradas viejas.** La recuperación necesita las entradas posteriores a la última instantánea; los seguidores rezagados necesitan las entradas que no han obtenido; los consumidores necesitan las entradas que no han procesado.
+- **Varias partes dependen de las entradas antiguas.** La recuperación necesita las entradas posteriores a la última instantánea; los seguidores rezagados necesitan las entradas que no han obtenido; los consumidores necesitan las entradas que no han procesado.
 - **Algunos dependientes no deberían tener veto.** Un seguidor que lleva un día desconectado debería reconstruirse a partir de una instantánea, no tener permitido fijar el registro para siempre.
 - **La limpieza debería ser barata.** Borrar entradas individuales es costoso; borrar archivos completos no.
-- **Las marcas no deben retroceder.** Una vez que se borran las entradas no pueden devolver, así que cualquier valor calculado después del borrado debe ser al menos tan alto como antes.
+- **Las marcas no deben retroceder.** Una vez que se borran las entradas no pueden volver, así que cualquier valor calculado después del borrado debe ser al menos tan alto como antes.
 
 ## Solución
 
@@ -63,17 +63,17 @@ Mantén una marca de agua baja por registro. Calcúlala periódicamente como el 
 Hay dos formas comunes de calcularla, y muchos sistemas las combinan:
 
 - **Basada en instantáneas.** Después de una instantánea que incluye cada entrada hasta el índice N, la recuperación ya no necesita las entradas 1 a N, así que la marca candidata es N + 1. Raft, etcd y Apache ZooKeeper funcionan así.
-- **Basada en tiempo o en tamaño.** Las entradas más viejas que un periodo de retención, o que exceden un presupuesto de tamaño total, quedan debajo de la marca sin importar quién las haya leído. La retención por defecto de Kafka funciona así, porque se espera que los consumidores se mantengan al día o pierdan datos.
+- **Basada en tiempo o en tamaño.** Las entradas más antiguas que un periodo de retención, o que exceden un presupuesto de tamaño total, quedan debajo de la marca sin importar quién las haya leído. La retención por defecto de Kafka funciona así, porque se espera que los consumidores se mantengan al día o pierdan datos.
 
-Encima de cualquiera de las dos, un líder que transmite su registro a seguidores o consumidores baja la candidata a la posición más vieja que todavía se está leyendo, pero solo para los lectores que están activos y no demasiado atrasados. Los lectores que pasan de un tope pierden su veto y deben ponerse al día a partir de una instantánea.
+Encima de cualquiera de las dos, un líder que transmite su registro a seguidores o consumidores baja la candidata a la posición más antigua que todavía se está leyendo, pero solo para los lectores que están activos y no demasiado atrasados. Los lectores que pasan de un tope pierden su veto y deben ponerse al día a partir de una instantánea.
 
 Los participantes son:
 
 - **Registro**: normalmente un [Registro segmentado](../registro-segmentado/), para que la limpieza quite archivos completos.
-- **Almacén de instantáneas**: reporta el índice que cubre la última instantánea durable.
-- **Rastreador de progreso**: reporta el siguiente índice que leerá cada seguidor o consumidor, y cuándo se le vio por última vez.
+- **Almacén de instantáneas**: informa del índice que cubre la última instantánea durable.
+- **Rastreador de progreso**: informa del siguiente índice que leerá cada seguidor o consumidor, y cuándo se le vio por última vez.
 - **Calculador de la marca de agua baja**: combina esas entradas con la política (tope de rezago, tiempo límite de inactividad, retención) en un solo índice.
-- **Limpiador**: aplica la marca al registro y reporta qué la limitó, para que quienes operan puedan ver por qué el disco no se reduce.
+- **Limpiador**: aplica la marca al registro e informa de qué la limitó, para que quienes operan puedan ver por qué el disco no se reduce.
 
 ## Estructura
 
@@ -89,7 +89,7 @@ Lee el registro de izquierda a derecha. Todo lo que está antes de la marca de a
 
 ## Ejemplo
 
-El limpiador de abajo se ejecuta en un líder de un servicio de emparejamiento de órdenes. Empieza desde la instantánea, baja la marca para los seguidores activos que están dentro del tope de rezago, nunca mueve la marca hacia atrás y reporta qué entrada la limitó.
+El limpiador de abajo se ejecuta en un líder de un servicio de emparejamiento de órdenes. Empieza desde la instantánea, baja la marca para los seguidores activos que están dentro del tope de rezago, nunca mueve la marca hacia atrás e informa de qué entrada la limitó.
 
 ```typescript
 export interface TruncatableLog {
@@ -216,7 +216,7 @@ async function handleFetch(followerId: string, fromIndex: number): Promise<Fetch
 process.once("SIGTERM", stopCleaner);
 ```
 
-El seguidor de la historia del problema, de vuelta después de 25 minutos, o sigue dentro del tope de rezago (y su posición retuvo el registro para él) o lo rebasó (y recibe una instantánea). De cualquier forma, se recupera sin intervención humana.
+El seguidor de la historia del problema, de vuelta después de 25 minutos, o sigue dentro del tope de rezago (y su posición retuvo el registro para él) o lo superó (y recibe una instantánea). De cualquier forma, se recupera sin intervención humana.
 
 ## Cuándo usarlo
 
@@ -231,7 +231,7 @@ El seguidor de la historia del problema, de vuelta después de 25 minutos, o sig
 - El registro es el registro permanente y nunca debe truncarse, como en un almacén de [Fuente de eventos](../fuente-de-eventos/) o una pista de auditoría. Ahí las instantáneas aceleran las lecturas pero no autorizan el borrado.
 - Necesitas decidir qué entradas pueden ver los lectores. Eso es la [Marca de agua alta](../marca-de-agua-alta/), que marca el punto de confirmación en el otro extremo del registro.
 - Necesitas quitar registros específicos, no un prefijo: por ejemplo, los valores reemplazados de cada clave. Eso es la compactación del registro por clave, que reescribe los segmentos.
-- Estás rastreando el progreso en tiempo de evento en un procesador de flujos (la «watermark» de Apache Flink o Apache Beam). Ese es un concepto distinto que de casualidad comparte nombre: estima qué tan completa está la entrada, no qué puede borrarse.
+- Estás rastreando el progreso en tiempo de evento en un procesador de flujos (la «watermark» de Apache Flink o Apache Beam). Ese es un concepto distinto que de casualidad comparte nombre: estima lo completa que está la entrada, no qué puede borrarse.
 - Cada lector es un consumidor durable cuyos datos nunca deben perderse, y no puedes permitirte un camino de instantáneas. Entonces la retención debe seguir al consumidor más lento, y deberías alertar sobre el rezago en lugar de ponerle un tope.
 
 ## Ventajas y desventajas
@@ -242,7 +242,7 @@ El seguidor de la historia del problema, de vuelta después de 25 minutos, o sig
 | Un solo valor explicable gobierna el borrado | Los lectores que pasan del tope necesitan una transferencia de instantánea, lo cual es costoso |
 | Los seguidores rezagados pueden protegerse de forma deliberada | Retener la marca por los lectores intercambia espacio en disco por su conveniencia |
 | Funciona de forma natural con los registros segmentados | Las marcas basadas en instantáneas requieren instantáneas deterministas y consistentes |
-| Las marcas monotónicas simplifican el razonamiento y las pruebas | Un proceso en segundo plano más que monitorear y ajustar |
+| Las marcas monotónicas simplifican el razonamiento y las pruebas | Un proceso en segundo plano más que supervisar y ajustar |
 
 La tensión central está entre recuperar espacio y atender a los lectores lentos. Una marca que solo sigue a la instantánea mantiene los discos pequeños, pero obliga a cada seguidor rezagado a pasar por una transferencia completa de instantánea, que puede ser mucho más grande que el registro que se perdió. Una marca que espera a cada lector es amable con los seguidores hasta que uno de ellos muere y el disco se llena. Un tope de rezago (en entradas, bytes o tiempo) y un tiempo límite de inactividad te dan una perilla explícita entre ambos extremos. El ajuste `max_slot_wal_keep_size` de PostgreSQL existe exactamente por esta razón.
 
@@ -250,16 +250,16 @@ La tensión central está entre recuperar espacio y atender a los lectores lento
 
 - **Primero la instantánea, luego avanza.** Solo sube la marca después de que la instantánea sea durable, incluida una entrada de directorio vaciada. Una marca que se adelanta a una instantánea perdida pierde datos.
 - **Nunca retrocedas.** Persiste la marca, o derívala del primer segmento restante al arrancar, y acota cada candidata calculada para que sea al menos el valor actual.
-- **Reporta qué limita la marca.** «Limitada por el lector follower-3» en un tablero ahorra mucha depuración cuando los discos crecen.
+- **Informa de qué limita la marca.** «Limitada por el lector follower-3» en un panel ahorra mucha depuración cuando los discos crecen.
 - **Acota las transferencias de instantáneas.** Instalar una instantánea compite por el ancho de banda con la replicación normal. Transmítela en trozos y limita su tasa.
 - **Combínala con la retención.** La retención basada en tiempo les da a los consumidores una garantía predecible («7 días de historia»), mientras que las marcas basadas en instantáneas protegen la recuperación. Muchos sistemas conservan la más tardía de las dos.
-- **Prueba el borde.** Simula un seguidor que se detiene justo debajo del tope, uno justo arriba, y uno que devuelve exactamente cuando se está borrando su segmento.
+- **Prueba el borde.** Simula un seguidor que se detiene justo debajo del tope, uno justo arriba, y uno que vuelve exactamente cuando se está borrando su segmento.
 
 ## Usos conocidos
 
 - El artículo de Raft describe la compactación del registro mediante instantáneas: una vez que se escribe una instantánea, el registro hasta su último índice incluido puede descartarse, y los seguidores rezagados reciben la instantánea mediante una llamada InstallSnapshot.
-- etcd toma instantáneas de Raft y libera los archivos más viejos del registro de escritura anticipada; por separado, su almacén de llave-valor compacta la historia de revisiones por debajo de una revisión elegida.
-- Apache ZooKeeper escribe instantáneas y registros de transacciones periódicos, y sus ajustes de purga quitan los viejos mientras conservan un número configurado de instantáneas recientes.
+- etcd toma instantáneas de Raft y libera los archivos más antiguos del registro de escritura anticipada; por separado, su almacén de clave-valor compacta la historia de revisiones por debajo de una revisión elegida.
+- Apache ZooKeeper escribe instantáneas y registros de transacciones periódicos, y sus ajustes de purga quitan los antiguos mientras conservan un número configurado de instantáneas recientes.
 - Apache Kafka avanza el offset de inicio del registro de cada partición mediante la retención basada en tiempo o en tamaño, o de forma explícita mediante la API DeleteRecords.
 - PostgreSQL quita o recicla los segmentos del WAL después de los puntos de control, conserva WAL extra para los slots de replicación y limita esa retención con `max_slot_wal_keep_size`.
 
@@ -268,7 +268,7 @@ La tensión central está entre recuperar espacio y atender a los lectores lento
 - [Registro de escritura anticipada](../registro-de-escritura-anticipada/): el registro cuyo prefijo la marca de agua baja te permite descartar.
 - [Registro segmentado](../registro-segmentado/): hace que descartar un prefijo sea cuestión de borrar archivos.
 - [Marca de agua alta](../marca-de-agua-alta/): el punto de confirmación en el otro extremo; la marca de agua baja siempre está en ella o por debajo.
-- [Instantánea](../instantánea/): el punto de control que vuelve redundantes las entradas viejas.
+- [Instantánea](../instantánea/): el punto de control que vuelve redundantes las entradas antiguas.
 - [Registro replicado](../registro-replicado/): los seguidores rezagados en un registro replicado son la razón principal para retener la marca.
 - [Líder y seguidores](../líder-y-seguidores/): el líder rastrea el progreso de los seguidores y les sirve instantáneas a los que se quedaron atrás.
 - [Lecturas en seguidores](../lecturas-en-seguidores/): los seguidores que atienden lecturas deben mantenerse razonablemente al día, lo que hace visibles los topes de rezago para las personas usuarias.

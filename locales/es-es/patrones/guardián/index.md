@@ -43,18 +43,18 @@ Reducir la [superficie de ataque](https://en.wikipedia.org/wiki/Attack_surface) 
 
 Imagina una API de gestión de pedidos para un minorista. Se ejecuta como una aplicación web expuesta a internet, y el mismo proceso guarda la cadena de conexión de la base de datos de pedidos, la clave de firma de los tokens de reembolso y una clave de la cuenta de almacenamiento para los PDF de las facturas. Cada solicitud llega directamente a ese proceso.
 
-Ahora aparece una vulnerabilidad: un error de deserialización en la biblioteca de JSON, un recorrido de rutas en el extremo de descarga de archivos o una falla de inyección de encabezados en un ayudante de registro. Como el código de cara al público y el código privilegiado son el mismo proceso, un solo exploit le entrega al atacante las credenciales de la base de datos y la clave de almacenamiento en un paso. No hay una segunda línea que cruzar. Lo mismo pasa con problemas menos dramáticos: un cliente envía un cuerpo de 200 MB o un JSON profundamente anidado, y el proceso que debería estar atendiendo pedidos gasta su memoria analizando basura.
+Ahora aparece una vulnerabilidad: un error de deserialización en la biblioteca de JSON, un recorrido de rutas en el extremo de descarga de archivos o un fallo de inyección de encabezados en un ayudante de registro. Como el código de cara al público y el código privilegiado son el mismo proceso, un solo exploit le entrega al atacante las credenciales de la base de datos y la clave de almacenamiento en un paso. No hay una segunda línea que cruzar. Lo mismo pasa con problemas menos dramáticos: un cliente envía un cuerpo de 200 MB o un JSON profundamente anidado, y el proceso que debería estar atendiendo pedidos gasta su memoria analizando basura.
 
 Podrías seguir parchando cada extremo, pero el problema estructural se mantiene. El componente que habla con desconocidos es el mismo componente que guarda las claves.
 
 ## Contexto y fuerzas
 
 - **Los extremos públicos se atacan constantemente.** Cualquier proceso expuesto a internet verá entradas mal formadas, escaneos e intentos de exploits todos los días.
-- **Los secretos quieren vivir lejos del borde.** Las credenciales de las bases de datos, las claves de firma y las claves de almacenamiento deberían estar en un proceso al que la entrada no confiable nunca llegue sin filtrar.
+- **Los secretos quieren vivir lejos del borde.** Las credenciales de las bases de datos, las claves de firma y las claves de almacenamiento deberían estar en un proceso al que la entrada no fiable nunca llegue sin filtrar.
 - **La validación es repetitiva y fácil de olvidar.** Los límites de tamaño, las revisiones del tipo de contenido, las revisiones del esquema y la higiene de los encabezados son iguales para muchos extremos y se omiten cuando cada equipo los escribe a mano.
 - **Cada salto cuesta latencia y dinero.** Un host separado agrega un viaje de ida y vuelta por la red, otro despliegue y otra cosa que escalar.
 - **El guardián ahora es un punto de estrangulamiento.** Si falla o no se da abasto, toda la aplicación deja de estar disponible.
-- **La validación en dos lugares se desvía.** El guardián y el host de confianza deben coincidir en cómo se ve una solicitud válida, o uno rechazará lo que el otro acepta.
+- **La validación en dos lugares se desvía.** El guardián y el host de confianza deben coincidir en cómo es una solicitud válida, o uno rechazará lo que el otro acepta.
 
 ## Solución
 
@@ -175,7 +175,7 @@ export function createGatekeeper(config: GatekeeperConfig) {
 }
 ```
 
-Conectarlo para el servicio de reembolsos se ve así:
+Conectarlo para el servicio de reembolsos queda así:
 
 ```typescript
 declare function verifyJwt(token: string): Promise<Caller | null>;
@@ -199,7 +199,7 @@ Algunas decisiones son deliberadas. La tabla de rutas es una lista de permitidos
 
 ## Cuándo usarlo
 
-- Tu aplicación maneja datos sensibles o guarda secretos de alto valor (pagos, salud, identidad) y está expuesta a internet pública.
+- Tu aplicación procesa datos sensibles o guarda secretos de alto valor (pagos, salud, identidad) y está expuesta a internet pública.
 - Debes cumplir un requisito de cumplimiento o de auditoría que pide aislar los componentes expuestos a internet de los almacenes de datos.
 - Muchos extremos necesitan las mismas reglas de validación y saneamiento, y quieres que se apliquen de forma consistente en un solo lugar.
 - Operas un sistema distribuido donde un solo nodo del borde comprometido no debe poder alcanzar directamente el almacenamiento ni los vaults de claves.
@@ -218,27 +218,27 @@ Algunas decisiones son deliberadas. La tabla de rutas es una lista de permitidos
 | Ventajas | Desventajas |
 | --- | --- |
 | Los secretos y el almacenamiento son inalcanzables desde el borde público | El salto extra de red agrega latencia a cada solicitud |
-| Comprometer al guardián rinde poco | Otro servicio que desplegar, parchar, monitorear y escalar |
-| Validación y saneamiento de solicitudes centrales y consistentes | Punto único de falla a menos que se ejecute de forma redundante |
+| Comprometer al guardián rinde poco | Otro servicio que desplegar, parchar, supervisar y escalar |
+| Validación y saneamiento de solicitudes centrales y consistentes | Punto único de fallo a menos que se ejecute de forma redundante |
 | Las solicitudes mal formadas y demasiado grandes nunca consumen recursos del host de confianza | Las reglas de validación pueden desviarse de lo que espera el host de confianza |
 | Un punto de auditoría claro para cada solicitud externa | Los equipos pueden tratar por error al guardián como la única línea de defensa |
 
-La tensión central es el aislamiento contra el costo. Cada separación que agregas (proceso separado, host separado, red separada, identidad separada) hace más difícil escalar una intrusión, y cada una también agrega latencia, carga operativa y un componente que puede fallar. Decide según lo que expondría un compromiso del borde. Si la respuesta es «la base de datos de pagos», paga por el aislamiento. Si es «un catálogo de productos de solo lectura», una pasarela bien configurada probablemente basta.
+La tensión central es el aislamiento contra el coste. Cada separación que agregas (proceso separado, host separado, red separada, identidad separada) hace más difícil escalar una intrusión, y cada una también agrega latencia, carga operativa y un componente que puede fallar. Decide según lo que expondría un compromiso del borde. Si la respuesta es «la base de datos de pagos», paga por el aislamiento. Si es «un catálogo de productos de solo lectura», una pasarela bien configurada probablemente basta.
 
 ## Notas de implementación
 
 - **Impón el aislamiento en la red, no solo en el código.** Coloca el host de confianza en una subred privada o detrás de un extremo privado, y permite el tráfico entrante solo desde la identidad o el rango de direcciones del guardián. De otro modo, un atacante simplemente puede rodearlo.
-- **Ejecuta el guardián con el [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/).** Sin claves de almacenamiento, sin credenciales de bases de datos, sin acceso de escritura a la configuración. Usa una identidad administrada o un token de vida corta para llamar al host de confianza.
+- **Ejecuta el guardián con el [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/).** Sin claves de almacenamiento, sin credenciales de bases de datos, sin acceso de escritura a la configuración. Usa una identidad gestionada o un token de vida corta para llamar al host de confianza.
 - **Prefiere las listas de permitidos.** Registra las rutas, los métodos, los tipos de contenido y los campos que aceptas. Las listas de entradas «malas» prohibidas pierden contra el siguiente truco de codificación.
 - **Reconstruye las solicitudes en lugar de reenviarlas.** Copia solo los encabezados que quieres pasar. Quita todo lo que los servicios posteriores podrían interpretar como de confianza, como los encabezados de identidad o de reenvío.
-- **Devuelve errores aburridos.** Mapea las fallas internas a respuestas genéricas con un ID de correlación; registra el detalle del lado de adentro.
+- **Devuelve errores aburridos.** Mapea los fallos internos a respuestas genéricas con un ID de correlación; registra el detalle del lado de adentro.
 - **Escálalo y replícalo.** Ejecuta varias instancias del guardián detrás de un balanceador de carga, y vigila su latencia tan de cerca como la del host de confianza.
 - **Mantenlo delgado.** En el momento en que la lógica de negocio se cuela en el guardián, necesita acceso a datos, y el aislamiento desaparece.
 - **Prueba con entradas hostiles.** Haz fuzzing del guardián con cuerpos demasiado grandes, UTF-8 inválido, JSON profundamente anidado y métodos inesperados, y verifica que nada llegue al host de confianza.
 
 ## Usos conocidos
 
-- Microsoft documenta el patrón Gatekeeper en el Azure Architecture Center e implementa el lado de la red con extremos privados, reglas de redes virtuales e identidades administradas.
+- Microsoft documenta el patrón Gatekeeper en el Azure Architecture Center e implementa el lado de la red con extremos privados, reglas de redes virtuales e identidades gestionadas.
 - Los firewalls de aplicaciones web como el OWASP ModSecurity Core Rule Set, AWS WAF y Azure Web Application Firewall realizan la mitad de inspección de solicitudes del rol de guardián frente a las aplicaciones.
 - Muchos sistemas de pagos mantienen el entorno de datos de tarjetas detrás de una capa de tokenización separada, para que solo un componente pequeño y auditado vea alguna vez los números de tarjeta en bruto, lo que reduce el alcance de las evaluaciones de PCI DSS (Payment Card Industry Data Security Standard).
 
@@ -249,7 +249,7 @@ La tensión central es el aislamiento contra el costo. Cada separación que agre
 - [Descarga en la pasarela](../descarga-en-la-pasarela/): mueve asuntos compartidos como TLS y la autenticación a una pasarela por conveniencia; el guardián mueve la validación a un host separado por seguridad.
 - [Defensa en profundidad](../defensa-en-profundidad/): el principio al que sirve el guardián; agrega una capa y no debe reemplazar a las demás.
 - [Principio de mínimo privilegio](../principio-de-mínimo-privilegio/): el guardián guarda solo los permisos que necesita para reenviar solicitudes.
-- [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): trata cada salto como no confiable, lo que te empuja a autenticar también el canal entre el guardián y el host.
+- [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/): trata cada salto como no fiable, lo que te empuja a autenticar también el canal entre el guardián y el host.
 - [Validación de entradas](../validación-de-entradas/): la actividad central que realiza el guardián en nombre del host de confianza.
 - [Identidad federada](../identidad-federada/): permite que el guardián verifique tokens emitidos por un proveedor de identidad externo en lugar de guardar credenciales.
 

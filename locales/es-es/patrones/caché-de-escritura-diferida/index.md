@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Una caché de escritura diferida acepta una escritura, actualiza su copia en memoria, marca la entrada como sucia y devuelve de inmediato. Un vaciador en segundo plano escribe después las entradas sucias en el sistema de registro, normalmente en lotes, y varias actualizaciones de la misma clave se colapsan en una sola escritura en la base de datos. Obtienes escrituras muy rápidas y mucha menos carga en la base de datos, y aceptas que un fallo puede perder las escrituras que todavía no se vaciaron.
+Una caché de escritura diferida acepta una escritura, actualiza su copia en memoria, marca la entrada como sucia y retorna de inmediato. Un vaciador en segundo plano escribe después las entradas sucias en el sistema de registro, normalmente en lotes, y varias actualizaciones de la misma clave se colapsan en una sola escritura en la base de datos. Obtienes escrituras muy rápidas y mucha menos carga en la base de datos, y aceptas que un fallo puede perder las escrituras que todavía no se vaciaron.
 
 ## También conocido como
 
@@ -40,11 +40,11 @@ Desacoplar la latencia y el volumen de las escrituras de la aplicación de la ca
 
 ## Problema
 
-Un servicio de streaming de vídeo permite que la audiencia reanude donde se quedó. Cada reproductor envía la posición de reproducción actual cada 10 segundos. Con 400,000 espectadores concurrentes, eso son 40,000 actualizaciones por segundo a una tabla `playback_positions`, casi todas sobrescribiendo una fila que se escribió 10 segundos antes.
+Un servicio de streaming de vídeo permite que la audiencia reanude donde se quedó. Cada reproductor envía la posición de reproducción actual cada 10 segundos. Con 400 000 espectadores concurrentes, eso son 40 000 actualizaciones por segundo a una tabla `playback_positions`, casi todas sobrescribiendo una fila que se escribió 10 segundos antes.
 
 Escribir cada actualización directamente en la base de datos funciona en las pruebas y se cae un viernes por la noche. La base de datos primaria pasa su tiempo en pequeños upserts de una sola fila, el registro de escritura anticipada crece rápido, las réplicas se quedan atrás y las consultas que de verdad importan (registros, pagos) se ralentizan. Este es el antipatrón [Base de datos ocupada](../base-de-datos-ocupada/) causado por el volumen de escrituras en lugar de las lecturas.
 
-Fíjate, sin embargo, en lo que necesita el negocio. Si el servicio falla y un espectador reanuda 20 segundos antes de donde se detuvo, nadie levanta un ticket. Lo que importa es que la posición más reciente sea visible de inmediato para el mismo espectador en otro dispositivo, y que eventualmente llegue al almacenamiento durable. Escribir 40,000 filas por segundo para lograr eso es un desperdicio: la mayoría de esas escrituras se sobrescriben antes de que alguien las lea.
+Fíjate, sin embargo, en lo que necesita el negocio. Si el servicio falla y un espectador reanuda 20 segundos antes de donde se detuvo, nadie levanta un ticket. Lo que importa es que la posición más reciente sea visible de inmediato para el mismo espectador en otro dispositivo, y que eventualmente llegue al almacenamiento durable. Escribir 40 000 filas por segundo para lograr eso es un desperdicio: la mayoría de esas escrituras se sobrescriben antes de que alguien las lea.
 
 ## Contexto y fuerzas
 
@@ -53,7 +53,7 @@ Fíjate, sin embargo, en lo que necesita el negocio. Si el servicio falla y un e
 - **El almacén tiene una capacidad de escritura limitada.** Las escrituras en lotes son mucho más baratas por fila que las individuales.
 - **Algo de pérdida de datos es aceptable, y acotada.** Perder los últimos segundos de actualizaciones después de un fallo es tolerable para estos datos.
 - **Las lecturas deben ver la escritura más reciente.** La caché, no la base de datos, es la copia más fresca mientras hay escrituras pendientes.
-- **Las fallas en el almacén no deben tumbar a quienes escriben.** Una caída corta de la base de datos debería absorberse, dentro de ciertos límites.
+- **Los fallos en el almacén no deben tumbar a quienes escriben.** Una caída corta de la base de datos debería absorberse, dentro de ciertos límites.
 
 ## Solución
 
@@ -63,7 +63,7 @@ Los participantes son:
 
 - **Cliente**: el código que lee y escribe valores por clave.
 - **Caché de escritura diferida**: guarda los valores actuales y el conjunto de sucias, acepta las escrituras y sirve las lecturas.
-- **Vaciador**: una tarea en segundo plano que drena las entradas sucias en lotes, reintenta las fallas y aplica [Contrapresión](../contrapresión/) cuando crece el rezago.
+- **Vaciador**: una tarea en segundo plano que drena las entradas sucias en lotes, reintenta los fallos y aplica [Contrapresión](../contrapresión/) cuando crece el rezago.
 - **Escritor por lotes**: el adaptador que persiste un lote en el sistema de registro de forma idempotente.
 - **Sistema de registro**: el almacén durable, que va detrás de la caché hasta por un intervalo de vaciado más cualquier retraso por reintentos.
 
@@ -90,11 +90,11 @@ sequenceDiagram
     DB-->>F: ok
 ```
 
-Las escrituras devuelven en cuanto se actualiza la caché. Las lecturas devuelven el valor en caché, que es más nuevo que el de la base de datos mientras la clave está sucia. El vaciador envía solo `v2` para `k1`; `v1` nunca llega a la base de datos. Si la escritura por lotes falla, el vaciador vuelve a marcar las entradas como sucias, a menos que mientras tanto haya llegado una escritura más nueva para la misma clave.
+Las escrituras retornan en cuanto se actualiza la caché. Las lecturas devuelven el valor en caché, que es más nuevo que el de la base de datos mientras la clave está sucia. El vaciador envía solo `v2` para `k1`; `v1` nunca llega a la base de datos. Si la escritura por lotes falla, el vaciador vuelve a marcar las entradas como sucias, a menos que mientras tanto haya llegado una escritura más nueva para la misma clave.
 
 ## Ejemplo
 
-Esta caché fusiona las escrituras por clave, vacía en lotes acotados, retrocede ante las fallas del almacén, empuja de vuelta a quienes escriben cuando el rezago es demasiado grande y vacía al apagarse.
+Esta caché fusiona las escrituras por clave, vacía en lotes acotados, retrocede ante los fallos del almacén, empuja de vuelta a quienes escriben cuando el rezago es demasiado grande y vacía al apagarse.
 
 ```typescript
 export interface BatchWriter<V> {
@@ -199,7 +199,7 @@ export class WriteBehindCache<V> {
 }
 ```
 
-El escritor por lotes convierte un lote en un solo upsert. La cláusula `WHERE` hace seguro repetir un lote o recibir lotes fuera de orden, porque una posición más vieja nunca sobrescribe una más nueva.
+El escritor por lotes convierte un lote en un solo upsert. La cláusula `WHERE` hace seguro repetir un lote o recibir lotes fuera de orden, porque una posición más antigua nunca sobrescribe una más nueva.
 
 ```typescript
 interface PlaybackPosition {
@@ -268,15 +268,15 @@ Con un intervalo de vaciado de 2 segundos y latidos cada 10 segundos, la base de
 ## Cuándo usarlo
 
 - Las escrituras son de alto volumen y llegan repetidamente a las mismas claves: contadores, posiciones, presencia, estado de sesión, estado de juego, lecturas de sensores donde solo importa la más reciente.
-- Perder una ventana acotada de escrituras recientes después de un fallo es aceptable para el negocio, y puedes decir qué tan grande es esa ventana.
+- Perder una ventana acotada de escrituras recientes después de un fallo es aceptable para el negocio, y puedes decir lo grande que es esa ventana.
 - El almacén de respaldo es el cuello de botella, y agrupar en lotes reduciría sustancialmente su carga.
-- La latencia de escritura es visible para las personas usuarias o para un ciclo ajustado río arriba, y un viaje de ida y vuelta a la base de datos por escritura es demasiado lento.
+- La latencia de escritura es visible para las personas usuarias o para un bucle ajustado río arriba, y un viaje de ida y vuelta a la base de datos por escritura es demasiado lento.
 - Puedes enrutar todas las escrituras de una clave a un solo dueño de caché, así que hay un solo valor pendiente con autoridad por clave.
 
 ## Cuándo no usarlo
 
 - Los datos son financieros, legales o de otro tipo que nunca debe perderse una vez confirmado. Usa la [Caché de escritura directa](../caché-de-escritura-directa/) o escribe directamente en la base de datos.
-- Cada valor intermedio importa (rastros de auditoría, historiales de eventos, pedidos). La fusión los tiraría; usa una cola durable o un registro de solo anexión.
+- Cada valor intermedio importa (rastros de auditoría, historiales de eventos, pedidos). La fusión los descartaría; usa una cola durable o un registro de solo anexión.
 - Varios procesos independientes escriben las mismas claves sin coordinación. Cada uno tendría su propia copia sucia, y el último vaciado ganaría de forma arbitraria.
 - Otros sistemas leen la base de datos directamente y necesitan datos actuales. Verán valores con un retraso de un intervalo de vaciado o más.
 - El volumen de escrituras es modesto. Agregarías riesgo de pérdida de datos y complejidad operativa por poca ganancia.
@@ -287,20 +287,20 @@ Con un intervalo de vaciado de 2 segundos y latidos cada 10 segundos, la base de
 | --- | --- |
 | Las escrituras terminan a la velocidad de la memoria | Las escrituras confirmadas pueden perderse si el proceso o el nodo de caché muere antes de vaciar |
 | La fusión elimina por completo las escrituras redundantes | La base de datos va detrás de la caché, así que quienes leen directamente la base de datos ven datos desactualizados |
-| Agrupar en lotes reduce drásticamente el costo por fila en el almacén | El manejo de fallas, los reintentos, el orden y el vaciado al apagarse son fáciles de hacer mal |
+| Agrupar en lotes reduce drásticamente el coste por fila en el almacén | La gestión de fallos, los reintentos, el orden y el vaciado al apagarse son fáciles de hacer mal |
 | Absorbe las caídas cortas del almacén sin hacer fallar a quienes escriben | Una caída larga hace crecer el rezago hasta que la contrapresión tiene que rechazar escrituras |
 | Suaviza la carga de escrituras en ráfagas en lotes constantes | Es más difícil de razonar: «guardado» ya no significa «durable» |
 
-La tensión central es la durabilidad contra el rendimiento. Cada segundo que esperas antes de vaciar da más fusión y lotes más grandes, y amplía la ventana de escrituras que puedes perder. Haz de esa ventana un número explícito y documentado, acordado con las personas dueñas de los datos, elige el intervalo de vaciado a partir de él y mídelo en producción mediante la antigüedad de la entrada sucia más vieja. Si nadie puede ponerse de acuerdo en una ventana de pérdida aceptable, no quieres escritura diferida.
+La tensión central es la durabilidad contra el rendimiento. Cada segundo que esperas antes de vaciar da más fusión y lotes más grandes, y amplía la ventana de escrituras que puedes perder. Haz de esa ventana un número explícito y documentado, acordado con las personas dueñas de los datos, elige el intervalo de vaciado a partir de él y mídelo en producción mediante la antigüedad de la entrada sucia más antigua. Si nadie puede ponerse de acuerdo en una ventana de pérdida aceptable, no quieres escritura diferida.
 
 ## Notas de implementación
 
-- **Haz los vaciados idempotentes y seguros ante el orden.** Los reintentos repiten lotes, y los lotes de una conmutación por error pueden llegar tarde. Los upserts condicionales sobre una marca de tiempo o una versión manejan ambos casos.
+- **Haz los vaciados idempotentes y seguros ante el orden.** Los reintentos repiten lotes, y los lotes de una conmutación por error pueden llegar tarde. Los upserts condicionales sobre una marca de tiempo o una versión resuelven ambos casos.
 - **Limita el rezago.** Sin un límite, una caída de la base de datos se convierte en un fallo por falta de memoria, que lo pierde todo. Empuja de vuelta a quienes escriben o desecha carga en su lugar.
 - **Vacía al apagarte.** Conecta `close` a tu manejador de la señal de terminación, y dale al orquestador un periodo de gracia más largo que el peor caso de un vaciado.
 - **Haz que cada clave tenga un solo dueño.** Particiona las claves entre instancias con [Hashing consistente](../hashing-consistente/) o enrutamiento fijo, o usa un producto de caché distribuida que proporcione escritura diferida con entradas sucias replicadas.
 - **Reduce la ventana de pérdida cuando importe.** Replicar las entradas sucias en un segundo nodo, o anexarlas a un [Registro de escritura anticipada](../registro-de-escritura-anticipada/) local antes de confirmar, cambia de vuelta algo de latencia por durabilidad.
-- **Monitorea el retraso.** Exporta el número de sucias, la antigüedad de la entrada sucia más vieja, la latencia de los lotes y las fallas consecutivas. Alerta por la antigüedad, no solo por los errores.
+- **Supervisa el retraso.** Exporta el número de sucias, la antigüedad de la entrada sucia más antigua, la latencia de los lotes y los fallos consecutivos. Alerta por la antigüedad, no solo por los errores.
 - **Prueba el caso de fallo.** Mata el proceso entre escrituras y vaciados en un entorno de pruebas y confirma que la pérdida coincide con lo que prometiste.
 
 ## Usos conocidos
@@ -309,7 +309,7 @@ La tensión central es la durabilidad contra el rendimiento. Cada segundo que es
 - Las cachés de CPU suelen usar políticas de escritura diferida, escribiendo una línea modificada en la memoria principal solo al desalojarla.
 - Ehcache ofrece escritura diferida con agrupación en lotes y fusión de escrituras configurables encima de un `CacheLoaderWriter`.
 - El `MapStore` de Hazelcast admite el modo de escritura diferida con un retraso de escritura, un tamaño de lote y una fusión configurables.
-- Los controladores de disco y los arreglos de almacenamiento con cachés de escritura respaldadas por batería confirman las escrituras antes de que lleguen a los platos.
+- Los controladores de disco y los arrays de almacenamiento con cachés de escritura respaldadas por batería confirman las escrituras antes de que lleguen a los platos.
 
 ## Patrones relacionados
 

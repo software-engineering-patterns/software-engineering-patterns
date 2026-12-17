@@ -29,11 +29,11 @@ related:
 
 ## Resumen
 
-Un cliente transaccional agrupa operaciones de mensajería en una transacción. Los mensajes que envía dentro de la transacción no son visibles para los receptores hasta que confirma, y los mensajes que recibe no se quitan del canal hasta que confirma. Si algo falla, revierte: los mensajes enviados se descartan y los mensajes recibidos devuelven al canal para volver a entregarse. Extendida con una base de datos, la misma idea liga el procesamiento de mensajes a los cambios de estado para que tengan éxito o fallen juntos.
+Un cliente transaccional agrupa operaciones de mensajería en una transacción. Los mensajes que envía dentro de la transacción no son visibles para los receptores hasta que confirma, y los mensajes que recibe no se quitan del canal hasta que confirma. Si algo falla, revierte: los mensajes enviados se descartan y los mensajes recibidos vuelven al canal para volver a entregarse. Extendida con una base de datos, la misma idea liga el procesamiento de mensajes a los cambios de estado para que tengan éxito o fallen juntos.
 
 ## También conocido como
 
-Sesión transaccional (transacted session, el término que usa Java Message Service), mensajería transaccional (transactional messaging). La versión de Kafka normalmente se llama «transacciones» o «semántica de exactamente una vez» para los ciclos de consumir-transformar-producir.
+Sesión transaccional (transacted session, el término que usa Java Message Service), mensajería transaccional (transactional messaging). La versión de Kafka normalmente se llama «transacciones» o «semántica de exactamente una vez» para los bucles de consumir-transformar-producir.
 
 ## Intención
 
@@ -41,15 +41,15 @@ Permitir que un cliente de mensajería controle el alcance de una transacción, 
 
 ## Problema
 
-Un servicio de inventario consume mensajes `OrderPlaced`. Para cada uno, aparta existencias y publica `StockReserved` o `StockUnavailable`. Un consumidor ingenuo hace cuatro cosas en secuencia: recibe el mensaje (que el broker cuenta como entregado), actualiza la tabla de reservas, publica el resultado y acusa recibo.
+Un servicio de inventario consume mensajes `OrderPlaced`. Para cada uno, reserva existencias y publica `StockReserved` o `StockUnavailable`. Un consumidor ingenuo hace cuatro cosas en secuencia: recibe el mensaje (que el broker cuenta como entregado), actualiza la tabla de reservas, publica el resultado y acusa recibo.
 
 Ahora considera qué pasa cuando el proceso se cae en cada paso:
 
 - Después de recibir pero antes de actualizar la base de datos: si se acusó recibo del mensaje de forma automática al recibirlo, el pedido se pierde. No hay reserva ni respuesta, y el pedido se queda en «esperando existencias» para siempre.
-- Después de actualizar la base de datos pero antes de publicar: las existencias quedan apartadas, pero nadie se entera. El servicio de pedidos con el tiempo agota su tiempo de espera y cancela, y las existencias se quedan bloqueadas.
-- Después de publicar pero antes de acusar recibo: el broker vuelve a entregar `OrderPlaced`, el servicio aparta existencias por segunda vez y publica un segundo `StockReserved`.
+- Después de actualizar la base de datos pero antes de publicar: las existencias quedan reservadas, pero nadie se entera. El servicio de pedidos con el tiempo agota su tiempo de espera y cancela, y las existencias se quedan bloqueadas.
+- Después de publicar pero antes de acusar recibo: el broker vuelve a entregar `OrderPlaced`, el servicio reserva existencias por segunda vez y publica un segundo `StockReserved`.
 
-Cada falla es rara, pero con miles de pedidos por hora en muchas instancias, «rara» significa «cada semana». La causa de fondo es que recibir, actualizar, enviar y acusar recibo son cuatro operaciones independientes contra dos sistemas distintos, sin una noción compartida de todo o nada.
+Cada fallo es raro, pero con miles de pedidos por hora en muchas instancias, «raro» significa «cada semana». La causa de fondo es que recibir, actualizar, enviar y acusar recibo son cuatro operaciones independientes contra dos sistemas distintos, sin una noción compartida de todo o nada.
 
 ## Contexto y fuerzas
 
@@ -58,7 +58,7 @@ Cada falla es rara, pero con miles de pedidos por hora en muchas instancias, «r
 - **Las caídas ocurren entre pasos.** Los procesos se matan, los contenedores se reprograman, las redes se particionan.
 - **La base de datos y el broker son gestores de recursos separados.** Hacer que confirmen juntos requiere un protocolo de transacciones distribuidas o un diseño que evite necesitarlo.
 - **Las transacciones distribuidas son caras.** La [confirmación en dos fases](https://en.wikipedia.org/wiki/Two-phase_commit_protocol) agrega latencia, necesita soporte de coordinador en cada participante y se bloquea cuando el coordinador falla. Muchos brokers modernos no la admiten en absoluto.
-- **La reentrega es el mecanismo habitual de recuperación.** Si el trabajo se revierte, el mensaje devuelve, así que el procesamiento debe tolerar ver el mismo mensaje otra vez.
+- **La reentrega es el mecanismo habitual de recuperación.** Si el trabajo se revierte, el mensaje vuelve, así que el procesamiento debe tolerar ver el mismo mensaje otra vez.
 
 ## Solución
 
@@ -99,11 +99,11 @@ sequenceDiagram
     R->>DB: mark rows published
 ```
 
-El diagrama muestra la forma centrada en la base de datos que usan hoy la mayoría de los equipos. La transacción local de la base de datos es la verdadera unidad atómica: la reserva, el mensaje saliente y el registro de haber procesado el mensaje entrante se confirman juntos. El acuse de recibo al broker ocurre después de la confirmación; si se pierde, la reentrega choca con la revisión de la bandeja de entrada y se vuelve una operación nula. Un retransmisor separado publica las filas de la bandeja de salida, lo que da entrega al menos una vez de los mensajes salientes. La forma local al broker se ve más simple: el consumidor abre una transacción del broker, recibe, envía y confirma, y el broker hace visibles las salidas y consumida la entrada en un solo paso.
+El diagrama muestra la forma centrada en la base de datos que usan hoy la mayoría de los equipos. La transacción local de la base de datos es la verdadera unidad atómica: la reserva, el mensaje saliente y el registro de haber procesado el mensaje entrante se confirman juntos. El acuse de recibo al broker ocurre después de la confirmación; si se pierde, la reentrega choca con la revisión de la bandeja de entrada y se vuelve una operación nula. Un retransmisor separado publica las filas de la bandeja de salida, lo que da entrega al menos una vez de los mensajes salientes. La forma local al broker parece más simple: el consumidor abre una transacción del broker, recibe, envía y confirma, y el broker hace visibles las salidas y consumida la entrada en un solo paso.
 
 ## Ejemplo
 
-El primer ejemplo en TypeScript muestra la forma local al broker, un ciclo de consumir-transformar-producir modelado según clientes de brokers transaccionales como el de Kafka. Las interfaces son pequeñas para que las fronteras de la transacción sigan visibles.
+El primer ejemplo en TypeScript muestra la forma local al broker, un bucle de consumir-transformar-producir modelado según clientes de brokers transaccionales como el de Kafka. Las interfaces son pequeñas para que las fronteras de la transacción sigan visibles.
 
 ```typescript
 export interface IncomingMessage {
@@ -254,17 +254,17 @@ Repasa de nuevo los casos de caída del problema. Una caída antes de confirmar 
 | Se combina de forma natural con la bandeja de salida y la de entrada para la consistencia con la base de datos | La confirmación en dos fases XA es compleja, lenta y a menudo no está disponible |
 | La admiten de forma nativa JMS, Kafka, Azure Service Bus y otros | Da una falsa sensación de seguridad cuando los efectos secundarios externos escapan de la transacción |
 
-La tensión central está entre la atomicidad y el alcance. Entre más amplia hagas la transacción (broker más base de datos más otras cosas), más fuerte es la garantía y más alto el costo, hasta que llegas a la confirmación en dos fases con todas sus cargas operativas. La industria se ha asentado en gran medida en un camino intermedio: mantener la unidad atómica local a una base de datos o a un broker, meter los mensajes en esa unidad con una bandeja de salida y una de entrada, y aceptar la entrega al menos una vez entre unidades, con consumidores idempotentes que vuelven inofensivos los duplicados.
+La tensión central está entre la atomicidad y el alcance. Cuanto más amplia hagas la transacción (broker más base de datos más otras cosas), más fuerte es la garantía y más alto el coste, hasta que llegas a la confirmación en dos fases con todas sus cargas operativas. La industria se ha asentado en gran medida en un camino intermedio: mantener la unidad atómica local a una base de datos o a un broker, meter los mensajes en esa unidad con una bandeja de salida y una de entrada, y aceptar la entrega al menos una vez entre unidades, con consumidores idempotentes que vuelven inofensivos los duplicados.
 
 ## Notas de implementación
 
 - **Mantén cortas las transacciones.** Recibe, procesa, envía, confirma. No mantengas abierta una transacción mientras llamas a servicios externos lentos; eso alarga el tiempo de los candados y el retraso de la reentrega para todos los demás consumidores.
 - **Acusa recibo después de confirmar**, nunca antes. Los modos de acuse de recibo automático anulan el patrón.
 - **Espera la reentrega.** Aun con transacciones, una caída entre la confirmación y el acuse de recibo, o una conmutación por error del broker, puede entregar un mensaje dos veces. Deduplica con una bandeja de entrada o un [Receptor idempotente](../receptor-idempotente/).
-- **Limita los mensajes envenenados.** Un mensaje que siempre falla se revertirá y volverá a entregarse para siempre. Configura un conteo máximo de entregas y un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
-- **Entiende la semántica de tu broker.** Las transacciones de Kafka hacen atómicas las salidas y los offsets del consumidor para los lectores que usan el aislamiento `read_committed`, pero no cubren las bases de datos externas. Las transacciones AMQP 0-9-1 de RabbitMQ son pesadas, y su documentación recomienda las confirmaciones del publicador para la mayoría de las publicaciones confiables.
+- **Limita los mensajes envenenados.** Un mensaje que siempre falla se revertirá y volverá a entregarse para siempre. Configura un recuento máximo de entregas y un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
+- **Entiende la semántica de tu broker.** Las transacciones de Kafka hacen atómicas las salidas y los offsets del consumidor para los lectores que usan el aislamiento `read_committed`, pero no cubren las bases de datos externas. Las transacciones AMQP 0-9-1 de RabbitMQ son pesadas, y su documentación recomienda las confirmaciones del publicador para la mayoría de las publicaciones fiables.
 - **Cuida el orden con [Consumidores en competencia](../consumidores-en-competencia/).** Revertir y volver a entregar puede reordenar los mensajes; si el orden importa, particiona por clave.
-- **Prueba los puntos de caída.** Inyecta fallas después de cada paso en una prueba de integración y verifica que el estado final sea correcto y que ningún mensaje se pierda ni se aplique dos veces.
+- **Prueba los puntos de caída.** Inyecta fallos después de cada paso en una prueba de integración y verifica que el estado final sea correcto y que ningún mensaje se pierda ni se aplique dos veces.
 
 ## Usos conocidos
 
@@ -272,7 +272,7 @@ La tensión central está entre la atomicidad y el alcance. Entre más amplia ha
 - Apache Kafka admite transacciones desde la versión 0.11, lo que permite que un productor escriba de forma atómica en varias particiones y confirme los offsets del consumidor, algo que Kafka Streams usa para el procesamiento de exactamente una vez.
 - Azure Service Bus admite transacciones que agrupan operaciones sobre una sola entidad de mensajería, incluido recibir y enviar mediante una entidad «send via».
 - RabbitMQ implementa la clase de transacciones de AMQP 0-9-1 (`tx.select`, `tx.commit`, `tx.rollback`) para las publicaciones y los acuses de recibo.
-- Apache Camel y Spring Integration ofrecen rutas y flujos transaccionales que envuelven el manejo de mensajes en una transacción.
+- Apache Camel y Spring Integration ofrecen rutas y flujos transaccionales que envuelven el procesamiento de mensajes en una transacción.
 
 ## Patrones relacionados
 
@@ -280,7 +280,7 @@ La tensión central está entre la atomicidad y el alcance. Entre más amplia ha
 - [Bandeja de entrada transaccional](../bandeja-de-entrada-transaccional/): registra los IDs de los mensajes entrantes en la misma transacción, lo que hace segura la reentrega.
 - [Receptor idempotente](../receptor-idempotente/): vuelve inofensivo el procesamiento duplicado; es necesario siempre que los efectos escapen de la transacción.
 - [Entrega garantizada](../entrega-garantizada/): persiste los mensajes para que sobrevivan a los reinicios del broker; las transacciones deciden cuándo cuentan como enviados o consumidos.
-- [Confirmación en dos fases](../confirmación-en-dos-fases/): el protocolo que permite que un broker y una base de datos confirmen de forma atómica, con un costo considerable.
+- [Confirmación en dos fases](../confirmación-en-dos-fases/): el protocolo que permite que un broker y una base de datos confirmen de forma atómica, con un coste considerable.
 - [Consumidores en competencia](../consumidores-en-competencia/): muchos clientes transaccionales que leen una cola; las reversiones devuelven los mensajes para que otro consumidor los tome.
 - [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/): el estilo de consumidor que usan la mayoría de los clientes transaccionales, con la transacción envolviendo cada llamada al manejador.
 - [Saga](../saga/): coordina una transacción de negocio entre servicios, a donde una sola transacción de cliente no puede llegar.

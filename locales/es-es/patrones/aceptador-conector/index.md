@@ -35,7 +35,7 @@ Desacoplar los roles activo y pasivo del establecimiento de las conexiones y la 
 
 Considera un centro regional de inventario de una cadena de ferreterías. Las terminales de punto de venta de cada tienda se conectan *hacia* el centro por [TCP](https://en.wikipedia.org/wiki/Transmission_Control_Protocol) y transmiten los cambios de existencias a medida que venden artículos. El centro también se conecta *hacia afuera* a dos almacenes de proveedores, cuyos sistemas están detrás de firewalls que solo permiten tráfico saliente desde el centro. Una vez conectados, ambos tipos de enlace hablan exactamente el mismo protocolo orientado a líneas: un mensaje de saludo, y luego actualizaciones de existencias, cada una con acuse de recibo.
 
-La primera implementación creció de forma orgánica. El callback del servidor que acepta las conexiones de las tiendas configura el socket, envía el saludo, analiza las líneas entrantes, actualiza las existencias y registra las desconexiones. El cliente de los proveedores lo escribió después otra persona, que copió el código de análisis al callback de `connect`, lo ajustó y agregó la lógica de reintentos a la mitad. Ahora hay dos copias del protocolo que ya divergieron: el lado de los proveedores no maneja bien las líneas divididas, y solo el lado de las tiendas valida los mensajes. Agregar TLS significa editar ambas. Escribir una prueba unitaria para el analizador significa abrir un socket real.
+La primera implementación creció de forma orgánica. El callback del servidor que acepta las conexiones de las tiendas configura el socket, envía el saludo, analiza las líneas entrantes, actualiza las existencias y registra las desconexiones. El cliente de los proveedores lo escribió después otra persona, que copió el código de análisis al callback de `connect`, lo ajustó y agregó la lógica de reintentos a medias. Ahora hay dos copias del protocolo que ya divergieron: el lado de los proveedores no gestiona bien las líneas divididas, y solo el lado de las tiendas valida los mensajes. Agregar TLS significa editar ambas. Escribir una prueba unitaria para el analizador significa abrir un socket real.
 
 La confusión de fondo es que tres asuntos no relacionados viven en las mismas funciones: *quién inicia la conexión*, *cómo se prepara la conexión* (opciones del socket, negociación, cifrado) y *qué se dicen los dos pares* una vez que está lista. Los dos primeros cambian por razones operativas; el tercero cambia por razones de negocio.
 
@@ -54,7 +54,7 @@ Introduce tres roles y mantenlos estrictamente separados:
 
 - **Manejador de servicio**: implementa un extremo del protocolo de la aplicación sobre una conexión ya establecida y ya configurada. Tiene un gancho `open` al que se llama una vez que la conexión está lista, después de lo cual lee, escribe y finalmente cierra.
 - **Aceptador**: una fábrica que escucha de forma pasiva en un extremo, acepta cada conexión entrante, la prepara, crea un manejador de servicio y lo activa llamando a `open`. Luego vuelve a escuchar.
-- **Conector**: una fábrica que se conecta de forma activa a un extremo remoto, de forma síncrona o asíncrona, espera a que la conexión se complete (con un tiempo de espera), la prepara, crea un manejador de servicio y lo activa. Los intentos fallidos se reportan o se reintentan aquí, nunca en el manejador.
+- **Conector**: una fábrica que se conecta de forma activa a un extremo remoto, de forma síncrona o asíncrona, espera a que la conexión se complete (con un tiempo de espera), la prepara, crea un manejador de servicio y lo activa. Los intentos fallidos se notifican o se reintentan aquí, nunca en el manejador.
 - **Despachador**: el [Reactor](../reactor/) o el [Proactor](../proactor/) que le notifica al aceptador las conexiones entrantes y al conector las conexiones completadas. En muchos entornos de ejecución es el bucle de eventos debajo de la biblioteca de red.
 - **Extremo de transporte**: el socket o descriptor parecido que crean el aceptador y el conector y que le pasan al manejador.
 
@@ -319,12 +319,12 @@ Ahora considera los cambios que antes dolían. Cifrar los enlaces con los provee
 | Los manejadores son fáciles de probar unitariamente con flujos en memoria | Para programas de una sola conexión, la estructura es sobreingeniería |
 | Los servicios nuevos se conectan a los aceptadores y conectores existentes mediante una fábrica | La lógica de conexión asíncrona es sutil (tiempos de espera, finalizaciones tardías, limpieza) |
 
-La tensión central está entre la separación y la inmediatez. Mantener la preparación de la conexión fuera de los manejadores de servicio da frutos en cuanto hay dos direcciones, dos transportes o dos equipos. Hasta entonces, es un salto más que seguir al leer el código. La señal de que necesitas el patrón es la duplicación: el mismo análisis del protocolo viviendo junto a una llamada `listen` y a una llamada `connect`, o lógica de reintentos enredada dentro del manejo de mensajes.
+La tensión central está entre la separación y la inmediatez. Mantener la preparación de la conexión fuera de los manejadores de servicio da frutos en cuanto hay dos direcciones, dos transportes o dos equipos. Hasta entonces, es un salto más que seguir al leer el código. La señal de que necesitas el patrón es la duplicación: el mismo análisis del protocolo viviendo junto a una llamada `listen` y a una llamada `connect`, o lógica de reintentos enredada dentro de la gestión de mensajes.
 
 ## Notas de implementación
 
 - **Termina la inicialización antes de la activación.** Llama al `open` del manejador solo una vez que la conexión esté completamente establecida y configurada. Un manejador que recibe un socket medio abierto o todavía sin cifrar anula el propósito.
-- **Maneja las finalizaciones tardías.** Una conexión asíncrona puede completarse después de que se disparó su tiempo de espera. Destruye el socket al agotarse el tiempo de espera, como hace el ejemplo, para que un evento `connect` tardío nunca active un manejador.
+- **Gestiona las finalizaciones tardías.** Una conexión asíncrona puede completarse después de que se disparó su tiempo de espera. Destruye el socket al agotarse el tiempo de espera, como hace el ejemplo, para que un evento `connect` tardío nunca active un manejador.
 - **Reintenta en el conector, con retroceso.** Usa el [Reintento](../reintento/) con el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) para que un centro que se reinicia no le pegue a cada proveedor al mismo paso. Reconecta después de una conexión caída mediante el mismo conector.
 - **Haz que la negociación sea parte del protocolo o del transporte, a propósito.** Un paso de [Negociación](../negociación/) a nivel de aplicación (el mensaje de saludo) pertenece al manejador; la seguridad del transporte pertenece al aceptador o al conector.
 - **Controla la contrapresión del aceptador.** Limita las conexiones concurrentes (`server.maxConnections` en Node.js) y pausa la aceptación cuando haya sobrecarga en lugar de crear manejadores que no puedes atender.
@@ -340,7 +340,7 @@ La tensión central está entre la separación y la inmediatez. Mantener la prep
 
 ## Patrones relacionados
 
-- [Reactor](../reactor/): demultiplexa los eventos de «llegó una conexión» y «se completó la conexión» que manejan a los aceptadores y conectores.
+- [Reactor](../reactor/): demultiplexa los eventos de «llegó una conexión» y «se completó la conexión» que impulsan a los aceptadores y conectores.
 - [Proactor](../proactor/): el despachador alternativo basado en finalización, donde aceptar y conectar son operaciones asíncronas.
 - [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/): se combina con frecuencia para que la preparación de la conexión sea asíncrona y el procesamiento del servicio sea síncrono.
 - [Configurador de componentes](../configurador-de-componentes/): configura qué manejadores de servicio crea un aceptador o un conector, sin recompilar.

@@ -3,7 +3,7 @@ title: Orquestación
 slug: orquestación
 category: cloud
 kind: pattern
-summary: Pon a un coordinador a cargo de un proceso de varios pasos, para que le diga a cada servicio qué hacer, rastree el progreso y decida qué pasa después, incluida la compensación.
+summary: Pon a un coordinador a cargo de un proceso de varios pasos, para que le diga a cada servicio qué hacer, siga el progreso y decida qué pasa después, incluida la compensación.
 aliases:
   - Orquestación de servicios
   - Orquestación de flujos de trabajo
@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-En la orquestación, un coordinador dedicado es dueño de la definición de un proceso de negocio de varios pasos. Envía comandos a los servicios participantes un paso a la vez, registra cada resultado y decide qué hacer después, incluido cómo deshacer los pasos anteriores cuando uno posterior falla. Los participantes hacen su trabajo y reportan de vuelta; no necesitan saber que existe un proceso más grande.
+En la orquestación, un coordinador dedicado es dueño de la definición de un proceso de negocio de varios pasos. Envía comandos a los servicios participantes paso a paso, registra cada resultado y decide qué hacer después, incluido cómo deshacer los pasos anteriores cuando uno posterior falla. Los participantes hacen su trabajo e informan del resultado; no necesitan saber que existe un proceso más grande.
 
 ## También conocido como
 
@@ -39,11 +39,11 @@ Orquestación de servicios (service orchestration), orquestación de flujos de t
 
 ## Intención
 
-Hacer que un proceso de larga duración entre servicios sea explícito, legible y controlable en un solo lugar, para que su secuencia, sus ramas, sus tiempos de espera, sus reintentos y sus compensaciones puedan entenderse, monitorearse y cambiarse sin editar a cada participante.
+Hacer que un proceso de larga duración entre servicios sea explícito, legible y controlable en un solo lugar, para que su secuencia, sus ramas, sus tiempos de espera, sus reintentos y sus compensaciones puedan entenderse, supervisarse y cambiarse sin editar a cada participante.
 
 ## Problema
 
-Una aseguradora maneja una reclamación en muchos pasos. Llega una reclamación; el sistema revisa la póliza, ejecuta una puntuación de fraude y, según el monto, paga de forma automática o espera la aprobación de un ajustador, lo que puede tardar tres días. Si el ajustador rechaza la reclamación, se envía una carta. Si el pago falla porque la cuenta bancaria está cerrada, se le piden datos nuevos al cliente y se reintenta el pago. Los reguladores exigen que la empresa pueda mostrar, para cualquier reclamación, qué pasos se ejecutaron, cuándo y con qué resultado.
+Una aseguradora gestiona una reclamación en muchos pasos. Llega una reclamación; el sistema revisa la póliza, ejecuta una puntuación de fraude y, según el importe, paga de forma automática o espera la aprobación de un ajustador, lo que puede tardar tres días. Si el ajustador rechaza la reclamación, se envía una carta. Si el pago falla porque la cuenta bancaria está cerrada, se le piden datos nuevos al cliente y se reintenta el pago. Los reguladores exigen que la empresa pueda mostrar, para cualquier reclamación, qué pasos se ejecutaron, cuándo y con qué resultado.
 
 El equipo primero construyó esto con cada servicio reaccionando al anterior mediante eventos. Funcionó para el camino feliz. Luego llegaron las ramas. El servicio de fraude tuvo que conocer los umbrales de aprobación para decidir qué evento emitir; el servicio de pagos tuvo que escuchar tanto «aprobado automáticamente» como «aprobado por el ajustador»; nadie podía decir dónde vivía el tiempo de espera de tres días. Cuando un auditor pidió el historial de la reclamación 88213, una persona ingeniera pasó una tarde uniendo registros de seis servicios.
 
@@ -51,8 +51,8 @@ El proceso era real e importante, y aun así no existía en ningún lado del có
 
 ## Contexto y fuerzas
 
-- **Complejidad del proceso.** Las ramas, los ciclos, los tiempos de espera, la espera de personas y las compensaciones son difíciles de expresar como manejadores de eventos dispersos.
-- **Visibilidad y auditoría.** El negocio quiere un estatus por instancia del proceso y un historial de cada paso.
+- **Complejidad del proceso.** Las ramas, los bucles, los tiempos de espera, la espera de personas y las compensaciones son difíciles de expresar como manejadores de eventos dispersos.
+- **Visibilidad y auditoría.** El negocio quiere un estado por instancia del proceso y un historial de cada paso.
 - **Frecuencia de cambio.** El orden de los pasos y las reglas cambian con más frecuencia que los servicios que realizan los pasos.
 - **Simplicidad de los participantes.** Los servicios que realizan un paso no deberían tener que entender todo el proceso.
 - **Acoplamiento al coordinador.** Un componente central que conoce a todos es un punto de acoplamiento y un posible cuello de botella.
@@ -65,7 +65,7 @@ Introduce un orquestador que sea dueño de la definición del proceso y del esta
 Los participantes son:
 
 - **Orquestador**: guarda la definición del proceso y conduce cada instancia. Persiste el estado de la instancia después de cada paso para poder reanudar después de una caída.
-- **Participantes**: servicios que exponen comandos (mediante APIs o canales de comandos) y reportan resultados. No saben qué paso viene después.
+- **Participantes**: servicios que exponen comandos (mediante APIs o canales de comandos) e informan de los resultados. No saben qué paso viene después.
 - **Estado de la instancia del proceso**: el paso actual, los datos recolectados, el historial y los plazos, indexados por un [Identificador de correlación](../identificador-de-correlación/).
 - **Compensaciones**: para cada paso que cambia algo, una acción que lo deshace semánticamente (consulta [Transacción compensatoria](../transacción-compensatoria/)).
 - **Temporizadores**: plazos durables que despiertan al orquestador cuando una respuesta o una decisión humana no llega a tiempo.
@@ -102,7 +102,7 @@ Cada flecha empieza o termina en el orquestador. Los participantes nunca hablan 
 
 ## Ejemplo
 
-El orquestador de abajo ejecuta una saga de preparación de pedidos de pedidos. Persiste el estado después de cada paso, reintenta las fallas transitorias y compensa en orden inverso ante una falla permanente. Los participantes son clientes asíncronos simples; en producción podrían ser llamadas HTTP o mensajes de solicitud-respuesta.
+El orquestador de abajo ejecuta una saga de preparación de pedidos. Persiste el estado después de cada paso, reintenta los fallos transitorios y compensa en orden inverso ante un fallo permanente. Los participantes son clientes asíncronos simples; en producción podrían ser llamadas HTTP o mensajes de solicitud-respuesta.
 
 ```typescript
 class PermanentStepError extends Error {
@@ -270,11 +270,11 @@ console.log(result.status); // "failed", after "refunded pay-ord-4711" and "rele
 console.table(result.history);
 ```
 
-Dos detalles importan. Cada llamada a un participante usa el ID del pedido como su clave natural, así que un paso que se reintenta después de una caída no reserva ni cobra dos veces; los participantes deben aplicar el patrón [Receptor idempotente](../receptor-idempotente/). Y el arreglo del historial es el rastro de auditoría que le faltaba al equipo de reclamaciones del planteamiento del problema. Un motor de flujos de trabajo de producción agrega temporizadores durables, definiciones de procesos versionadas y una interfaz de usuario encima de la misma idea.
+Dos detalles importan. Cada llamada a un participante usa el ID del pedido como su clave natural, así que un paso que se reintenta después de una caída no reserva ni cobra dos veces; los participantes deben aplicar el patrón [Receptor idempotente](../receptor-idempotente/). Y el array del historial es el rastro de auditoría que le faltaba al equipo de reclamaciones del planteamiento del problema. Un motor de flujos de trabajo de producción agrega temporizadores durables, definiciones de procesos versionadas y una interfaz de usuario encima de la misma idea.
 
 ## Cuándo usarlo
 
-- El proceso tiene muchos pasos, ramas condicionales, ciclos o divisiones en paralelo que deben volver a unirse.
+- El proceso tiene muchos pasos, ramas condicionales, bucles o divisiones en paralelo que deben volver a unirse.
 - Los pasos esperan a personas o a terceros durante horas o días, así que necesitas temporizadores durables y escalamiento.
 - El negocio, los auditores o el personal de soporte necesitan el estado actual y el historial completo de cada instancia del proceso.
 - El orden de los pasos o las reglas de negocio cambian con más frecuencia que los servicios participantes.
@@ -295,10 +295,10 @@ Dos detalles importan. Cada llamada a un participante usa el ID del pedido como 
 | --- | --- |
 | El proceso es explícito, legible y se puede probar en un solo lugar | El orquestador es una dependencia central que debe tener alta disponibilidad |
 | Estatus e historial de auditoría claros por instancia | Las APIs de los participantes se acoplan a los comandos del orquestador |
-| Las ramas, los tiempos de espera, los reintentos y las compensaciones son sencillos de expresar | Riesgo de que el orquestador absorba lógica de dominio que pertenece a otro lado |
+| Las ramas, los tiempos de espera, los reintentos y las compensaciones son sencillos de expresar | Riesgo de que el orquestador absorba lógica de dominio que pertenece a otro sitio |
 | Los participantes se mantienen simples y ajenos al flujo más grande | Agregar una reacción significa cambiar el orquestador, no solo suscribirse |
 | Cambiar el orden de los pasos es un solo cambio | Versionar las instancias de larga duración entre cambios de definición es difícil |
-| Más fácil de razonar sobre el manejo de fallas | Otro componente (o motor de flujos de trabajo) que operar, escalar y asegurar |
+| Más fácil de razonar sobre la gestión de fallos | Otro componente (o motor de flujos de trabajo) que operar, escalar y asegurar |
 
 La tensión central está entre la legibilidad y el acoplamiento. La orquestación hace del proceso un artefacto visible y de primera clase, que es exactamente lo que necesitan los flujos de trabajo complejos y regulados. El precio es un componente que conoce a cada participante y se vuelve un centro de cambios. Mantén delgado el orquestador: decide *qué* pasa *cuándo*, mientras los participantes deciden *cómo*. Cuando distintas partes de la organización quieran reaccionar al mismo resultado, deja que el orquestador publique un evento al final y que esos consumidores se coreografíen a partir de ahí.
 
@@ -306,7 +306,7 @@ La tensión central está entre la legibilidad y el acoplamiento. La orquestaci�
 
 - **Persiste antes de actuar, y después.** Guarda el estado de la instancia después de cada paso. Al reiniciar, reanuda desde el último paso guardado. Así es como los motores de flujos de trabajo sobreviven a los despliegues a la mitad de un proceso.
 - **Exige participantes idempotentes.** El orquestador a veces reenviará un comando porque se cayó después de enviarlo pero antes de guardar. Pasa una clave estable (ID del pedido más nombre del paso) con cada comando.
-- **Separa las fallas reintentables de las permanentes.** Los tiempos de espera agotados y las respuestas `503` van al [Reintento](../reintento/) con retroceso; los rechazos de negocio («tarjeta rechazada») van directo a la compensación.
+- **Separa los fallos reintentables de las permanentes.** Los tiempos de espera agotados y las respuestas `503` van al [Reintento](../reintento/) con retroceso; los rechazos de negocio («tarjeta rechazada») van directo a la compensación.
 - **Las compensaciones deben tener éxito al final.** Reinténtalas indefinidamente con alertas, o envíalas a una cola manual. Un reembolso fallido es peor que un cobro fallido.
 - **Versiona las definiciones de los procesos.** Las instancias que empezaron con la versión 3 normalmente deberían terminar con la versión 3. Motores como Temporal y Camunda proporcionan mecanismos de versionado explícitos para esto.
 - **No lo hagas a mano para procesos largos.** El ejemplo basta para flujos de minutos. Para procesos de varios días con temporizadores y tareas humanas, usa un motor de flujos de trabajo.
@@ -325,7 +325,7 @@ La tensión central está entre la legibilidad y el acoplamiento. La orquestaci�
 - [Coreografía](../coreografía/): la alternativa descentralizada, donde los servicios reaccionan a los eventos de los demás sin un coordinador.
 - [Saga](../saga/): una transacción distribuida hecha de transacciones locales y compensaciones; la orquestación es una forma de conducirla.
 - [Gestor de procesos](../gestor-de-procesos/): la formulación de Enterprise Integration Patterns de un coordinador central con estado.
-- [Supervisor de agente programador](../supervisor-de-agente-programador/): agrega un supervisor que detecta los pasos atorados o fallidos y los recupera.
+- [Supervisor de agente programador](../supervisor-de-agente-programador/): agrega un supervisor que detecta los pasos atascados o fallidos y los recupera.
 - [Transacción compensatoria](../transacción-compensatoria/): cómo deshace el orquestador los pasos completados.
 - [Hoja de ruta](../hoja-de-ruta/): una opción más ligera donde el itinerario viaja con el mensaje en lugar de vivir en un coordinador.
 - [Identificador de correlación](../identificador-de-correlación/): une las respuestas a la instancia correcta del proceso.

@@ -36,13 +36,13 @@ Cola priorizada (prioritized queue). En los diseños de varias colas, a las cola
 
 ## Intención
 
-Darles a distintas clases de trabajo asíncrono distintos niveles de servicio, para que las solicitudes de alta prioridad se manejen rápido incluso cuando el sistema está ocupado con trabajo de menor prioridad.
+Darles a distintas clases de trabajo asíncrono distintos niveles de servicio, para que las solicitudes de alta prioridad se procesen rápido incluso cuando el sistema está ocupado con trabajo de menor prioridad.
 
 ## Problema
 
-Una empresa de logística opera un servicio en segundo plano que genera etiquetas de envío. Las solicitudes llegan a una cola desde tres fuentes: el flujo de checkout, donde un cliente está esperando una confirmación; el almacén, que reimprime las etiquetas dañadas de paquetes que ya están en la banda transportadora; y un proceso por lotes nocturno que pregenera etiquetas para 200,000 pedidos de suscripción programados.
+Una empresa de logística opera un servicio en segundo plano que genera etiquetas de envío. Las solicitudes llegan a una cola desde tres fuentes: el flujo de checkout, donde un cliente está esperando una confirmación; el almacén, que reimprime las etiquetas dañadas de paquetes que ya están en la banda transportadora; y un proceso por lotes nocturno que pregenera etiquetas para 200 000 pedidos de suscripción programados.
 
-Cada noche a la 1 a.m., el proceso por lotes deja caer 200,000 mensajes en la cola. Los workers los procesan a unos 500 por minuto, así que el rezago tarda más de seis horas en despejarse. A las 2 a.m., una persona trabajadora del almacén escanea una etiqueta rota y pide una reimpresión. Esa solicitud queda detrás de unos 170,000 mensajes del lote, y el paquete pierde el camión. Un cliente que hace checkout a las 3 a.m. espera horas una confirmación que normalmente tarda segundos.
+Cada noche a la 1 a.m., el proceso por lotes deja caer 200 000 mensajes en la cola. Los workers los procesan a unos 500 por minuto, así que el rezago tarda más de seis horas en despejarse. A las 2 a.m., una persona trabajadora del almacén escanea una etiqueta rota y pide una reimpresión. Esa solicitud queda detrás de unos 170 000 mensajes del lote, y el paquete pierde el camión. Un cliente que hace checkout a las 3 a.m. espera horas una confirmación que normalmente tarda segundos.
 
 Una cola simple es [primero en entrar, primero en salir (FIFO)](https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics)): trata cada mensaje como igual de urgente. Agregar workers ayuda, pero necesitarías capacidad suficiente para despejar la peor ráfaga al instante, y esa capacidad estaría ociosa la mayor parte del día. Lo que de verdad quieres es que la reimpresión y el checkout se adelanten al lote.
 
@@ -53,7 +53,7 @@ Una cola simple es [primero en entrar, primero en salir (FIFO)](https://en.wikip
 - **Las ráfagas son desiguales.** El trabajo de baja prioridad a menudo llega en lotes grandes que inundarían una cola FIFO compartida.
 - **La inanición es un riesgo real.** Si el trabajo de alta prioridad nunca se detiene, el trabajo de baja prioridad puede no ejecutarse nunca.
 - **Los brokers difieren.** Algunos brokers de mensajes ordenan por prioridad de forma nativa; muchas colas en la nube no, y solo ofrecen FIFO u orden de mejor esfuerzo.
-- **La prioridad debe ser confiable.** Si cualquier productor puede marcar todo como urgente, la prioridad deja de significar algo.
+- **La prioridad debe ser fiable.** Si cualquier productor puede marcar todo como urgente, la prioridad deja de significar algo.
 
 ## Solución
 
@@ -94,7 +94,7 @@ flowchart LR
     QH --> Dedicated[Dedicated high-priority workers]
 ```
 
-Los productores nunca eligen una cola directamente; describen la solicitud y el enrutador asigna una prioridad a partir de reglas de negocio. El pool de workers compartido sondea las colas según su política de selección, así que vacía primero la cola alta mientras todavía le da a la cola baja una porción garantizada. Un pequeño pool dedicado a la cola alta mantiene un piso de latencia para el trabajo urgente incluso cuando el pool compartido está ocupado con un trabajo largo de baja prioridad. La profundidad de cada cola y la edad de su mensaje más viejo son señales separadas para el [Escalado automático](../escalado-automático/).
+Los productores nunca eligen una cola directamente; describen la solicitud y el enrutador asigna una prioridad a partir de reglas de negocio. El pool de workers compartido sondea las colas según su política de selección, así que vacía primero la cola alta mientras todavía le da a la cola baja una porción garantizada. Un pequeño pool dedicado a la cola alta mantiene un piso de latencia para el trabajo urgente incluso cuando el pool compartido está ocupado con un trabajo largo de baja prioridad. La profundidad de cada cola y la edad de su mensaje más antiguo son señales separadas para el [Escalado automático](../escalado-automático/).
 
 ## Ejemplo
 
@@ -244,7 +244,7 @@ Con pesos de 6, 3 y 1, un worker que ve las tres colas ocupadas pasa aproximadam
 | Hace explícitas y auditables las prioridades del negocio | Las prioridades nativas de los brokers a menudo son aproximadas bajo concurrencia |
 | Las colas separadas dan métricas y señales de escalamiento independientes | La inflación de prioridades erosiona el esquema a menos que se gobierne a los productores |
 
-La tensión central está entre la capacidad de respuesta para el trabajo urgente y la justicia para todo lo demás. La prioridad estricta da la mejor latencia al nivel superior pero puede dejar sin servicio al nivel inferior para siempre durante un aumento sostenido. Las políticas ponderadas o de envejecimiento protegen al nivel inferior pero permiten que algo de trabajo de baja prioridad se ejecute mientras el trabajo urgente espera. Resuélvelo fijando una latencia objetivo para cada nivel, incluido el más bajo, eligiendo pesos que cumplan todos los objetivos con la carga esperada y monitoreando la edad del mensaje más viejo en cada cola, no solo la profundidad de la cola.
+La tensión central está entre la capacidad de respuesta para el trabajo urgente y la justicia para todo lo demás. La prioridad estricta da la mejor latencia al nivel superior pero puede dejar sin servicio al nivel inferior para siempre durante un aumento sostenido. Las políticas ponderadas o de envejecimiento protegen al nivel inferior pero permiten que algo de trabajo de baja prioridad se ejecute mientras el trabajo urgente espera. Resuélvelo fijando una latencia objetivo para cada nivel, incluido el más bajo, eligiendo pesos que cumplan todos los objetivos con la carga esperada y supervisando la edad del mensaje más antiguo en cada cola, no solo la profundidad de la cola.
 
 ## Notas de implementación
 

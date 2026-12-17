@@ -3,7 +3,7 @@ title: Dependencia del proveedor
 slug: dependencia-del-proveedor
 category: anti-patterns
 kind: anti-pattern
-summary: Un sistema depende tan directamente del producto propietario de un proveedor que la hoja de ruta, los precios y los defectos del proveedor se vuelven tu arquitectura, e irse cuesta más que quedarse.
+summary: Un sistema depende tan directamente del producto propietario de un proveedor que la hoja de ruta, los precios y los defectos del proveedor se convierten en tu arquitectura, e irse cuesta más que quedarse.
 aliases:
   - Arquitectura dependiente del producto
   - Dependencia propietaria
@@ -31,9 +31,9 @@ related:
 
 ## Resumen
 
-La [dependencia del proveedor](https://en.wikipedia.org/wiki/Vendor_lock-in) ocurre cuando tu sistema está construido tan directamente sobre el producto de un proveedor que el costo de cambiar es prohibitivo. Los formatos de datos, los identificadores, los códigos de error y las peculiaridades del proveedor están repartidos por tu código del dominio; tus datos solo se pueden exportar en una forma que nadie más lee; y las habilidades de tu equipo están atadas a un solo producto. A partir de ahí, los cambios de precio, el calendario de publicaciones y las deprecaciones del proveedor fijan tus prioridades.
+La [dependencia del proveedor](https://en.wikipedia.org/wiki/Vendor_lock-in) ocurre cuando tu sistema está construido tan directamente sobre el producto de un proveedor que el coste de cambiar es prohibitivo. Los formatos de datos, los identificadores, los códigos de error y las peculiaridades del proveedor están repartidos por tu código del dominio; tus datos solo se pueden exportar en una forma que nadie más lee; y las habilidades de tu equipo están atadas a un solo producto. A partir de ahí, los cambios de precio, el calendario de publicaciones y las deprecaciones del proveedor fijan tus prioridades.
 
-Usar el producto de un proveedor no es el antipatrón. Todo sistema depende de la base de datos, la nube, el procesador de pagos o el runtime de alguien. El antipatrón es depender de él *sin aislamiento y sin una decisión consciente*, de modo que el acoplamiento no tiene límite y el costo de salida se desconoce hasta el día en que necesitas irte.
+Usar el producto de un proveedor no es el antipatrón. Todo sistema depende de la base de datos, la nube, el procesador de pagos o el runtime de alguien. El antipatrón es depender de él *sin aislamiento y sin una decisión consciente*, de modo que el acoplamiento no tiene límite y el coste de salida se desconoce hasta el día en que necesitas irte.
 
 ## También conocido como
 
@@ -43,28 +43,28 @@ Brown, Malveau, McCormick y Mowbray lo catalogan en *AntiPatterns* (1998) como V
 
 - **Tipos del proveedor en tu modelo del dominio.** Tu `Order` guarda el objeto de cargo, el enum de estado o el formato de identificador de un proveedor, y la lógica de negocio se ramifica según valores específicos del proveedor.
 - **Llamadas al SDK dispersas por todas partes.** Una búsqueda del nombre del paquete del proveedor encuentra cientos de importaciones en módulos sin relación, no un solo módulo que las envuelva.
-- **Funcionalidades específicas del proveedor sin alternativa.** Los flujos centrales dependen de una extensión de consulta propietaria, de un encabezado de mensaje exclusivo del proveedor o de un servicio administrado que no tiene equivalente en otro lado, y nadie escribió que esa fue una elección.
+- **Funcionalidades específicas del proveedor sin alternativa.** Los flujos centrales dependen de una extensión de consulta propietaria, de un encabezado de mensaje exclusivo del proveedor o de un servicio gestionado que no tiene equivalente en otro sitio, y nadie escribió que esa fue una elección.
 - **Ansiedad por la hoja de ruta.** Los equipos retrasan funcionalidades esperando a que el proveedor entregue algo, o corren cuando el proveedor depreca una versión de la API.
 - **Las actualizaciones son proyectos.** Pasar a la siguiente versión mayor del proveedor toca toda la base de código. Brown y sus colegas lo describen como un síntoma clave: el ciclo de actualizaciones del producto impulsa tu esfuerzo de mantenimiento.
 - **Datos que no puedes sacar.** Las exportaciones son parciales, propietarias o con límite de tasa, así que incluso estimar una migración es difícil. La [portabilidad de los datos](https://en.wikipedia.org/wiki/Data_portability) nunca se probó.
 - **Los cambios de precio causan emergencias.** Un cambio en la licencia o en el precio por uso dispara reuniones ejecutivas porque no hay una alternativa creíble.
-- **Las pruebas necesitan al proveedor real.** No puedes correr la suite de pruebas sin acceso de red al sandbox del proveedor, porque no hay ninguna costura para sustituir uno falso.
+- **Las pruebas necesitan al proveedor real.** No puedes ejecutar la suite de pruebas sin acceso de red al sandbox del proveedor, porque no hay ninguna costura para sustituir uno falso.
 
 ## Causas
 
-- **La velocidad al principio.** El SDK del proveedor es la forma más rápida de entregar, y envolverlo se siente como una abstracción prematura. A menudo es la decisión correcta al principio; el problema es no revisarla nunca.
+- **La velocidad al principio.** El SDK del proveedor es la forma más rápida de entregar, y envolverlo parece una abstracción prematura. A menudo es la decisión correcta al principio; el problema es no revisarla nunca.
 - **Arquitectura guiada por las ventas.** Se elige un producto por las promesas de su marketing, y sus funcionalidades propietarias se adoptan porque se mostraron en una demo, no porque se necesitaran.
 - **Confiar en que el producto sea la arquitectura.** Brown y sus colegas enfatizan esta causa: el equipo deja que un producto comercial defina la estructura del sistema en lugar de diseñar una arquitectura que use el producto.
 - **Nadie es dueño de la frontera.** Nadie es responsable de decidir qué funcionalidades del proveedor se pueden usar directamente y cuáles deben pasar por una abstracción.
-- **Las extensiones propietarias son convenientes.** Los proveedores compiten agregando funcionalidades más allá del [estándar abierto](https://en.wikipedia.org/wiki/Open_standard). Cada una es pequeña, útil y otra hebra de acoplamiento.
-- **Concentración de habilidades.** El equipo se vuelve experto en una plataforma, contrata para ella y naturalmente la coge primero, que es como la dependencia se toma de la mano con el [Martillo de oro](../martillo-de-oro/).
+- **Las extensiones propietarias son convenientes.** Los proveedores compiten añadiendo funcionalidades más allá del [estándar abierto](https://en.wikipedia.org/wiki/Open_standard). Cada una es pequeña, útil y otra hebra de acoplamiento.
+- **Concentración de habilidades.** El equipo se hace experto en una plataforma, contrata para ella y naturalmente la coge primero, que es como la dependencia se toma de la mano con el [Martillo de oro](../martillo-de-oro/).
 
 ## Consecuencias
 
 - **Pérdida de poder de negociación.** Cuando cambiar es imposible, el proveedor fija el precio. Ese es el punto económico de la dependencia para el proveedor.
-- **Tu calendario de publicaciones sigue al suyo.** Las deprecaciones, las actualizaciones forzadas y las fechas de fin de vida se vuelven trabajo no planeado.
+- **Tu calendario de publicaciones sigue al suyo.** Las deprecaciones, las actualizaciones forzadas y las fechas de fin de vida se convierten en trabajo no planificado.
 - **Defectos que no puedes corregir.** Un bug en el producto del proveedor te bloquea, y el único remedio es un ticket de soporte.
-- **Concentración del riesgo de negocio.** Si el proveedor es adquirido, cambia de estrategia, sufre una caída o quiebra, tu sistema tiene un [punto único de falla](https://en.wikipedia.org/wiki/Single_point_of_failure) fuera de tu control.
+- **Concentración del riesgo de negocio.** Si el proveedor es adquirido, cambia de estrategia, sufre una caída o quiebra, tu sistema tiene un [punto único de fallo](https://en.wikipedia.org/wiki/Single_point_of_failure) fuera de tu control.
 - **Pruebas más difíciles.** Sin una costura, las pruebas son lentas, inestables y dependen del sandbox del proveedor.
 - **Distorsión de la arquitectura.** Las funcionalidades se diseñan alrededor de lo que el producto puede hacer en lugar de lo que necesitan las personas usuarias, y los productos abandonados se quedan como un [Ancla de barco](../ancla-de-barco/) porque quitarlos es demasiado caro.
 
@@ -216,14 +216,14 @@ const service = new RenewalService(
 await service.renew({ id: "sub_1", customerId: "cus_1", paymentAccount: { provider: "fake", ref: "acct_ok" }, status: "active" }, 2_900, "2026-12");
 ```
 
-El proveedor ahora aparece en un solo archivo. El dominio guarda tu propio registro de pago con un nombre de proveedor y una referencia, no el objeto del proveedor. Un segundo proveedor es un segundo adaptador. Una suite compartida de pruebas de contrato, corrida contra `FakeGateway` y contra cada adaptador real en su sandbox, los mantiene honestos.
+El proveedor ahora aparece en un solo archivo. El dominio guarda tu propio registro de pago con un nombre de proveedor y una referencia, no el objeto del proveedor. Un segundo proveedor es un segundo adaptador. Una suite compartida de pruebas de contrato, ejecutada contra `FakeGateway` y contra cada adaptador real en su sandbox, los mantiene honestos.
 
 Las capas de aislamiento son una herramienta entre varias. Otras importan igual:
 
 - **Prefiere los estándares abiertos y los formatos portables** donde existan: SQL en lugar de un lenguaje de consulta propietario, [OpenTelemetry](https://en.wikipedia.org/wiki/OpenTelemetry) para la instrumentación, imágenes de contenedor que sigan la especificación de la Open Container Initiative.
 - **Sé dueño de tus datos.** Conserva una copia de los datos críticos del negocio en un formato que controles, y prueba que la exportación de verdad funciona.
 - **Escribe la decisión.** Registra en un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/) qué funcionalidades propietarias elegiste usar directamente, por qué y cuánto costaría irse.
-- **Ponle precio a la salida.** El argumento de Hohpe es que evitar la dependencia también es caro. Trata la portabilidad como una opción que compras: paga por ella donde cambiar es plausible y el costo de quedarte atrapado es alto, y acepta la dependencia de forma deliberada donde el servicio administrado vale más que la flexibilidad.
+- **Ponle precio a la salida.** El argumento de Hohpe es que evitar la dependencia también es caro. Trata la portabilidad como una opción que compras: paga por ella donde cambiar es plausible y el coste de quedarte atrapado es alto, y acepta la dependencia de forma deliberada donde el servicio gestionado vale más que la flexibilidad.
 
 No corrijas de más. Una abstracción «agnóstica de la nube» que reduce a cada proveedor al mínimo común denominador, construida y mantenida por tu equipo, puede costar más que cualquier migración que llegarías a hacer, y es un [Efecto de plataforma interna](../efecto-de-plataforma-interna/) esperando a ocurrir.
 
@@ -231,9 +231,9 @@ No corrijas de más. Una abstracción «agnóstica de la nube» que reduce a cad
 
 Aceptar un acoplamiento profundo con un proveedor puede ser una elección sólida y deliberada:
 
-- **La capacidad del proveedor es tu ventaja competitiva.** Una base de datos administrada o un servicio de aprendizaje automático que te ahorra un equipo de especialistas vale el acoplamiento, siempre y cuando lo hayas decidido a sabiendas.
-- **Productos en etapa temprana.** Cuando la pregunta es si alguien quiere el producto, la velocidad le gana a la portabilidad. Planea revisarlo una vez que el producto sobreviva.
-- **Cambiar es implausible de todos modos.** Si la regulación, los contratos o el modelo de negocio te atan a un proveedor por años, la abstracción solo agrega costo.
+- **La capacidad del proveedor es tu ventaja competitiva.** Una base de datos gestionada o un servicio de aprendizaje automático que te ahorra un equipo de especialistas vale el acoplamiento, siempre y cuando lo hayas decidido a sabiendas.
+- **Productos en fase inicial.** Cuando la pregunta es si alguien quiere el producto, la velocidad le gana a la portabilidad. Planifica revisarlo una vez que el producto sobreviva.
+- **Cambiar es implausible de todos modos.** Si la regulación, los contratos o el modelo de negocio te atan a un proveedor por años, la abstracción solo añade coste.
 - **La abstracción sería falsa.** Si ningún segundo proveedor tiene una semántica equivalente, una interfaz que finge lo contrario da una falsa tranquilidad. Acóplate con honestidad y documéntalo.
 
 ## Cuándo no usarlo
@@ -259,10 +259,10 @@ Aceptar un acoplamiento profundo con un proveedor puede ser una elección sólid
 
 - William J. Brown, Raphael C. Malveau, Hays W. «Skip» McCormick III y Thomas J. Mowbray, *AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis*, Wiley, 1998. La entrada original de Vendor Lock-In y su solución de capa de aislamiento.
 - Gregor Hohpe, «Don't get locked up into avoiding lock-in», martinfowler.com, 2019. <https://martinfowler.com/articles/oss-lockin.html>
-- Gregor Hohpe, *The Software Architect Elevator*, O'Reilly Media, 2020. Habla del pensamiento en opciones y del costo de evitar la dependencia.
+- Gregor Hohpe, *The Software Architect Elevator*, O'Reilly Media, 2020. Habla del pensamiento en opciones y del coste de evitar la dependencia.
 - Alistair Cockburn, «Hexagonal Architecture». <https://alistair.cockburn.us/hexagonal-architecture/>
 - Eric Evans, *Domain-Driven Design: Tackling Complexity in the Heart of Software*, Addison-Wesley, 2003. El patrón Anti-Corruption Layer.
 - Microsoft, «Anti-corruption Layer pattern», Azure Architecture Center. <https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer>
 - Neal Ford, Rebecca Parsons y Patrick Kua, *Building Evolutionary Architectures*, O'Reilly Media, 2017. Arquitectura que puede cambiar, incluidas las funciones de aptitud para las reglas de dependencias.
-- Carl Shapiro y Hal R. Varian, *Information Rules: A Strategic Guide to the Network Economy*, Harvard Business School Press, 1999. La economía de los costos de cambio y la dependencia.
+- Carl Shapiro y Hal R. Varian, *Information Rules: A Strategic Guide to the Network Economy*, Harvard Business School Press, 1999. La economía de los costes de cambio y la dependencia.
 - Wikipedia, «Vendor lock-in». <https://en.wikipedia.org/wiki/Vendor_lock-in>

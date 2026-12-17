@@ -6,7 +6,7 @@ kind: pattern
 summary: Parte de un modelo entrenado en una tarea grande y relacionada y adáptalo a tu tarea, para que necesites muchos menos datos etiquetados y mucho menos cómputo que entrenando desde cero.
 aliases:
   - Ajuste fino
-  - Preentrenar y luego ajustar
+  - Preentrenar y después ajustar
   - Extracción de características de un modelo preentrenado
   - Transfer Learning
   - Fine-Tuning
@@ -34,7 +34,7 @@ El [aprendizaje por transferencia](https://en.wikipedia.org/wiki/Transfer_learni
 
 ## También conocido como
 
-Ajuste fino (fine-tuning, cuando se actualizan los pesos preentrenados), extracción de características (feature extraction, cuando se congelan), preentrenar y luego ajustar (pretrain then fine-tune). Muy relacionado con la [adaptación de dominio](https://en.wikipedia.org/wiki/Domain_adaptation).
+Ajuste fino (fine-tuning, cuando se actualizan los pesos preentrenados), extracción de características (feature extraction, cuando se congelan), preentrenar y después ajustar (pretrain then fine-tune). Muy relacionado con la [adaptación de dominio](https://en.wikipedia.org/wiki/Domain_adaptation).
 
 ## Intención
 
@@ -42,20 +42,20 @@ Construir un modelo preciso para una tarea con datos etiquetados limitados, cóm
 
 ## Problema
 
-Tu aseguradora quiere enrutar los correos de reclamaciones entrantes al equipo correcto: coches, hogar, viajes, salud o revisión de fraude. Tienes 3,000 correos etiquetados, etiquetados por una supervisora de reclamaciones muy ocupada a lo largo de dos semanas. Un clasificador de texto entrenado desde cero con 3,000 ejemplos aprende reglas frágiles de palabras clave: manda a coches cualquier cosa que mencione «coche», incluida una reclamación de hogar sobre un coche que se estrelló contra una cochera. No puede reconocer que «cancelaron mi vuelo y el hotel no me quiso reembolsar» es una reclamación de viajes, porque esas palabras exactas aparecen solo en unos cuantos correos de entrenamiento.
+Tu aseguradora quiere enrutar los correos de reclamaciones entrantes al equipo correcto: coches, hogar, viajes, salud o revisión de fraude. Tienes 3000 correos etiquetados, etiquetados por una supervisora de reclamaciones muy ocupada a lo largo de dos semanas. Un clasificador de texto entrenado desde cero con 3000 ejemplos aprende reglas frágiles de palabras clave: envía a coches cualquier cosa que mencione «coche», incluida una reclamación de hogar sobre un coche que se estrelló contra un garaje. No puede reconocer que «cancelaron mi vuelo y el hotel no me quiso reembolsar» es una reclamación de viajes, porque esas palabras exactas aparecen solo en unos cuantos correos de entrenamiento.
 
-Conseguir 300,000 etiquetas tomaría años del tiempo de la supervisora. Entrenar un modelo de lenguaje grande desde cero costaría mucho más de lo que vale el proyecto, y de todos modos necesitaría esas etiquetas.
+Conseguir 300 000 etiquetas llevaría años del tiempo de la supervisora. Entrenar un modelo de lenguaje grande desde cero costaría mucho más de lo que vale el proyecto, y de todos modos necesitaría esas etiquetas.
 
-Lo que quieres es un modelo que ya entienda inglés, para que los 3,000 ejemplos solo tengan que enseñarle las cinco categorías. Ese modelo existe: alguien más lo entrenó con miles de millones de oraciones. La tarea es tomar prestado su conocimiento sin heredar su trabajo original.
+Lo que quieres es un modelo que ya entienda inglés, para que los 3000 ejemplos solo tengan que enseñarle las cinco categorías. Ese modelo existe: alguien más lo entrenó con miles de millones de frases. La tarea es tomar prestado su conocimiento sin heredar su trabajo original.
 
 ## Contexto y fuerzas
 
 - **Las etiquetas son caras; los datos sin etiquetar y el cómputo del preentrenamiento son de alguien más.** Los modelos preentrenados públicos y comerciales encarnan presupuestos de entrenamiento enormes.
 - **Las capas inferiores son generales, las superiores son específicas.** Las primeras capas de una red de visión detectan bordes y texturas; las primeras capas de un modelo de lenguaje codifican la sintaxis y el significado de las palabras. Estas se transfieren bien. Las capas finales codifican la tarea fuente y por lo general no.
 - **La fuente y el destino deben estar relacionados.** La transferencia de fotografías a radiografías funciona en parte; la transferencia de texto en inglés a secuencias de proteínas funciona mal.
-- **Los datos pequeños sobreajustan los modelos grandes.** Actualizar cada peso de un modelo de 100 millones de parámetros con 3,000 ejemplos puede destruir lo que sabía, una forma de [interferencia catastrófica](https://en.wikipedia.org/wiki/Catastrophic_interference).
+- **Los datos pequeños sobreajustan los modelos grandes.** Actualizar cada peso de un modelo de 100 millones de parámetros con 3000 ejemplos puede destruir lo que sabía, una forma de [interferencia catastrófica](https://en.wikipedia.org/wiki/Catastrophic_interference).
 - **Los modelos preentrenados traen equipaje.** Sus licencias, sesgos, formatos de entrada y tamaño vienen junto con su conocimiento.
-- **El costo de servicio sigue al modelo base.** Una cabeza pequeña sobre un codificador grande paga de todos modos el codificador en cada solicitud.
+- **El coste de servicio sigue al modelo base.** Una cabeza pequeña sobre un codificador grande paga de todos modos el codificador en cada solicitud.
 
 ## Solución
 
@@ -64,14 +64,14 @@ Parte de un modelo preentrenado, córtalo en una capa cuya salida sea una repres
 Dos estrategias principales están en los extremos de un espectro:
 
 1. **Extracción de características.** Congela por completo las capas preentrenadas. Pasa tus datos por ellas para obtener [embeddings](../embeddings/), y entrena solo la cabeza nueva. Rápida, barata, robusta con muy pocos datos, y puedes precalcular los embeddings una sola vez.
-2. **Ajuste fino.** Inicializa con los pesos preentrenados y sigue entrenando algunas o todas las capas con tus datos, por lo general con una tasa de aprendizaje mucho menor que la del entrenamiento original. Es más preciso cuando tienes suficientes datos y el dominio destino difiere del de la fuente, a un costo mayor y con más riesgo de sobreajuste.
+2. **Ajuste fino.** Inicializa con los pesos preentrenados y sigue entrenando algunas o todas las capas con tus datos, por lo general con una tasa de aprendizaje mucho menor que la del entrenamiento original. Es más preciso cuando tienes suficientes datos y el dominio destino difiere del de la fuente, a un coste mayor y con más riesgo de sobreajuste.
 
-Entre ambas está el descongelamiento gradual: entrena primero la cabeza con todo congelado, luego descongela el bloque superior, luego el siguiente, cada uno con una tasa de aprendizaje menor. Las variantes eficientes en parámetros, como los adaptadores y la adaptación de rango bajo (LoRA), entrenan un número pequeño de pesos agregados manteniendo fijos los originales.
+Entre ambas está el descongelamiento gradual: entrena primero la cabeza con todo congelado, después descongela el bloque superior, después el siguiente, cada uno con una tasa de aprendizaje menor. Las variantes eficientes en parámetros, como los adaptadores y la adaptación de rango bajo (LoRA), entrenan un número pequeño de pesos añadidos manteniendo fijos los originales.
 
 Participantes:
 
 - **Modelo fuente**: preentrenado con un conjunto de datos grande, cargado desde un [punto de control](../puntos-de-control/).
-- **Cuello de botella**: la capa cuya salida se vuelve la representación para la tarea nueva.
+- **Cuello de botella**: la capa cuya salida pasa a ser la representación para la tarea nueva.
 - **Cabeza de la tarea**: una capa nueva inicializada al azar (o una red pequeña) para las etiquetas destino.
 - **Política de congelamiento**: qué capas se entrenan, y con qué tasa de aprendizaje.
 - **Conjunto de datos destino**: el pequeño conjunto etiquetado para tu tarea.
@@ -95,7 +95,7 @@ Las capas preentrenadas convierten la entrada cruda en una representación rica.
 
 ## Ejemplo
 
-El servicio de enrutamiento de abajo usa un codificador de oraciones preentrenado como extractor de características congelado y entrena una cabeza [softmax](https://en.wikipedia.org/wiki/Softmax_function) con las reclamaciones etiquetadas. El codificador es una interfaz: en producción envuelve un modelo preentrenado servido por un runtime de inferencia; aquí un sustituto determinista mantiene el ejemplo autocontenido.
+El servicio de enrutamiento de abajo usa un codificador de frases preentrenado como extractor de características congelado y entrena una cabeza [softmax](https://en.wikipedia.org/wiki/Softmax_function) con las reclamaciones etiquetadas. El codificador es una interfaz: en producción envuelve un modelo preentrenado servido por un runtime de inferencia; aquí un sustituto determinista mantiene el ejemplo autocontenido.
 
 ```typescript
 interface SentenceEncoder {
@@ -191,7 +191,7 @@ const router = await ClaimRouter.train(demoEncoder, labeled);
 console.log(await router.route('The airline canceled my flight and I lost two hotel nights'));
 ```
 
-Las decisiones de diseño sostienen el patrón. La identidad del codificador viaja con cada predicción, así que puedes saber qué modelo base la produjo. Los embeddings se calculan una sola vez por ejemplo de entrenamiento, lo que vuelve casi gratis el entrenamiento de la cabeza y te permite reentrenarla en segundos cuando cambian las etiquetas. Y como el codificador está detrás de una interfaz, pasar más adelante al ajuste fino (donde los pesos del codificador también cambian) significa producir una versión nueva del codificador, no reescribir el enrutador.
+Las decisiones de diseño sostienen el patrón. La identidad del codificador viaja con cada predicción, así que puedes saber qué modelo base la produjo. Los embeddings se calculan una sola vez por ejemplo de entrenamiento, lo que hace casi gratis el entrenamiento de la cabeza y te permite reentrenarla en segundos cuando cambian las etiquetas. Y como el codificador está detrás de una interfaz, pasar más adelante al ajuste fino (donde los pesos del codificador también cambian) significa producir una versión nueva del codificador, no reescribir el enrutador.
 
 ## Cuándo usarlo
 
@@ -205,17 +205,17 @@ Las decisiones de diseño sostienen el patrón. La identidad del codificador via
 
 - Tienes datos etiquetados abundantes en un dominio muy distinto de cualquier modelo preentrenado disponible; entrenar desde cero puede ser factible y mejor.
 - Datos tabulares estructurados con columnas significativas, donde los árboles con gradient boosting por lo general superan a las representaciones profundas transferidas.
-- La licencia, la procedencia o los sesgos conocidos del modelo preentrenado lo vuelven inaceptable para tu uso.
-- La inferencia debe correr en hardware diminuto y el modelo preentrenado adecuado más pequeño sigue siendo demasiado grande; considera la destilación o un modelo pequeño hecho a la medida.
-- Un modelo de lenguaje grande con [Prompting con pocos ejemplos](../prompting-con-pocos-ejemplos/) ya alcanza tu meta de precisión; no entrenar nada puede ser más barato de construir y mantener.
-- El conocimiento que necesitas es factual y cambia seguido (catálogos de productos, políticas); la [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/) aporta los hechos al momento de la consulta en lugar de grabarlos en los pesos.
+- La licencia, la procedencia o los sesgos conocidos del modelo preentrenado lo hacen inaceptable para tu uso.
+- La inferencia debe ejecutarse en hardware diminuto y el modelo preentrenado adecuado más pequeño sigue siendo demasiado grande; considera la destilación o un modelo pequeño hecho a la medida.
+- Un modelo de lenguaje grande con [Prompting con pocos ejemplos](../prompting-con-pocos-ejemplos/) ya alcanza tu objetivo de precisión; no entrenar nada puede ser más barato de construir y mantener.
+- El conocimiento que necesitas es factual y cambia a menudo (catálogos de productos, políticas); la [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/) aporta los hechos al momento de la consulta en lugar de grabarlos en los pesos.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Buena precisión con conjuntos de datos etiquetados pequeños | Hereda los sesgos, los puntos ciegos y los términos de licencia del modelo fuente |
-| Grandes ahorros de cómputo y tiempo de entrenamiento | El costo de servicio y la latencia los fija el tamaño del modelo base |
+| Grandes ahorros de cómputo y tiempo de entrenamiento | El coste de servicio y la latencia los fija el tamaño del modelo base |
 | Líneas base fuertes y rápidas | Transferencia negativa cuando los dominios fuente y destino difieren demasiado |
 | Un codificador puede servir a muchas tareas | El ajuste fino con pocos datos puede borrar el conocimiento general (olvido catastrófico) |
 | Los embeddings precalculados abaratan el reentrenamiento de la cabeza | Actualizar el modelo base invalida cada cabeza construida sobre él |
@@ -245,7 +245,7 @@ La tensión central está entre cuánto conservas y cuánto adaptas. Congelar to
 - [Embeddings](../embeddings/): las representaciones que produce un modelo preentrenado congelado; el aprendizaje por transferencia a menudo es «entrenar una cabeza sobre embeddings».
 - [Puntos de control](../puntos-de-control/): los estados guardados que hacen portables a los modelos preentrenados.
 - [Prompting con pocos ejemplos](../prompting-con-pocos-ejemplos/): adapta un modelo grande mediante ejemplos en el prompt, sin ninguna actualización de pesos.
-- [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/): agrega conocimiento al momento de la consulta en lugar de entrenarlo.
+- [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/): añade conocimiento al momento de la consulta en lugar de entrenarlo.
 - [Versionado de modelos](../versionado-de-modelos/): da seguimiento a las versiones del modelo base y de la cabeza como una unidad.
 - [Ensambles](../ensambles/): combinar varios modelos con ajuste fino es una forma común de exprimir más precisión.
 - [Replanteamiento](../replanteamiento/): a veces replantear la tarea destino para que se parezca a la tarea fuente hace que la transferencia funcione mejor.

@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un tipo con marca es un tipo ordinario, normalmente un `string` o un `number`, intersecado con una etiqueta fantasma que existe solo para el verificador de tipos. `CustomerId` y `OrderId` son ambos cadenas en tiempo de ejecución, pero el compilador se niega a aceptar uno donde se espera el otro. Obtienes la seguridad de tipos distintos sin costo en tiempo de ejecución, y emparejas la marca con un [Constructor inteligente](../constructor-inteligente/) para que la única forma de obtener un valor con marca sea mediante una revisión.
+Un tipo con marca es un tipo ordinario, normalmente un `string` o un `number`, intersecado con una etiqueta fantasma que existe solo para el verificador de tipos. `CustomerId` y `OrderId` son ambos cadenas en tiempo de ejecución, pero el compilador se niega a aceptar uno donde se espera el otro. Obtienes la seguridad de tipos distintos sin coste en tiempo de ejecución, y emparejas la marca con un [Constructor inteligente](../constructor-inteligente/) para que la única forma de obtener un valor con marca sea mediante una revisión.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Darles su propio tipo a los valores que comparten una representación pero difie
 
 ## Problema
 
-Piensa en un servicio de reembolsos. Su función central se ve razonable:
+Piensa en un servicio de reembolsos. Su función central parece razonable:
 
 ```typescript
 function issueRefund(customerId: string, orderId: string, amount: number): Promise<void> {
@@ -51,7 +51,7 @@ function issueRefund(customerId: string, orderId: string, amount: number): Promi
 }
 ```
 
-Tres meses después, alguien escribe `issueRefund(order.id, order.customerId, order.totalCents)`. Los argumentos están invertidos. Ambos ID son cadenas UUID, así que la búsqueda en la base de datos simplemente no encuentra nada, el código toma un camino de «cliente no encontrado» y el cliente recibe un correo que dice que su reembolso falló. Nadie se da cuenta durante una semana. En otro rincón de la base de código, `amount` se pasa en dólares (`49.99`) a una función que espera centavos, y a un cliente se le reembolsan 50 centavos en lugar de $49.99.
+Tres meses después, alguien escribe `issueRefund(order.id, order.customerId, order.totalCents)`. Los argumentos están invertidos. Ambos ID son cadenas UUID, así que la búsqueda en la base de datos simplemente no encuentra nada, el código toma un camino de «cliente no encontrado» y el cliente recibe un correo que dice que su reembolso falló. Nadie se da cuenta durante una semana. En otro rincón de la base de código, `amount` se pasa en dólares (`49.99`) a una función que espera centavos, y a un cliente se le reembolsan 50 centavos en lugar de 49,99 $.
 
 El verificador de tipos no ayudó en ninguno de los dos casos. TypeScript tiene un [sistema de tipos estructural](https://en.wikipedia.org/wiki/Structural_type_system): dos tipos son compatibles cuando sus formas coinciden, y cada `string` tiene la misma forma que cualquier otro `string`. Un alias de tipo como `type OrderId = string` es solo un apodo. Documenta la intención pero no la hace cumplir, porque `OrderId` y `CustomerId` siguen siendo el mismo tipo. Esto es [Obsesión por los primitivos](../obsesión-por-los-primitivos/) en su forma más peligrosa: el significado vive en los nombres de los parámetros, y los nombres de los parámetros no sobreviven a un argumento invertido.
 
@@ -62,7 +62,7 @@ La versión cara y famosa de este error es el [Mars Climate Orbiter](https://en.
 - **La representación y el significado difieren.** Un ID de pedido, un ID de cliente y una dirección de correo son todos cadenas, pero puedes hacer cosas muy distintas con cada uno.
 - **Los objetos envoltorio cuestan algo.** Envolver cada ID en una clase asigna objetos, complica la serialización a JSON, rompe las comparaciones con `===` y hace incómodas las claves de los mapas.
 - **El lenguaje es estructural.** TypeScript no tiene una palabra clave `newtype` integrada, así que los tipos distintos deben simularse.
-- **La validación debería ocurrir una vez.** Si un valor ya se revisó (un correo bien formado, un monto no negativo), quieres que el tipo lo recuerde para que el código posterior no vuelva a revisar.
+- **La validación debería ocurrir una vez.** Si un valor ya se revisó (un correo bien formado, un importe no negativo), quieres que el tipo lo recuerde para que el código posterior no vuelva a revisar.
 - **La interoperabilidad importa.** Los valores con marca todavía deben fluir hacia bibliotecas y API que esperan cadenas y números simples.
 - **Las conversiones forzadas son una válvula de escape.** Cualquier cosa que solo hace cumplir el verificador de tipos puede saltarse con `as`, así que la disciplina debe ser fácil de seguir y fácil de auditar.
 
@@ -189,7 +189,7 @@ const email = parseEmail("Ada@Example.com");
 await sendReceipt(email, "Your refund is on its way");
 ```
 
-Fíjate en lo que no cambió: `orderId` sigue siendo una cadena en tiempo de ejecución, así que funciona en las plantillas literales, como clave de un `Map`, en los parámetros de SQL y en la salida de `JSON.stringify`. El costo del patrón está completamente en el verificador de tipos.
+Fíjate en lo que no cambió: `orderId` sigue siendo una cadena en tiempo de ejecución, así que funciona en las plantillas literales, como clave de un `Map`, en los parámetros de SQL y en la salida de `JSON.stringify`. El coste del patrón está completamente en el verificador de tipos.
 
 ## Cuándo usarlo
 
@@ -201,7 +201,7 @@ Fíjate en lo que no cambió: `orderId` sigue siendo una cadena en tiempo de eje
 
 ## Cuándo no usarlo
 
-- El valor necesita comportamiento y varios campos (un monto de dinero con una moneda, un rango de fechas). Usa una clase o un registro según el patrón [Objeto de valor](../objeto-de-valor/); una marca sobre un primitivo no puede llevar métodos.
+- El valor necesita comportamiento y varios campos (un importe de dinero con una moneda, un rango de fechas). Usa una clase o un registro según el patrón [Objeto de valor](../objeto-de-valor/); una marca sobre un primitivo no puede llevar métodos.
 - Tu lenguaje ya tiene tipos nominales reales o newtypes (Haskell, Rust, Kotlin, F#). Usa la característica nativa en lugar de una emulación.
 - No vale la pena hacer cumplir la distinción. Marcar cada cadena en un script pequeño agrega fricción y conversiones forzadas sin atrapar errores reales.
 - No puedes controlar la construcción. Si los valores llegan mediante docenas de conversiones `as` sin revisar, la marca da una falsa confianza; arregla primero la frontera.
@@ -212,7 +212,7 @@ Fíjate en lo que no cambió: `orderId` sigue siendo una cadena en tiempo de eje
 | Ventajas | Desventajas |
 | --- | --- |
 | Atrapa los argumentos invertidos y las confusiones de unidades en tiempo de compilación | Solo es tan fuerte como la disciplina alrededor de `as`; una conversión perdida falsifica una marca |
-| Sin costo en tiempo de ejecución: los valores siguen siendo primitivos | Las marcas desaparecen en tiempo de ejecución, así que los datos deserializados deben volver a analizarse |
+| Sin coste en tiempo de ejecución: los valores siguen siendo primitivos | Las marcas desaparecen en tiempo de ejecución, así que los datos deserializados deben volver a analizarse |
 | Los valores siguen siendo compatibles con las API de cadenas y números | Los mensajes de error de los tipos con marca pueden ser largos y confusos para las personas nuevas |
 | Registra la validación en el tipo, así que las revisiones no se repiten | Las operaciones aritméticas y de cadenas devuelven el tipo base, lo que requiere volver a marcar |
 | Las firmas se documentan solas | Otro concepto que el equipo debe aprender, con varias codificaciones que compiten |
@@ -222,7 +222,7 @@ La tensión central está entre la seguridad y la fricción. Cada marca crea una
 ## Notas de implementación
 
 - **Elige una codificación y apégate a ella.** Las variantes comunes incluyen `string & { __brand: "X" }`, `string & { readonly [brand]: "X" }` y la forma de conjunto apilable que se usa arriba. La clave `unique symbol` evita colisiones con propiedades reales e impide que alguien escriba un objeto literal que satisfaga la marca. Fíjate en que dos marcas que usan una sola clave con tipo literal se intersecarían en un tipo imposible, que es por lo que el ejemplo usa un conjunto de nombres.
-- **Marca en la frontera, no adentro.** Analiza la entrada en bruto en los manejadores HTTP, los consumidores de colas y los mapeadores de repositorios. Dentro del dominio, las funciones deberían aceptar tipos con marca y nunca hacer conversiones forzadas.
+- **Marca en la frontera, no dentro.** Analiza la entrada en bruto en los manejadores HTTP, los consumidores de colas y los mapeadores de repositorios. Dentro del dominio, las funciones deberían aceptar tipos con marca y nunca hacer conversiones forzadas.
 - **Vuelve a marcar después de las operaciones.** `a + b` sobre dos valores `Cents` produce un `number`. Proporciona pequeños auxiliares como `addCents` para que la aritmética se quede en el mundo con marca.
 - **Cuida la serialización.** `JSON.parse` devuelve cadenas simples. Las bibliotecas de esquemas ayudan aquí: `.brand()` de Zod y el módulo `Brand` de Effect validan y marcan en un solo paso.
 - **Datos de prueba.** Proporciona auxiliares de prueba (`aCustomerId()`) que pasen por el constructor real, en lugar de esparcir `as CustomerId` por los archivos de prueba.
@@ -233,18 +233,18 @@ La tensión central está entre la seguridad y la fricción. Cada marca crea una
 - Zod proporciona `.brand<"Name">()` en los esquemas, así que un análisis exitoso devuelve un tipo con marca.
 - Effect (la biblioteca de TypeScript) incluye un módulo `Brand` con marcas nominales y refinadas, documentado en su guía «Branded Types».
 - io-ts admite códecs con marca que combinan una revisión en tiempo de ejecución con un tipo estático con marca.
-- La declaración `newtype` de Haskell, el modismo newtype de struct de tupla de Rust, las clases de valor de Kotlin y las uniones de un solo caso de F# proporcionan la misma garantía de forma nativa, normalmente sin costo en tiempo de ejecución.
+- La declaración `newtype` de Haskell, el modismo newtype de struct de tupla de Rust, las clases de valor de Kotlin y las uniones de un solo caso de F# proporcionan la misma garantía de forma nativa, normalmente sin coste en tiempo de ejecución.
 - Los alias de tipo opacos de Flow esconden el tipo subyacente fuera del módulo que los define, una versión a nivel del lenguaje de la misma idea.
 
 ## Patrones relacionados
 
-- [Constructor inteligente](../constructor-inteligente/): la puerta que crea los valores con marca; la marca hace distinto el tipo, el constructor inteligente lo hace confiable.
+- [Constructor inteligente](../constructor-inteligente/): la puerta que crea los valores con marca; la marca hace distinto el tipo, el constructor inteligente lo hace fiable.
 - [Analiza, no valides](../analiza-no-valides/): el principio detrás de marcar los datos validados, convirtiendo una revisión en un tipo del que el código posterior puede depender.
 - [Objeto de valor](../objeto-de-valor/): la alternativa más pesada cuando el concepto necesita comportamiento, varios campos o identidad de tipo en tiempo de ejecución.
 - [Obsesión por los primitivos](../obsesión-por-los-primitivos/): el mal olor que los tipos con marca eliminan de forma barata.
 - [Tipado con cadenas](../tipado-con-cadenas/): un mal olor primo cercano; las marcas les dan significado a las cadenas que deben seguir siendo cadenas.
 - [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/): las marcas son una de las herramientas más ligeras para este principio.
-- [Estado de tipo](../estado-de-tipo/): usa etiquetas fantasma de forma parecida para rastrear el estado de un objeto, como verificado contra no verificado.
+- [Estado de tipo](../estado-de-tipo/): usa etiquetas fantasma de forma parecida para seguir el estado de un objeto, como verificado contra no verificado.
 - [Tipo de datos algebraico](../tipo-de-datos-algebraico/): la elección correcta cuando la distinción debe sobrevivir hasta el tiempo de ejecución.
 
 ## Referencias y lecturas adicionales

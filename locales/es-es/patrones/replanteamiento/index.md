@@ -39,9 +39,9 @@ Elegir la representación de salida que mejor coincida con la decisión que apoy
 
 ## Problema
 
-Una app de entrega de comida muestra un tiempo estimado de entrega en el checkout. El primer modelo es el obvio: regresión sobre minutos, entrenada con el error cuadrático medio sobre los pedidos históricos. Su error promedio se ve bien en el dashboard. Los clientes siguen descontentos.
+Una app de entrega de comida muestra un tiempo estimado de entrega en el checkout. El primer modelo es el obvio: regresión sobre minutos, entrenada con el error cuadrático medio sobre los pedidos históricos. Su error medio parece correcto en el panel. Los clientes siguen descontentos.
 
-Al mirar más de cerca, los tiempos de entrega de muchos restaurantes son bimodales. O el repartidor ya está cerca y el pedido llega en unos 20 minutos, o el restaurante está saturado y tarda 45. El modelo de regresión, al minimizar el error cuadrático, predice 32 minutos para esos pedidos: un momento en el que casi ningún pedido llega de verdad. Peor aún, el equipo de producto quiere mostrar un rango («de 25 a 40 min») y prometer un cupón por entrega tardía cuando el percentil 90 exceda la meta del restaurante. Un solo número no puede sostener nada de eso.
+Al mirar más de cerca, los tiempos de entrega de muchos restaurantes son bimodales. O el repartidor ya está cerca y el pedido llega en unos 20 minutos, o el restaurante está saturado y tarda 45. El modelo de regresión, al minimizar el error cuadrático, predice 32 minutos para esos pedidos: un momento en el que casi ningún pedido llega de verdad. Peor aún, el equipo de producto quiere mostrar un rango («de 25 a 40 min») y prometer un cupón por entrega tardía cuando el percentil 90 exceda el objetivo del restaurante. Un solo número no puede sostener nada de eso.
 
 La pregunta «¿cuántos minutos faltan para la entrega?» suena a regresión. La decisión a la que sirve (qué rango mostrar, si avisarle al cliente) necesita una distribución.
 
@@ -52,16 +52,16 @@ La pregunta «¿cuántos minutos faltan para la entrega?» suena a regresión. L
 - **La clasificación da distribuciones gratis.** Una salida [softmax](https://en.wikipedia.org/wiki/Softmax_function) sobre cubetas produce probabilidades que puedes convertir en cuantiles, intervalos y estimaciones de riesgo.
 - **Agrupar en cubetas pierde precisión.** Una cubeta de 40 a 50 minutos no puede distinguir 41 de 49, y demasiadas cubetas reparten demasiado los datos de entrenamiento.
 - **El orden importa.** La clasificación simple trata «de 10 a 15 minutos» y «de 120 a 180 minutos» como respuestas igual de equivocadas para una entrega de 12 minutos; la etiqueta tiene un orden que la pérdida ignora.
-- **Los objetivos se alejan de las metas.** Predecir clics es fácil y abundante; predecir la satisfacción es lo que quiere el negocio. Replantear el objetivo puede cerrar esa brecha, al costo de etiquetas más ruidosas.
+- **Los objetivos se alejan de las metas del negocio.** Predecir clics es fácil y abundante; predecir la satisfacción es lo que quiere el negocio. Replantear el objetivo puede cerrar esa brecha, al coste de etiquetas más ruidosas.
 
 ## Solución
 
-Pregúntate para qué se usará la predicción, y luego elige la etiqueta y la forma de salida que sirvan a ese uso, aunque eso signifique plantear un problema de aprendizaje distinto. Los replanteamientos comunes son:
+Pregúntate para qué se usará la predicción, y después elige la etiqueta y la forma de salida que sirvan a ese uso, aunque eso signifique plantear un problema de aprendizaje distinto. Los replanteamientos comunes son:
 
-- **De regresión a clasificación.** Discretiza el objetivo continuo en cubetas y entrena un clasificador. La salida es una probabilidad por cubeta, de la que derivas una media, una mediana, cualquier cuantil o la probabilidad de exceder un umbral. Esto maneja con elegancia los objetivos multimodales.
+- **De regresión a clasificación.** Discretiza el objetivo continuo en cubetas y entrena un clasificador. La salida es una probabilidad por cubeta, de la que derivas una media, una mediana, cualquier cuantil o la probabilidad de exceder un umbral. Esto gestiona con elegancia los objetivos multimodales.
 - **De clasificación a regresión.** Cuando las clases son en realidad puntos de una escala (satisfacción del cliente de 1 a 5, niveles de severidad), o cuando la clase se deriva de una cantidad continua (fraude si la pérdida excede un umbral), predice la cantidad subyacente y aplícale el umbral después. La [regresión ordinal](https://en.wikipedia.org/wiki/Ordinal_regression) está entre ambas.
 - **De una sola etiqueta a varias etiquetas.** Cuando un elemento puede pertenecer a varias clases a la vez, replantéalo como [clasificación multietiqueta](https://en.wikipedia.org/wiki/Multi-label_classification) con salidas sigmoides independientes en lugar de un softmax que obliga a que haya un solo ganador.
-- **Cambiar el objetivo.** Reemplaza una etiqueta sustituta fácil por una más cercana a la meta: predice el tiempo de visualización en lugar del clic, o predice el costo esperado de un caso de fraude en lugar de una bandera binaria.
+- **Cambiar el objetivo.** Reemplaza una etiqueta sustituta fácil por una más cercana al objetivo real: predice el tiempo de visualización en lugar del clic, o predice el coste esperado de un caso de fraude en lugar de un indicador binario.
 - **Planteamiento multitarea.** Entrena un modelo con dos cabezas, por ejemplo una cabeza de regresión y una cabeza de clasificación por cubetas, para que cada una regularice a la otra y obtengas ambas salidas.
 
 Los participantes son:
@@ -88,7 +88,7 @@ flowchart LR
     Decoder --> Risk[Probability of exceeding promise]
 ```
 
-El lado izquierdo corre al momento del entrenamiento y convierte cada resultado histórico en una etiqueta de cubeta. El lado derecho corre al momento de servir: el modelo produce probabilidades sobre las mismas cubetas, y el decodificador calcula lo que pida el consumidor. Como el decodificador trabaja sobre una distribución completa, las nuevas preguntas de producto («¿cuál es la probabilidad de que este pedido tarde más de una hora?») rara vez necesitan un modelo nuevo.
+El lado izquierdo se ejecuta al momento del entrenamiento y convierte cada resultado histórico en una etiqueta de cubeta. El lado derecho se ejecuta al momento de servir: el modelo produce probabilidades sobre las mismas cubetas, y el decodificador calcula lo que pida el consumidor. Como el decodificador trabaja sobre una distribución completa, las nuevas preguntas de producto («¿cuál es la probabilidad de que este pedido tarde más de una hora?») rara vez necesitan un modelo nuevo.
 
 ## Ejemplo
 
@@ -223,37 +223,37 @@ Para el restaurante bimodal, el modelo pone la mayor parte de su masa en las cub
 
 - El objetivo es continuo, y necesitas intervalos, cuantiles o la probabilidad de cruzar un umbral, no solo una estimación puntual.
 - La distribución del objetivo es multimodal o muy sesgada, así que una media condicional cae donde ocurren pocos resultados reales.
-- Las etiquetas de clase son en realidad niveles ordenados o umbrales sobre una cantidad continua, y tratarlas como categorías sin relación tira información.
-- La etiqueta que tienes es un sustituto débil de la meta del negocio, y hay disponible una etiqueta distinta más cercana a la meta.
+- Las etiquetas de clase son en realidad niveles ordenados o umbrales sobre una cantidad continua, y tratarlas como categorías sin relación desperdicia información.
+- La etiqueta que tienes es un sustituto débil del objetivo del negocio, y hay disponible una etiqueta distinta más cercana a ese objetivo.
 - Un elemento puede llevar varias etiquetas a la vez, y un softmax de una sola etiqueta obliga a una elección falsa.
 
 ## Cuándo no usarlo
 
-- Necesitas alta precisión en un valor continuo (calibración de sensores, montos financieros) y la tolerancia de error es más estrecha que cualquier ancho razonable de cubeta.
+- Necesitas alta precisión en un valor continuo (calibración de sensores, importes financieros) y la tolerancia de error es más estrecha que cualquier ancho razonable de cubeta.
 - El objetivo es unimodal y se comporta bien, y una estimación puntual con una banda de error conocida es todo lo que necesita el consumidor.
-- Tienes muy pocos datos para llenar muchas cubetas; las cubetas dispersas dan probabilidades ruidosas. Considera en su lugar la regresión por cuantiles.
-- La etiqueta replanteada es mucho más difícil de recolectar o mucho más ruidosa que la original, así que el modelo aprendería menos, no más.
+- Tienes muy pocos datos para rellenar muchas cubetas; las cubetas dispersas dan probabilidades ruidosas. Considera en su lugar la regresión por cuantiles.
+- La etiqueta replanteada es mucho más difícil de recopilar o mucho más ruidosa que la original, así que el modelo aprendería menos, no más.
 - El problema real es el desbalance de clases en un clasificador por lo demás bien planteado; el [Rebalanceo](../rebalanceo/) atiende eso de forma más directa.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Captura la incertidumbre y la multimodalidad que esconde una estimación puntual | Agrupar en cubetas pierde resolución dentro de cada cubeta |
-| Un modelo responde muchas preguntas de producto (media, rango, riesgo de exceder un umbral) | Las fronteras de las cubetas se vuelven una decisión de diseño que necesita ajuste y versionado |
+| Recoge la incertidumbre y la multimodalidad que esconde una estimación puntual | Agrupar en cubetas pierde resolución dentro de cada cubeta |
+| Un modelo responde muchas preguntas de producto (media, rango, riesgo de exceder un umbral) | Las fronteras de las cubetas pasan a ser una decisión de diseño que necesita ajuste y versionado |
 | La clasificación softmax es robusta a los valores atípicos del objetivo | La entropía cruzada simple ignora el orden entre las cubetas |
-| Cambiar el objetivo puede alinear el modelo con la meta real del negocio | Un objetivo nuevo puede tener etiquetas más ruidosas o que llegan más lento |
-| Replantear como regresión conserva la información ordinal que la clasificación descarta | Aplicarle un umbral a una regresión agrega otro parámetro que ajustar |
+| Cambiar el objetivo puede alinear el modelo con el objetivo real del negocio | Un objetivo nuevo puede tener etiquetas más ruidosas o que llegan más lento |
+| Replantear como regresión conserva la información ordinal que la clasificación descarta | Aplicarle un umbral a una regresión añade otro parámetro que ajustar |
 
-La tensión central está entre la expresividad y la precisión. Una distribución sobre cubetas dice más del mundo que un solo número, pero dice cada parte con una resolución más burda. Las cubetas más finas restauran la precisión y dejan a cada cubeta con pocos ejemplos de entrenamiento. Una solución práctica es poner las fronteras de las cubetas donde cambian las decisiones (alrededor de las metas de los restaurantes, alrededor de los umbrales de la promesa) y mantenerlas burdas en lo demás, o entrenar un modelo multitarea que prediga tanto la distribución por cubetas como un valor de regresión.
+La tensión central está entre la expresividad y la precisión. Una distribución sobre cubetas dice más del mundo que un solo número, pero dice cada parte con una resolución más burda. Las cubetas más finas restauran la precisión y dejan a cada cubeta con pocos ejemplos de entrenamiento. Una solución práctica es poner las fronteras de las cubetas donde cambian las decisiones (alrededor de los objetivos de los restaurantes, alrededor de los umbrales de la promesa) y mantenerlas burdas en lo demás, o entrenar un modelo multitarea que prediga tanto la distribución por cubetas como un valor de regresión.
 
 ## Notas de implementación
 
-- **Elige las fronteras a partir de los datos y de la decisión.** Las fronteras basadas en cuantiles le dan a cada cubeta conteos de entrenamiento parecidos. Las fronteras basadas en decisiones ponen la resolución donde importa. Mezclar ambas funciona bien.
+- **Elige las fronteras a partir de los datos y de la decisión.** Las fronteras basadas en cuantiles le dan a cada cubeta recuentos de entrenamiento parecidos. Las fronteras basadas en decisiones ponen la resolución donde importa. Mezclar ambas funciona bien.
 - **Versiona el codificador y el decodificador con el modelo.** Un modelo entrenado con 14 cubetas no se puede decodificar con un esquema de 15 cubetas. Entrega la definición de las cubetas dentro del artefacto del modelo, o en el paso de [Transformación](../transformación/) que viaja con él.
 - **Respeta el orden cuando existe.** Las opciones incluyen la regresión ordinal, las pérdidas de enlace acumulativo o el suavizado de etiquetas que reparte la masa del objetivo a las cubetas vecinas.
-- **Verifica la calibración.** Las probabilidades por cubeta solo son útiles si están calibradas. Grafica las frecuencias predichas contra las observadas por cubeta con datos reservados, y vuelve a verificarlas en producción con la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
-- **Considera alternativas que conservan la continuidad.** La [regresión por cuantiles](https://en.wikipedia.org/wiki/Quantile_regression) predice directamente cuantiles específicos; las redes de densidad de mezcla predicen los parámetros de un [modelo de mezcla](https://en.wikipedia.org/wiki/Mixture_model). Ambas evitan las cubetas al costo de un entrenamiento más complejo.
+- **Verifica la calibración.** Las probabilidades por cubeta solo son útiles si están calibradas. Representa gráficamente las frecuencias predichas contra las observadas por cubeta con datos reservados, y vuelve a verificarlas en producción con la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
+- **Considera alternativas que conservan la continuidad.** La [regresión por cuantiles](https://en.wikipedia.org/wiki/Quantile_regression) predice directamente cuantiles específicos; las redes de densidad de mezcla predicen los parámetros de un [modelo de mezcla](https://en.wikipedia.org/wiki/Mixture_model). Ambas evitan las cubetas al coste de un entrenamiento más complejo.
 - **El replanteamiento también aplica a las clases raras.** Cuando los positivos son rarísimos, replantear un clasificador como detección de anomalías o como regresión sobre la pérdida esperada puede funcionar mejor que el remuestreo.
 
 ## Usos conocidos

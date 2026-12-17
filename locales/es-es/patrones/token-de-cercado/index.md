@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un token de cercado es un número que un servicio de candados entrega con cada candado o arrendamiento, y que aumenta cada vez. El titular envía el token con cada escritura al recurso protegido, y el recurso recuerda el token más alto que ha aceptado y rechaza cualquier cosa más vieja. Un proceso que perdió su candado sin saberlo, porque se pausó o quedó particionado, queda así «cercado» y no puede corromper los datos.
+Un token de cercado es un número que un servicio de candados entrega con cada candado o arrendamiento, y que aumenta cada vez. El titular envía el token con cada escritura al recurso protegido, y el recurso recuerda el token más alto que ha aceptado y rechaza cualquier cosa más antigua. Un proceso que perdió su candado sin saberlo, porque se pausó o quedó particionado, queda así «cercado» y no puede corromper los datos.
 
 ## También conocido como
 
@@ -53,7 +53,7 @@ A revisó el candado antes de escribir, y renovó su arrendamiento a tiempo. Nad
 - **Los arrendamientos deben expirar.** Sin expiración, un titular caído bloquea a todos para siempre; con expiración, dos procesos pueden creer que tienen el candado.
 - **Solo el recurso ve la verdad.** El sistema de almacenamiento ve las escrituras en el orden en que las aplica, sin importar lo que crea cada cliente.
 - **Los recursos varían en capacidad.** Algunos pueden guardar y comparar un token; algunas APIs de terceros no pueden.
-- **Los tokens deben tener un orden total.** El recurso necesita decidir «más nuevo o más viejo» sin consultar al servicio de candados.
+- **Los tokens deben tener un orden total.** El recurso necesita decidir «más nuevo o más antiguo» sin consultar al servicio de candados.
 
 ## Solución
 
@@ -67,7 +67,7 @@ Los participantes son:
 
 - **Emisor de tokens**: el servicio de candados o de arrendamientos; garantiza tokens estrictamente crecientes por candado.
 - **Cliente**: adquiere el candado, recibe el token y lo envía con cada escritura.
-- **Recurso protegido**: guarda el token más alto visto por objeto y rechaza los tokens más viejos de forma atómica.
+- **Recurso protegido**: guarda el token más alto visto por objeto y rechaza los tokens más antiguos de forma atómica.
 - **Token**: un entero, o una tupla como (periodo, secuencia), con un orden total.
 
 ## Estructura
@@ -89,7 +89,7 @@ sequenceDiagram
     S-->>A: rejected, 33 < 34
 ```
 
-El servicio de candados es la única parte que emite tokens, y solo los aumenta. El almacén es la única parte que los hace cumplir. Ninguno depende de relojes, y ninguno necesita saber si A estuvo pausado, particionado o simplemente lento: un token más viejo siempre se rechaza una vez que se usó uno más nuevo.
+El servicio de candados es la única parte que emite tokens, y solo los aumenta. El almacén es la única parte que los hace cumplir. Ninguno depende de relojes, y ninguno necesita saber si A estuvo pausado, particionado o simplemente lento: un token más antiguo siempre se rechaza una vez que se usó uno más nuevo.
 
 ## Ejemplo
 
@@ -152,7 +152,7 @@ export class SettlementStore {
 }
 ```
 
-El exportador adquiere una concesión y pasa su token en cada escritura. Si la escritura se rechaza, el exportador sabe con certeza que alguien más tiene un candado más nuevo, y se detiene.
+El exportador adquiere una concesión y pasa su token en cada escritura. Si la escritura se rechaza, el exportador sabe con certeza que otro proceso tiene un candado más nuevo, y se detiene.
 
 ```typescript
 declare const db: SqlClient;
@@ -186,13 +186,13 @@ El almacén usa `<=` en lugar de `<` para que un titular pueda escribir el mismo
 
 - Un [Candado distribuido](../candado-distribuido/) o un [Arrendamiento](../arrendamiento/) protege datos cuya corrupción sería inaceptable, no solo trabajo duplicado.
 - Después de una conmutación por error en la [Replicación primario-réplica](../replicación-primario-réplica/), para evitar que un primario destituido acepte o envíe escrituras.
-- Un líder elegido mediante la [Elección de líder](../elección-de-líder/) escribe en un almacenamiento compartido, y un líder viejo podría seguir ejecutándose.
+- Un líder elegido mediante la [Elección de líder](../elección-de-líder/) escribe en un almacenamiento compartido, y un líder antiguo podría seguir ejecutándose.
 - El recurso protegido está bajo tu control y puede guardar un número y compararlo de forma atómica.
 - Quienes escriben pueden pausarse durante periodos impredecibles: entornos de ejecución con recolección de basura, máquinas virtuales, contenedores en hosts ocupados.
 
 ## Cuándo no usarlo
 
-- El candado solo evita el trabajo duplicado, y el trabajo es idempotente. Haz en su lugar que la operación sea un [Receptor idempotente](../receptor-idempotente/) y sáltate la plomería de los tokens.
+- El candado solo evita el trabajo duplicado, y el trabajo es idempotente. Haz en su lugar que la operación sea un [Receptor idempotente](../receptor-idempotente/) y sáltate la fontanería de los tokens.
 - El recurso no puede revisar tokens, como una API de terceros que no controlas. El cercado no puede ayudar ahí; necesitas claves de idempotencia, reconciliación o un diseño distinto.
 - Una sola base de datos ya serializa a quienes escriben. El [Control de concurrencia optimista](../control-de-concurrencia-optimista/) con una columna de versión da la misma protección por fila sin un servicio de candados aparte.
 - El emisor de tokens en sí no es seguro. Los tokens de un servicio de candados que puede otorgar el mismo candado dos veces, como un solo nodo con conmutación por error asíncrona, no tienen garantía de crecer.
@@ -215,7 +215,7 @@ La tensión central es dónde vive la seguridad. Un candado es una promesa del l
 - **Limita el alcance de los tokens por candado.** Comparar tokens entre candados no relacionados no tiene sentido; guarda el token más alto visto por objeto protegido.
 - **Haz atómica la revisión y la escritura.** Una lectura separada del token guardado seguida de una escritura reintroduce la condición de carrera.
 - **Propágalo por cada salto.** Si el cliente escribe mediante una cola u otro servicio, el token debe viajar con el mensaje y revisarse en el almacén final.
-- **Combínalo con el manejo de la expiración.** Los clientes todavía deberían detener el trabajo cuando falle la renovación; el cercado es la red de seguridad, no un sustituto de portarse bien.
+- **Combínalo con la gestión de la expiración.** Los clientes todavía deberían detener el trabajo cuando falle la renovación; el cercado es la red de seguridad, no un sustituto de portarse bien.
 - **Cercado para réplicas.** En una conmutación por error, el periodo o la época del nuevo primario sirve como token, y las réplicas o los nodos de almacenamiento rechazan las escrituras de periodos anteriores. Esto es lo que describe el [Reloj de generación](../reloj-de-generación/).
 - **Prueba con pausas inyectadas.** Congela un cliente (por ejemplo, con SIGSTOP), deja que su arrendamiento expire, reanúdalo y comprueba que el almacén rechace sus escrituras.
 

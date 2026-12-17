@@ -3,7 +3,7 @@ title: Tipo de datos algebraico
 slug: tipo-de-datos-algebraico
 category: functional
 kind: pattern
-summary: Construye tipos de datos combinando campos ("y", un producto) y alternativas ("o", una suma), para que cada valor sea exactamente un caso conocido y el compilador pueda revisar que se maneje cada caso.
+summary: Construye tipos de datos combinando campos ("y", un producto) y alternativas ("o", una suma), para que cada valor sea exactamente un caso conocido y el compilador pueda revisar que se trate cada caso.
 aliases:
   - TDA
   - Tipos suma y producto
@@ -33,7 +33,7 @@ related:
 
 ## Resumen
 
-Un [tipo de datos algebraico](https://en.wikipedia.org/wiki/Algebraic_data_type) (ADT, por sus siglas en inglés) es un tipo construido a partir de dos operaciones: los productos, que agrupan varios valores juntos (un registro con este campo *y* aquel campo), y las sumas, que ofrecen una elección entre alternativas (este caso *o* aquel caso). Junto con la [coincidencia de patrones](https://en.wikipedia.org/wiki/Pattern_matching), las sumas permiten que el compilador demuestre que tu código maneja cada caso. En TypeScript, la forma cotidiana es la unión discriminada.
+Un [tipo de datos algebraico](https://en.wikipedia.org/wiki/Algebraic_data_type) (ADT, por sus siglas en inglés) es un tipo construido a partir de dos operaciones: los productos, que agrupan varios valores juntos (un registro con este campo *y* aquel campo), y las sumas, que ofrecen una elección entre alternativas (este caso *o* aquel caso). Junto con la [coincidencia de patrones](https://en.wikipedia.org/wiki/Pattern_matching), las sumas permiten que el compilador demuestre que tu código trata cada caso. En TypeScript, la forma cotidiana es la unión discriminada.
 
 ## También conocido como
 
@@ -45,7 +45,7 @@ Modelar los datos como el conjunto exacto de formas que pueden tomar, donde cada
 
 ## Problema
 
-Un servicio de logística rastrea envíos. La primera versión usaba una sola interfaz con campos opcionales para todo:
+Un servicio de logística hace el seguimiento de envíos. La primera versión usaba una sola interfaz con campos opcionales para todo:
 
 ```text
 status: "pending" | "dispatched" | "delivered" | "returned"
@@ -53,11 +53,11 @@ carrier?: string; trackingNumber?: string; dispatchedAt?: Date
 deliveredAt?: Date; signedBy?: string; returnReason?: string
 ```
 
-En un año los datos contenían envíos marcados como «delivered» sin fecha de entrega, envíos «pending» con números de rastreo y «returned» sin razón. Cada función que leía un envío empezaba con un bloque defensivo: si el estado es delivered y `deliveredAt` está definido, y así sucesivamente. Algunas funciones lo olvidaron. El correo de notificación al cliente imprimió «Delivered on undefined» durante una semana.
+En un año los datos contenían envíos marcados como «delivered» sin fecha de entrega, envíos «pending» con números de seguimiento y «returned» sin razón. Cada función que leía un envío empezaba con un bloque defensivo: si el estado es delivered y `deliveredAt` está definido, y así sucesivamente. Algunas funciones lo olvidaron. El correo de notificación al cliente imprimió «Delivered on undefined» durante una semana.
 
 Cuando el equipo agregó un estado «exception» para los paquetes perdidos, buscaron `status ===` con grep y actualizaron los lugares que encontraron. Se les pasó el proceso de facturación, que cobró en silencio una tarifa de entrega por los paquetes perdidos porque su cadena `if/else` trataba cada estado desconocido como entregado.
 
-El tipo decía que cada campo podía estar presente en cada estado. El dominio real no dice nada parecido: un número de rastreo existe exactamente cuando una paquetería tiene el paquete. El tipo y el dominio no coincidían, y el compilador se puso del lado del tipo.
+El tipo decía que cada campo podía estar presente en cada estado. El dominio real no dice nada parecido: un número de seguimiento existe exactamente cuando una paquetería tiene el paquete. El tipo y el dominio no coincidían, y el compilador se puso del lado del tipo.
 
 ## Contexto y fuerzas
 
@@ -80,7 +80,7 @@ Los participantes son:
 - **Tipo suma**: la unión de alternativas, cada una con etiqueta.
 - **Constructores**: pequeñas funciones que construyen cada caso, a menudo validando las entradas (consulta [Constructor inteligente](../constructor-inteligente/)).
 - **Coincidencia de patrones**: un `switch` sobre la etiqueta con estrechamiento en cada rama.
-- **Revisión de exhaustividad**: una asignación a `never`, o una característica del compilador, que falla cuando un caso no se maneja.
+- **Revisión de exhaustividad**: una asignación a `never`, o una característica del compilador, que falla cuando un caso no se trata.
 
 El nombre viene de contar. Un producto de un tipo con 2 valores y un tipo con 3 valores tiene 2 x 3 = 6 valores; una suma tiene 2 + 3 = 5. Pensar en esos términos te dice cuántos estados admite tu tipo y si eso coincide con el dominio.
 
@@ -118,7 +118,7 @@ classDiagram
     Shipment <|-- Lost
 ```
 
-`Shipment` es la suma de cuatro productos. Ningún caso lleva un campo que no le pertenezca, así que «pending con un número de rastreo» no se puede expresar. Una función sobre `Shipment` hace coincidencia sobre `kind` y, dentro de cada rama, ve solo los campos de ese caso.
+`Shipment` es la suma de cuatro productos. Ningún caso lleva un campo que no le pertenezca, así que «pending con un número de seguimiento» no se puede expresar. Una función sobre `Shipment` hace coincidencia sobre `kind` y, dentro de cada rama, ve solo los campos de ese caso.
 
 ## Ejemplo
 
@@ -253,7 +253,7 @@ La tensión central es el problema de la expresión. Los ADT hacen barato agrega
 ## Notas de implementación
 
 - **Elige un solo nombre de etiqueta** (`kind` o `type`) en toda la base de código y hazlo un literal de cadena, para que sobreviva a JSON y a los registros.
-- **Exhaustividad.** Usa `assertNever` en una rama `default`, o activa una regla de lint como `switch-exhaustiveness-check` de typescript-eslint. Sin una de estas, TypeScript reporta un caso olvidado solo de forma indirecta, como un retorno faltante, y solo cuando la función declara un tipo de retorno que excluye `undefined`.
+- **Exhaustividad.** Usa `assertNever` en una rama `default`, o activa una regla de lint como `switch-exhaustiveness-check` de typescript-eslint. Sin una de estas, TypeScript señala un caso olvidado solo de forma indirecta, como un retorno faltante, y solo cuando la función declara un tipo de retorno que excluye `undefined`.
 - **Estrecha las transiciones.** Usa `Extract<Union, { kind: "x" }>` para las funciones que aplican a un solo caso, como hacen `dispatch` y `deliver`. El sistema de tipos entonces hace cumplir la máquina de estados.
 - **Valida en los bordes.** El JSON de la red no es un `Shipment` hasta que lo analizas. Usa una biblioteca de esquemas o un analizador escrito a mano que devuelva un [Tipo resultado](../tipo-resultado/).
 - **Otros lenguajes.** El `enum` de Rust, el `enum` de Swift con valores asociados, las clases `sealed` de Kotlin, las interfaces selladas de Java con records y coincidencia de patrones en `switch`, las uniones discriminadas de F# y las variantes de OCaml y de Haskell expresan todas la misma idea con revisión de exhaustividad nativa.
@@ -270,7 +270,7 @@ La tensión central es el problema de la expresión. Los ADT hacen barato agrega
 ## Patrones relacionados
 
 - [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/): el principio de diseño; los ADT son la herramienta principal para aplicarlo.
-- [Tipo opción](../tipo-opción/) y [Tipo resultado](../tipo-resultado/): los dos ADT más comunes, estandarizados para la ausencia y la falla.
+- [Tipo opción](../tipo-opción/) y [Tipo resultado](../tipo-resultado/): los dos ADT más comunes, estandarizados para la ausencia y el fallo.
 - [Visitante](../visitante/): la codificación orientada a objetos de la coincidencia de patrones sobre un conjunto cerrado de casos; un ADT con un `switch` suele ser más simple en los lenguajes que lo admiten.
 - [Máquina de estados finitos](../máquina-de-estados-finitos/): un ADT de estados más funciones de transición con tipos es una máquina de estados compacta y revisada.
 - [Estado](../estado/): la alternativa orientada a objetos, que empaqueta el comportamiento con cada estado en lugar de hacer coincidencia sobre él.

@@ -234,15 +234,15 @@ El enrutador combina dos fuentes de verdad: el registro le dice qué instancias 
 | Los clientes no contienen código de descubrimiento, en ningún lenguaje | Un salto extra de red en cada solicitud (a menos que el enrutador sea un sidecar local o una regla del kernel) |
 | Las políticas, las revisiones de salud y las métricas están centralizadas | El enrutador es otro componente de alta disponibilidad que operar y escalar |
 | A menudo viene gratis con la plataforma (Kubernetes, balanceadores de carga en la nube) | Los clientes pierden el control fino sobre la selección de instancias |
-| Es fácil cambiar la estrategia de balanceo sin volver a desplegar a los clientes | Los balanceadores a nivel de conexión manejan mal las conexiones de vida larga |
+| Es fácil cambiar la estrategia de balanceo sin volver a desplegar a los clientes | Los balanceadores a nivel de conexión gestionan mal las conexiones de vida larga |
 
-La tensión central es la simplicidad para los clientes contra un componente extra en el camino. El descubrimiento del lado del servidor es el valor por defecto en la mayoría de las plataformas modernas porque hace trivial el caso común: llamar a un nombre. Sus costos son el salto y la dependencia de la disponibilidad del enrutador, y las mallas de servicios existen en buena medida para reducir ambos, poniendo el enrutador en un sidecar local para que el salto se quede en el mismo host.
+La tensión central es la simplicidad para los clientes contra un componente extra en el camino. El descubrimiento del lado del servidor es el valor por defecto en la mayoría de las plataformas modernas porque hace trivial el caso común: llamar a un nombre. Sus costes son el salto y la dependencia de la disponibilidad del enrutador, y las mallas de servicios existen en buena medida para reducir ambos, poniendo el enrutador en un sidecar local para que el salto se quede en el mismo host.
 
 ## Notas de implementación
 
 - **Balancea las solicitudes, no solo las conexiones.** Para HTTP/2 y gRPC, usa un proxy de capa 7 (capa de aplicación) que reparta las solicitudes individuales entre las instancias.
 - **Combina los datos del registro con revisiones de salud activas o pasivas** para que el enrutador reaccione más rápido que los TTL del registro.
-- **Haz redundante el enrutador.** Ejecuta varias instancias detrás de DNS o de una IP virtual; un solo enrutador es un punto único de falla.
+- **Haz redundante el enrutador.** Ejecuta varias instancias detrás de DNS o de una IP virtual; un solo enrutador es un punto único de fallo.
 - **Cuida la caché de DNS.** Cuando la dirección estable es un nombre DNS, los clientes que guardan el DNS en caché para siempre no verán los cambios del enrutador; respeta los TTL.
 - **Drena las conexiones en los despliegues.** Quita una instancia del enrutador antes de detenerla, y dales tiempo a las solicitudes en vuelo para terminar.
 - **Cuidado con los reintentos en dos lugares.** Si tanto el cliente como el enrutador reintentan, una llamada que falla puede multiplicarse; decide qué capa es dueña del [Reintento](../reintento/).

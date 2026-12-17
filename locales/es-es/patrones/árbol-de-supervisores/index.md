@@ -36,23 +36,23 @@ Un árbol de supervisores organiza las partes móviles de un programa en una jer
 
 ## Intención
 
-Contener las fallas en la parte más pequeña del sistema que pueda reiniciarse a un estado bueno conocido, recuperarse de forma automática reiniciando esa parte, y escalar de forma controlada cuando la recuperación local no funciona.
+Contener los fallos en la parte más pequeña del sistema que pueda reiniciarse a un estado bueno conocido, recuperarse de forma automática reiniciando esa parte, y escalar de forma controlada cuando la recuperación local no funciona.
 
 ## Problema
 
-Imagina un servicio de pedidos que se ejecuta dentro de un proceso de Node.js de larga vida. Mantiene una conexión persistente a una pasarela de pagos, un worker que cobra a las tarjetas usando esa conexión, un worker que sincroniza los conteos de inventario cada pocos segundos y un worker que imprime guías de envío. Cada uno de estos es un ciclo con su propio estado.
+Imagina un servicio de pedidos que se ejecuta dentro de un proceso de Node.js de larga vida. Mantiene una conexión persistente a una pasarela de pagos, un worker que cobra a las tarjetas usando esa conexión, un worker que sincroniza los recuentos de inventario cada pocos segundos y un worker que imprime guías de envío. Cada uno de estos es un bucle con su propio estado.
 
-Una noche, la pasarela de pagos tira la conexión. El worker de cobros, que guarda una referencia a la conexión vieja, empieza a lanzar excepciones en cada iteración. Alguien agregó un `try/catch` alrededor del cuerpo del ciclo hace un año, así que el worker registra un error cada 500 milisegundos y nunca se recupera. Mientras tanto, un error en la impresora de guías causa un rechazo no manejado que termina su ciclo en silencio. El proceso sigue arriba, la revisión de salud sigue respondiendo, y dos de los cuatro subsistemas están muertos.
+Una noche, la pasarela de pagos corta la conexión. El worker de cobros, que guarda una referencia a la conexión antigua, empieza a lanzar excepciones en cada iteración. Alguien agregó un `try/catch` alrededor del cuerpo del bucle hace un año, así que el worker registra un error cada 500 milisegundos y nunca se recupera. Mientras tanto, un error en la impresora de guías causa un rechazo no gestionado que termina su bucle en silencio. El proceso sigue activo, la revisión de salud sigue respondiendo, y dos de los cuatro subsistemas están muertos.
 
-Los arreglos habituales lo empeoran. Envolver cada llamada en un manejo de errores defensivo esparce la lógica de recuperación por el código de negocio, y esa lógica rara vez se prueba. Reiniciar todo el proceso ante cualquier error tira el worker de inventario sano junto con los rotos. Lo que quieres es una estructura que sepa qué partes dependen unas de otras, reinicie la parte rota (y solo las partes que dependen de ella) y deje de intentar cuando reiniciar claramente no está arreglando nada.
+Las soluciones habituales lo empeoran. Envolver cada llamada en una gestión de errores defensiva esparce la lógica de recuperación por el código de negocio, y esa lógica rara vez se prueba. Reiniciar todo el proceso ante cualquier error tumba el worker de inventario sano junto con los rotos. Lo que quieres es una estructura que sepa qué partes dependen unas de otras, reinicie la parte rota (y solo las partes que dependen de ella) y deje de intentar cuando reiniciar claramente no está arreglando nada.
 
 ## Contexto y fuerzas
 
-- **La mayoría de las fallas en producción son transitorias.** El trabajo de Joe Armstrong sobre [Erlang](https://en.wikipedia.org/wiki/Erlang_(programming_language)) observó que muchos errores que sobreviven a las pruebas dependen de la sincronización; reiniciar el componente que falla desde un estado limpio normalmente los hace desaparecer.
-- **El código de recuperación es propenso a errores.** El código que intenta reparar un estado corrupto en memoria es difícil de escribir y más difícil de probar. Tirar el estado y empezar de nuevo es más simple.
-- **Los componentes dependen unos de otros.** Un worker que usa una conexión debe reiniciarse cuando se reinicia la conexión, o guardará una referencia vieja.
-- **Los reinicios pueden ciclarse para siempre.** Un componente que falla al arrancar porque un archivo de configuración está mal volverá a fallar en cada reinicio y quemará CPU mientras inunda los registros.
-- **Algunas fallas necesitan un reinicio más grande.** Si reiniciar un worker no ayuda, reiniciar el grupo a su alrededor, o todo el nodo, podría hacerlo.
+- **La mayoría de los fallos en producción son transitorios.** El trabajo de Joe Armstrong sobre [Erlang](https://en.wikipedia.org/wiki/Erlang_(programming_language)) observó que muchos errores que sobreviven a las pruebas dependen de la sincronización; reiniciar el componente que falla desde un estado limpio normalmente los hace desaparecer.
+- **El código de recuperación es propenso a errores.** El código que intenta reparar un estado corrupto en memoria es difícil de escribir y más difícil de probar. Descartar el estado y empezar de nuevo es más simple.
+- **Los componentes dependen unos de otros.** Un worker que usa una conexión debe reiniciarse cuando se reinicia la conexión, o guardará una referencia antigua.
+- **Los reinicios pueden entrar en bucle para siempre.** Un componente que falla al arrancar porque un archivo de configuración está mal volverá a fallar en cada reinicio y quemará CPU mientras inunda los registros.
+- **Algunos fallos necesitan un reinicio más grande.** Si reiniciar un worker no ayuda, reiniciar el grupo a su alrededor, o todo el nodo, podría hacerlo.
 - **El orden de apagado importa.** Los dependientes deberían detenerse antes que las cosas de las que dependen, e iniciarse después de ellas.
 
 ## Solución
@@ -66,17 +66,17 @@ Cada supervisor declara:
   - *uno por todos*: detiene y reinicia a cada hijo. Úsala cuando los hijos están fuertemente acoplados y solo tienen sentido juntos.
   - *el resto por uno*: reinicia al hijo que falló y a cada hijo que se inició después de él. Úsala cuando los hijos posteriores dependen de los anteriores, por eso importa el orden de la lista de hijos.
 - **Un tipo de reinicio por hijo**: los hijos *permanentes* siempre se reinician, los hijos *transitorios* se reinician solo después de una terminación anormal y los hijos *temporales* nunca se reinician.
-- **Una intensidad de reinicio**: a lo más N reinicios dentro de un periodo de T. Si se excede el límite, el supervisor detiene a todos sus hijos y termina con un error, que su propio padre ve como la caída de un hijo.
+- **Una intensidad de reinicio**: como mucho N reinicios dentro de un periodo de T. Si se excede el límite, el supervisor detiene a todos sus hijos y termina con un error, que su propio padre ve como la caída de un hijo.
 - **Un orden de apagado**: los hijos se inician en el orden de la lista y se detienen en orden inverso.
 
 Los participantes son:
 
-- **Worker**: un proceso, actor, tarea o ciclo con una operación de inicio y una terminación observable.
+- **Worker**: un proceso, actor, tarea o bucle con una operación de inicio y una terminación observable.
 - **Supervisor**: guarda las especificaciones de los hijos, la estrategia y el contador de intensidad.
 - **Especificación del hijo**: cómo iniciar a un hijo, su identidad y su tipo de reinicio.
 - **Supervisor raíz**: la cima del árbol; si se rinde, toda la aplicación termina y el sistema operativo, el orquestador de contenedores o un [Temporizador de vigilancia](../temporizador-de-vigilancia/) toman el control.
 
-El árbol es el mecanismo que hace seguro [Déjalo fallar](../déjalo-fallar/). Déjalo fallar es la filosofía («no escribas código de recuperación defensivo en los workers, mejor deja que fallen»); el árbol de supervisores es la estructura que garantiza que alguien note y maneje una caída.
+El árbol es el mecanismo que hace seguro [Déjalo fallar](../déjalo-fallar/). Déjalo fallar es la filosofía («no escribas código de recuperación defensivo en los workers, mejor deja que fallen»); el árbol de supervisores es la estructura que garantiza que alguien note y gestione una caída.
 
 ## Estructura
 
@@ -101,7 +101,7 @@ Si la conexión a la pasarela muere, el supervisor de pagos (el resto por uno) r
 
 ## Ejemplo
 
-Node.js no tiene supervisores integrados, pero la idea se traduce limpiamente a ciclos asíncronos. Cada hijo expone una promesa que se resuelve cuando termina y una forma de detenerlo. El supervisor serializa sus reacciones a las terminaciones para que dos caídas simultáneas no puedan intercalar reinicios.
+Node.js no tiene supervisores integrados, pero la idea se traduce limpiamente a bucles asíncronos. Cada hijo expone una promesa que se resuelve cuando termina y una forma de detenerlo. El supervisor serializa sus reacciones a las terminaciones para que dos caídas simultáneas no puedan intercalar reinicios.
 
 ```typescript
 type RestartType = "permanent" | "transient" | "temporary";
@@ -248,7 +248,7 @@ export class Supervisor {
 }
 ```
 
-Los workers son ciclos ordinarios. Este helper convierte un trabajo periódico en un hijo; un error no atrapado termina el ciclo, rechaza `exited` y deja que el supervisor decida qué pasa después.
+Los workers son bucles ordinarios. Este helper convierte un trabajo periódico en un hijo; un error no atrapado termina el bucle, rechaza `exited` y deja que el supervisor decida qué pasa después.
 
 ```typescript
 const pause = (ms: number, signal: AbortSignal) =>
@@ -357,12 +357,12 @@ app.exited.then(
 process.once("SIGTERM", () => void app.stop());
 ```
 
-Fíjate en lo que falta en los workers: no hay ciclos de reintento, no hay lógica de reconexión, no hay revisiones de «¿la conexión sigue siendo válida?». El worker de cobros supone una conexión sana y falla si no lo está; la estrategia el resto por uno garantiza que se reinicie después de que exista una conexión nueva. La terminación de la raíz es un último paso deliberado: cuando la recuperación local falló, el proceso termina y la siguiente capa (systemd, Kubernetes o un grupo de autoescalado en la nube) lo reinicia.
+Fíjate en lo que falta en los workers: no hay bucles de reintento, no hay lógica de reconexión, no hay revisiones de «¿la conexión sigue siendo válida?». El worker de cobros supone una conexión sana y falla si no lo está; la estrategia el resto por uno garantiza que se reinicie después de que exista una conexión nueva. La terminación de la raíz es un último paso deliberado: cuando la recuperación local falló, el proceso termina y la siguiente capa (systemd, Kubernetes o un grupo de autoescalado en la nube) lo reinicia.
 
 ## Cuándo usarlo
 
 - Un proceso de larga duración aloja varias actividades independientes o con dependencias débiles: consumidores, sondeadores, poseedores de conexiones, planificadores.
-- Las fallas son mayormente transitorias, así que un reinicio limpio de un componente normalmente arregla el problema.
+- Los fallos son mayormente transitorios, así que un reinicio limpio de un componente normalmente arregla el problema.
 - Te ejecutas en una plataforma con procesos o actores baratos y aislados (Erlang, Elixir, Akka) donde la supervisión es el idioma nativo.
 - Algunos componentes dependen de otros y deben reiniciarse juntos, en orden.
 - Quieres la política de recuperación declarada en un solo lugar en lugar de esparcida por bloques `catch`.
@@ -371,7 +371,7 @@ Fíjate en lo que falta en los workers: no hay ciclos de reintento, no hay lógi
 
 - El programa es un manejador de solicitudes de vida corta o un proceso por lotes; deja que quien llama o el planificador reintenten todo.
 - Los workers comparten estado mutable en memoria, así que reiniciar uno deja a los demás con una vista corrupta. Arregla primero el acoplamiento, o trata al grupo como uno por todos.
-- Las fallas son deterministas (mala configuración, desajuste de esquema). Reiniciar solo se ciclará; falla rápido al arrancar y alerta en su lugar.
+- Los fallos son deterministas (mala configuración, desajuste de esquema). Reiniciar solo entrará en bucle; falla rápido al arrancar y alerta en su lugar.
 - El entorno de ejecución no puede aislar de verdad una caída. En un solo proceso de JavaScript, un worker que fuga memoria o bloquea el bucle de eventos tumba a todos; la supervisión dentro del proceso no puede ayudar, y necesitas aislamiento a nivel de procesos o un [Temporizador de vigilancia](../temporizador-de-vigilancia/).
 - Un solo gestor de procesos externo (systemd, Kubernetes) ya reinicia la única cosa que hace tu proceso. Una segunda capa agrega poco.
 
@@ -380,12 +380,12 @@ Fíjate en lo que falta en los workers: no hay ciclos de reintento, no hay lógi
 | Ventajas | Desventajas |
 | --- | --- |
 | La lógica de recuperación vive en un solo lugar declarativo, fuera del código de negocio | Los reinicios ocultan errores si nadie mira los registros de caídas y las métricas de reinicios |
-| Las fallas se contienen en el subárbol reiniciable más pequeño | Requiere un entorno de ejecución o una disciplina donde las caídas estén aisladas y sean observables |
-| Los reinicios conscientes de las dependencias (el resto por uno, uno por todos) evitan referencias viejas | Elegir estrategias e intensidades requiere pensar de verdad en las dependencias |
-| La intensidad de reinicio detiene los ciclos infinitos de caídas y escala | El estado que guarda un worker se pierde al reiniciar a menos que se persista en otro lado |
+| Los fallos se contienen en el subárbol reiniciable más pequeño | Requiere un entorno de ejecución o una disciplina donde las caídas estén aisladas y sean observables |
+| Los reinicios conscientes de las dependencias (el resto por uno, uno por todos) evitan referencias antiguas | Elegir estrategias e intensidades requiere pensar de verdad en las dependencias |
+| La intensidad de reinicio detiene los bucles infinitos de caídas y escala | El estado que guarda un worker se pierde al reiniciar a menos que se persista en otro sitio |
 | El orden de apagado es explícito y predecible | Los árboles profundos hacen más difícil razonar sobre el camino de escalada |
 
-La tensión central está entre la autorreparación y la visibilidad. Un árbol que reinicia las cosas en silencio mantiene el sistema arriba, que es el punto, pero también puede mantener oculto un error serio durante meses mientras un worker falla cada diez minutos. Trata cada reinicio como una señal: emite una métrica por hijo y por supervisor, alerta ante tasas de reinicio crecientes y mantén las intensidades de reinicio lo bastante bajas para que un componente de verdad roto escale a una falla visible en lugar de oscilar para siempre.
+La tensión central está entre la autorreparación y la visibilidad. Un árbol que reinicia las cosas en silencio mantiene el sistema activo, que es el punto, pero también puede mantener oculto un error serio durante meses mientras un worker falla cada diez minutos. Trata cada reinicio como una señal: emite una métrica por hijo y por supervisor, alerta ante tasas de reinicio crecientes y mantén las intensidades de reinicio lo bastante bajas para que un componente de verdad roto escale a un fallo visible en lugar de oscilar para siempre.
 
 ## Notas de implementación
 
@@ -394,8 +394,8 @@ La tensión central está entre la autorreparación y la visibilidad. Un árbol 
 - **Ajusta la intensidad por nivel.** Los niveles bajos pueden tolerar más reinicios; la raíz debería tolerar muy pocos. Los valores predeterminados de OTP (un reinicio en cinco segundos) son estrictos a propósito.
 - **Agrega retroceso para las dependencias externas.** Reiniciar al instante un poseedor de conexión contra una base de datos caída solo la martilla. Los supervisores con retroceso de Akka y las bibliotecas de Elixir agregan retrasos; en tu propio código, espera con el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) antes de reiniciar a los hijos que hablan con la red.
 - **Persiste lo que debe sobrevivir.** Cualquier cosa que un worker no deba perder pertenece a una base de datos, una cola durable o los argumentos de la especificación del hijo del supervisor, no a la memoria del worker.
-- **Acota la detención.** OTP permite que cada hijo declare un tiempo de espera de apagado antes de que lo maten. Dales a tus implementaciones de `stop()` un [Tiempo de espera](../tiempo-de-espera/) también, o un hijo atorado bloquea todo el reinicio.
-- **Prueba matando.** Escribe pruebas que tiren a cada hijo y verifiquen qué hermanos se reiniciaron. Inyecta el reloj, como hace el ejemplo, para probar la intensidad sin dormir.
+- **Acota la detención.** OTP permite que cada hijo declare un tiempo de espera de apagado antes de que lo maten. Dales a tus implementaciones de `stop()` un [Tiempo de espera](../tiempo-de-espera/) también, o un hijo atascado bloquea todo el reinicio.
+- **Prueba matando.** Escribe pruebas que tumben a cada hijo y verifiquen qué hermanos se reiniciaron. Inyecta el reloj, como hace el ejemplo, para probar la intensidad sin dormir.
 
 ## Usos conocidos
 
@@ -410,7 +410,7 @@ La tensión central está entre la autorreparación y la visibilidad. Un árbol 
 - [Déjalo fallar](../déjalo-fallar/): la filosofía que los árboles de supervisores hacen segura; los workers fallan, los supervisores recuperan.
 - [Temporizador de vigilancia](../temporizador-de-vigilancia/): detecta los componentes que se cuelgan sin caerse, que un supervisor que vigila las terminaciones nunca notaría.
 - [Modelo de actores](../modelo-de-actores/): el modelo de concurrencia donde las jerarquías de supervisión son más naturales.
-- [Mamparo](../mamparo/): aísla recursos para que una falla no pueda dejar sin recursos a otras; los subárboles son una forma estructural de mamparos.
+- [Mamparo](../mamparo/): aísla recursos para que un fallo no pueda dejar sin recursos a otras partes; los subárboles son una forma estructural de mamparos.
 - [Supervisor de agente programador](../supervisor-de-agente-programador/): un patrón de la nube que supervisa los pasos de un flujo de trabajo distribuido, no procesos de larga vida.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): la vista externa de si la raíz del árbol está viva y es útil.
 - [Falla rápido](../falla-rápido/): los workers deberían fallar rápido y ruidosamente para que el supervisor pueda actuar.

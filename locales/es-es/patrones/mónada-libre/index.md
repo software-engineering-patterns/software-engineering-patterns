@@ -45,7 +45,7 @@ Imagina la lógica de reservas en un servicio de pedidos. Para cada línea de un
 
 - Las pruebas unitarias necesitan una base de datos, o un montón de mocks cuyo orden de llamadas debe coincidir exactamente con la implementación.
 - Una persona gerente de producto pide una vista previa de «qué pasaría» antes de confirmar un pedido de mayoreo grande, y la única forma de obtenerla es copiar la lógica en una segunda función que se salte las escrituras.
-- El equipo de operaciones quiere cada llamada de inventario envuelta con un tiempo límite, un span de rastreo y un reintento. Ese envoltorio termina esparcido por el código de negocio porque las llamadas ocurren en línea.
+- El equipo de operaciones quiere cada llamada de inventario envuelta con un tiempo límite, un span de trazado y un reintento. Ese envoltorio termina esparcido por el código de negocio porque las llamadas ocurren en línea.
 
 El problema de fondo es que la decisión de negocio y el acto de llevarla a cabo están fusionados. Una vez que el código llamó a `reserve()`, la reserva ya ocurrió. Nada puede ver el plan antes de que se ejecute.
 
@@ -54,9 +54,9 @@ El problema de fondo es que la decisión de negocio y el acto de llevarla a cabo
 - **Las reglas de negocio deberían poder probarse sin infraestructura.** Quieres afirmar que «una línea con faltante produce un pedido pendiente» sin arrancar PostgreSQL.
 - **La misma lógica necesita varias estrategias de ejecución.** Producción, pruebas, vistas previas y repeticiones por lotes quieren los mismos pasos con efectos distintos.
 - **La secuencia importa.** Los pasos posteriores dependen de resultados anteriores (no puedes decidir reservar hasta que conozcas el nivel de inventario), así que una lista plana de comandos no basta.
-- **Los asuntos transversales quieren un solo hogar.** El rastreo, los reintentos y las métricas son más fáciles de agregar en un intérprete que en cada punto de llamada.
+- **Los asuntos transversales quieren un solo hogar.** El trazado, los reintentos y las métricas son más fáciles de agregar en un intérprete que en cada punto de llamada.
 - **La indirección cuesta algo.** Cada paso ahora asigna un objeto y una clausura, y las trazas de la pila apuntan al intérprete en lugar del código de negocio.
-- **Tu lenguaje determina el costo.** Haskell y Scala tienen la maquinaria de tipos para hacer genérica la codificación; en TypeScript escribes un poco más a mano.
+- **Tu lenguaje determina el coste.** Haskell y Scala tienen la maquinaria de tipos para hacer genérica la codificación; en TypeScript escribes un poco más a mano.
 
 ## Solución
 
@@ -72,7 +72,7 @@ Los participantes son:
 - **Conjunto de instrucciones (álgebra)**: el tipo de datos que enumera cada operación, como `GetStock`, `Reserve` y `Log`.
 - **Programa**: la mónada libre sobre ese conjunto de instrucciones, construida a partir de `pure`, `flatMap` y un constructor inteligente por instrucción.
 - **Programas de negocio**: funciones ordinarias que devuelven programas, compuestas a partir de los constructores inteligentes.
-- **Intérpretes**: funciones que recorren un programa y realizan o simulan cada instrucción, produciendo una `Promise`, un resultado de prueba, un registro de las acciones planeadas o cualquier otra cosa.
+- **Intérpretes**: funciones que recorren un programa y realizan o simulan cada instrucción, produciendo una `Promise`, un resultado de prueba, un registro de las acciones planificadas o cualquier otra cosa.
 
 Las mónadas libres son el primo funcional de los patrones [Comando](../comando/) e [Intérprete](../intérprete/): los comandos se vuelven datos, y un intérprete evalúa un lenguaje pequeño. Lo que la mónada libre agrega es la secuencia con dependencia de datos, para que un comando pueda decidir el siguiente comando a partir del resultado del anterior.
 
@@ -90,7 +90,7 @@ flowchart LR
     I3 --> PLAN[List of planned actions]
 ```
 
-El programa de negocio nunca toca la base de datos. Devuelve un valor. Cada intérprete hace coincidencia de patrones sobre la instrucción actual, obtiene un resultado a su manera (una llamada de red, una búsqueda en un mapa, una respuesta enlatada), le pasa ese resultado a la continuación y repite hasta llegar a `Pure`. Como el intérprete es un ciclo en lugar de llamadas anidadas, también mantiene los programas profundos fuera de la pila de llamadas, de forma muy parecida a un [Trampolín](../trampolín/).
+El programa de negocio nunca toca la base de datos. Devuelve un valor. Cada intérprete hace coincidencia de patrones sobre la instrucción actual, obtiene un resultado a su manera (una llamada de red, una búsqueda en un mapa, una respuesta enlatada), le pasa ese resultado a la continuación y repite hasta llegar a `Pure`. Como el intérprete es un bucle en lugar de llamadas anidadas, también mantiene los programas profundos fuera de la pila de llamadas, de forma muy parecida a un [Trampolín](../trampolín/).
 
 ## Ejemplo
 
@@ -174,7 +174,7 @@ function reserveOrder(lines: readonly OrderLine[]): Program<LineOutcome[]> {
 }
 ```
 
-Ahora los intérpretes. El de producción realiza E/S real. El de prueba es una función pura sobre un mapa en memoria. Ambos son ciclos, así que un pedido largo no hace crecer la pila mientras se ejecuta.
+Ahora los intérpretes. El de producción realiza E/S real. El de prueba es una función pura sobre un mapa en memoria. Ambos son bucles, así que un pedido largo no hace crecer la pila mientras se ejecuta.
 
 ```typescript
 interface InventoryClient {
@@ -251,7 +251,7 @@ El mismo valor `plan` sirvió como vista previa y como la ejecución real. El in
 
 ## Cuándo usarlo
 
-- Tienes un conjunto pequeño y estable de operaciones del dominio y varias formas en que necesitas ejecutarlas: producción, pruebas, simulación, repetición o una estimación de costos.
+- Tienes un conjunto pequeño y estable de operaciones del dominio y varias formas en que necesitas ejecutarlas: producción, pruebas, simulación, repetición o una estimación de costes.
 - Quieres inspeccionar, registrar, optimizar o transformar un programa antes de que se ejecute, por ejemplo, agrupar varias llamadas `getStock` en una sola consulta.
 - Estás construyendo un [lenguaje específico de dominio](https://en.wikipedia.org/wiki/Domain-specific_language) embebido para flujos de trabajo, escenarios de prueba o migraciones, y los pasos dependen de los resultados de los otros.
 - Tu equipo ya trabaja en Haskell, Scala o PureScript, donde las bibliotecas hacen barata la codificación.
@@ -263,24 +263,24 @@ El mismo valor `plan` sirvió como vista previa y como la ejecución real. El in
 - El rendimiento es ajustado. Cada paso asigna objetos y clausuras, y el intérprete agrega un despacho por instrucción.
 - El conjunto de instrucciones cambia seguido o debe combinarse con muchos otros. Combinar conjuntos de instrucciones necesita coproductos y maquinaria de inyección («data types à la carte» de Swierstra), lo que es pesado en TypeScript.
 - Tu equipo no está familiarizado con el código monádico y la alternativa, [Tagless final](../tagless-final/) o una simple división de [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/), obtendría la misma capacidad de prueba con menos ceremonia.
-- Necesitas una depuración rica. Las trazas de la pila a través de un ciclo de intérprete dicen poco sobre qué línea de negocio produjo un error.
+- Necesitas una depuración rica. Las trazas de la pila a través de un bucle de intérprete dicen poco sobre qué línea de negocio produjo un error.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | La lógica de negocio son datos puros, que se pueden probar sin mocks y sin E/S | Código repetitivo: tipos de instrucciones, mapeo de funtor, constructores inteligentes |
-| Un programa, muchos intérpretes (producción, prueba, vista previa, auditoría) | Costo de asignación y despacho en cada paso |
+| Un programa, muchos intérpretes (producción, prueba, vista previa, auditoría) | Coste de asignación y despacho en cada paso |
 | Los programas pueden inspeccionarse y reescribirse antes de ejecutarse | Los programas construidos con `flatMap` son opacos más allá del siguiente paso, así que el análisis estático es limitado |
 | Los asuntos transversales viven en un intérprete en lugar de cada punto de llamada | Componer varios conjuntos de instrucciones es incómodo sin soporte del lenguaje |
-| Los ciclos de intérprete son seguros para la pila en los programas secuenciales largos | La depuración y las trazas de la pila apuntan al intérprete, no al código de negocio |
+| Los bucles de intérprete son seguros para la pila en los programas secuenciales largos | La depuración y las trazas de la pila apuntan al intérprete, no al código de negocio |
 
 La tensión central está entre la flexibilidad y lo directo. Una mónada libre te da la máxima libertad para reinterpretar un programa, porque el programa no es más que datos. Pagas esa libertad con indirección en cada línea. Gástala donde de verdad uses más de un intérprete, o donde inspeccionar el plan antes de la ejecución sea una funcionalidad real. Si tu único objetivo es la prueba unitaria, una interfaz inyectada o un [Doble de prueba](../doble-de-prueba/) es más barato y la mayoría de quienes leen lo entenderán de un vistazo.
 
 ## Notas de implementación
 
 - **Mantén el conjunto de instrucciones pequeño y con forma de dominio.** `Reserve` es mejor que `SqlQuery`; una instrucción genérica filtra la infraestructura de vuelta al programa de negocio.
-- **Escribe los intérpretes como ciclos.** Un intérprete recursivo desborda la pila en los programas largos. El ciclo del ejemplo procesa un paso a la vez.
+- **Escribe los intérpretes como bucles.** Un intérprete recursivo desborda la pila en los programas largos. El bucle del ejemplo procesa paso a paso.
 - **El `flatMap` anidado a la izquierda es cuadrático.** Plegar una lista larga en `flatMap(flatMap(flatMap(...)))`, como hace `reserveOrder`, vuelve a recorrer los pasos anteriores. Para entradas grandes, usa una codificación «Freer» o de estilo codensidad que guarde las continuaciones en una cola, como se describe en «Freer Monads, More Extensible Effects» de Kiselyov e Ishii.
 - **Considera la sintaxis de generadores.** Bibliotecas como Effect usan `function*` y `yield*` para darle al código monádico un aspecto secuencial, lo que elimina casi todo el anidamiento que se muestra arriba.
 - **Las partes aplicativas pueden analizarse.** Si algunos pasos son independientes, una estructura aplicativa (en lugar de monádica) permite que un intérprete los vea todos a la vez y los agrupe en lotes o los paralelice. Consulta [Funtor aplicativo](../funtor-aplicativo/).
@@ -301,7 +301,7 @@ La tensión central está entre la flexibilidad y lo directo. Una mónada libre 
 - [Comando](../comando/): las instrucciones de una mónada libre son comandos con continuaciones adjuntas.
 - [Tipo de datos algebraico](../tipo-de-datos-algebraico/): el conjunto de instrucciones es un tipo suma.
 - [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/): una forma más ligera de mantener pura la lógica de negocio; el intérprete es la capa.
-- [Trampolín](../trampolín/): el ciclo del intérprete es un trampolín que mantiene los programas profundos fuera de la pila.
+- [Trampolín](../trampolín/): el bucle del intérprete es un trampolín que mantiene los programas profundos fuera de la pila.
 - [Doble de prueba](../doble-de-prueba/): la forma más simple y orientada a objetos de cambiar la infraestructura en las pruebas.
 
 ## Referencias y lecturas adicionales

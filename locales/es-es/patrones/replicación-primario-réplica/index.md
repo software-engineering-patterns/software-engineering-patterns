@@ -47,9 +47,9 @@ Mantener sincronizadas varias copias de un conjunto de datos con un solo orden i
 
 Imagina una librería en línea que se ejecuta en un solo servidor PostgreSQL. Las páginas del catálogo, la búsqueda y el historial de pedidos leen de él, y el checkout escribe en él. Dos cosas salen mal a medida que crece el negocio.
 
-Primero, las lecturas saturan el servidor. El noventa y cinco por ciento de las consultas son lecturas, y durante una venta el CPU se queda en 100 por ciento mientras las escrituras del checkout hacen fila detrás de las búsquedas del catálogo. Podrías comprar una máquina más grande, pero hay un techo, y la curva de precios se vuelve empinada cerca de él.
+Primero, las lecturas saturan el servidor. El noventa y cinco por ciento de las consultas son lecturas, y durante una venta la CPU se queda en el 100 por ciento mientras las escrituras del checkout hacen fila detrás de las búsquedas del catálogo. Podrías comprar una máquina más grande, pero hay un techo, y la curva de precios se vuelve empinada cerca de él.
 
-Segundo, el servidor es un punto único de falla. Cuando su controladora de disco falla a las 3 a. m., la tienda está caída hasta que alguien restaura el respaldo de anoche en hardware nuevo, y cada pedido tomado desde ese respaldo se pierde.
+Segundo, el servidor es un punto único de fallo. Cuando su controladora de disco falla a las 3 a. m., la tienda está caída hasta que alguien restaura el respaldo de anoche en hardware nuevo, y cada pedido tomado desde ese respaldo se pierde.
 
 Quieres más copias de los datos, tanto para repartir las lecturas como para sobrevivir a una caída. Sin embargo, en el momento en que tienes más de una copia, tienes que responder una pregunta difícil: si dos copias aceptan escrituras, ¿qué pasa cuando no coinciden? La respuesta más simple es asegurarte de que nunca puedan.
 
@@ -57,9 +57,9 @@ Quieres más copias de los datos, tanto para repartir las lecturas como para sob
 
 - **Las lecturas superan a las escrituras.** La mayoría de las aplicaciones de negocio leen mucho más de lo que escriben, así que la capacidad de lectura es lo primero que se agota.
 - **Las escrituras necesitan un solo orden.** Restricciones como «las existencias no pueden bajar de cero» o los correos electrónicos únicos son fáciles de hacer cumplir cuando un nodo ve cada escritura en secuencia, y difíciles de otro modo.
-- **Durabilidad ante la pérdida de hardware.** Una copia en otra máquina, idealmente en otro dominio de falla, convierte una falla de disco en una conmutación por error en lugar de una restauración.
+- **Durabilidad ante la pérdida de hardware.** Una copia en otra máquina, idealmente en otro dominio de fallo, convierte un fallo de disco en una conmutación por error en lugar de una restauración.
 - **Latencia de la copia.** Esperar a que las réplicas confirmen cada escritura hace más lentas las escrituras; no esperar significa que una réplica puede ir atrasada.
-- **La conmutación por error es riesgosa.** Promover una réplica suena simple, pero decidir que el primario de verdad está muerto, y asegurarse de que deje de aceptar escrituras, es uno de los problemas difíciles clásicos de la [computación distribuida](https://en.wikipedia.org/wiki/Distributed_computing).
+- **La conmutación por error es arriesgada.** Promover una réplica suena simple, pero decidir que el primario de verdad está muerto, y asegurarse de que deje de aceptar escrituras, es uno de los problemas difíciles clásicos de la [computación distribuida](https://en.wikipedia.org/wiki/Distributed_computing).
 - **Expectativas de la aplicación.** Las personas usuarias esperan ver lo que acaban de escribir. Una réplica desactualizada puede romper esa expectativa.
 
 ## Solución
@@ -78,7 +78,7 @@ Los participantes son:
 - **Réplicas**: aplican el flujo, atienden lecturas si se les permite y son candidatas a la promoción.
 - **Flujo de cambios**: el registro ordenado de cambios, identificado por una posición como un número de secuencia del registro (LSN).
 - **Enrutador**: la biblioteca cliente, el proxy o la lógica de la cadena de conexión que envía las escrituras al primario y las lecturas a las réplicas.
-- **Coordinador de conmutación por error**: un runbook humano, un gestor de clúster o un servicio de consenso que detecta la falla del primario, promueve una réplica y redirige a los clientes. Consulta [Elección de líder](../elección-de-líder/).
+- **Coordinador de conmutación por error**: un runbook humano, un gestor de clúster o un servicio de consenso que detecta el fallo del primario, promueve una réplica y redirige a los clientes. Consulta [Elección de líder](../elección-de-líder/).
 
 ## Estructura
 
@@ -99,7 +99,7 @@ La aplicación habla con un enrutador. Las escrituras van al primario, que enví
 
 ## Ejemplo
 
-El problema más difícil a nivel de aplicación con las réplicas asíncronas es el [rezago de replicación](https://en.wikipedia.org/wiki/Replication_(computing)): un cliente actualiza su dirección de envío, la página se recarga desde una réplica y aparece la dirección vieja. El enrutador de abajo le da a cada sesión consistencia de leer tus propias escrituras recordando la posición del registro del primario después de una escritura y leyendo solo de una réplica que haya reproducido al menos hasta ese punto. El SQL usa las funciones de LSN de PostgreSQL; la interfaz del cliente es mínima a propósito.
+El problema más difícil a nivel de aplicación con las réplicas asíncronas es el [rezago de replicación](https://en.wikipedia.org/wiki/Replication_(computing)): un cliente actualiza su dirección de envío, la página se recarga desde una réplica y aparece la dirección antigua. El enrutador de abajo le da a cada sesión consistencia de leer tus propias escrituras recordando la posición del registro del primario después de una escritura y leyendo solo de una réplica que haya reproducido al menos hasta ese punto. El SQL usa las funciones de LSN de PostgreSQL; la interfaz del cliente es mínima a propósito.
 
 ```typescript
 export interface SqlClient {
@@ -209,7 +209,7 @@ En una aplicación web, el `lastWriteLsn` de la sesión vive en una cookie o en 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Sin conflictos de escritura: un nodo ordena todas las escrituras | El rendimiento de escritura está limitado a lo que puede manejar un primario |
+| Sin conflictos de escritura: un nodo ordena todas las escrituras | El rendimiento de escritura está limitado a lo que puede gestionar un primario |
 | Modelo mental simple, compatible con casi cualquier base de datos | Las réplicas asíncronas atienden lecturas desactualizadas |
 | La capacidad de lectura escala agregando réplicas | La conmutación por error puede perder escrituras recientes cuando la replicación es asíncrona |
 | Un standby activo acorta la recuperación de forma drástica | La conmutación por error es difícil de automatizar con seguridad; el cerebro dividido es un riesgo real |
@@ -219,10 +219,10 @@ La tensión central está entre la durabilidad y la latencia en el camino de esc
 
 ## Notas de implementación
 
-- **La conmutación por error necesita cercado.** Un primario que solo estaba lento, no muerto, puede despertar y seguir aceptando escrituras después de que se promovió una réplica. Eso es el [cerebro dividido](https://en.wikipedia.org/wiki/Split-brain_(computing)). Evítalo haciendo que el primario viejo pierda su rol mediante un arrendamiento, apagándolo (STONITH, «shoot the other node in the head») o rechazando sus escrituras con un [Token de cercado](../token-de-cercado/).
-- **No confíes solo en los tiempos de espera.** Un detector de fallas que se dispara ante una pausa de dos segundos hará una conmutación por error durante las pausas de recolección de basura o los tropiezos de la red. Ajusta el tiempo de espera según el costo de una conmutación por error innecesaria.
-- **Monitorea el rezago.** Expón el rezago de las réplicas en segundos y en bytes, alerta sobre él y saca del pool de lectura a las réplicas muy rezagadas.
-- **Conoce las otras anomalías de consistencia.** Además de leer tus propias escrituras, las personas usuarias pueden ver que el tiempo retrocede si lecturas consecutivas pegan en réplicas con distinto rezago. Fijar una sesión a una réplica da lecturas monotónicas.
+- **La conmutación por error necesita cercado.** Un primario que solo estaba lento, no muerto, puede despertar y seguir aceptando escrituras después de que se promovió una réplica. Eso es el [cerebro dividido](https://en.wikipedia.org/wiki/Split-brain_(computing)). Evítalo haciendo que el primario antiguo pierda su rol mediante un arrendamiento, apagándolo (STONITH, «shoot the other node in the head») o rechazando sus escrituras con un [Token de cercado](../token-de-cercado/).
+- **No confíes solo en los tiempos de espera.** Un detector de fallos que se dispara ante una pausa de dos segundos hará una conmutación por error durante las pausas de recolección de basura o los tropiezos de la red. Ajusta el tiempo de espera según el coste de una conmutación por error innecesaria.
+- **Supervisa el rezago.** Expón el rezago de las réplicas en segundos y en bytes, alerta sobre él y saca del pool de lectura a las réplicas muy rezagadas.
+- **Conoce las otras anomalías de consistencia.** Además de leer tus propias escrituras, las personas usuarias pueden ver que el tiempo retrocede si lecturas consecutivas van a réplicas con distinto rezago. Fijar una sesión a una réplica da lecturas monotónicas.
 - **Replicación por sentencias contra replicación por filas.** Replicar sentencias SQL falla con funciones no deterministas como `now()` o valores aleatorios; enviar el registro físico o los cambios lógicos de filas lo evita.
 - **Reconstruir réplicas.** Una réplica nueva empieza a partir de una instantánea consistente etiquetada con una posición del registro, y luego transmite los cambios desde esa posición en adelante.
 - **Prueba la conmutación por error con regularidad.** Un camino de conmutación por error que nunca se ha ejecutado en producción fallará cuando lo necesites.
@@ -243,7 +243,7 @@ La tensión central está entre la durabilidad y la latencia en el camino de esc
 - [Lecturas en seguidores](../lecturas-en-seguidores/): atender lecturas desde las réplicas, y las reglas de consistencia que lo hacen seguro.
 - [Registro de escritura anticipada](../registro-de-escritura-anticipada/): el flujo de cambios que la mayoría de los primarios envía a sus réplicas.
 - [Registro replicado](../registro-replicado/): un registro replicado con consenso, que elimina la ventana de pérdida de datos de la conmutación por error asíncrona.
-- [Replicación multilíder](../replicación-multilíder/): varios nodos aceptan escrituras, cambiando el manejo de conflictos por disponibilidad de escritura.
+- [Replicación multilíder](../replicación-multilíder/): varios nodos aceptan escrituras, cambiando la gestión de conflictos por disponibilidad de escritura.
 - [Replicación sin líder](../replicación-sin-líder/): ningún primario en absoluto; los clientes escriben en un quórum de réplicas.
 - [Token de cercado](../token-de-cercado/): evita que un primario destituido corrompa los datos después de la conmutación por error.
 

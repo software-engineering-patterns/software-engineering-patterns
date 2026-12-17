@@ -36,23 +36,23 @@ Mensajería basada en referencias (reference-based messaging), descarga de mensa
 
 ## Intención
 
-Mantener los mensajes lo bastante pequeños para que la infraestructura de mensajería los maneje de forma rápida y barata, sin perder acceso a los datos completos, sacando la parte pesada de un mensaje por fuera del canal y pasando una referencia en su lugar.
+Mantener los mensajes lo bastante pequeños para que la infraestructura de mensajería los gestione de forma rápida y barata, sin perder acceso a los datos completos, sacando la parte pesada de un mensaje por fuera del canal y pasando una referencia en su lugar.
 
 ## Problema
 
 Imagina una plataforma de reclamaciones de seguros. Cuando un cliente presenta una reclamación, el servicio de recepción publica un evento `ClaimSubmitted`. El evento lleva el número de póliza, la fecha del incidente, una descripción breve y la evidencia: una docena de fotos tomadas con el teléfono y un informe policial escaneado, a menudo de 20 a 40 megabytes en total.
 
-El primer síntoma es una falla dura. La mayoría de los brokers limitan el tamaño de los mensajes. Amazon SQS y Azure Service Bus Standard permiten mensajes de cientos de kilobytes, y el límite predeterminado del broker de Apache Kafka es de alrededor de 1 megabyte. El servicio de recepción empieza a recibir rechazos en cada reclamación con fotos.
+El primer síntoma es un fallo grave. La mayoría de los brokers limitan el tamaño de los mensajes. Amazon SQS y Azure Service Bus Standard permiten mensajes de cientos de kilobytes, y el límite predeterminado del broker de Apache Kafka es de alrededor de 1 megabyte. El servicio de recepción empieza a recibir rechazos en cada reclamación con fotos.
 
-Subir el límite empeora las cosas de formas más silenciosas. Los mensajes grandes hacen más lento el broker para todos, porque debe replicarlos, persistirlos y paginarlos. La memoria de los consumidores se dispara cuando llega a la vez un lote de mensajes grandes. Los reintentos reenvían la carga completa. Y la mayoría de los consumidores ni siquiera quieren las fotos: el servicio de puntuación de fraude lee el número de póliza y el monto, el servicio de notificaciones lee el ID del cliente, y solo la mesa de trabajo del ajustador abre alguna imagen. Cada suscriptor paga el costo de ancho de banda y de almacenamiento de datos que solo uno de ellos usa.
+Subir el límite empeora las cosas de formas más silenciosas. Los mensajes grandes hacen más lento el broker para todos, porque debe replicarlos, persistirlos y paginarlos. La memoria de los consumidores se dispara cuando llega a la vez un lote de mensajes grandes. Los reintentos reenvían la carga completa. Y la mayoría de los consumidores ni siquiera quieren las fotos: el servicio de puntuación de fraude lee el número de póliza y el importe, el servicio de notificaciones lee el ID del cliente, y solo la mesa de trabajo del ajustador abre alguna imagen. Cada suscriptor paga el coste de ancho de banda y de almacenamiento de datos que solo uno de ellos usa.
 
 También hay un ángulo de seguridad. Las fotos de bienes dañados y los informes policiales son sensibles. Una vez que están dentro del mensaje, se copian en la cola de cada suscriptor, en cada reintento, en cada [Canal de mensajes muertos](../canal-de-mensajes-muertos/) y en cada log de auditoría que captura los cuerpos de los mensajes.
 
 ## Contexto y fuerzas
 
 - **Los brokers están hechos para muchos mensajes pequeños.** El rendimiento, la latencia y la replicación se degradan a medida que crece el tamaño de los mensajes, y los límites de tamaño a menudo son topes duros que no puedes negociar.
-- **No todo receptor necesita cada byte.** El reparto multiplica los costos de la carga por el número de suscriptores, aunque la mayoría ignore los campos pesados.
-- **El almacenamiento es mejor para los objetos grandes.** Los almacenes de objetos y las bases de datos manejan datos binarios grandes de forma barata y durable, con su propio control de acceso y sus propias reglas de ciclo de vida.
+- **No todo receptor necesita cada byte.** El reparto multiplica los costes de la carga por el número de suscriptores, aunque la mayoría ignore los campos pesados.
+- **El almacenamiento es mejor para los objetos grandes.** Los almacenes de objetos y las bases de datos gestionan datos binarios grandes de forma barata y durable, con su propio control de acceso y sus propias reglas de ciclo de vida.
 - **Los datos deben seguir siendo alcanzables.** Una referencia que no apunta a nada es peor que ningún mensaje. El almacén debe durar más que cada mensaje que se refiera a él.
 - **Ahora dos sistemas tienen que ponerse de acuerdo.** Escribir la carga y enviar el mensaje son operaciones separadas que pueden fallar de forma independiente.
 - **Los datos sensibles se esparcen.** Menos copias de una carga significan menos lugares que asegurar y menos lugares de donde borrarla.
@@ -205,7 +205,7 @@ Vale la pena copiar tres decisiones. Las cargas pequeñas se quedan en línea, a
 
 ## Cuándo no usarlo
 
-- Las cargas son pequeñas y están holgadamente dentro de los límites. El almacén extra, el salto de red extra y el modo de falla extra no compran nada.
+- Las cargas son pequeñas y están holgadamente dentro de los límites. El almacén extra, el salto de red extra y el modo de fallo extra no compran nada.
 - Los receptores están del otro lado de una frontera de confianza que no puede alcanzar tu almacén, y no puedes darles acceso.
 - Cada consumidor siempre necesita la carga completa de inmediato y la latencia importa más que la carga del broker. Considera primero un broker o un nivel con límites más grandes.
 - Los datos cambian después de enviar el mensaje y los receptores necesitan la versión del momento del envío, pero tu almacén sobrescribe en el lugar. Usa claves inmutables o no uses un comprobante de reclamo.
@@ -216,17 +216,17 @@ Vale la pena copiar tres decisiones. Las cargas pequeñas se quedan en línea, a
 | Ventajas | Desventajas |
 | --- | --- |
 | Mantiene los mensajes pequeños, rápidos y dentro de los límites del broker | Agrega un segundo sistema que debe estar disponible para que los receptores hagan su trabajo |
-| Evita pagar los costos de la carga por los suscriptores que la ignoran | Introduce un hueco de consistencia entre escribir y publicar, y blobs huérfanos |
+| Evita pagar los costes de la carga por los suscriptores que la ignoran | Introduce un hueco de consistencia entre escribir y publicar, y blobs huérfanos |
 | Centraliza los datos sensibles en un almacén con control de acceso | Requiere una política de retención que coincida con la vida de los mensajes |
 | Permite que los receptores obtengan las cargas de forma perezosa o nunca | Agrega latencia para los receptores que sí necesitan la carga |
 | Funciona con cualquier broker, sin funciones de un proveedor | Complica la reproducción, el archivado y la depuración, porque el mensaje ya no es autocontenido |
 
-La tensión central está entre un flujo de mensajes esbelto y un mensaje autocontenido. Un mensaje con su carga en línea es fácil de razonar: llegó o no llegó. Un comprobante de reclamo reparte un mensaje lógico entre dos sistemas con durabilidad, control de acceso y retención distintos. Ese es el intercambio correcto cuando las cargas son grandes o se reparten ampliamente, y uno malo cuando son pequeñas. Fija un umbral de tamaño, conserva en línea las cargas pequeñas y trata el almacén como parte de tu infraestructura de mensajería, con el mismo cuidado de la disponibilidad y el monitoreo.
+La tensión central está entre un flujo de mensajes esbelto y un mensaje autocontenido. Un mensaje con su carga en línea es fácil de razonar: llegó o no llegó. Un comprobante de reclamo reparte un mensaje lógico entre dos sistemas con durabilidad, control de acceso y retención distintos. Ese es el intercambio correcto cuando las cargas son grandes o se reparten ampliamente, y uno malo cuando son pequeñas. Fija un umbral de tamaño, conserva en línea las cargas pequeñas y trata el almacén como parte de tu infraestructura de mensajería, con el mismo cuidado de la disponibilidad y la supervisión.
 
 ## Notas de implementación
 
-- **Escribe primero, luego publica.** Nunca publiques una ficha antes de que la carga sea durable. La falla inversa (carga escrita, mensaje nunca enviado) deja un huérfano, que es barato y fácil de limpiar.
-- **Planea la limpieza.** Usa las reglas de ciclo de vida del almacén para expirar las cargas después de la vida de mensaje más larga plausible, incluido el tiempo de permanencia en mensajes muertos y las ventanas de reproducción. Borrar al consumir solo funciona cuando exactamente un receptor consume cada mensaje. Consulta [Expiración de mensajes](../expiración-de-mensajes/) para la mitad del mismo problema del lado del mensaje.
+- **Escribe primero, luego publica.** Nunca publiques una ficha antes de que la carga sea durable. El fallo inverso (carga escrita, mensaje nunca enviado) deja un huérfano, que es barato y fácil de limpiar.
+- **Planifica la limpieza.** Usa las reglas de ciclo de vida del almacén para expirar las cargas después de la vida de mensaje más larga plausible, incluido el tiempo de permanencia en mensajes muertos y las ventanas de reproducción. Borrar al consumir solo funciona cuando exactamente un receptor consume cada mensaje. Consulta [Expiración de mensajes](../expiración-de-mensajes/) para la mitad del mismo problema del lado del mensaje.
 - **Prefiere claves inmutables.** Las claves por hash del contenido o los IDs únicos significan que una ficha siempre se refiere a los mismos bytes. Nunca reutilices una clave para contenido distinto.
 - **Controla el acceso.** Los receptores necesitan acceso de lectura al almacén. En lugar de credenciales amplias, puedes poner en la ficha una URL firmada de vida corta, que es el patrón [Clave de valet](../clave-de-valet/). Mantén la vida de la URL más larga que el retraso esperado de la cola, o deja que los receptores pidan URLs nuevas.
 - **Mantén en línea los datos de enrutamiento.** Todo lo que inspeccionan los enrutadores, los filtros o los predicados de un [Filtro de mensajes](../filtro-de-mensajes/) debe quedarse en el mensaje delgado o en sus encabezados.

@@ -41,9 +41,9 @@ Encontrar las fronteras de los servicios donde los modelos del dominio se separa
 
 ## Problema
 
-Una empresa de entrega de comida tiene una sola clase `Order` en su monolito. El código de cara a la clientela la usa para la canasta, los precios y las promociones. La cocina la usa para las comandas de preparación y los tiempos. El código de asignación de repartidores la usa para las ubicaciones de recolección y entrega. Finanzas la usa para la comisión y los impuestos. La clase tiene 70 campos, la mitad de ellos anulables porque solo tienen sentido en una fase, y un enum de estatus con 23 valores que ninguna persona por sí sola puede explicar.
+Una empresa de entrega de comida tiene una sola clase `Order` en su monolito. El código de cara a la clientela la usa para la canasta, los precios y las promociones. La cocina la usa para las comandas de preparación y los tiempos. El código de asignación de repartidores la usa para las ubicaciones de recolección y entrega. Finanzas la usa para la comisión y los impuestos. La clase tiene 70 campos, la mitad de ellos anulables porque solo tienen sentido en una fase, y un enum de estado con 23 valores que ninguna persona por sí sola puede explicar.
 
-Cuando el equipo intenta dividir esto en microservicios por capacidad de negocio, obtiene un servicio de «Gestión de pedidos» y devuelve justo a donde empezó: un servicio que guarda un solo modelo sobrecargado que cuatro grupos de personas cambian por cuatro razones distintas. La palabra «pedido» no es el problema. El problema es que la cocina, el repartidor y el contador quieren decir cosas distintas con ella, y forzar un modelo a servirles a todos acopla cada cambio con todos los demás.
+Cuando el equipo intenta dividir esto en microservicios por capacidad de negocio, obtiene un servicio de «Gestión de pedidos» y vuelve justo a donde empezó: un servicio que guarda un solo modelo sobrecargado que cuatro grupos de personas cambian por cuatro razones distintas. La palabra «pedido» no es el problema. El problema es que la cocina, el repartidor y el contador quieren decir cosas distintas con ella, y forzar un modelo a servirles a todos acopla cada cambio con todos los demás.
 
 Necesitas una forma de encontrar las fronteras en los lugares donde cambia el significado, y una forma de decidir cuáles de esas áreas merecen a tu mejor gente y tu diseño más cuidadoso.
 
@@ -235,7 +235,7 @@ En código real cada espacio de nombres es un servicio separado con su propio re
 | Los mapas de contextos hacen explícitas las relaciones de integración | El vocabulario de DDD puede volverse una jerga que excluye a la gente del negocio que debería incluir |
 | Funciona bien con la integración guiada por eventos y los patrones tácticos de DDD | Los equipos demasiado entusiastas producen demasiados contextos diminutos |
 
-La tensión central está entre la pureza del modelo y el costo de integración. Cada nuevo contexto delimitado te da un modelo más limpio y una nueva traducción que mantener. Divide donde el lenguaje y las reglas de verdad divergen, y acepta algo de duplicación de datos (un ID de pedido, una dirección) entre contextos como el precio de la independencia. Cuando dos contextos traducen cada campo uno a uno y cambian al mismo paso, probablemente son un solo contexto.
+La tensión central está entre la pureza del modelo y el coste de integración. Cada nuevo contexto delimitado te da un modelo más limpio y una nueva traducción que mantener. Divide donde el lenguaje y las reglas de verdad divergen, y acepta algo de duplicación de datos (un ID de pedido, una dirección) entre contextos como el precio de la independencia. Cuando dos contextos traducen cada campo uno a uno y cambian al mismo paso, probablemente son un solo contexto.
 
 ## Notas de implementación
 

@@ -41,7 +41,7 @@ Cambiar memoria por tiempo haciendo que una función determinista recuerde sus p
 
 ## Problema
 
-Una ferretería en línea vende tornillos solo en paquetes: 5 por $0.90, 12 por $1.80, 50 por $6.50 y 100 por $11.00. Un cliente escribe «necesito 237 tornillos». El carrito debería sugerir la combinación de paquetes más barata que dé al menos 237.
+Una ferretería en línea vende tornillos solo en paquetes: 5 por 0,90 $, 12 por 1,80 $, 50 por 6,50 $ y 100 por 11,00 $. Un cliente escribe «necesito 237 tornillos». El carrito debería sugerir la combinación de paquetes más barata que dé al menos 237.
 
 La solución natural es recursiva: la forma más barata de obtener `n` tornillos es la más barata, sobre cada tamaño de paquete, de comprar ese paquete más la forma más barata de obtener los `n - size` restantes. Ese código son cinco líneas y es obviamente correcto. También es inútil. Los mismos subproblemas (lo más barato para 120, lo más barato para 115, lo más barato para 108) se resuelven una y otra vez en distintas ramas, y el número de llamadas crece de forma exponencial con `n`. Para 237 tornillos la solicitud agota su tiempo.
 
@@ -51,12 +51,12 @@ Ambos problemas comparten una forma: una función que siempre devuelve la misma 
 
 ## Contexto y fuerzas
 
-- **Subproblemas repetidos.** Los algoritmos recursivos sobre subproblemas que se traslapan ([programación dinámica](https://en.wikipedia.org/wiki/Dynamic_programming)) recalculan los mismos valores muchas veces.
+- **Subproblemas repetidos.** Los algoritmos recursivos sobre subproblemas que se solapan ([programación dinámica](https://en.wikipedia.org/wiki/Dynamic_programming)) recalculan los mismos valores muchas veces.
 - **Se requiere pureza.** Guardar en caché solo es seguro cuando el resultado no depende de nada más que los argumentos, que es la definición de una [función pura](https://en.wikipedia.org/wiki/Pure_function), o cuando aceptas algo de desactualización.
 - **La memoria es finita.** Una tabla sin límite en un servidor de larga duración es una fuga de memoria con un nombre bonito.
 - **Las claves deben capturar la identidad.** Dos listas de argumentos que deberían llegar a la misma entrada deben producir la misma clave, y dos que difieren no.
 - **Quienes llaman no deberían notarlo.** La función memoizada debería tener la misma firma que la original.
-- **El trabajo asíncrono tiene modos de falla extra.** Quienes llaman de forma concurrente, las promesas rechazadas y los datos desactualizados necesitan todos una política.
+- **El trabajo asíncrono tiene modos de fallo extra.** Quienes llaman de forma concurrente, las promesas rechazadas y los datos desactualizados necesitan todos una política.
 
 ## Solución
 
@@ -173,7 +173,7 @@ console.log(planScrews(237)); // { costCents: 2830, packs: { '5': 5, '12': 1, '1
 console.log(planScrews.size); // 216: one entry per subproblem, each computed once
 ```
 
-La consulta de la tarifa de paquetería es asíncrona. Memoizar la promesa en lugar del valor resuelto significa que quienes llaman de forma concurrente comparten una solicitud, y borrar las promesas rechazadas significa que una falla no se recuerda para siempre. Un tiempo de vida evita que la tarifa diaria se desactualice:
+La consulta de la tarifa de paquetería es asíncrona. Memoizar la promesa en lugar del valor resuelto significa que quienes llaman de forma concurrente comparten una solicitud, y borrar las promesas rechazadas significa que un fallo no se recuerda para siempre. Un tiempo de vida evita que la tarifa diaria se desactualice:
 
 ```typescript
 interface Rate { carrier: string; cents: number }
@@ -210,7 +210,7 @@ const rates = await Promise.all(Array.from({ length: 20 }, () => rateFor(destina
 ## Cuándo usarlo
 
 - Una función pura se llama repetidamente con los mismos argumentos, y calcularla cuesta notablemente más que una búsqueda en un mapa.
-- Algoritmos recursivos con subproblemas que se traslapan: empaque óptimo, distancia de edición, análisis sintáctico, conteo de caminos, árboles de precios.
+- Algoritmos recursivos con subproblemas que se solapan: empaque óptimo, distancia de edición, análisis sintáctico, recuento de caminos, árboles de precios.
 - Valores derivados en las interfaces de usuario, como listas filtradas y ordenadas que se recalculan en cada renderizado a partir de entradas que rara vez cambian (`useMemo` de React, selectores de reselect).
 - Consultas caras cuyos resultados son estables durante un periodo conocido, donde aceptas un tiempo de vida como parte del contrato.
 - El análisis sintáctico packrat y otros algoritmos cuya garantía de complejidad depende de la memoización.
@@ -234,7 +234,7 @@ const rates = await Promise.all(Array.from({ length: 20 }, () => rateFor(destina
 | Memoizar promesas elimina la duplicación de las llamadas asíncronas concurrentes. | Resultados desactualizados si la función «pura» en realidad depende de datos que cambian. |
 | Mantiene el código recursivo en su forma clara y natural. | El estado oculto dentro de una función complica las pruebas y el razonamiento sobre la memoria. |
 
-La tensión central está entre la velocidad y la veracidad. La memoización es rendimiento gratis solo para las funciones de verdad puras; en el momento en que el resultado depende de algo fuera de los argumentos, estás manejando una caché, y las cachés necesitan invalidación, expiración y una historia sobre la consistencia. Decide cuál de las dos estás construyendo y diseña la clave y la política de desalojo para eso.
+La tensión central está entre la velocidad y la veracidad. La memoización es rendimiento gratis solo para las funciones de verdad puras; en el momento en que el resultado depende de algo fuera de los argumentos, estás gestionando una caché, y las cachés necesitan invalidación, expiración y una historia sobre la consistencia. Decide cuál de las dos estás construyendo y diseña la clave y la política de desalojo para eso.
 
 ## Notas de implementación
 

@@ -38,23 +38,23 @@ Suscripción duradera (durable subscription). [MQTT](https://en.wikipedia.org/wi
 
 ## Intención
 
-Evitar que un suscriptor se pierda los mensajes publicados mientras no está conectado, haciendo que el sistema de mensajería retenga esos mensajes para la suscripción hasta que el suscriptor devuelva.
+Evitar que un suscriptor se pierda los mensajes publicados mientras no está conectado, haciendo que el sistema de mensajería retenga esos mensajes para la suscripción hasta que el suscriptor vuelva.
 
 ## Problema
 
-Un catálogo en línea publica un evento `PriceChanged` cada vez que un comerciante cambia un precio. Varios servicios se suscriben: el indexador de búsqueda actualiza los precios en el índice de búsqueda, la caché de la tienda invalida las páginas de productos y un tablero de operaciones en vivo muestra un teletipo de los cambios recientes.
+Un catálogo en línea publica un evento `PriceChanged` cada vez que un comerciante cambia un precio. Varios servicios se suscriben: el indexador de búsqueda actualiza los precios en el índice de búsqueda, la caché de la tienda invalida las páginas de productos y un panel de operaciones en vivo muestra un teletipo de los cambios recientes.
 
-Un martes por la mañana se volvió a desplegar el indexador de búsqueda. El despliegue tardó cuatro minutos, durante los cuales los comerciantes cambiaron 2,300 precios. La suscripción era una simple, con alcance de conexión: cuando el indexador se desconectó, el broker olvidó que existía, y los 2,300 eventos se entregaron a la caché y al tablero pero a nadie en nombre del indexador. Durante la semana siguiente, hasta que una reindexación completa nocturna se puso al día, los clientes que buscaban productos con descuento veían precios viejos, y algunos veían artículos más baratos en la búsqueda que en la página del producto.
+Un martes por la mañana se volvió a desplegar el indexador de búsqueda. El despliegue tardó cuatro minutos, durante los cuales los comerciantes cambiaron 2300 precios. La suscripción era una simple, con alcance de conexión: cuando el indexador se desconectó, el broker olvidó que existía, y los 2300 eventos se entregaron a la caché y al panel pero a nadie en nombre del indexador. Durante la semana siguiente, hasta que una reindexación completa nocturna se puso al día, los clientes que buscaban productos con descuento veían precios antiguos, y algunos veían artículos más baratos en la búsqueda que en la página del producto.
 
-El broker tenía los mensajes; la semántica de publicación-suscripción solo dice «entrega a los suscriptores actuales», y durante cuatro minutos el indexador no lo fue. Al tablero, en cambio, de verdad no le importaban los eventos perdidos: un teletipo de cambios de precio de hace cuatro minutos no sirve de nada.
+El broker tenía los mensajes; la semántica de publicación-suscripción solo dice «entrega a los suscriptores actuales», y durante cuatro minutos el indexador no lo fue. Al panel, en cambio, de verdad no le importaban los eventos perdidos: un teletipo de cambios de precio de hace cuatro minutos no sirve de nada.
 
 ## Contexto y fuerzas
 
-- **Los suscriptores se desconectan.** Los despliegues, las caídas, los eventos de escalamiento y los problemas de red hacen que un suscriptor esté ausente por un rato.
+- **Los suscriptores se desconectan.** Los despliegues, las caídas, los eventos de escalado y los problemas de red hacen que un suscriptor esté ausente por un rato.
 - **Algunos suscriptores necesitan cada mensaje.** Los indexadores, los modelos de lectura, las pistas de auditoría y las integraciones deben ver el flujo completo para seguir siendo correctos.
-- **Otros no.** Los tableros en vivo y las cachés pueden tolerar huecos, y reproducirles mensajes viejos es un desperdicio.
-- **El almacenamiento es finito.** Si un suscriptor duradero nunca devuelve, el broker sigue acumulando mensajes para él.
-- **A los productores no debería importarles.** El catálogo debería publicar una vez, sin seguir qué suscriptores están arriba.
+- **Otros no.** Los paneles en vivo y las cachés pueden tolerar huecos, y reproducirles mensajes antiguos es un desperdicio.
+- **El almacenamiento es finito.** Si un suscriptor duradero nunca vuelve, el broker sigue acumulando mensajes para él.
+- **A los productores no debería importarles.** El catálogo debería publicar una vez, sin seguir qué suscriptores están activos.
 - **La reproducción crea ráfagas.** Un suscriptor que se vuelve a conectar después de una hora enfrenta una hora de rezago de golpe.
 
 ## Solución
@@ -191,7 +191,7 @@ await durableSubscribe(channel, "search-indexer.price-changed", (event) =>
 // await liveSubscribe(channel, async (event) => ticker.push(event));
 ```
 
-La diferencia entre las dos funciones es un puñado de opciones de cola, y es exactamente la diferencia entre perder 2,300 cambios de precio y no perderlos. La cola durable tiene un nombre estable que el indexador reutiliza en cada arranque, sobrevive a los reinicios del broker y no se borra cuando el consumidor se va. Las opciones `expires` y `maxLength` son la política de retención: una suscripción abandonada durante una semana se quita, y un rezago no puede crecer sin límite. Publicar con `persistent: true` agrega [Entrega garantizada](../entrega-garantizada/), así que los mensajes guardados también sobreviven a un reinicio del broker.
+La diferencia entre las dos funciones es un puñado de opciones de cola, y es exactamente la diferencia entre perder 2300 cambios de precio y no perderlos. La cola durable tiene un nombre estable que el indexador reutiliza en cada arranque, sobrevive a los reinicios del broker y no se borra cuando el consumidor se va. Las opciones `expires` y `maxLength` son la política de retención: una suscripción abandonada durante una semana se quita, y un rezago no puede crecer sin límite. Publicar con `persistent: true` agrega [Entrega garantizada](../entrega-garantizada/), así que los mensajes guardados también sobreviven a un reinicio del broker.
 
 ## Cuándo usarlo
 
@@ -202,7 +202,7 @@ La diferencia entre las dos funciones es un puñado de opciones de cola, y es ex
 
 ## Cuándo no usarlo
 
-- Al suscriptor solo le importa el presente: tableros en vivo, indicadores de presencia, teletipos en tiempo real. Reproducirles eventos viejos es un desperdicio. Usa una suscripción no duradera.
+- Al suscriptor solo le importa el presente: paneles en vivo, indicadores de presencia, teletipos en tiempo real. Reproducirles eventos antiguos es un desperdicio. Usa una suscripción no duradera.
 - Los suscriptores llegan y se van de forma dinámica y en grandes cantidades, como uno por sesión de navegador. Cada suscripción duradera acumula almacenamiento; las abandonadas se vuelven una fuga.
 - Los mensajes pierden valor rápidamente. Combina la [Expiración de mensajes](../expiración-de-mensajes/) con la durabilidad, o sáltate la durabilidad por completo.
 - Necesitas reproducir desde un punto arbitrario de la historia, también para suscriptores nuevos. Un log retenido o un almacén de [Fuente de eventos](../fuente-de-eventos/) es la mejor herramienta; una suscripción duradera solo guarda los mensajes desde el momento en que se creó.
@@ -218,15 +218,15 @@ La diferencia entre las dos funciones es un puñado de opciones de cola, y es ex
 | El orden se conserva a través del hueco | Los nombres de las suscripciones se vuelven identificadores compartidos y de larga vida que necesitan gobierno |
 | Se combina de forma natural con el procesamiento idempotente para lograr efectos de exactamente una vez | La durabilidad sin entrega garantizada sigue perdiendo mensajes cuando falla el broker |
 
-La tensión central está entre la completitud y el costo en recursos. Cada suscripción duradera es una promesa del broker de recordar mensajes para alguien que tal vez no devuelva. Esa promesa es barata cuando los suscriptores devuelven en minutos y cara cuando nunca lo hacen. Haz explícita la promesa: fija límites de retención, alerta sobre los rezagos que crecen y trata la cancelación de la suscripción como una operación deliberada que ocurre cuando se retira un consumidor. La durabilidad es una propiedad de cada suscripción, no del tópico, así que elígela por suscriptor.
+La tensión central está entre la completitud y el coste en recursos. Cada suscripción duradera es una promesa del broker de recordar mensajes para alguien que tal vez no vuelva. Esa promesa es barata cuando los suscriptores vuelven en minutos y cara cuando nunca lo hacen. Haz explícita la promesa: fija límites de retención, alerta sobre los rezagos que crecen y trata la cancelación de la suscripción como una operación deliberada que ocurre cuando se retira un consumidor. La durabilidad es una propiedad de cada suscripción, no del tópico, así que elígela por suscriptor.
 
 ## Notas de implementación
 
 - **Usa nombres estables.** La identidad de la suscripción debe ser la misma en cada reinicio, por ejemplo, derivada del nombre del servicio, no de un nombre de host ni de un ID aleatorio.
 - **Cancela las suscripciones de forma deliberada.** Cuando se retira un servicio, borra su suscripción. De otro modo, el broker la sigue llenando hasta que se alcanza un límite.
 - **Acota la retención.** Usa longitud máxima, tiempo de vida de los mensajes o expiración por inactividad, y enruta el desbordamiento a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) en lugar de perderlo en silencio si los datos importan.
-- **Monitorea el rezago por suscripción.** Un rezago que crece en una suscripción es un consumidor lento o uno muerto; ambos merecen una alerta.
-- **Planea para las ráfagas de recuperación.** Limita la precarga y la concurrencia para que un suscriptor que devuelve procese su rezago sin abrumar a sus propias dependencias.
+- **Supervisa el rezago por suscripción.** Un rezago que crece en una suscripción es un consumidor lento o uno muerto; ambos merecen una alerta.
+- **Planifica para las ráfagas de recuperación.** Limita la precarga y la concurrencia para que un suscriptor que vuelve procese su rezago sin abrumar a sus propias dependencias.
 - **Espera duplicados.** La reentrega después de volver a conectarse es común; haz de los manejadores un [Receptor idempotente](../receptor-idempotente/).
 - **Escala con cuidado una suscripción duradera.** Varias instancias que comparten una suscripción duradera se vuelven consumidores en competencia sobre ella; eso es lo que ofrecen las suscripciones duraderas compartidas de Jakarta Messaging y los grupos de consumidores de Kafka.
 
@@ -242,11 +242,11 @@ La tensión central está entre la completitud y el costo en recursos. Cada susc
 ## Patrones relacionados
 
 - [Canal de publicación-suscripción](../canal-de-publicación-suscripción/): el canal cuyas suscripciones este patrón hace duraderas.
-- [Entrega garantizada](../entrega-garantizada/): persiste los mensajes frente a la falla del broker; la durabilidad protege frente a la ausencia del suscriptor.
+- [Entrega garantizada](../entrega-garantizada/): persiste los mensajes frente al fallo del broker; la durabilidad protege frente a la ausencia del suscriptor.
 - [Expiración de mensajes](../expiración-de-mensajes/): limita cuánto tiempo siguen valiendo la pena de entregar los mensajes guardados.
 - [Canal punto a punto](../canal-punto-a-punto/): una suscripción duradera a menudo se comporta como una cola privada por suscriptor.
 - [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/): la forma habitual en que un suscriptor duradero recibe una vez que se vuelve a conectar.
-- [Receptor idempotente](../receptor-idempotente/): maneja los duplicados que produce la reconexión.
+- [Receptor idempotente](../receptor-idempotente/): gestiona los duplicados que produce la reconexión.
 - [Canal de mensajes muertos](../canal-de-mensajes-muertos/): a donde van el desbordamiento y los mensajes fallidos.
 - [Fuente de eventos](../fuente-de-eventos/): retiene la historia completa, lo que permite reproducir más allá de lo que guardó una suscripción.
 

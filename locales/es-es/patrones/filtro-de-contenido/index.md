@@ -37,13 +37,13 @@ Filtro de campos (field filter), proyección de mensajes (message projection). E
 
 ## Intención
 
-Simplificar el manejo de un mensaje grande o complejo cuando a un receptor solo le interesan unos cuantos datos, e impedir que lleguen al receptor los datos que no debe ver.
+Simplificar el tratamiento de un mensaje grande o complejo cuando a un receptor solo le interesan unos cuantos datos, e impedir que lleguen al receptor los datos que no debe ver.
 
 ## Problema
 
 Una empresa de cajas por suscripción publica un evento `OrderCompleted` desde su sistema de pedidos. El evento está construido para consumidores internos y se nota: nombre del cliente, correo, teléfono, direcciones completas de envío y de facturación, los últimos cuatro dígitos y el mes de vencimiento de la tarjeta, mensajes de regalo, un árbol anidado de líneas con paquetes dentro de paquetes, cifras internas de margen y la puntuación de fraude.
 
-Aparecen dos consumidores nuevos. Un proveedor de analítica de marketing quiere medir qué paquetes se venden en qué regiones. Un socio de contabilidad de carbono quiere los pesos de los artículos y las regiones de destino para estimar las emisiones de los envíos. Ninguno necesita, y ninguno debería recibir, nombres, correos, datos de tarjetas, mensajes de regalo ni márgenes. Ambos batallan con el árbol anidado de paquetes.
+Aparecen dos consumidores nuevos. Un proveedor de analítica de marketing quiere medir qué paquetes se venden en qué regiones. Un socio de contabilidad de carbono quiere los pesos de los artículos y las regiones de destino para estimar las emisiones de los envíos. Ninguno necesita, y ninguno debería recibir, nombres, correos, datos de tarjetas, mensajes de regalo ni márgenes. Ambos tienen problemas con el árbol anidado de paquetes.
 
 Enviarles el evento completo filtraría [datos personales](https://en.wikipedia.org/wiki/Personal_data) y secretos comerciales a terceros, ampliaría el alcance de cada auditoría de privacidad y obligaría a dos equipos externos a analizar una estructura que seguirá cambiando a medida que el equipo interno agregue campos. Pedirle al sistema de pedidos que publique un evento a la medida por consumidor lo acopla a las necesidades de cada socio. Algo en medio tiene que recortar cada mensaje a lo que cada receptor debería obtener.
 
@@ -230,7 +230,7 @@ Observa la decisión de diseño: el filtro construye un objeto nuevo campo por c
 | Los datos sensibles se quedan fuera de los sistemas que no deberían guardarlos | Filtrar implica pérdida; los datos que se descartan aquí no pueden recuperarse más adelante |
 | El productor puede cambiar campos internos sin romper a los receptores | Los filtros se desvían si nadie es su dueño cuando cambia el esquema de origen |
 | Aplanar oculta la estructura de la aplicación empaquetada | La seudonimización y la reducción de detalle necesitan un diseño cuidadoso para proteger de verdad la privacidad |
-| Reduce el ancho de banda, el almacenamiento y el costo en el receptor | El mensaje completo sigue existiendo antes en el camino y debe protegerse ahí |
+| Reduce el ancho de banda, el almacenamiento y el coste en el receptor | El mensaje completo sigue existiendo antes en el camino y debe protegerse ahí |
 
 La tensión central está entre el minimalismo y las necesidades futuras. Un filtro estricto mantiene desacoplados a los receptores y contenidos los datos sensibles, pero cada campo que descartas es un campo que un receptor podría querer después, y pedirlo implica un cambio en la frontera. Esa fricción normalmente es una ventaja: convierte cada ampliación de lo que cruza la frontera en una decisión deliberada y revisada. Empieza con el mensaje más pequeño que cubra la necesidad del receptor, y agrega campos cuando se pidan.
 

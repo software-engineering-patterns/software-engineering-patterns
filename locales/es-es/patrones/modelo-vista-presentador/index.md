@@ -25,23 +25,23 @@ related:
 
 ## Resumen
 
-Modelo-vista-presentador (MVP, por Model-View-Presenter) divide una pantalla en un modelo con los datos y las reglas del dominio, una vista que es dueña de los widgets y un presentador que contiene la lógica de presentación. La vista reenvía los eventos de la persona usuaria al presentador; el presentador habla con el modelo y luego le dice a la vista qué mostrar, a través de una interfaz que la vista implementa. Como el presentador solo conoce esa interfaz, puedes probar casi todo el comportamiento de la pantalla con una vista falsa.
+Modelo-vista-presentador (MVP, por Model-View-Presenter) divide una pantalla en un modelo con los datos y las reglas del dominio, una vista que es dueña de los widgets y un presentador que contiene la lógica de presentación. La vista reenvía los eventos de la persona usuaria al presentador; el presentador habla con el modelo y después le dice a la vista qué mostrar, a través de una interfaz que la vista implementa. Como el presentador solo conoce esa interfaz, puedes probar casi todo el comportamiento de la pantalla con una vista falsa.
 
 ## También conocido como
 
-MVP. Martin Fowler dividió el patrón en dos variantes con nombre en 2006: la [Vista pasiva](../vista-pasiva/) (Passive View), donde la vista no tiene ninguna lógica, y el controlador supervisor (Supervising Controller), donde la vista maneja el enlace de datos simple y el presentador maneja todo lo demás.
+MVP. Martin Fowler dividió el patrón en dos variantes con nombre en 2006: la [Vista pasiva](../vista-pasiva/) (Passive View), donde la vista no tiene ninguna lógica, y el controlador supervisor (Supervising Controller), donde la vista gestiona el enlace de datos simple y el presentador gestiona todo lo demás.
 
 ## Intención
 
-Hacer que el comportamiento de una pantalla (qué pasa cuando la persona usuaria hace clic, qué se habilita, qué error aparece y dónde) se pueda probar y sea independiente del toolkit, sacándolo del código de los widgets y poniéndolo en un objeto ordinario que maneja la vista a través de una interfaz estrecha.
+Hacer que el comportamiento de una pantalla (qué pasa cuando la persona usuaria hace clic, qué se habilita, qué error aparece y dónde) se pueda probar y sea independiente del toolkit, sacándolo del código de los widgets y poniéndolo en un objeto ordinario que controla la vista a través de una interfaz estrecha.
 
 ## Problema
 
-Considera una pantalla de búsqueda de órdenes en una aplicación de back office. La persona usuaria escribe el correo de un cliente o un número de orden, elige un filtro de estado y presiona Buscar. Mientras corre la búsqueda, el botón se deshabilita y aparece un indicador de carga. Los resultados aparecen en una cuadrícula con los totales formateados; un resultado vacío muestra «Ninguna orden coincide»; una falla de red muestra un mensaje para reintentar. Si la persona usuaria escribe un número de orden malformado, la pantalla muestra un error de validación en línea sin llamar al servidor.
+Considera una pantalla de búsqueda de pedidos en una aplicación de back office. La persona usuaria escribe el correo de un cliente o un número de pedido, elige un filtro de estado y pulsa Buscar. Mientras se ejecuta la búsqueda, el botón se deshabilita y aparece un indicador de carga. Los resultados aparecen en una cuadrícula con los totales formateados; un resultado vacío muestra «Ningún pedido coincide»; un fallo de red muestra un mensaje para reintentar. Si la persona usuaria escribe un número de pedido malformado, la pantalla muestra un error de validación en línea sin llamar al servidor.
 
-En la primera implementación, todo eso vive en la clase de formulario generada por el diseñador de la interfaz gráfica. El manejador de clics del botón de búsqueda mide 80 líneas. Para probar que «un número de orden malformado muestra un error de validación y nunca llama al servidor», necesitas instanciar el formulario real, que necesita un entorno de ventanas real, y luego simular un clic. Las pruebas son lentas, intermitentes y pocas. Cuando el equipo después construye una versión web de la misma pantalla, reescribe cada regla porque nada de eso está separado de los widgets.
+En la primera implementación, todo eso vive en la clase de formulario generada por el diseñador de la interfaz gráfica. El gestor de clics del botón de búsqueda mide 80 líneas. Para probar que «un número de pedido malformado muestra un error de validación y nunca llama al servidor», necesitas instanciar el formulario real, que necesita un entorno de ventanas real, y después simular un clic. Las pruebas son lentas, intermitentes y pocas. Cuando el equipo después construye una versión web de la misma pantalla, reescribe cada regla porque nada de eso está separado de los widgets.
 
-[Modelo-vista-controlador](../modelo-vista-controlador/) no lo resuelve del todo. Mueve las reglas del dominio al modelo, pero la lógica de este ejemplo no es lógica del dominio; «deshabilita el botón mientras se busca» es lógica de presentación. En el MVC clásico esa lógica se queda en la vista, donde sigue siendo difícil de probar. Los toolkits modernos además manejan ellos mismos la entrada de bajo nivel, así que a un controlador aparte para los eventos crudos del ratón le queda poco por hacer.
+[Modelo-vista-controlador](../modelo-vista-controlador/) no lo resuelve del todo. Mueve las reglas del dominio al modelo, pero la lógica de este ejemplo no es lógica del dominio; «deshabilita el botón mientras se busca» es lógica de presentación. En el MVC clásico esa lógica se queda en la vista, donde sigue siendo difícil de probar. Los toolkits modernos además gestionan ellos mismos la entrada de bajo nivel, así que a un controlador aparte para los eventos crudos del ratón le queda poco por hacer.
 
 ## Contexto y fuerzas
 
@@ -49,7 +49,7 @@ En la primera implementación, todo eso vive en la clase de formulario generada 
 - **Los widgets son caros de probar.** Todo lo que necesita una ventana, un navegador o un dispositivo en vivo es lento, y muchos ejecutores de pruebas no pueden alojarlo en absoluto.
 - **Los toolkits cambian.** La misma pantalla puede necesitar un front end de escritorio, web o móvil a lo largo de su vida.
 - **La vista debe seguir sintiéndose nativa.** No puedes hacer pasar cada pulsación de tecla por una abstracción remota sin dañar la capacidad de respuesta.
-- **La indirección tiene un costo.** Cada pantalla gana una interfaz y una segunda clase, y las pantallas pequeñas rara vez lo pagan.
+- **La indirección tiene un coste.** Cada pantalla gana una interfaz y una segunda clase, y las pantallas pequeñas rara vez lo pagan.
 
 ## Solución
 
@@ -57,12 +57,12 @@ Introduce un presentador para cada pantalla (o parte significativa de una pantal
 
 Los participantes son:
 
-- **Modelo**: los objetos y servicios del dominio, como un servicio de búsqueda de órdenes. No sabe nada de la pantalla.
+- **Modelo**: los objetos y servicios del dominio, como un servicio de búsqueda de pedidos. No sabe nada de la pantalla.
 - **Vista**: la clase específica del toolkit que es dueña de los widgets. Implementa una interfaz de vista (`showOrders`, `setSearching`, `showValidationError`) y, cuando la persona usuaria hace algo, llama a un método del presentador (`search`). No toma decisiones.
 - **Interfaz de vista**: el contrato entre el presentador y la vista. Es lo que hace que el presentador se pueda probar, porque las pruebas la implementan con un falso. Esto es la [Interfaz separada](../interfaz-separada/) aplicada a la pantalla.
 - **Presentador**: recibe las intenciones de la vista, valida la entrada, llama al modelo, decide qué mostrar y empuja los resultados a la vista a través de la interfaz. No guarda referencias a widgets.
 
-El flujo es un ciclo que pasa por el presentador: evento de la vista, decisión del presentador, llamada al modelo, decisión del presentador, actualización de la vista. Contrasta esto con MVC, donde el modelo notifica directamente a las vistas. En MVP el presentador normalmente se interpone entre ellos, aunque en la variante del controlador supervisor la vista todavía puede enlazar campos simples al modelo por su cuenta.
+El flujo es un circuito que pasa por el presentador: evento de la vista, decisión del presentador, llamada al modelo, decisión del presentador, actualización de la vista. Contrasta esto con MVC, donde el modelo notifica directamente a las vistas. En MVP el presentador normalmente se interpone entre ellos, aunque en la variante del controlador supervisor la vista todavía puede enlazar campos simples al modelo por su cuenta.
 
 Mike Potel describió MVP en 1996 para el modelo de programación en C++ y Java de Taligent. Andy Bower y Blair McGlashan lo adoptaron y lo simplificaron para Dolphin Smalltalk en 2000, que es la forma que siguen la mayoría de las descripciones posteriores.
 
@@ -82,7 +82,7 @@ La vista implementa la interfaz de vista y guarda una referencia a su presentado
 
 ## Ejemplo
 
-El lado del modelo es un servicio que busca órdenes. El presentador depende de él a través de una interfaz para que las pruebas puedan sustituirlo.
+El lado del modelo es un servicio que busca pedidos. El presentador depende de él a través de una interfaz para que las pruebas puedan sustituirlo.
 
 ```typescript
 export type OrderStatus = "pending" | "shipped" | "canceled";
@@ -116,7 +116,7 @@ export interface OrderSearchView {
 }
 ```
 
-El presentador contiene cada decisión que toma la pantalla. También cancela una búsqueda vieja cuando empieza una nueva, un detalle que es un martirio probar a través de widgets reales.
+El presentador contiene cada decisión que toma la pantalla. También cancela una búsqueda antigua cuando empieza una nueva, un detalle que es un martirio probar a través de widgets reales.
 
 ```typescript
 const ORDER_NUMBER = /^ORD-\d{6}$/;
@@ -221,7 +221,7 @@ export class DomOrderSearchView implements OrderSearchView {
 }
 ```
 
-Y aquí está la recompensa: una prueba que corre en milisegundos, sin navegador.
+Y aquí está la recompensa: una prueba que se ejecuta en milisegundos, sin navegador.
 
 ```typescript
 class FakeView implements OrderSearchView {
@@ -246,7 +246,7 @@ console.assert(view.calls.length === 1 && view.calls[0].startsWith("validation:E
 
 - Una pantalla tiene lógica de presentación significativa (validación, reglas de habilitación, orden de las llamadas asíncronas) que quieres cubrir con pruebas unitarias rápidas.
 - Tu toolkit no tiene un enlace de datos robusto, o no quieres depender de él (Windows Forms, DOM simple, las vistas antiguas de Android, muchas interfaces de juegos y de sistemas embebidos).
-- Quizá necesites soportar más de un front end para el mismo comportamiento de pantalla.
+- Quizá necesites admitir más de un front end para el mismo comportamiento de pantalla.
 - Personas distintas trabajan en el diseño visual y en el comportamiento, y una interfaz de vista les da una costura limpia.
 
 ## Cuándo no usarlo
@@ -261,8 +261,8 @@ console.assert(view.calls.length === 1 && view.calls[0].startsWith("validation:E
 | Ventajas | Desventajas |
 | --- | --- |
 | La lógica de presentación se puede probar con una vista falsa | Una interfaz y una clase extra por pantalla |
-| Las vistas se vuelven delgadas y el código específico del toolkit queda aislado | Las actualizaciones imperativas de «empujar» significan más código que el enlace de datos |
-| La lógica del presentador se puede reutilizar entre toolkits | Los presentadores de pantallas complejas pueden volverse grandes |
+| Las vistas pasan a ser delgadas y el código específico del toolkit queda aislado | Las actualizaciones imperativas de «empujar» significan más código que el enlace de datos |
+| La lógica del presentador se puede reutilizar entre toolkits | Los presentadores de pantallas complejas pueden hacerse grandes |
 | Flujo claro y explícito del evento a la actualización | Es fácil desdibujar la línea entre la lógica del presentador y la del modelo |
 | Funciona con cualquier toolkit, con o sin enlace de datos | Dos variantes (Vista pasiva, controlador supervisor) causan confusión de nombres |
 
@@ -273,7 +273,7 @@ La tensión central está en cuánto puede hacer la vista. Una vista que se enla
 - **Diseña la interfaz de vista con el vocabulario de la persona usuaria.** `showOrders(rows)` sobrevive a un rediseño; `setGridDataSource(table)` no.
 - **Entrégale a la vista valores listos para mostrarse.** Formatear las fechas y el dinero en el presentador hace que esa lógica se pueda probar y mantiene tontas a las vistas.
 - **Decide quién crea a quién.** «Primero la vista» (la vista construye a su presentador, como en el ejemplo) es común en los toolkits de escritorio. «Primero el presentador» (el presentador se crea y se le da una vista) encaja con la inyección de dependencias y con los frameworks de navegación. Sé consistente.
-- **Protégete de los resultados asíncronos viejos.** Un presentador que ignora la cancelación dibujará alegremente los resultados de una búsqueda vieja encima de una nueva.
+- **Protégete de los resultados asíncronos obsoletos.** Un presentador que ignora la cancelación dibujará alegremente los resultados de una búsqueda antigua encima de una nueva.
 - **Mantén las reglas del dominio en el modelo.** Si el presentador empieza a calcular descuentos, esas reglas quedan atrapadas en una sola pantalla.
 - **Evita las redes de presentador a presentador.** En las pantallas compuestas por varios presentadores, coordina a través del modelo, de un bus de eventos o de un presentador padre, no haciendo que los presentadores llamen a las vistas de los otros.
 
@@ -282,7 +282,7 @@ La tensión central está en cuánto puede hacer la vista. Una vista que se enla
 - El framework de aplicaciones CommonPoint de Taligent, donde Mike Potel describió el patrón.
 - Dolphin Smalltalk, cuyo framework de interfaz de usuario se construyó sobre MVP.
 - Google Web Toolkit (GWT), cuya documentación recomendaba MVP para aplicaciones grandes.
-- Muchas bases de código de Windows Forms y de Android anteriores a Jetpack, donde MVP era la forma común de hacer comprobables las pantallas antes de que los enfoques basados en enlace de datos se volvieran estándar en esas plataformas.
+- Muchas bases de código de Windows Forms y de Android anteriores a Jetpack, donde MVP era la forma común de hacer comprobables las pantallas antes de que los enfoques basados en enlace de datos pasaran a ser estándar en esas plataformas.
 
 ## Patrones relacionados
 

@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-La desnormalización agrega redundancia a un esquema a propósito: copiar una columna en otra tabla, guardar un total precalculado o incrustar registros relacionados dentro de un documento. Las lecturas que importan se vuelven más baratas porque ya no unen ni agregan en el momento de la consulta. A cambio, cada escritura debe mantener sincronizadas las copias, y un error o una falla parcial puede dejarlas en desacuerdo.
+La desnormalización agrega redundancia a un esquema a propósito: copiar una columna en otra tabla, guardar un total precalculado o incrustar registros relacionados dentro de un documento. Las lecturas que importan se vuelven más baratas porque ya no unen ni agregan en el momento de la consulta. A cambio, cada escritura debe mantener sincronizadas las copias, y un error o un fallo parcial puede dejarlas en desacuerdo.
 
 ## También conocido como
 
@@ -41,14 +41,14 @@ Darles forma a los datos guardados alrededor de las lecturas que necesitan ser r
 
 Una tienda en línea guarda los pedidos en un esquema relacional bien [normalizado](https://en.wikipedia.org/wiki/Database_normalization): `customers`, `orders`, `order_lines`, `products`, `shipments`. Cada hecho vive exactamente en un lugar. Eso es excelente para la corrección, y estaba bien en el lanzamiento.
 
-Dos años después, la página «Mis pedidos» es la más visitada después de la página de inicio. Muestra cada pedido con el nombre visible del cliente, el número de artículos, el total del pedido y el estado del envío más reciente. Producir una página de 20 pedidos requiere unir cinco tablas, sumar los montos de las líneas y elegir el envío más reciente por pedido con una función de ventana. En el pico, esa consulta se ejecuta miles de veces por segundo y tarda 80 ms en el percentil 99. El tablero de administración hace la misma agregación para «pedidos de más de $500 esta semana», recorriendo millones de líneas.
+Dos años después, la página «Mis pedidos» es la más visitada después de la página de inicio. Muestra cada pedido con el nombre visible del cliente, el número de artículos, el total del pedido y el estado del envío más reciente. Producir una página de 20 pedidos requiere unir cinco tablas, sumar los importes de las líneas y elegir el envío más reciente por pedido con una función de ventana. En el pico, esa consulta se ejecuta miles de veces por segundo y tarda 80 ms en el percentil 99. El panel de administración hace la misma agregación para «pedidos de más de 500 $ esta semana», recorriendo millones de líneas.
 
-Los índices ayudan, y luego dejan de ayudar: el costo está en la agregación y en las uniones, no en encontrar filas. Una caché frente a la página ayuda en las visitas repetidas y no hace nada por la primera vista después de que cambia un pedido, que es exactamente cuando la clientela mira. El esquema está optimizado para escribir los hechos una vez; la carga de trabajo está dominada por leer las mismas combinaciones de hechos una y otra vez.
+Los índices ayudan, y luego dejan de ayudar: el coste está en la agregación y en las uniones, no en encontrar filas. Una caché frente a la página ayuda en las visitas repetidas y no hace nada por la primera vista después de que cambia un pedido, que es exactamente cuando la clientela mira. El esquema está optimizado para escribir los hechos una vez; la carga de trabajo está dominada por leer las mismas combinaciones de hechos una y otra vez.
 
 ## Contexto y fuerzas
 
 - **Las lecturas y las escrituras tienen formas muy distintas.** Un puñado de escrituras por pedido, cientos de lecturas.
-- **Las uniones y los agregados cuestan tiempo real a escala**, y el costo crece con el volumen de datos.
+- **Las uniones y los agregados cuestan tiempo real a escala**, y el coste crece con el volumen de datos.
 - **La corrección depende de que las copias coincidan.** Si `orders.total_cents` no coincide con la suma de sus líneas, la clientela ve totales equivocados.
 - **Parte de la redundancia en realidad es historia.** El precio en una línea de pedido no debería cambiar cuando el precio del producto cambie después; esa copia es una instantánea, no una caché.
 - **Algunos almacenes no pueden unir en absoluto.** Muchas bases de datos de clave-valor, de documentos y de columnas anchas hacen de la desnormalización lo predeterminado en lugar de una optimización.
@@ -56,7 +56,7 @@ Los índices ayudan, y luego dejan de ayudar: el costo está en la agregación y
 
 ## Solución
 
-Identifica las lecturas que importan, y guarda los datos que esas lecturas necesitan en la forma en que los necesitan, aunque eso duplique datos guardados en otro lado. Luego haz que el camino de escritura, dentro de la misma transacción cuando sea posible, sea responsable de mantener correctos los duplicados.
+Identifica las lecturas que importan, y guarda los datos que esas lecturas necesitan en la forma en que los necesitan, aunque eso duplique datos guardados en otro sitio. Luego haz que el camino de escritura, dentro de la misma transacción cuando sea posible, sea responsable de mantener correctos los duplicados.
 
 Formas comunes de desnormalización:
 
@@ -199,21 +199,21 @@ export async function reconcileOrderTotals(db: Database, since: Date): Promise<n
 }
 ```
 
-Fíjate en los tres sabores distintos. `unit_price_cents` en realidad no es desnormalización: registra un hecho histórico y nunca debería actualizarse. `total_cents` es un agregado derivado que siempre debe igualar a las líneas. `customer_display_name` es un atributo copiado, y `renameCustomer` muestra su costo: un cambio de nombre reescribe cada pedido que el cliente haya hecho. Para un cliente con 3,000 pedidos eso es aceptable; para un valor compartido por millones de filas no lo sería, y deberías conservar la unión o mover la copia a un camino asíncrono.
+Fíjate en los tres sabores distintos. `unit_price_cents` en realidad no es desnormalización: registra un hecho histórico y nunca debería actualizarse. `total_cents` es un agregado derivado que siempre debe igualar a las líneas. `customer_display_name` es un atributo copiado, y `renameCustomer` muestra su coste: un cambio de nombre reescribe cada pedido que el cliente haya hecho. Para un cliente con 3000 pedidos eso es aceptable; para un valor compartido por millones de filas no lo sería, y deberías conservar la unión o mover la copia a un camino asíncrono.
 
 ## Cuándo usarlo
 
-- Un número pequeño de caminos de lectura domina la carga de trabajo, y el perfilado muestra que el costo está en las uniones o los agregados.
+- Un número pequeño de caminos de lectura domina la carga de trabajo, y el perfilado muestra que el coste está en las uniones o los agregados.
 - Los datos copiados cambian poco en relación con con qué frecuencia se leen, como los nombres visibles, las etiquetas de categorías o los totales de los pedidos cerrados.
 - Tu base de datos no puede unir los datos que necesitas (almacenes de clave-valor, de documentos o de columnas anchas), así que modelas alrededor de los patrones de acceso desde el principio.
 - Construyes tablas de analítica o de informes donde la velocidad de lectura y la simplicidad de las consultas importan más que la eficiencia de escritura.
-- Puedes mantener la fuente y sus copias en una sola transacción, o puedes tolerar un retraso corto y tienes un camino de propagación confiable.
+- Puedes mantener la fuente y sus copias en una sola transacción, o puedes tolerar un retraso corto y tienes un camino de propagación fiable.
 
 ## Cuándo no usarlo
 
 - No has medido un problema de lectura. Los esquemas normalizados con buenos índices llegan muy lejos; empieza ahí.
 - El valor copiado cambia seguido y está copiado en muchas filas, así que cada cambio se abre en abanico en una actualización costosa.
-- Los requisitos de corrección son estrictos y no puedes actualizar la fuente y las copias de forma atómica ni reconciliarlas de forma confiable.
+- Los requisitos de corrección son estrictos y no puedes actualizar la fuente y las copias de forma atómica ni reconciliarlas de forma fiable.
 - Una [Vista materializada](../vista-materializada/) o una [Caché de lectura directa](../caché-de-lectura-directa/) darían la misma velocidad de lectura sin cambiar el esquema principal.
 - Muchos equipos o servicios escriben en las mismas tablas. Cada escritor debe conocer cada copia, lo que rara vez sobrevive al contacto con la realidad.
 

@@ -35,15 +35,15 @@ Notificación de eventos (event notification), el nombre que Martin Fowler usa p
 
 ## Intención
 
-Notificar a otras aplicaciones de un cambio de forma confiable y asíncrona, sin acoplar a quien notifica con las aplicaciones que responden.
+Notificar a otras aplicaciones de un cambio de forma fiable y asíncrona, sin acoplar a quien notifica con las aplicaciones que responden.
 
 ## Problema
 
-Tu servicio de pagos captura un pago con tarjeta. Varias cosas deberían seguir. El servicio de pedidos marca el pedido como pagado. El servicio de correo envía un recibo. El modelo del equipo de fraude registra la transacción. El almacén de datos de finanzas registra el ingreso. El próximo trimestre, el programa de lealtad querrá otorgar puntos.
+Tu servicio de pagos captura un pago con tarjeta. Varias cosas deberían seguir. El servicio de pedidos marca el pedido como pagado. El servicio de correo envía un recibo. El modelo del equipo de fraude registra la transacción. El almacén de datos de finanzas registra el ingreso. El próximo trimestre, el programa de fidelización querrá otorgar puntos.
 
 El enfoque ingenuo hace que el servicio de pagos llame a cada uno, o que le envíe a cada uno un [Mensaje de comando](../mensaje-de-comando/): «marca el pedido como pagado», «envía el recibo», «registra el ingreso». Ahora el servicio de pagos sabe de cada proceso posterior. Cada nueva reacción requiere un cambio de código y un despliegue en pagos. Si el servicio de correo está caído, el procesamiento de pagos debe decidir si falla, reintenta u omite. El equipo de pagos se vuelve un cuello de botella para funciones que no tienen nada que ver con los pagos.
 
-Voltea la pregunta. El servicio de pagos es la autoridad sobre un hecho: el pago P-88 del pedido 1042 se capturó a las 14:03:07. Todos los demás quieren saber ese hecho. Si pagos puede anunciarlo una vez, mediante un canal que se lo entregue a quien esté escuchando, las flechas de dependencia apuntan en la dirección correcta: los consumidores dependen de pagos, no al revés.
+Dale la vuelta a la pregunta. El servicio de pagos es la autoridad sobre un hecho: el pago P-88 del pedido 1042 se capturó a las 14:03:07. Todos los demás quieren saber ese hecho. Si pagos puede anunciarlo una vez, mediante un canal que se lo entregue a quien esté escuchando, las flechas de dependencia apuntan en la dirección correcta: los consumidores dependen de pagos, no al revés.
 
 ## Contexto y fuerzas
 
@@ -52,7 +52,7 @@ Voltea la pregunta. El servicio de pagos es la autoridad sobre un hecho: el pago
 - **El contenido varía.** Algunos consumidores solo necesitan «pasó»; otros necesitan suficientes datos para actuar sin llamar de vuelta. Decidir cuánto incluir es la decisión principal de diseño.
 - **Los consumidores llegan y se van.** Un suscriptor nuevo debería poder empezar a escuchar sin ningún cambio en el productor.
 - **La entrega es asíncrona y al menos una vez.** Los suscriptores pueden recibir duplicados y pueden ir atrasados; deben lidiar con ello.
-- **Los eventos son hechos.** Algo que ya pasó no puede ser rechazado ni deshecho por un receptor, lo que cambia cómo se manejan los errores.
+- **Los eventos son hechos.** Algo que ya pasó no puede ser rechazado ni deshecho por un receptor, lo que cambia cómo se gestionan los errores.
 
 ## Solución
 
@@ -70,7 +70,7 @@ Los participantes son:
 El espectro de diseño para el tamaño de la carga va de delgado a grueso:
 
 - **Notificación delgada** (pull): `{ type: "PaymentCaptured", paymentId: "P-88" }`. Pequeña y estable, pero los suscriptores que necesitan detalles deben llamar de vuelta, lo que reintroduce el acoplamiento temporal y la carga en el productor.
-- **Evento grueso** (push): el evento lleva el monto, la moneda, el identificador del pedido y el método. Los suscriptores actúan por su cuenta, a costa de un contrato más grande. En el extremo, esto se convierte en la [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/), donde el evento sirve también como documento.
+- **Evento grueso** (push): el evento lleva el importe, la moneda, el identificador del pedido y el método. Los suscriptores actúan por su cuenta, a costa de un contrato más grande. En el extremo, esto se convierte en la [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/), donde el evento sirve también como documento.
 
 ## Estructura
 
@@ -84,7 +84,7 @@ flowchart LR
     T -.later.-> L[Loyalty service: award points]
 ```
 
-El servicio de pagos publica un evento `PaymentCaptured`. El canal entrega una copia a cada suscripción. Cada suscriptor decide qué hacer. Cuando el equipo de lealtad libera su servicio, se suscribe al mismo canal; el servicio de pagos queda intacto. Si el servicio de correo está caído, su suscripción duradera acumula los eventos hasta que se recupere, y pagos nunca se entera.
+El servicio de pagos publica un evento `PaymentCaptured`. El canal entrega una copia a cada suscripción. Cada suscriptor decide qué hacer. Cuando el equipo de fidelización publica su servicio, se suscribe al mismo canal; el servicio de pagos queda intacto. Si el servicio de correo está caído, su suscripción duradera acumula los eventos hasta que se recupere, y pagos nunca se entera.
 
 ## Ejemplo
 
@@ -133,7 +133,7 @@ export class PaymentEvents {
 }
 ```
 
-Un suscriptor filtra por tipo, ignora los eventos que no entiende (los tipos de evento nuevos nunca deben romper a los suscriptores viejos) y deduplica por identificador de evento.
+Un suscriptor filtra por tipo, ignora los eventos que no entiende (los tipos de evento nuevos nunca deben romper a los suscriptores antiguos) y deduplica por identificador de evento.
 
 ```typescript
 export interface Subscription {
@@ -205,7 +205,7 @@ await events.paymentCaptured({
 });
 ```
 
-Cada nombre de suscripción («email-receipts», «orders») recibe su propia copia de cada evento. Varias instancias del servicio de pedidos que comparten la suscripción «orders» actúan como [Consumidores en competencia](../consumidores-en-competencia/), así que cada evento se maneja una vez por aplicación suscrita, no una vez por instancia.
+Cada nombre de suscripción («email-receipts», «orders») recibe su propia copia de cada evento. Varias instancias del servicio de pedidos que comparten la suscripción «orders» actúan como [Consumidores en competencia](../consumidores-en-competencia/), así que cada evento se procesa una vez por aplicación suscrita, no una vez por instancia.
 
 ## Cuándo usarlo
 
@@ -229,7 +229,7 @@ Cada nombre de suscripción («email-receipts», «orders») recibe su propia co
 | --- | --- |
 | El productor está desacoplado de los consumidores; los suscriptores nuevos no necesitan cambios en el productor | Es difícil ver el flujo general, ya que ningún lugar lista quién reacciona |
 | Reparto natural en abanico a muchas reacciones independientes | Los suscriptores pueden atrasarse, así que el sistema es eventualmente consistente |
-| La disponibilidad del productor no depende de la disponibilidad de los suscriptores | La entrega al menos una vez significa que cada suscriptor debe manejar duplicados |
+| La disponibilidad del productor no depende de la disponibilidad de los suscriptores | La entrega al menos una vez significa que cada suscriptor debe gestionar duplicados |
 | Los eventos forman un rastro de auditoría de qué pasó y cuándo | Los esquemas de eventos se vuelven contratos públicos difíciles de cambiar |
 | Fomenta modelar el negocio en términos de hechos | Los eventos delgados provocan avalanchas de llamadas de vuelta; los gruesos amplían el contrato |
 
@@ -238,7 +238,7 @@ La tensión central está entre el desacoplamiento y la visibilidad. Los mensaje
 ## Notas de implementación
 
 - **Nombra los eventos en pasado.** `OrderPlaced`, no `PlaceOrder`. Si no puedes expresarlo como un hecho, probablemente es un comando.
-- **Publica después de consolidar, de forma confiable.** Publicar antes de la consolidación en la base de datos anuncia cosas que pueden no ocurrir; publicar después puede perderse en una caída. Una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) resuelve ambas cosas.
+- **Publica después de consolidar, de forma fiable.** Publicar antes de la consolidación en la base de datos anuncia cosas que pueden no ocurrir; publicar después puede perderse en una caída. Una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) resuelve ambas cosas.
 - **Incluye identidad y tiempo.** Un identificador de evento único permite la deduplicación; una hora de ocurrencia (distinta de la hora de envío) permite a los suscriptores razonar sobre el orden y la obsolescencia.
 - **Mantén deliberada la carga.** Empieza con lo que la mayoría de los suscriptores necesitan para actuar sin llamar de vuelta, y resiste la tentación de agregar cada campo «por si acaso». Cada campo se vuelve parte de un contrato público.
 - **Tolera los eventos y los campos desconocidos.** Los suscriptores deben ignorar los tipos de evento y las propiedades que no entienden, o cada cambio del productor rompe a alguien.

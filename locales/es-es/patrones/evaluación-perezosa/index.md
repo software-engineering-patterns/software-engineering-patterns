@@ -45,9 +45,9 @@ Separar *qué* valores podría producir un cómputo de *cuántos* de ellos se ne
 
 Cuentas por cobrar quiere una «lista de seguimiento»: las primeras 20 facturas vencidas de clientes con buen historial, en el orden en que las devuelve la API de facturación. La API de facturación está paginada, 200 facturas por página, y un inquilino grande tiene 400 páginas.
 
-El código obvio es ansioso. Obtiene todas las páginas en un arreglo, filtra las vencidas, filtra por buen historial (lo que necesita una búsqueda del cliente por factura) y luego toma las primeras 20. En un inquilino grande eso son 400 solicitudes HTTP, 80,000 facturas en memoria y miles de búsquedas de clientes, para producir una lista que estaba completa después de la segunda página.
+El código obvio es ansioso. Obtiene todas las páginas en un array, filtra las vencidas, filtra por buen historial (lo que necesita una búsqueda del cliente por factura) y luego toma las primeras 20. En un inquilino grande eso son 400 solicitudes HTTP, 80 000 facturas en memoria y miles de búsquedas de clientes, para producir una lista que estaba completa después de la segunda página.
 
-Así que el equipo lo reescribe como un solo ciclo: obtener una página, revisar cada factura, buscar al cliente, agregarla al resultado, romper en 20, obtener la siguiente página. Ahora es rápido, pero cada asunto está enredado con los demás. La paginación, el filtrado, la revisión del cliente y el límite viven todos en una función de 60 líneas. Cuando otro informe necesita «las primeras 50 facturas de más de $10,000 de clientes europeos», nada se puede reutilizar, así que alguien copia el ciclo y lo edita.
+Así que el equipo lo reescribe como un solo bucle: obtener una página, revisar cada factura, buscar al cliente, agregarla al resultado, romper en 20, obtener la siguiente página. Ahora es rápido, pero cada asunto está enredado con los demás. La paginación, el filtrado, la revisión del cliente y el límite viven todos en una función de 60 líneas. Cuando otro informe necesita «las primeras 50 facturas de más de 10 000 $ de clientes europeos», nada se puede reutilizar, así que alguien copia el bucle y lo edita.
 
 John Hughes describió exactamente esta tensión en «Why Functional Programming Matters»: la evaluación ansiosa te obliga a fusionar productores y consumidores por eficiencia, lo que destruye la modularidad. La pereza te permite mantenerlos separados *y* eficientes.
 
@@ -208,16 +208,16 @@ Para el inquilino grande, `chaseList` normalmente registra «stopped after 2 pag
 
 - Un consumidor necesita solo un prefijo de un resultado potencialmente grande: las primeras N coincidencias, «¿algún elemento cumple X?», buscar hasta encontrar.
 - La fuente está paginada, llega en flujo o es infinita (API basadas en cursores, flujos de mensajes, secuencias de ID o de fechas, calendarios de reintentos).
-- Quieres componer un pipeline de transformaciones pequeñas y reutilizables sin materializar arreglos intermedios.
+- Quieres componer un pipeline de transformaciones pequeñas y reutilizables sin materializar arrays intermedios.
 - Un valor es caro y solo se necesita en algunos caminos del código, como una diferencia detallada que se incluye solo cuando un nivel de registro está activado.
 - Estás escribiendo Haskell, o usando estructuras perezosas en otros lenguajes (`LazyList` de Scala, los streams de Java, LINQ de C#, los generadores de Python), y quieres usarlas de forma idiomática.
 
 ## Cuándo no usarlo
 
-- De todos modos necesitas cada elemento y la colección cabe cómodamente en memoria. Los arreglos ansiosos son más simples de depurar y a menudo más rápidos.
+- Igualmente necesitas cada elemento y la colección cabe cómodamente en memoria. Los arrays ansiosos son más simples de depurar y a menudo más rápidos.
 - La evaluación tiene efectos secundarios cuyo momento importa (escrituras, cobros, notificaciones). Diferirlos hace que el orden de los efectos dependa de quién extrae y cuándo.
 - La secuencia perezosa se consumiría más de una vez. Los generadores son de un solo uso; una segunda pasada no ve nada en silencio, y volver a crear la fuente repite el trabajo.
-- Los errores deben aparecer en un punto conocido. Con la pereza, una falla en la página 37 aparece dondequiera que esté el consumidor cuando extrae hasta ahí.
+- Los errores deben aparecer en un punto conocido. Con la pereza, un fallo en la página 37 aparece dondequiera que esté el consumidor cuando extrae hasta ahí.
 - Las estructuras perezosas de larga duración retendrían grandes cadenas de thunks sin evaluar o referencias a entradas grandes (una [fuga de espacio](https://en.wikipedia.org/wiki/Space_leak)).
 
 ## Ventajas y desventajas
@@ -228,7 +228,7 @@ Para el inquilino grande, `chaseList` normalmente registra «stopped after 2 pag
 | Funciona con fuentes sin límite y muy grandes. | Fugas de espacio por thunks acumulados o referencias retenidas. |
 | Evita las colecciones intermedias en los pipelines. | Depurar es más difícil: las trazas de la pila muestran al consumidor, no la lógica del productor. |
 | Los valores caros no cuestan nada cuando no se usan. | Los iteradores de un solo uso sorprenden a quienes iteran dos veces. |
-| La terminación temprana cierra los recursos mediante `return()`. | El costo por elemento de los generadores puede superar a un ciclo ansioso ajustado. |
+| La terminación temprana cierra los recursos mediante `return()`. | El coste por elemento de los generadores puede superar a un bucle ansioso ajustado. |
 
 La tensión central es la modularidad y la eficiencia de un lado, la previsibilidad del otro. Hughes argumentó que la pereza es uno de los dos tipos de «pegamento» (junto con las funciones de orden superior) que hacen modulares a los programas funcionales. El precio es que el orden de evaluación ya no es el orden en que lees el código. En un lenguaje puro eso es casi inofensivo; en TypeScript, mantén los efectos secundarios en los bordes de los pipelines perezosos y haz del consumidor el único lugar que decide cuánto extraer.
 
@@ -256,7 +256,7 @@ La tensión central es la modularidad y la eficiencia de un lado, la previsibili
 - [Inicialización diferida](../inicialización-diferida/): difiere la creación de un objeto hasta su primer uso; es evaluación perezosa aplicada a un campo o a un singleton.
 - [Carga diferida](../carga-diferida/): difiere la carga de datos relacionados desde una base de datos hasta que se accede a ellos, una forma de aplicación empresarial de la misma idea.
 - [Tuberías y filtros](../tuberías-y-filtros/): el primo arquitectónico; las etapas perezosas son filtros dentro del proceso con flujo basado en extraer.
-- [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/): la refactorización que convierte un ciclo fusionado a mano en etapas componibles, que la pereza mantiene eficientes.
+- [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/): la refactorización que convierte un bucle fusionado a mano en etapas componibles, que la pereza mantiene eficientes.
 - [Composición de funciones](../composición-de-funciones/): los pipelines perezosos son composiciones de transformadores de secuencias.
 - [Lista virtualizada](../lista-virtualizada/): renderiza solo las filas visibles de una lista larga, pereza aplicada a la interfaz.
 

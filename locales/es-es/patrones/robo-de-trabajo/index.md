@@ -40,7 +40,7 @@ Mantener ocupado a cada worker con tareas creadas de forma dinámica y de tamañ
 
 ## Problema
 
-Un equipo de búsqueda tiene que reindexar un catálogo de productos después de un cambio de esquema. El catálogo es un árbol de categorías: «Hogar» contiene «Cocina», que contiene «Electrodomésticos pequeños», que contiene «Teteras», y así sucesivamente, con productos en cada nivel. Algunas ramas son diminutas; «Electrónica» sola tiene el 40% de los productos. Nadie conoce de antemano la forma del árbol; descubres los hijos solo al obtener la página de una categoría.
+Un equipo de búsqueda tiene que reindexar un catálogo de productos después de un cambio de esquema. El catálogo es un árbol de categorías: «Hogar» contiene «Cocina», que contiene «Electrodomésticos pequeños», que contiene «Teteras», y así sucesivamente, con productos en cada nivel. Algunas ramas son diminutas; «Electrónica» sola tiene el 40 % de los productos. Nadie conoce de antemano la forma del árbol; descubres los hijos solo al obtener la página de una categoría.
 
 El primer intento le entrega una categoría de nivel superior a cada uno de ocho workers. Siete terminan en minutos, y el worker de «Electrónica» corre durante una hora. El segundo intento pone cada tarea en una sola cola compartida de la que extraen todos los workers. El equilibrio ahora es bueno, pero cada categoría obtenida mete docenas de tareas nuevas, y la cola compartida se vuelve el objeto más caliente del programa: en un entorno de ejecución multihilo cada inserción y extracción compite por el mismo candado o atómico, y la cola crece a lo ancho, reteniendo en memoria cientos de miles de tareas de productos pendientes a la vez.
 
@@ -49,7 +49,7 @@ El trabajo necesita equilibrio dinámico como el de la cola compartida, sin la c
 ## Contexto y fuerzas
 
 - **Las tareas crean tareas.** El trabajo recursivo y con forma de árbol ([Bifurcación-unión](../bifurcación-unión/), recorrido de grafos, analizadores, crawlers) genera su propio trabajo mientras se ejecuta.
-- **Los costos de las tareas son impredecibles.** El particionamiento estático no puede saber cuál rama es la cara.
+- **Los costes de las tareas son impredecibles.** El particionamiento estático no puede saber cuál rama es la cara.
 - **Las colas compartidas generan contención.** Una sola cola que cada worker toca en cada operación limita el escalamiento en muchos núcleos.
 - **La localidad paga.** Una tarea creada por un worker normalmente trabaja sobre datos que ese worker acaba de tocar y todavía tiene en caché.
 - **La memoria debería mantenerse acotada.** La expansión a lo ancho de un árbol grande puede retener mucho más trabajo pendiente que la expansión en profundidad.
@@ -60,7 +60,7 @@ El trabajo necesita equilibrio dinámico como el de la cola compartida, sin la c
 Dale a cada worker una [cola de doble extremo](https://en.wikipedia.org/wiki/Double-ended_queue) con dos tipos de acceso:
 
 - **El dueño trabaja en el fondo.** Mete las tareas recién creadas en el fondo y saca del fondo. Eso es último en entrar, primero en salir, así que el dueño avanza en profundidad, sobre las tareas más frescas y amigables con la caché, y mantiene corta su deque.
-- **Los ladrones toman de la parte superior.** Cuando la deque propia de un worker está vacía, elige una víctima, normalmente al azar, y roba la tarea más vieja de la parte superior de la deque de la víctima. En las cargas de trabajo recursivas la tarea más vieja tiende a ser el subproblema restante más grande (un subárbol completo), así que un robo transfiere mucho trabajo y los ladrones devuelven rara vez.
+- **Los ladrones toman de la parte superior.** Cuando la deque propia de un worker está vacía, elige una víctima, normalmente al azar, y roba la tarea más antigua de la parte superior de la deque de la víctima. En las cargas de trabajo recursivas la tarea más antigua tiende a ser el subproblema restante más grande (un subárbol completo), así que un robo transfiere mucho trabajo y los ladrones vuelven rara vez.
 
 Como el dueño y los ladrones trabajan en extremos opuestos, solo entran en conflicto cuando a la deque le queda un elemento. Las implementaciones concurrentes como la deque de Chase-Lev hacen casi gratuitas la inserción y la extracción del dueño, y usan una sola operación de [comparar e intercambiar](https://en.wikipedia.org/wiki/Compare-and-swap) para resolver la carrera por el último elemento.
 
@@ -68,7 +68,7 @@ Robert Blumofe y Charles Leiserson demostraron en 1999 que el robo de trabajo al
 
 Los participantes son:
 
-- **Worker**: un hilo (o, en el ejemplo, un ciclo asíncrono) que ejecuta tareas.
+- **Worker**: un hilo (o, en el ejemplo, un bucle asíncrono) que ejecuta tareas.
 - **Deque**: una por worker; el fondo para el dueño, la parte superior para los ladrones.
 - **Tarea**: una unidad de trabajo que puede generar más tareas en la deque de su worker.
 - **Selección de víctima**: normalmente aleatoria uniforme, a veces sesgada hacia los núcleos cercanos.
@@ -96,7 +96,7 @@ Los workers 1 y 2 están ocupados, cada uno avanzando en profundidad en el fondo
 
 ## Ejemplo
 
-Este planificador aplica la política a un rastreo asíncrono. En un solo hilo de JavaScript los «workers» son ciclos asíncronos concurrentes, así que el ejemplo acota la E/S en curso al número de workers y muestra la disciplina de planificación (LIFO en la deque propia, robar la más vieja en FIFO, dormir y despertar, terminación) exactamente como la usa un entorno de ejecución multihilo. En un entorno de ejecución multihilo la deque necesitaría el algoritmo de Chase-Lev sin candados; aquí el bucle de eventos hace atómica cada operación.
+Este planificador aplica la política a un rastreo asíncrono. En un solo hilo de JavaScript los «workers» son bucles asíncronos concurrentes, así que el ejemplo acota la E/S en curso al número de workers y muestra la disciplina de planificación (LIFO en la deque propia, robar la más antigua en FIFO, dormir y despertar, terminación) exactamente como la usa un entorno de ejecución multihilo. En un entorno de ejecución multihilo la deque necesitaría el algoritmo de Chase-Lev sin candados; aquí el bucle de eventos hace atómica cada operación.
 
 ```typescript
 export class WorkDeque<T> {
@@ -232,18 +232,18 @@ console.log(`reindexed ${reindexed} products`);
 console.table(stats); // a high "stolen" count on one worker shows it helped with Electronics
 ```
 
-Cuatro raíces para ocho workers dejarían inactivos a la mitad de los workers con una asignación estática. Aquí los workers inactivos roban de inmediato los trabajos más viejos de los ocupados, que son rastreos de subcategorías, así que en unas cuantas obtenciones los ocho están ocupados y siguen así hasta el último producto. Cada worker sigue avanzando en profundidad en su propia deque, lo que mantiene pequeño el número de trabajos de productos pendientes.
+Cuatro raíces para ocho workers dejarían inactivos a la mitad de los workers con una asignación estática. Aquí los workers inactivos roban de inmediato los trabajos más antiguos de los ocupados, que son rastreos de subcategorías, así que en unas cuantas obtenciones los ocho están ocupados y siguen así hasta el último producto. Cada worker sigue avanzando en profundidad en su propia deque, lo que mantiene pequeño el número de trabajos de productos pendientes.
 
 ## Cuándo usarlo
 
 - Las tareas generan subtareas de forma dinámica: divide y vencerás recursivo, recorrido de árboles y grafos, crawlers, compiladores, sistemas de compilación.
-- Los costos de las tareas varían mucho y no pueden predecirse, así que el particionamiento estático deja workers inactivos.
+- Los costes de las tareas varían mucho y no pueden predecirse, así que el particionamiento estático deja workers inactivos.
 - Muchos núcleos competirían por una sola cola compartida.
 - Estás construyendo o eligiendo un entorno de ejecución de tareas de propósito general que debe rendir bien sin ajuste por carga de trabajo.
 
 ## Cuándo no usarlo
 
-- Las tareas son uniformes y se conocen de antemano. Una división estática o un ciclo paralelo simple es más barato y más fácil de razonar.
+- Las tareas son uniformes y se conocen de antemano. Una división estática o un bucle paralelo simple es más barato y más fácil de razonar.
 - Las tareas llegan desde fuera (solicitudes HTTP, mensajes de cola) en lugar de generarse por las tareas en ejecución. Una cola compartida con [Consumidores en competencia](../consumidores-en-competencia/) o un [Pool de hilos](../pool-de-hilos/) es más simple, y la contención rara vez es el cuello de botella a las tasas de solicitudes.
 - Las tareas deben ejecutarse en un orden global estricto o por prioridad. El robo reordena la ejecución; usa una cola de prioridad o una sola cola ordenada.
 - Las tareas están atadas a recursos (una GPU, un socket específico, un toolkit de interfaz con afinidad de hilo) y no pueden ejecutarse en cualquier worker.
@@ -259,7 +259,7 @@ Cuatro raíces para ocho workers dejarían inactivos a la mitad de los workers c
 | Demostrablemente eficiente para cómputos de bifurcación-unión | Los workers inactivos que giran en intentos de robo desperdician CPU a menos que se estacionen |
 | No hay cuello de botella central a medida que crece el número de núcleos | No hay prioridad global ni justicia entre las tareas |
 
-La tensión central está entre la localidad y el equilibrio. Ejecutar tus propias tareas en profundidad es lo más eficiente que puede hacer un worker, y el robo rompe esa localidad a propósito para corregir el desequilibrio. El robo de trabajo resuelve la tensión haciendo que el robo sea raro y grande: los ladrones toman la tarea más vieja y más grande, así que cada robo compra un tramo largo de trabajo local. Cuando el robo se vuelve frecuente, normalmente significa que las tareas son demasiado pequeñas o que la carga de trabajo es demasiado plana para beneficiarse de él.
+La tensión central está entre la localidad y el equilibrio. Ejecutar tus propias tareas en profundidad es lo más eficiente que puede hacer un worker, y el robo rompe esa localidad a propósito para corregir el desequilibrio. El robo de trabajo resuelve la tensión haciendo que el robo sea raro y grande: los ladrones toman la tarea más antigua y más grande, así que cada robo compra un tramo largo de trabajo local. Cuando el robo se vuelve frecuente, normalmente significa que las tareas son demasiado pequeñas o que la carga de trabajo es demasiado plana para beneficiarse de él.
 
 ## Notas de implementación
 
@@ -285,7 +285,7 @@ La tensión central está entre la localidad y el equilibrio. Ejecutar tus propi
 - [Pool de hilos](../pool-de-hilos/): un conjunto de workers reutilizables; un pool con una sola cola compartida es la alternativa de reparto de trabajo.
 - [Productor-consumidor](../productor-consumidor/): un búfer compartido entre productores y consumidores, que es exactamente la cola central que el robo de trabajo evita.
 - [Consumidores en competencia](../consumidores-en-competencia/): equilibrio de carga entre procesos o máquinas mediante una cola de mensajes compartida.
-- [Búfer circular](../búfer-circular/): el arreglo circular detrás de las deques de Chase-Lev y de la `WorkDeque` del ejemplo.
+- [Búfer circular](../búfer-circular/): el array circular detrás de las deques de Chase-Lev y de la `WorkDeque` del ejemplo.
 - [Concurrencia estructurada](../concurrencia-estructurada/): alcances que son dueños de las tareas generadas, que los entornos de ejecución con robo de trabajo a menudo ejecutan.
 - [Barrera](../barrera/): una alternativa basada en fases donde los workers se esperan entre sí en lugar de compartir trabajo.
 

@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El versionado de modelos le da a cada modelo entrenado un identificador inmutable, registra exactamente qué lo produjo (código, datos, características, hiperparámetros) y despliega las versiones como endpoints o alias separados y direccionables. Los clientes que dependen del comportamiento de un modelo fijan una versión; todos los demás siguen un alias móvil como `production`. Reemplazar un modelo se vuelve una publicación que puedes comparar, preparar y revertir, en lugar de sobrescribir un archivo en un bucket.
+El versionado de modelos le da a cada modelo entrenado un identificador inmutable, registra exactamente qué lo produjo (código, datos, características, hiperparámetros) y despliega las versiones como endpoints o alias separados y direccionables. Los clientes que dependen del comportamiento de un modelo fijan una versión; todos los demás siguen un alias móvil como `production`. Reemplazar un modelo pasa a ser una publicación que puedes comparar, preparar y revertir, en lugar de sobrescribir un archivo en un bucket.
 
 ## También conocido como
 
@@ -41,27 +41,27 @@ Permitir que un modelo evolucione mediante reentrenamientos y rediseños sin rom
 
 ## Problema
 
-Imagina una empresa de pagos con un modelo de calificación de fraude. El servicio de checkout llama a `POST /fraud/score` y bloquea cualquier transacción con una puntuación superior a 0.8. El equipo de analítica de riesgos lee las mismas puntuaciones en dashboards, y un servicio de contracargos las usa para decidir qué disputas impugnar.
+Imagina una empresa de pagos con un modelo de calificación de fraude. El servicio de checkout llama a `POST /fraud/score` y bloquea cualquier transacción con una puntuación superior a 0,8. El equipo de analítica de riesgos lee las mismas puntuaciones en paneles, y un servicio de contracargos las usa para decidir qué disputas impugnar.
 
-El equipo de ciencia de datos reentrena el modelo cada semana con transacciones frescas, sube el resultado a `s3://models/fraud/latest/model.onnx` y reinicia los pods de servicio. Un martes entregan un rediseño: una arquitectura nueva con probabilidades calibradas. El modelo nuevo es mejor según todas las métricas fuera de línea, pero sus puntuaciones se distribuyen de otra manera. Una puntuación de 0.8 antes significaba «el 0.5 por ciento más riesgoso»; ahora significa «el 3 por ciento más riesgoso». El checkout empieza a rechazar seis veces más tarjetas legítimas. Nadie cambió una línea del código del checkout, y nada cambió en el contrato de la API: la misma URL, la misma forma del JSON, el mismo número entre 0 y 1.
+El equipo de ciencia de datos reentrena el modelo cada semana con transacciones frescas, sube el resultado a `s3://models/fraud/latest/model.onnx` y reinicia los pods de servicio. Un martes entregan un rediseño: una arquitectura nueva con probabilidades calibradas. El modelo nuevo es mejor según todas las métricas fuera de línea, pero sus puntuaciones se distribuyen de otra manera. Una puntuación de 0,8 antes significaba «el 0,5 % más arriesgado»; ahora significa «el 3 % más arriesgado». El checkout empieza a rechazar seis veces más tarjetas legítimas. Nadie cambió una línea del código del checkout, y nada cambió en el contrato de la API: la misma URL, la misma forma del JSON, el mismo número entre 0 y 1.
 
-La revisión del incidente descubre problemas peores. El equipo no puede decir qué modelo calificó una transacción disputada específica el mes pasado, porque `latest` se ha sobrescrito cuatro veces desde entonces. No puede revertir, porque el artefacto anterior ya no existe. Tampoco puede reproducir el modelo del mes pasado, porque la consulta de entrenamiento leía de una tabla que desde entonces se actualizó. Y la gráfica de fraude mes contra mes del equipo de analítica tiene un salto que nadie puede explicar.
+La revisión del incidente descubre problemas peores. El equipo no puede decir qué modelo calificó una transacción disputada específica el mes pasado, porque `latest` se ha sobrescrito cuatro veces desde entonces. No puede revertir, porque el artefacto anterior ya no existe. Tampoco puede reproducir el modelo del mes pasado, porque la consulta de entrenamiento leía de una tabla que desde entonces se actualizó. Y el gráfico de fraude mes contra mes del equipo de analítica tiene un salto que nadie puede explicar.
 
 La causa raíz es que un modelo de [aprendizaje automático](https://en.wikipedia.org/wiki/Machine_learning) es un artefacto de publicación cuyo comportamiento forma parte de su contrato, y se estaba gestionando como un archivo de configuración mutable.
 
 ## Contexto y fuerzas
 
-- **Los modelos cambian mucho con más frecuencia que el código de las aplicaciones.** El reentrenamiento con datos nuevos puede ocurrir a diario o cada semana, y cada corrida produce un artefacto nuevo con un comportamiento sutilmente distinto.
+- **Los modelos cambian mucho con más frecuencia que el código de las aplicaciones.** El reentrenamiento con datos nuevos puede ocurrir a diario o cada semana, y cada ejecución produce un artefacto nuevo con un comportamiento sutilmente distinto.
 - **El comportamiento es el contrato, no solo el esquema.** Dos modelos pueden compartir un esquema de entrada y salida y aun así diferir en la calibración de las puntuaciones, el conjunto de etiquetas o el significado de un umbral. Los consumidores a menudo codifican supuestos sobre ese comportamiento.
-- **Los consumidores se mueven a velocidades distintas.** Un dashboard puede tolerar un modelo nuevo hoy; una decisión de crédito regulada puede necesitar aprobación antes de cambiar.
+- **Los consumidores se mueven a velocidades distintas.** Un panel puede tolerar un modelo nuevo hoy; una decisión de crédito regulada puede necesitar aprobación antes de cambiar.
 - **Reproducibilidad y auditoría.** Los reguladores, los clientes y tu propia depuración necesitan saber qué modelo tomó una decisión y cómo se construyó.
 - **Reversión rápida.** Cuando un modelo nuevo se porta mal en producción, quieres el anterior de vuelta en segundos, no después de un reentrenamiento.
-- **El costo de correr muchas versiones.** Cada versión en vivo consume memoria, cómputo y atención operativa.
+- **El coste de ejecutar muchas versiones.** Cada versión en vivo consume memoria, cómputo y atención operativa.
 - **Desfase entre entrenamiento y servicio.** Un modelo solo es válido con las transformaciones de características con las que se entrenó, así que la versión del modelo y la versión del código de características deben viajar juntas.
 
 ## Solución
 
-Trata cada modelo entrenado como un artefacto de compilación en un pipeline de [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/). Cada corrida de entrenamiento que produce un modelo desplegable registra una versión nueva e inmutable, y la capa de servicio puede cargar varias versiones a la vez.
+Trata cada modelo entrenado como un artefacto de compilación en un pipeline de [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/). Cada ejecución de entrenamiento que produce un modelo desplegable registra una versión nueva e inmutable, y la capa de servicio puede cargar varias versiones a la vez.
 
 Los participantes son:
 
@@ -71,7 +71,7 @@ Los participantes son:
 - **Capa de servicio**: carga una o más versiones y las expone en endpoints específicos por versión (`/fraud/v3/score`) y endpoints por alias (`/fraud/production/score`). Cada respuesta lleva la versión que la produjo.
 - **Consumidores**: o fijan una versión, aceptando la responsabilidad de migrar después, o siguen un alias, aceptando que el comportamiento puede cambiar debajo de ellos dentro de una promesa de compatibilidad acordada.
 
-La decisión clave es qué cuenta como una nueva versión *mayor*. Lakshmanan, Robinson y Munn trazan la línea más o menos aquí: un cambio que altera lo que el modelo significa para sus consumidores (un formato de salida nuevo, un conjunto de etiquetas distinto) requiere un modelo o un endpoint nuevo, mientras que una actualización que conserva el contrato, como un reentrenamiento con datos frescos, se vuelve una versión nueva que los clientes pueden adoptar cuando estén listos. Las puntuaciones recalibradas pertenecen al lado incompatible, como muestra el incidente de arriba. Tomar prestado del [Versionado semántico](../versionado-semántico/) lo hace explícito: el número mayor sigue el contrato con los consumidores, el número menor sigue los reentrenamientos, y el registro guarda ambos.
+La decisión clave es qué cuenta como una nueva versión *mayor*. Lakshmanan, Robinson y Munn trazan la línea más o menos aquí: un cambio que altera lo que el modelo significa para sus consumidores (un formato de salida nuevo, un conjunto de etiquetas distinto) requiere un modelo o un endpoint nuevo, mientras que una actualización que conserva el contrato, como un reentrenamiento con datos frescos, pasa a ser una versión nueva que los clientes pueden adoptar cuando estén listos. Las puntuaciones recalibradas pertenecen al lado incompatible, como muestra el incidente de arriba. Tomar prestado del [Versionado semántico](../versionado-semántico/) lo hace explícito: el número mayor sigue el contrato con los consumidores, el número menor sigue los reentrenamientos, y el registro guarda ambos.
 
 ## Estructura
 
@@ -88,7 +88,7 @@ flowchart LR
     C3[Shadow evaluator: staging] --> S
 ```
 
-Una corrida del [Pipeline de ML](../pipeline-de-ml/) entrena y evalúa un modelo y lo registra con su linaje. El registro asigna una versión y guarda los alias. La capa de servicio carga cada versión que esté fijada o tenga un alias, así que el checkout sigue llamando a la versión mayor 3 mientras los dashboards siguen `production`, y un evaluador manda tráfico espejeado al candidato de `staging`. La promoción es una actualización del registro, no un nuevo despliegue, y cada predicción se etiqueta con la versión que la hizo.
+Una ejecución del [Pipeline de ML](../pipeline-de-ml/) entrena y evalúa un modelo y lo registra con su linaje. El registro asigna una versión y guarda los alias. La capa de servicio carga cada versión que esté fijada o tenga un alias, así que el checkout sigue llamando a la versión mayor 3 mientras los paneles siguen `production`, y un evaluador envía tráfico replicado al candidato de `staging`. La promoción es una actualización del registro, no un nuevo despliegue, y cada predicción se etiqueta con la versión que la hizo.
 
 ## Ejemplo
 
@@ -232,34 +232,34 @@ Tres detalles importan. El registro se niega a registrar un contrato nuevo bajo 
 - Un análisis único o un modelo de notebook cuyas predicciones se consumen una sola vez y nunca se sirven.
 - Un solo consumidor interno que se despliega junto con el modelo en una sola unidad de publicación; una etiqueta de versión en la compilación basta, sin endpoints en paralelo.
 - Modelos que son baratos de recalcular y cuyas salidas nadie persiste ni audita, como un ranking desechable de autocompletado en un prototipo.
-- Como sustituto del monitoreo. Conservar las versiones viejas no te dice cuándo se degrada la actual; eso es la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
+- Como sustituto de la monitorización. Conservar las versiones antiguas no te dice cuándo se degrada la actual; eso es la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los consumidores se actualizan a su propio ritmo | Cada versión en vivo cuesta memoria, cómputo y atención de guardia |
-| La reversión es un movimiento de alias que se mide en segundos | Las versiones mayores viejas se quedan a menos que hagas cumplir una política de deprecación |
-| Cualquier predicción se puede rastrear hasta su código, sus datos y sus características | Capturar el linaje requiere disciplina en las herramientas de entrenamiento y de datos |
+| La reversión es un movimiento de alias que se mide en segundos | Las versiones mayores antiguas se quedan a menos que hagas cumplir una política de deprecación |
+| Cualquier predicción se puede rastrear hasta su código, sus datos y sus características | Recoger el linaje requiere disciplina en las herramientas de entrenamiento y de datos |
 | Hace posible comparar modelos en sombra, en canario y con pruebas A/B | Decidir qué es «incompatible» en el comportamiento de un modelo es una cuestión de criterio |
 | Apoya la auditoría y la explicación regulatoria | Los consumidores con versión fija pueden quedarse atrás en silencio en las correcciones de precisión y equidad |
 
-La tensión central está entre la estabilidad para los consumidores y la frescura del modelo. Fijar una versión protege los umbrales y las reglas de negocio posteriores, pero también deja a los consumidores fuera de las mejoras, y un modelo de fraude obsoleto es su propio tipo de incidente. Resuélvelo con un contrato explícito: di qué puede cambiar una versión menor (precisión con datos frescos, dentro de una tolerancia de calibración documentada) y qué requiere una versión mayor nueva, publica las fechas de deprecación de las versiones mayores viejas y dales a los consumidores un alias de staging para que puedan probar la siguiente versión mayor antes de tener que adoptarla.
+La tensión central está entre la estabilidad para los consumidores y la frescura del modelo. Fijar una versión protege los umbrales y las reglas de negocio posteriores, pero también deja a los consumidores fuera de las mejoras, y un modelo de fraude obsoleto es su propio tipo de incidente. Resuélvelo con un contrato explícito: di qué puede cambiar una versión menor (precisión con datos frescos, dentro de una tolerancia de calibración documentada) y qué requiere una versión mayor nueva, publica las fechas de deprecación de las versiones mayores antiguas y dales a los consumidores un alias de staging para que puedan probar la siguiente versión mayor antes de tener que adoptarla.
 
 ## Notas de implementación
 
 - **Nunca sobrescribas un artefacto.** Usa [almacenamiento direccionable por contenido](https://en.wikipedia.org/wiki/Content-addressable_storage) o rutas de una sola escritura, y verifica el hash al cargar.
 - **Versiona el paquete completo.** Un modelo no sirve sin su preprocesamiento, sus archivos de vocabulario y sus definiciones de características. Empaquétalos juntos, o registra las versiones exactas de cada uno, idealmente desde un [Almacén de características](../almacén-de-características/).
 - **Distingue las versiones del modelo de las versiones de la API.** El [Versionado de API](../versionado-de-api/) gobierna la forma de la solicitud y la respuesta. El versionado de modelos gobierna el comportamiento detrás. A menudo necesitas ambos, y una nueva versión mayor del modelo no siempre requiere una nueva versión de la API.
-- **Distingue las versiones de los puntos de control.** Los [Puntos de control](../puntos-de-control/) son fotografías intermedias del entrenamiento para reanudar y seleccionar épocas; solo el que entregas se vuelve una versión registrada.
-- **Devuelve y registra la versión.** Ponla en un encabezado o en el cuerpo de la respuesta, y en cada log de predicciones, para que el monitoreo pueda segmentar las métricas por versión.
-- **Automatiza el registro.** Las versiones las debería registrar el [Pipeline de ML](../pipeline-de-ml/) con el linaje capturado automáticamente, nunca con subidas a mano.
+- **Distingue las versiones de los puntos de control.** Los [Puntos de control](../puntos-de-control/) son fotografías intermedias del entrenamiento para reanudar y seleccionar épocas; solo el que entregas pasa a ser una versión registrada.
+- **Devuelve y registra la versión.** Ponla en un encabezado o en el cuerpo de la respuesta, y en cada log de predicciones, para que la monitorización pueda segmentar las métricas por versión.
+- **Automatiza el registro.** Las versiones las debería registrar el [Pipeline de ML](../pipeline-de-ml/) con el linaje recogido automáticamente, nunca con subidas a mano.
 - **Condiciona la promoción a la evaluación.** Mueve el alias `production` solo después de que pasen las métricas fuera de línea, las verificaciones de equidad y una fase en sombra o en canario.
 - **Retira de forma deliberada.** Da seguimiento a qué consumidores llaman a cada versión mayor, avísales y descarga las versiones que nadie llama.
 
 ## Usos conocidos
 
-- MLflow Model Registry proporciona modelos registrados con versiones, alias y linaje hasta las corridas de entrenamiento.
+- MLflow Model Registry proporciona modelos registrados con versiones, alias y linaje hasta las ejecuciones de entrenamiento.
 - TensorFlow Serving carga varias versiones de un modelo y permite que los clientes pidan una versión específica o una etiquetada.
 - Amazon SageMaker Model Registry agrupa las versiones de modelos en paquetes de modelos con un estado de aprobación.
 - Azure Machine Learning registra modelos con números de versión automáticos y linaje hasta los trabajos y los conjuntos de datos.

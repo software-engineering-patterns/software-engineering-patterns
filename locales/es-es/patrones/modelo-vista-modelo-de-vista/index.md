@@ -39,16 +39,16 @@ Eliminar el código de sincronización escrito a mano entre una pantalla y su l�
 
 ## Problema
 
-Estás construyendo un formulario de pago para el checkout. Tiene campos para el nombre del titular, el número de tarjeta, el vencimiento y el monto. El campo del número de tarjeta se formatea solo en grupos de cuatro. Cada campo muestra su propio error después de que la persona usuaria sale de él. El botón Pagar se habilita solo cuando todos los campos son válidos y no hay un pago en curso. Mientras se paga, aparece un indicador de carga y los campos se vuelven de solo lectura. Después del éxito, aparece un número de recibo.
+Estás construyendo un formulario de pago para el checkout. Tiene campos para el nombre del titular, el número de tarjeta, la caducidad y el importe. El campo del número de tarjeta se formatea solo en grupos de cuatro. Cada campo muestra su propio error después de que la persona usuaria sale de él. El botón Pagar se habilita solo cuando todos los campos son válidos y no hay un pago en curso. Mientras se paga, aparece un indicador de carga y los campos pasan a ser de solo lectura. Después del éxito, aparece un número de recibo.
 
-Con [Modelo-vista-presentador](../modelo-vista-presentador/), escribirías una interfaz de vista con una docena de métodos (`setCardNumberText`, `setCardNumberError`, `setPayEnabled`, `setFieldsReadOnly`, etc.), y el presentador los llamaría exactamente en los momentos correctos. Si se te olvida una llamada en una rama, el botón Pagar se queda deshabilitado para siempre. La mayor parte del código es plomería que copia valores de un lugar a otro y de vuelta.
+Con [Modelo-vista-presentador](../modelo-vista-presentador/), escribirías una interfaz de vista con una docena de métodos (`setCardNumberText`, `setCardNumberError`, `setPayEnabled`, `setFieldsReadOnly`, etc.), y el presentador los llamaría exactamente en los momentos correctos. Si olvidas una llamada en una rama, el botón Pagar se queda deshabilitado para siempre. La mayor parte del código es fontanería que copia valores de un lugar a otro y de vuelta.
 
 Lo que quieres es describir la relación una vez («el botón Pagar está habilitado cuando `canPay` es verdadero») y que la plataforma la mantenga verdadera. Eso es lo que ofrece el enlace de datos, y MVVM es el patrón que le da al enlace un objetivo bien formado.
 
 ## Contexto y fuerzas
 
 - **El código de sincronización es aburrido y propenso a bugs.** Copiar valores entre los widgets y los objetos en cada cambio es de donde vienen los bugs de «la etiqueta no se actualizó».
-- **La lógica de presentación sigue necesitando pruebas.** Los mensajes de validación, la habilitación y los estados en curso deberían poder probarse sin una interfaz de usuario corriendo.
+- **La lógica de presentación sigue necesitando pruebas.** Los mensajes de validación, la habilitación y los estados en curso deberían poder probarse sin una interfaz de usuario en ejecución.
 - **Las personas diseñadoras y quienes desarrollan quieren herramientas distintas.** Las vistas basadas en marcado (XAML, plantillas HTML) permiten que las personas diseñadoras trabajen sin tocar el código de comportamiento.
 - **El enlace es implícito.** El comportamiento que vive en expresiones de enlace es más difícil de rastrear y depurar que una llamada explícita a un método.
 - **La granularidad importa.** Demasiadas propiedades observables finas hacen ruidoso un modelo de vista; muy pocas obligan a la vista a calcular cosas por su cuenta.
@@ -64,7 +64,7 @@ Los participantes son:
 - **Vista**: marcado o código delgado que declara enlaces: «esta caja de texto está enlazada en ambos sentidos a `cardNumber`», «este botón ejecuta `pay` y está habilitado cuando `pay.canExecute`».
 - **Enlazador**: el mecanismo del framework que se suscribe a las notificaciones de cambio de propiedades, actualiza los widgets y escribe de vuelta en el modelo de vista la entrada de la persona usuaria. En WPF es el motor de enlace impulsado por `INotifyPropertyChanged`; en las bibliotecas web normalmente se construye sobre [Observador](../observador/) o sobre [Señales](../señales/).
 
-La dirección del conocimiento es la clave. En MVP, el presentador conoce la vista a través de una interfaz y le empuja datos. En MVVM, el modelo de vista no sabe nada de la vista; la vista toma el estado a través de los enlaces. Por eso un modelo de vista puede manejar varias vistas, y por eso las pruebas no necesitan ninguna vista falsa: leen directamente las propiedades del modelo de vista.
+La dirección del conocimiento es la clave. En MVP, el presentador conoce la vista a través de una interfaz y le empuja datos. En MVVM, el modelo de vista no sabe nada de la vista; la vista toma el estado a través de los enlaces. Por eso un modelo de vista puede servir a varias vistas, y por eso las pruebas no necesitan ninguna vista falsa: leen directamente las propiedades del modelo de vista.
 
 John Gossman, arquitecto del equipo de Windows Presentation Foundation (WPF) de Microsoft, introdujo el nombre en 2005 y lo describió como una variación del Modelo de presentación adaptada a WPF.
 
@@ -80,7 +80,7 @@ flowchart LR
     Model -- results --> ViewModel
 ```
 
-La vista nunca llama directamente al modelo de vista en código; declara enlaces, y el enlazador hace el trabajo. Cuando la persona usuaria escribe, el enlazador escribe en una propiedad del modelo de vista. El modelo de vista recalcula las propiedades derivadas y lanza notificaciones de cambio. El enlazador las escucha y refresca cada widget enlazado. Cuando la persona usuaria presiona Pagar, el enlazador invoca el comando `pay`, que llama al modelo y actualiza las propiedades conforme avanza el pago.
+La vista nunca llama directamente al modelo de vista en código; declara enlaces, y el enlazador hace el trabajo. Cuando la persona usuaria escribe, el enlazador escribe en una propiedad del modelo de vista. El modelo de vista recalcula las propiedades derivadas y lanza notificaciones de cambio. El enlazador las escucha y refresca cada widget enlazado. Cuando la persona usuaria pulsa Pagar, el enlazador invoca el comando `pay`, que llama al modelo y actualiza las propiedades conforme avanza el pago.
 
 ## Ejemplo
 
@@ -262,7 +262,7 @@ console.assert(testVm.receipt.value === "R-1001" && testVm.canPay.value === fals
 - Las pantallas tienen un estado rico e interdependiente (validación, habilitación, progreso) que de otra forma necesitaría mucha sincronización manual.
 - Quieres la lógica de presentación cubierta por pruebas rápidas sin ninguna vista falsa.
 - Las personas diseñadoras mantienen las vistas en marcado y no deberían necesitar editar el código de comportamiento.
-- Un modelo de vista debería manejar varias vistas, como un layout para teléfono y otro para tableta de la misma pantalla.
+- Un modelo de vista debería servir a varias vistas, como un layout para teléfono y otro para tableta de la misma pantalla.
 
 ## Cuándo no usarlo
 
@@ -270,7 +270,7 @@ console.assert(testVm.receipt.value === "R-1001" && testVm.canPay.value === fals
 - Tu framework de interfaz de usuario vuelve a dibujar a partir de estado inmutable (Elm, React con un reducer). [Modelo-vista-actualización](../modelo-vista-actualización/) encaja mejor con ese modelo que las propiedades observables mutables.
 - La pantalla es simple y de solo lectura; basta con una plantilla dibujada a partir de un objeto simple.
 - El rendimiento es crítico y la sobrecarga del motor de enlace (reflexión, muchas suscripciones finas) aparece en los perfiles, por ejemplo en cuadrículas muy grandes.
-- Tu equipo no puede depurar los enlaces. Las fallas silenciosas de enlace (una ruta de propiedad mal escrita que no se enlaza a nada) son un costo real en algunas plataformas.
+- Tu equipo no puede depurar los enlaces. Los fallos silenciosos de enlace (una ruta de propiedad mal escrita que no se enlaza a nada) son un coste real en algunas plataformas.
 
 ## Ventajas y desventajas
 
@@ -278,17 +278,17 @@ console.assert(testVm.receipt.value === "R-1001" && testVm.canPay.value === fals
 | --- | --- |
 | Poco o ningún código de sincronización | El comportamiento de los enlaces es implícito y más difícil de depurar |
 | El modelo de vista se puede probar sin ninguna vista | Requiere un motor o una biblioteca de enlace |
-| El modelo de vista no conoce la vista, así que puede servir a varias | Los modelos de vista pueden inflarse hasta volverse «objetos dios» en pantallas complejas |
+| El modelo de vista no conoce la vista, así que puede servir a varias | Los modelos de vista pueden inflarse hasta convertirse en «objetos dios» en pantallas complejas |
 | Las personas diseñadoras y quienes desarrollan trabajan en archivos separados | Los observables finos pueden costar memoria y rendimiento |
 | Los comandos centralizan la lógica de «¿puedo hacer esto ahora?» | El enlace en ambos sentidos puede crear ciclos de actualización si no se protege |
 
-La tensión central está entre el flujo explícito y el implícito. El enlace elimina el código repetitivo justamente escondiendo el paso de «copia este valor allá», y los pasos escondidos son más difíciles de razonar cuando algo sale mal. Mantén los modelos de vista pequeños y enfocados, mantén triviales las expresiones de enlace (nada de lógica en el marcado) y pon cada decisión en una propiedad del modelo de vista que puedas probar.
+La tensión central está entre el flujo explícito y el implícito. El enlace elimina el código repetitivo justamente escondiendo el paso de «copia este valor allá», y los pasos escondidos son más difíciles de razonar cuando algo sale mal. Mantén los modelos de vista pequeños y centrados, mantén triviales las expresiones de enlace (nada de lógica en el marcado) y pon cada decisión en una propiedad del modelo de vista que puedas probar.
 
 ## Notas de implementación
 
 - **Nada de tipos de vista en el modelo de vista.** Si un modelo de vista importa un widget, un color o un controlador de navegación, dejó de poder probarse. Expón un booleano `isOverdue` y deja que la vista elija el color.
 - **Expón valores listos para mostrarse.** Las cadenas formateadas y los booleanos se enlazan limpiamente; los objetos crudos del dominio empujan la lógica de formato hacia la vista o hacia los convertidores.
-- **Protege los enlaces en ambos sentidos.** Notifica solo cuando el valor de verdad cambia (la verificación con `Object.is` de arriba), o un formateador que reescribe la entrada puede ciclarse para siempre.
+- **Protege los enlaces en ambos sentidos.** Notifica solo cuando el valor de verdad cambia (la verificación con `Object.is` de arriba), o un formateador que reescribe la entrada puede entrar en un bucle para siempre.
 - **Los comandos llevan su propia habilitación.** Un comando con una verificación `canExecute` mantiene «¿está habilitado el botón?» en un solo lugar en lugar de disperso por la vista.
 - **El tiempo de vida importa.** Las suscripciones de la vista a un modelo de vista que vive más tiempo deben liberarse, o la vista tiene fugas. El ViewModel de Android existe en gran parte para sobrevivir a los cambios de configuración mientras las vistas van y vienen.
 - **Compón modelos de vista.** Divide una pantalla grande en modelos de vista hijos (uno por panel) en lugar de una sola clase con 60 propiedades.
@@ -304,7 +304,7 @@ La tensión central está entre el flujo explícito y el implícito. El enlace e
 
 ## Patrones relacionados
 
-- [Modelo de presentación](../modelo-de-presentación/): el patrón general que MVVM especializa; MVVM agrega la suposición de un motor de enlace.
+- [Modelo de presentación](../modelo-de-presentación/): el patrón general que MVVM especializa; MVVM añade la suposición de un motor de enlace.
 - [Modelo-vista-presentador](../modelo-vista-presentador/): el presentador empuja datos a una interfaz de vista; del modelo de vista toman datos los enlaces, y nunca ve la vista.
 - [Modelo-vista-controlador](../modelo-vista-controlador/): el ancestro en el que las vistas observan directamente el modelo.
 - [Modelo-vista-actualización](../modelo-vista-actualización/): reemplaza las propiedades observables mutables con estado inmutable y mensajes.

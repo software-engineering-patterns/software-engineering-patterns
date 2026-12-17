@@ -36,15 +36,15 @@ Presión de retorno (back pressure), [control de flujo](https://en.wikipedia.org
 
 ## Intención
 
-Mantener estable un pipeline cuando un productor puede generar trabajo más rápido de lo que un consumidor puede manejarlo, acotando cada cola y propagando los límites del consumidor de vuelta al productor.
+Mantener estable un pipeline cuando un productor puede generar trabajo más rápido de lo que un consumidor puede procesarlo, acotando cada cola y propagando los límites del consumidor de vuelta al productor.
 
 ## Problema
 
-Un servicio de inventario importa el feed nocturno de productos de un proveedor: un archivo de 4 gigabytes con unos 12 millones de líneas. La primera versión lee el archivo tan rápido como lo permite el disco y llama a `saveProduct` por cada línea sin esperar. La lectura corre a unas 200,000 líneas por segundo. La base de datos acepta unos 3,000 upserts por segundo.
+Un servicio de inventario importa el feed nocturno de productos de un proveedor: un archivo de 4 gigabytes con unos 12 millones de líneas. La primera versión lee el archivo tan rápido como lo permite el disco y llama a `saveProduct` por cada línea sin esperar. La lectura corre a unas 200 000 líneas por segundo. La base de datos acepta unos 3000 upserts por segundo.
 
 En segundos hay millones de promesas pendientes, cada una con un objeto de producto analizado y una solicitud a la base de datos esperando una conexión. La memoria pasa de 6 gigabytes y el sistema operativo mata el proceso. El reintento empieza desde el principio y falla de la misma forma.
 
-El primer arreglo habitual, «agrega una cola más grande en medio», solo mueve el problema. Una cola sin límite entre un productor rápido y un consumidor lento siempre crece hasta que algo se rompe, porque la brecha entre las dos tasas nunca se cierra. La misma falla aparece en servicios que leen de un broker de mensajes más rápido de lo que pueden escribir en una base de datos, en servidores WebSocket que almacenan mensajes en búfer para clientes móviles lentos y en microservicios que reparten solicitudes a un vecino más lento.
+La primera solución habitual, «agrega una cola más grande en medio», solo mueve el problema. Una cola sin límite entre un productor rápido y un consumidor lento siempre crece hasta que algo se rompe, porque la brecha entre las dos tasas nunca se cierra. El mismo fallo aparece en servicios que leen de un broker de mensajes más rápido de lo que pueden escribir en una base de datos, en servidores WebSocket que almacenan mensajes en búfer para clientes móviles lentos y en microservicios que reparten solicitudes a un vecino más lento.
 
 ## Contexto y fuerzas
 
@@ -67,7 +67,7 @@ Los participantes son:
 - **Productor**: genera trabajo y respeta la señal esperando o enviando solo lo que se pidió.
 - **Búfer acotado**: contiene un número limitado de elementos para suavizar las ráfagas cortas.
 - **Consumidor**: procesa los elementos a su ritmo natural y señala su capacidad, de forma implícita vaciando el búfer o de forma explícita mediante la demanda.
-- **Política de desbordamiento**: lo que pasa cuando un productor no puede bajar la velocidad. Las opciones son descartar (los más nuevos o los más viejos), muestrear, agregar o fallar. Elegirla de forma explícita es parte del patrón.
+- **Política de desbordamiento**: lo que pasa cuando un productor no puede bajar la velocidad. Las opciones son descartar (los más nuevos o los más antiguos), muestrear, agregar o fallar. Elegirla de forma explícita es parte del patrón.
 
 La contrapresión difiere de sus vecinos en dónde vive la decisión y qué le pasa al trabajo. En el [Descarte de carga](../descarte-de-carga/), un servidor sobrecargado descarta solicitudes; con la contrapresión, el trabajo se conserva y el productor se hace más lento. La [Limitación de tasa](../limitación-de-tasa/) y el [Estrangulamiento](../estrangulamiento/) imponen un presupuesto fijo elegido de antemano; la contrapresión sigue la capacidad real y cambiante del consumidor. La [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) absorbe las ráfagas en una cola durable, y funciona bien solo cuando esa cola la vacían consumidores que extraen a su propio ritmo, que es la contrapresión aplicada del lado del consumidor.
 
@@ -209,7 +209,7 @@ console.log(`Imported ${count} products`);
 declare function upsertProducts(rows: ProductRow[]): Promise<void>;
 ```
 
-Ahora la memoria se mantiene plana: a lo más 16 lotes de 500 filas están en el búfer, más los 8 lotes que se están escribiendo. La importación tarda lo que necesite la base de datos y nada más, y la base de datos nunca ve más de 8 escrituras concurrentes. Ajustarlo es cuestión de elegir el tamaño del búfer (tolerancia a ráfagas) y el número de escritores (rendimiento del consumidor).
+Ahora la memoria se mantiene plana: como mucho 16 lotes de 500 filas están en el búfer, más los 8 lotes que se están escribiendo. La importación tarda lo que necesite la base de datos y nada más, y la base de datos nunca ve más de 8 escrituras concurrentes. Ajustarlo es cuestión de elegir el tamaño del búfer (tolerancia a ráfagas) y el número de escritores (rendimiento del consumidor).
 
 A través de una red, la misma idea necesita soporte del protocolo. En un consumidor de mensajes, significa fijar un límite de prefetch para que el broker no envíe más mensajes sin confirmar de los que puedes procesar. En un servicio HTTP, significa devolver `429` o `503` con `Retry-After` para que quien llama baje la velocidad, punto en el que la contrapresión y el descarte de carga se encuentran.
 
@@ -238,16 +238,16 @@ A través de una red, la misma idea necesita soporte del protocolo. En un consum
 | Hace visible el cuello de botella: quien está esperando apunta hacia él | Más difícil de razonar; los interbloqueos son posibles con ciclos entre etapas |
 | Funciona en todas las escalas, de los flujos dentro del proceso a las ventanas de TCP | Los tamaños de búfer deben ajustarse entre la tolerancia a ráfagas y la latencia |
 
-La tensión central está entre absorber y rechazar. Los búferes grandes absorben las ráfagas y mantienen ocupados a todos, pero retrasan la señal de bajar la velocidad y agregan latencia; los búferes pequeños propagan la señal de inmediato, pero dejan inactivas a las etapas entre ráfagas. Un buen valor predeterminado es un búfer que cubra a lo más unos cuantos segundos de rendimiento normal, con métricas sobre qué tan lleno está. Cuando un búfer está constantemente lleno, tienes un problema de capacidad que la contrapresión solo está haciendo visible.
+La tensión central está entre absorber y rechazar. Los búferes grandes absorben las ráfagas y mantienen ocupados a todos, pero retrasan la señal de bajar la velocidad y agregan latencia; los búferes pequeños propagan la señal de inmediato, pero dejan inactivas a las etapas entre ráfagas. Un buen valor predeterminado es un búfer que cubra como mucho unos cuantos segundos de rendimiento normal, con métricas sobre lo lleno que está. Cuando un búfer está constantemente lleno, tienes un problema de capacidad que la contrapresión solo está haciendo visible.
 
 ## Notas de implementación
 
-- **Encuentra cada cola sin límite.** Las colas de los pools de hilos, los arreglos en memoria, los repartos con `Promise.all` sin límite y los búferes predeterminados de los clientes son culpables comunes.
+- **Encuentra cada cola sin límite.** Las colas de los pools de hilos, los arrays en memoria, los repartos con `Promise.all` sin límite y los búferes predeterminados de los clientes son culpables comunes.
 - **Usa lo que proporciona la plataforma.** Los flujos de Node.js señalan la contrapresión mediante el valor de retorno de `write()` y el evento `drain`, y `stream.pipeline` lo conecta por ti. Los flujos de WHATWG usan un `highWaterMark` y `desiredSize`. Los brokers de mensajes ofrecen configuraciones de prefetch o de máximo en vuelo.
-- **Respeta la señal.** Ignorar que `write()` devuelve `false` y escribir de todos modos desactiva por completo la contrapresión, aunque se vea correcto.
-- **Acota el tiempo además del espacio.** Combina los envíos con espera con un [Tiempo de espera](../tiempo-de-espera/) o una cancelación, para que un consumidor atorado no congele a los productores para siempre.
+- **Respeta la señal.** Ignorar que `write()` devuelve `false` y escribir igualmente desactiva por completo la contrapresión, aunque parezca correcto.
+- **Acota el tiempo además del espacio.** Combina los envíos con espera con un [Tiempo de espera](../tiempo-de-espera/) o una cancelación, para que un consumidor atascado no congele a los productores para siempre.
 - **Cuidado con los ciclos.** Si la etapa A espera a B y B espera a A, los búferes acotados pueden interbloquearse. Mantén los pipelines acíclicos o dales a los caminos de retroalimentación su propia capacidad.
-- **Mide la ocupación de los búferes.** Un indicador de qué tan lleno está cada búfer muestra dónde está el cuello de botella y cuándo se mueve.
+- **Mide la ocupación de los búferes.** Un indicador de lo lleno que está cada búfer muestra dónde está el cuello de botella y cuándo se mueve.
 
 ## Usos conocidos
 

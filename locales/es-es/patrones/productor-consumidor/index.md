@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Productor-consumidor pone un búfer entre las actividades que crean elementos de trabajo y las actividades que los manejan. Los productores agregan elementos al búfer; los consumidores los sacan. Un búfer *acotado* hace que los productores esperen cuando está lleno y que los consumidores esperen cuando está vacío, así que los dos lados se ejecutan de forma concurrente, a velocidades distintas, sin que ninguno abrume al otro ni gire en vacío. Es uno de los patrones más antiguos de la programación concurrente y todavía es la columna vertebral de los pools de hilos, los pipelines de registros y las importaciones de datos.
+Productor-consumidor pone un búfer entre las actividades que crean elementos de trabajo y las actividades que los procesan. Los productores agregan elementos al búfer; los consumidores los sacan. Un búfer *acotado* hace que los productores esperen cuando está lleno y que los consumidores esperen cuando está vacío, así que los dos lados se ejecutan de forma concurrente, a velocidades distintas, sin que ninguno abrume al otro ni gire en vacío. Es uno de los patrones más antiguos de la programación concurrente y todavía es la columna vertebral de los pools de hilos, los pipelines de registros y las importaciones de datos.
 
 ## También conocido como
 
@@ -43,11 +43,11 @@ Separar la producción del trabajo de su consumo para que cada uno pueda avanzar
 
 Cada noche tu servicio de pedidos importa los pedidos del día anterior de un socio de marketplace. La API del socio devuelve los pedidos en páginas de 200. Cada pedido debe validarse, mapearse a tu modelo de dominio y escribirse en tu base de datos, lo que toma unos 15 milisegundos por pedido.
 
-La primera implementación es un ciclo simple: obtener una página, escribir sus 200 pedidos uno por uno, obtener la siguiente página. La red está inactiva mientras la base de datos trabaja, y la base de datos está inactiva mientras la red trabaja. Una importación de 400,000 pedidos tarda casi dos horas.
+La primera implementación es un bucle simple: obtener una página, escribir sus 200 pedidos uno por uno, obtener la siguiente página. La red está inactiva mientras la base de datos trabaja, y la base de datos está inactiva mientras la red trabaja. Una importación de 400 000 pedidos tarda casi dos horas.
 
 La segunda implementación obtiene cada página tan rápido como puede y dispara una escritura a la base de datos por cada pedido sin esperar. La importación es rápida durante un minuto, luego la memoria sube a varios gigabytes de escrituras pendientes, el pool de conexiones de la base de datos se agota y el proceso muere con un error de memoria insuficiente a la mitad, dejando un día importado a medias.
 
-Necesitas que la obtención y la escritura se traslapen, que varias escrituras se ejecuten en paralelo y algún límite superior sobre qué tanto puede adelantarse quien obtiene a quienes escriben.
+Necesitas que la obtención y la escritura se solapen, que varias escrituras se ejecuten en paralelo y algún límite superior sobre cuánto puede adelantarse quien obtiene a quienes escriben.
 
 ## Contexto y fuerzas
 
@@ -72,7 +72,7 @@ Los participantes son:
 - **Productores**: crean elementos de trabajo y los meten con `put`. No saben nada de quién consume.
 - **Búfer acotado**: la cola, su capacidad y la lógica de espera. A menudo se implementa como un [búfer circular](https://en.wikipedia.org/wiki/Circular_buffer).
 - **Consumidores**: sacan elementos con `take` y los procesan. No saben nada de quién produjo.
-- **Coordinador**: arranca ambos lados, cierra el búfer cuando termina la producción y propaga las fallas.
+- **Coordinador**: arranca ambos lados, cierra el búfer cuando termina la producción y propaga los fallos.
 
 La capacidad es la perilla de ajuste clave. Decide cuántas ráfagas puede absorber el búfer y cuánta memoria puede retener, y es el mecanismo por el cual un consumidor lento frena a un productor rápido: la [Contrapresión](../contrapresión/) en su forma más simple.
 
@@ -88,7 +88,7 @@ flowchart LR
     P -.->|close when done| B
 ```
 
-El productor obtiene páginas y mete pedidos en el búfer hasta que tiene 500; entonces `put` suspende al productor hasta que los consumidores lo alcanzan. Cuatro consumidores sacan pedidos de forma concurrente y los escriben en la base de datos. Cuando el productor termina, cierra el búfer. Los consumidores vacían lo que queda, luego ven el fin del flujo y salen. En ningún momento hay más de 500 pedidos esperando en memoria, sin importar qué tan lenta se ponga la base de datos.
+El productor obtiene páginas y mete pedidos en el búfer hasta que tiene 500; entonces `put` suspende al productor hasta que los consumidores lo alcanzan. Cuatro consumidores sacan pedidos de forma concurrente y los escriben en la base de datos. Cuando el productor termina, cierra el búfer. Los consumidores vacían lo que queda, luego ven el fin del flujo y salen. En ningún momento hay más de 500 pedidos esperando en memoria, sin importar lo lenta que se ponga la base de datos.
 
 ## Ejemplo
 
@@ -218,23 +218,23 @@ declare const orderRepository: OrderRepository;
 declare function startOfYesterday(): Date;
 ```
 
-Con cuatro consumidores el trabajo de la base de datos corre a cuatro de ancho, la obtención se traslapa con la escritura y la memoria se mantiene plana en unos 500 pedidos en búfer. La misma importación que tardaba dos horas ahora termina en una media hora, limitada por la base de datos y no por el tiempo inactivo.
+Con cuatro consumidores el trabajo de la base de datos corre a cuatro de ancho, la obtención se solapa con la escritura y la memoria se mantiene plana en unos 500 pedidos en búfer. La misma importación que tardaba dos horas ahora termina en una media hora, limitada por la base de datos y no por el tiempo inactivo.
 
 ## Cuándo usarlo
 
-- Dos etapas de trabajo se ejecutan a velocidades distintas o variables, y quieres que se traslapen.
+- Dos etapas de trabajo se ejecutan a velocidades distintas o variables, y quieres que se solapen.
 - Un lado debe escalarse de forma independiente: un lector que alimenta a muchos escritores, o muchos manejadores de solicitudes que alimentan a un escritor de registros.
 - Necesitas un límite duro sobre el trabajo en curso para proteger la memoria o un recurso posterior.
-- Quieres suavizar las ráfagas: un pico corto de producción debería absorberse en lugar de tirarse o rechazarse.
+- Quieres suavizar las ráfagas: un pico corto de producción debería absorberse en lugar de descartarse o rechazarse.
 - El productor no debería saber ni preocuparse de cómo, ni por cuántos workers, se procesan los elementos.
 
 ## Cuándo no usarlo
 
 - El productor y el consumidor siempre van al mismo ritmo y el trabajo es diminuto. Una llamada directa a función es más simple y más rápida.
-- Los elementos deben procesarse estrictamente en orden y el trabajo no puede particionarse. Varios consumidores rompen el orden; un solo consumidor puede no darte ninguna ganancia sobre un ciclo. (Consulta [Cola de actualización singular](../cola-de-actualización-singular/) para la variante de un solo consumidor que se usa en las actualizaciones de estado ordenadas.)
+- Los elementos deben procesarse estrictamente en orden y el trabajo no puede particionarse. Varios consumidores rompen el orden; un solo consumidor puede no darte ninguna ganancia sobre un bucle. (Consulta [Cola de actualización singular](../cola-de-actualización-singular/) para la variante de un solo consumidor que se usa en las actualizaciones de estado ordenadas.)
 - Los productores y los consumidores viven en procesos o servicios distintos. Usa un broker de mensajes con [Consumidores en competencia](../consumidores-en-competencia/) y [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/); un búfer en memoria lo pierde todo en una caída.
 - El trabajo debe sobrevivir a los reinicios. Los búferes en memoria no son durables; usa una cola persistente o la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/).
-- El productor nunca debe esperar, por ejemplo, en un camino de solicitudes crítico para la latencia. Entonces un búfer lleno debe tirar, rechazar o descartar en lugar de bloquear; decide esa política de forma explícita.
+- El productor nunca debe esperar, por ejemplo, en un camino de solicitudes crítico para la latencia. Entonces un búfer lleno debe desechar, rechazar o descartar en lugar de bloquear; decide esa política de forma explícita.
 
 ## Ventajas y desventajas
 
@@ -243,7 +243,7 @@ Con cuatro consumidores el trabajo de la base de datos corre a cuatro de ancho, 
 | Traslapa la producción y el consumo, lo que sube el rendimiento | Agrega un componente, una capacidad que ajustar y lógica de apagado |
 | La capacidad acotada limita la memoria y aplica contrapresión | Un búfer lleno bloquea a los productores, lo que puede sorprender a quienes llaman río arriba |
 | Los productores y los consumidores escalan y evolucionan de forma independiente | Varios consumidores pierden el orden entre los elementos |
-| Absorbe las ráfagas cortas sin tirar trabajo | Los elementos en el búfer se pierden en una caída |
+| Absorbe las ráfagas cortas sin descartar trabajo | Los elementos en el búfer se pierden en una caída |
 | Simple, bien entendido y disponible en cada biblioteca estándar | La propagación de errores entre los dos lados necesita un diseño deliberado |
 
 La tensión central es el tamaño del búfer. Un búfer pequeño mantiene baja la memoria y predecible la latencia, pero acopla fuertemente los dos lados, así que cualquier tropiezo en un lado detiene al otro. Un búfer grande los desacopla y absorbe ráfagas largas, pero esconde a un consumidor que es permanentemente demasiado lento hasta que el búfer se llena, y aumenta la cantidad de trabajo perdido en una caída y el tiempo que los elementos se quedan esperando. La [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law) ayuda: el número promedio de elementos en el búfer es igual a la tasa de llegada por la espera promedio, así que elige la capacidad a partir de la ráfaga que quieres absorber, y trata un búfer que siempre está lleno como señal de que necesitas más consumidores, no más búfer.
@@ -251,10 +251,10 @@ La tensión central es el tamaño del búfer. Un búfer pequeño mantiene baja l
 ## Notas de implementación
 
 - **Acota siempre el búfer.** «Sin límite» es el error de producción más común en este patrón. `LinkedBlockingQueue` de Java no tiene límite por defecto; pásale una capacidad.
-- **Decide la política del búfer lleno.** Bloquear al productor (como aquí), tirar el más nuevo, tirar el más viejo o rechazar con un error. Los pipelines de registros a menudo tiran; las importaciones financieras bloquean.
+- **Decide la política del búfer lleno.** Bloquear al productor (como aquí), descartar el más nuevo, descartar el más antiguo o rechazar con un error. Los pipelines de registros a menudo descartan; las importaciones financieras bloquean.
 - **Señala el fin de forma explícita.** Cerrar el canal, o meter un centinela «píldora venenosa» por cada consumidor, les dice a los consumidores que salgan. Sin eso esperan para siempre.
-- **Propaga las fallas en ambos sentidos.** Un consumidor que falla debe detener al productor, y un productor que falla debe detener a los consumidores. El ejemplo cierra el canal con el error para que cada lado vea la misma causa.
-- **Haz idempotentes a los consumidores.** Si vuelves a ejecutar una importación fallida, los elementos procesados antes de la falla llegarán de nuevo; el [Receptor idempotente](../receptor-idempotente/) vuelve eso inofensivo.
+- **Propaga los fallos en ambos sentidos.** Un consumidor que falla debe detener al productor, y un productor que falla debe detener a los consumidores. El ejemplo cierra el canal con el error para que cada lado vea la misma causa.
+- **Haz idempotentes a los consumidores.** Si vuelves a ejecutar una importación fallida, los elementos procesados antes del fallo llegarán de nuevo; el [Receptor idempotente](../receptor-idempotente/) vuelve eso inofensivo.
 - **Vigila la profundidad de la cola.** Exporta como métricas el tamaño del búfer y el tiempo de espera del productor; un búfer clavado en su capacidad significa que los consumidores son el cuello de botella.
 - **Usa la versión de la biblioteca cuando tengas hilos.** `BlockingQueue` de Java, `System.Threading.Channels` de .NET, los canales con búfer de Go y `queue.Queue` de Python implementan todos este patrón correctamente.
 

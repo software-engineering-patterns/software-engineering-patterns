@@ -3,7 +3,7 @@ title: Producto mínimo viable
 slug: producto-mínimo-viable
 category: organizational
 kind: pattern
-summary: Construye lo más pequeño que permita a clientes reales confirmar o refutar tu supuesto más riesgoso sobre un producto, y luego decide si perseverar o pivotar.
+summary: Construye lo más pequeño que permita a clientes reales confirmar o refutar tu supuesto más arriesgado sobre un producto, y después decide si perseverar o pivotar.
 aliases:
   - PMV
   - Minimum Viable Product
@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un producto mínimo viable (MVP, Minimum Viable Product) es el experimento más barato que pone algo frente a clientes reales y produce evidencia sobre si vale la pena perseguir tu idea de producto. Eric Ries lo popularizó en *The Lean Startup* como la primera vuelta de un ciclo de construir, medir y aprender. El punto es aprender, no lanzar: un MVP tiene éxito cuando te dice con claridad si continuar, cambiar de dirección o detenerte.
+Un producto mínimo viable (MVP, Minimum Viable Product) es el experimento más barato que pone algo frente a clientes reales y produce evidencia sobre si vale la pena perseguir tu idea de producto. Eric Ries lo popularizó en *The Lean Startup* como la primera vuelta de un bucle de construir, medir y aprender. El punto es aprender, no lanzar: un MVP tiene éxito cuando te dice con claridad si continuar, cambiar de dirección o detenerte.
 
 ## También conocido como
 
@@ -35,37 +35,37 @@ MVP, PMV. Algunas formas específicas tienen sus propios nombres: el MVP conserj
 
 ## Intención
 
-Poner a prueba los supuestos más riesgosos detrás de un producto o una funcionalidad con el comportamiento de clientes reales, lo más temprano y lo más barato posible, para invertir en construir solo lo que respalde la evidencia.
+Poner a prueba los supuestos más arriesgados detrás de un producto o una funcionalidad con el comportamiento de clientes reales, lo antes y lo más barato posible, para invertir en construir solo lo que respalde la evidencia.
 
 ## Problema
 
-Un supermercado en línea cree que los clientes quieren entregas recurrentes: «mándame esta canasta cada viernes». La gerente de producto bosqueja la funcionalidad completa: un motor de programación, frecuencias flexibles, pausar y saltar, sustituciones cuando los artículos están agotados, reintentos de pago, correos de recordatorio y una pantalla móvil para manejarlo todo. Ingeniería estima cuatro meses.
+Un supermercado en línea cree que los clientes quieren entregas recurrentes: «envíame esta cesta cada viernes». La responsable de producto bosqueja la funcionalidad completa: un motor de programación, frecuencias flexibles, pausar y saltar, sustituciones cuando los artículos están agotados, reintentos de pago, correos de recordatorio y una pantalla móvil para gestionarlo todo. Ingeniería estima cuatro meses.
 
-Cuatro meses es una apuesta grande sobre un supuesto que nadie ha puesto a prueba. Tal vez los clientes dicen en las encuestas que quieren pedidos recurrentes pero nunca configuran uno. Tal vez configuran uno y lo cancelan a las dos semanas porque sus necesidades cambian. Tal vez la demanda real es por «volver a pedir mi última canasta con un toque», que toma una semana construir. Si el equipo construye todo y la adopción es pobre, gastó un tercio del año en aprender algo que podría haber aprendido en quince días, y ahora es dueño de un subsistema complejo que debe mantener o arrancar.
+Cuatro meses es una apuesta grande sobre un supuesto que nadie ha puesto a prueba. Tal vez los clientes dicen en las encuestas que quieren pedidos recurrentes pero nunca configuran uno. Tal vez configuran uno y lo cancelan a las dos semanas porque sus necesidades cambian. Tal vez la demanda real es por «volver a pedir mi última cesta con un toque», que lleva una semana construir. Si el equipo construye todo y la adopción es pobre, gastó un tercio del año en aprender algo que podría haber aprendido en quince días, y ahora es dueño de un subsistema complejo que debe mantener o arrancar.
 
 La trampa es que cada una de esas funcionalidades es razonable por sí sola. Sin una forma de poner a prueba primero la demanda, la única jugada que se siente segura es construir todo lo que los clientes podrían pedir.
 
 ## Contexto y fuerzas
 
-- **La mayoría de las ideas de producto están equivocadas en algún aspecto importante.** La pregunta es qué tan barato descubres en cuál.
+- **La mayoría de las ideas de producto están equivocadas en algún aspecto importante.** La pregunta es lo barato que te resulta descubrir en cuál.
 - **Las preferencias declaradas de los clientes difieren de su comportamiento.** Las encuestas y las entrevistas ayudan, pero lo que la gente hace cuando le cuesta tiempo o dinero es la señal más fuerte.
-- **Construir es la forma cara de aprender.** Cada funcionalidad trae costos de diseño, implementación, soporte y mantenimiento.
+- **Construir es la forma cara de aprender.** Cada funcionalidad trae costes de diseño, implementación, soporte y mantenimiento.
 - **Lo «mínimo» incomoda.** A los equipos y a los directivos les preocupa que una oferta burda dañe la marca o invite a la competencia.
 - **Lo «viable» es fácil de olvidar.** Algo demasiado burdo para entregar valor real no produce ninguna señal significativa.
 - **El aprendizaje debe ser medible.** Sin una hipótesis y un umbral declarados, cualquier resultado se puede presentar como éxito.
 
 ## Solución
 
-Trata la idea de producto como un conjunto de hipótesis, encuentra la más riesgosa y construye lo más pequeño que produzca comportamiento real de los clientes relacionado con ella. Ries lo plantea como el ciclo de construir, medir y aprender: construyes un MVP, mides cómo responden los clientes, aprendes si la hipótesis se sostiene, y luego perseveras o pivotas (cambias una parte fundamental de la estrategia). Su énfasis está en minimizar el tiempo total de la vuelta, no en minimizar el producto por sí mismo.
+Trata la idea de producto como un conjunto de hipótesis, encuentra la más arriesgada y construye lo más pequeño que produzca comportamiento real de los clientes relacionado con ella. Ries lo plantea como el bucle de construir, medir y aprender: construyes un MVP, mides cómo responden los clientes, aprendes si la hipótesis se sostiene, y después perseveras o pivotas (cambias una parte fundamental de la estrategia). Su énfasis está en minimizar el tiempo total de la vuelta, no en minimizar el producto por sí mismo.
 
 Los participantes son:
 
-- **Hipótesis**: afirmaciones explícitas y falsables como «al menos el 8% de quienes compran cada semana y ven la oferta van a configurar un pedido recurrente en dos semanas». Ries distingue la hipótesis de valor (¿entrega valor?) de la hipótesis de crecimiento (¿cómo se va a difundir?).
+- **Hipótesis**: afirmaciones explícitas y falsables como «al menos el 8 % de quienes compran cada semana y ven la oferta van a configurar un pedido recurrente en dos semanas». Ries distingue la hipótesis de valor (¿entrega valor?) de la hipótesis de crecimiento (¿cómo se va a difundir?).
 - **El MVP**: el experimento mismo. Puede ser software, un vídeo, una página de aterrizaje o un servicio manual con un front end delgado.
 - **Métricas accionables**: mediciones del comportamiento por cohorte que corresponden directamente a la hipótesis, a diferencia de las métricas de vanidad como el total de vistas de página.
-- **La decisión**: perseverar, pivotar o detenerse, tomada en un punto de control planeado contra umbrales fijados antes de que empezara el experimento.
+- **La decisión**: perseverar, pivotar o detenerse, tomada en un punto de control planificado contra umbrales fijados antes de que empezara el experimento.
 
-Una imagen útil viene del dibujo de Henrik Kniberg de un coche construido por incrementos. Construir una rueda, luego un eje, luego un chasis no da nada utilizable hasta el final. Construir una patineta, luego un scooter, luego una bicicleta les da a los clientes algo que los mueve desde el primer día y te enseña qué valoran. Cada paso es un producto viable; cada uno es lo mínimo necesario para aprender lo siguiente.
+Una imagen útil viene del dibujo de Henrik Kniberg de un coche construido por incrementos. Construir una rueda, después un eje, después un chasis no da nada utilizable hasta el final. Construir un monopatín, después un patinete, después una bicicleta les da a los clientes algo que los mueve desde el primer día y te enseña qué valoran. Cada paso es un producto viable; cada uno es lo mínimo necesario para aprender lo siguiente.
 
 ### En qué se distingue de sus vecinos
 
@@ -86,11 +86,11 @@ flowchart LR
     V --> H
 ```
 
-El ciclo empieza con la idea pero se reduce de inmediato a una hipótesis con un umbral numérico, anotada antes de construir. El experimento corre con clientes reales, y la medición los agrupa en cohortes para que compares cosas comparables. En el punto de control, el equipo compara los resultados con el umbral con el que se comprometió y toma una de tres decisiones. Perseverar no significa «construir todo ya»; significa pasar al siguiente supuesto más riesgoso.
+El bucle empieza con la idea pero se reduce de inmediato a una hipótesis con un umbral numérico, anotada antes de construir. El experimento se ejecuta con clientes reales, y la medición los agrupa en cohortes para que compares cosas comparables. En el punto de control, el equipo compara los resultados con el umbral con el que se comprometió y toma una de tres decisiones. Perseverar no significa «construir todo ya»; significa pasar al siguiente supuesto más arriesgado.
 
 ## Ejemplo
 
-El equipo del supermercado decide que el supuesto más riesgoso es la demanda. Entrega un MVP del Mago de Oz: un botón de «Repetir esta canasta cada semana» en la página de confirmación del pedido, mostrado al 10% de los clientes mediante un interruptor de funcionalidades. Hacer clic registra la solicitud y notifica al equipo de operaciones, que coloca a mano el pedido de la semana siguiente. Todavía no existe ningún motor de programación.
+El equipo del supermercado decide que el supuesto más arriesgado es la demanda. Entrega un MVP del Mago de Oz: un botón de «Repetir esta cesta cada semana» en la página de confirmación del pedido, mostrado al 10 % de los clientes mediante un interruptor de funcionalidades. Hacer clic registra la solicitud y notifica al equipo de operaciones, que coloca a mano el pedido de la semana siguiente. Todavía no existe ningún motor de programación.
 
 ```typescript
 // The experiment is defined before any code ships, including how it will be judged.
@@ -190,7 +190,7 @@ console.table(verdicts);
 // recurring-retention: refuted (0.462 < 0.6)
 ```
 
-El resultado es más interesante que un sí o un no. La demanda es real, pero más de la mitad de los registros se abandonan en un mes. Las notas de salida del equipo de operaciones muestran a clientes saltándose semanas en lugar de cancelar del todo. El siguiente experimento del equipo apunta a «saltar esta semana» antes que a cualquier otra cosa, y el plan de cuatro meses se reduce a las partes que respalda la evidencia. Vale la pena agregar una verificación estadística aproximada de los tamaños de muestra antes de confiar en diferencias pequeñas; para los casos reñidos, usa una prueba de significancia adecuada.
+El resultado es más interesante que un sí o un no. La demanda es real, pero más de la mitad de los registros se abandonan en un mes. Las notas de salida del equipo de operaciones muestran a clientes saltándose semanas en lugar de cancelar del todo. El siguiente experimento del equipo apunta a «saltar esta semana» antes que a cualquier otra cosa, y el plan de cuatro meses se reduce a las partes que respalda la evidencia. Vale la pena añadir una verificación estadística aproximada de los tamaños de muestra antes de confiar en diferencias pequeñas; para los casos reñidos, usa una prueba de significancia adecuada.
 
 ## Cuándo usarlo
 
@@ -215,20 +215,20 @@ El resultado es más interesante que un sí o un no. La demanda es real, pero m�
 | Aprende del comportamiento real antes de comprometer presupuestos grandes | Un producto burdo puede decepcionar a quienes lo adoptan primero y dañar la marca |
 | Evita construir funcionalidades que nadie usa | Los back ends manuales o simulados no escalan y se deben reemplazar |
 | Hace explícitos los criterios de éxito y honestas las decisiones | Las muestras pequeñas y los efectos de novedad pueden engañar |
-| Acorta el ciclo entre la idea y la evidencia | «MVP» se usa mal a menudo como excusa para entregar baja calidad de forma permanente |
+| Acorta el bucle entre la idea y la evidencia | «MVP» se usa mal a menudo como excusa para entregar baja calidad de forma permanente |
 | Permite al equipo pivotar mientras el cambio todavía es barato | La competencia puede ver y copiar una idea temprano |
 
-La tensión central está en el nombre: lo «mínimo» y lo «viable» tiran en direcciones opuestas. Si es demasiado mínimo, los clientes no experimentan suficiente valor para que su comportamiento signifique algo; un resultado plano te habla del experimento burdo, no de la idea. Si es demasiado viable, construiste el producto completo por el camino difícil. Resuélvelo preguntando qué deben experimentar los clientes para que la hipótesis más riesgosa se ponga a prueba de forma justa, y recortando todo lo demás. Luego sé honesto después: un MVP que funcionó es una razón para construir bien, no una base que seguir parchando.
+La tensión central está en el nombre: lo «mínimo» y lo «viable» tiran en direcciones opuestas. Si es demasiado mínimo, los clientes no experimentan suficiente valor para que su comportamiento signifique algo; un resultado plano te habla del experimento burdo, no de la idea. Si es demasiado viable, construiste el producto completo por el camino difícil. Resuélvelo preguntando qué deben experimentar los clientes para que la hipótesis más arriesgada se ponga a prueba de forma justa, y recortando todo lo demás. Después sé honesto: un MVP que funcionó es una razón para construir bien, no una base que seguir parcheando.
 
 ## Notas de implementación
 
 - **Escribe primero la hipótesis y el umbral.** Ponlos en el ticket, en el código o en un registro de experimentos antes del lanzamiento.
 - **Prefiere el comportamiento a la opinión.** Los registros, los pagos, la retención y el uso repetido le ganan a las respuestas de encuestas.
 - **Usa cohortes.** Compara a los clientes expuestos al mismo tiempo bajo las mismas condiciones; los totales agregados esconden las tendencias.
-- **Limita la exposición y planea la salida.** Usa un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) o un [Lanzamiento oscuro](../lanzamiento-oscuro/) para acotar la audiencia y quitar el experimento de forma limpia.
-- **Planea para el éxito.** Si el equipo de operaciones surte los pedidos a mano, decide de antemano qué volumen de registros te obliga a detener el experimento o a automatizar.
+- **Limita la exposición y planifica la salida.** Usa un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) o un [Lanzamiento oscuro](../lanzamiento-oscuro/) para acotar la audiencia y quitar el experimento de forma limpia.
+- **Planifica para el éxito.** Si el equipo de operaciones prepara los pedidos a mano, decide de antemano qué volumen de registros te obliga a detener el experimento o a automatizar.
 - **No pulas.** Las funcionalidades extra más allá de la hipótesis son [Chapado en oro](../chapado-en-oro/) y difuminan la señal.
-- **Pruébalo primero contigo mismo.** El [Dogfooding](../dogfooding/) detecta las fallas vergonzosas antes que los clientes, pero tus colegas no son tu mercado.
+- **Pruébalo primero contigo mismo.** El [Dogfooding](../dogfooding/) detecta los fallos vergonzosos antes que los clientes, pero tus colegas no son tu mercado.
 
 ## Usos conocidos
 
@@ -241,8 +241,8 @@ La tensión central está en el nombre: lo «mínimo» y lo «viable» tiran en 
 - [Bala trazadora](../bala-trazadora/): un camino de punta a punta que se conserva y pone a prueba el ajuste técnico; a menudo es el siguiente paso después de que un MVP valida la demanda.
 - [Pruebas A/B](../pruebas-a-b/): comparan variantes una vez que algo existe; un MVP decide si debería existir.
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): limita quién ve el experimento y hace trivial retirarlo.
-- [Lanzamiento oscuro](../lanzamiento-oscuro/): ejercita el back end de una funcionalidad nueva sin exponerla, útil antes de que un MVP se vuelva visible.
-- [Chapado en oro](../chapado-en-oro/): el antipatrón de agregar pulido que nadie pidió, que infla un MVP.
+- [Lanzamiento oscuro](../lanzamiento-oscuro/): ejercita el back end de una funcionalidad nueva sin exponerla, útil antes de que un MVP pase a ser visible.
+- [Chapado en oro](../chapado-en-oro/): el antipatrón de añadir pulido que nadie pidió, que infla un MVP.
 - [No vas a necesitarlo](../no-vas-a-necesitarlo/): el primo a nivel de código de construir solo lo que respalda la evidencia.
 - [Dogfooding](../dogfooding/): una primera audiencia interna para un producto burdo.
 

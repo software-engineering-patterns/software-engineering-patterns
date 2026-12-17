@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un latido es un mensaje pequeño que un nodo envía a sus pares a un intervalo fijo, sin decir nada más que «sigo aquí». Cada receptor registra cuándo supo por última vez de cada emisor, y cuando un emisor se queda en silencio más tiempo que un tiempo de espera, el receptor sospecha que falló y actúa: elige un nuevo líder, reasigna el trabajo o quita el nodo de una lista de membresía. Los latidos son el [detector de fallas](https://en.wikipedia.org/wiki/Failure_detector) práctico más simple y están debajo de casi cualquier sistema en clúster que vayas a operar.
+Un latido es un mensaje pequeño que un nodo envía a sus pares a un intervalo fijo, sin decir nada más que «sigo aquí». Cada receptor registra cuándo supo por última vez de cada emisor, y cuando un emisor se queda en silencio más tiempo que un tiempo de espera, el receptor sospecha que ha fallado y actúa: elige un nuevo líder, reasigna el trabajo o quita el nodo de una lista de membresía. Los latidos son el [detector de fallos](https://en.wikipedia.org/wiki/Failure_detector) práctico más simple y están debajo de casi cualquier sistema en clúster que vayas a operar.
 
 ## También conocido como
 
@@ -36,15 +36,15 @@ Keepalive, ping de vida (liveness ping). En TCP, «keepalive» también nombra u
 
 ## Intención
 
-Permitir que cada nodo de un clúster se entere, en un tiempo acotado, de que un par dejó de avanzar, para que el clúster pueda rodear la falla en lugar de esperarla para siempre.
+Permitir que cada nodo de un clúster se entere, en un tiempo acotado, de que un par dejó de avanzar, para que el clúster pueda rodear el fallo en lugar de esperarlo para siempre.
 
 ## Problema
 
 Imagina un planificador de trabajos con un coordinador y veinte workers. El coordinador le entrega a cada worker un lote de trabajos de generación de facturas y espera los resultados. Una tarde, el host de un worker pierde la energía. Desde el punto de vista del coordinador no pasa nada: ni error, ni conexión cerrada, ni mensaje. Un proceso caído no puede anunciar que se cayó.
 
-El coordinador podría esperar a que los trabajos agoten su tiempo de espera, pero la duración de los trabajos varía de segundos a una hora, así que cualquier tiempo de espera por trabajo es demasiado corto para los trabajos largos o demasiado largo para la falla. Mientras tanto, los clientes esperan facturas que nunca llegarán, y nadie reasigna el trabajo.
+El coordinador podría esperar a que los trabajos agoten su tiempo de espera, pero la duración de los trabajos varía de segundos a una hora, así que cualquier tiempo de espera por trabajo es demasiado corto para los trabajos largos o demasiado largo para el fallo. Mientras tanto, los clientes esperan facturas que nunca llegarán, y nadie reasigna el trabajo.
 
-El problema de fondo es que, en una red asíncrona, un nodo lento y un nodo muerto se ven idénticos. Los mensajes pueden retrasarse de forma arbitraria, así que ningún observador puede tener la certeza de que un nodo falló. Lo que sí puedes hacer es decidir que un nodo que lleva en silencio «suficiente tiempo» debe tratarse como caído, y hacer que ese silencio sea barato de observar y rápido de detectar.
+El problema de fondo es que, en una red asíncrona, un nodo lento y un nodo muerto parecen idénticos. Los mensajes pueden retrasarse de forma arbitraria, así que ningún observador puede tener la certeza de que un nodo falló. Lo que sí puedes hacer es decidir que un nodo que lleva en silencio «suficiente tiempo» debe tratarse como caído, y hacer que ese silencio sea barato de observar y rápido de detectar.
 
 ## Contexto y fuerzas
 
@@ -242,7 +242,7 @@ export function onHeartbeat(message: HeartbeatMessage): void {
 // new HeartbeatSender("worker-07", Date.now(), "coordinator", transport, 1_000).start();
 ```
 
-Tres detalles importan. La vida se mide con `performance.now()` en el coordinador, así que los saltos del reloj de pared por la sincronización de hora no pueden simular una falla. El número de encarnación le permite al coordinador ignorar un latido retrasado de un proceso anterior y notar que un worker que «devuelve» es en realidad un proceso nuevo que perdió su estado en memoria. Y volver a encolar el trabajo de un worker muerto solo es seguro si el worker, en caso de que resulte estar vivo después de todo, ya no puede confirmar resultados; ese es el trabajo de un [Arrendamiento](../arrendamiento/) o de un [Token de cercado](../token-de-cercado/), no del latido.
+Tres detalles importan. La vida se mide con `performance.now()` en el coordinador, así que los saltos del reloj de pared por la sincronización de hora no pueden simular un fallo. El número de encarnación le permite al coordinador ignorar un latido retrasado de un proceso anterior y notar que un worker que «vuelve» es en realidad un proceso nuevo que perdió su estado en memoria. Y volver a encolar el trabajo de un worker muerto solo es seguro si el worker, en caso de que resulte estar vivo después de todo, ya no puede confirmar resultados; ese es el trabajo de un [Arrendamiento](../arrendamiento/) o de un [Token de cercado](../token-de-cercado/), no del latido.
 
 ## Cuándo usarlo
 
@@ -268,7 +268,7 @@ Tres detalles importan. La vida se mide con `performance.now()` en el coordinado
 | Tiempo de detección acotado, fijado por configuración | Los tiempos de espera son una suposición; las suposiciones equivocadas causan conmutaciones por error falsas o una recuperación lenta |
 | Barato por mensaje, y el tráfico real puede sustituirlo | El número de mensajes crece con el tamaño del clúster, de forma cuadrática si es de todos contra todos |
 | Funciona igual para líderes, workers, clientes y sesiones | Un nodo puede estar lo bastante vivo para enviar latidos y aun así ser incapaz de hacer trabajo real |
-| Los cambios de estatus son una señal operativa valiosa | Una conmutación por error disparada por una sospecha falsa puede causar más daño que la falla original |
+| Los cambios de estatus son una señal operativa valiosa | Una conmutación por error disparada por una sospecha falsa puede causar más daño que el fallo original |
 
 La tensión central es la velocidad contra la precisión. Cada milisegundo que le quitas al tiempo de espera hace la recuperación más rápida y los falsos positivos más frecuentes, y un falso positivo no es gratis: dispara elecciones, movimiento de datos y trabajo duplicado, lo que agrega carga justo en el momento en que el sistema ya está bajo estrés. Empieza con un tiempo de espera de varios intervalos que supere con holgura tu peor pausa observada, mide con qué frecuencia ves sospechas falsas y solo entonces apriétalo. Donde necesites umbrales adaptativos, un detector de acumulación que emite un nivel de sospecha en lugar de una respuesta de sí o no funciona mejor que un número fijo.
 
@@ -276,7 +276,7 @@ La tensión central es la velocidad contra la precisión. Cada milisegundo que l
 
 - **Mide el silencio con un reloj monotónico** en el receptor. Nunca compares la marca de tiempo del emisor con el reloj de pared del receptor.
 - **Mantén los latidos fuera del camino crítico.** Si los latidos comparten una cola de un solo hilo con solicitudes pesadas, un nodo ocupado pero sano parece muerto. Algunos sistemas les dan una conexión dedicada o prioridad.
-- **Haz que el latido refleje la salud real** cuando eso importe: un hilo de latidos que se ejecuta mientras el ciclo de eventos principal está atorado reporta una mentira. Enviar desde el mismo ciclo que hace el trabajo suele ser más honesto.
+- **Haz que el latido refleje la salud real** cuando eso importe: un hilo de latidos que se ejecuta mientras el bucle de eventos principal está atascado cuenta una mentira. Enviar desde el mismo bucle que hace el trabajo suele ser más honesto.
 - **Usa dos umbrales.** «Sospechoso» es barato de actuar (deja de enviar trabajo nuevo); «muerto» dispara una recuperación costosa.
 - **La detección por acumulación phi**, de Hayashibara y sus colegas, modela la distribución de los tiempos entre llegadas y emite un nivel de sospecha. Apache Cassandra y Akka usan variantes de ella.
 - **Escala con chismes o con jerarquía.** Los protocolos al estilo SWIM sondean unos cuantos pares aleatorios en cada ronda y difunden los cambios de membresía por chismes, manteniendo constante la carga por nodo.
@@ -289,7 +289,7 @@ La tensión central es la velocidad contra la precisión. Cada milisegundo que l
 - Los clientes de Apache ZooKeeper envían pings para mantener vivas las sesiones; cuando una sesión agota su tiempo de espera, se borran sus nodos efímeros.
 - Los nodos de Kubernetes renuevan objetos `Lease` en el namespace `kube-node-lease` como latidos, y el controlador de nodos marca como no listos a los nodos que dejan de renovar.
 - Los consumidores de Apache Kafka envían latidos al coordinador del grupo, que rebalancea las particiones cuando un consumidor se detiene.
-- Apache Cassandra intercambia el estado de los latidos mediante chismes y aplica un detector de fallas por acumulación phi.
+- Apache Cassandra intercambia el estado de los latidos mediante chismes y aplica un detector de fallos por acumulación phi.
 - Los DataNodes de Apache Hadoop HDFS envían latidos al NameNode, que vuelve a replicar los bloques de los DataNodes que considera muertos.
 
 ## Patrones relacionados

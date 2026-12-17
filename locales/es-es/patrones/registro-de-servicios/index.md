@@ -47,7 +47,7 @@ El servicio de Checkout necesita llamar a Pagos. Un archivo de configuración qu
 
 ## Contexto y fuerzas
 
-- **Las instancias son dinámicas.** El escalado automático, los despliegues y las fallas cambian las direcciones constantemente.
+- **Las instancias son dinámicas.** El escalado automático, los despliegues y los fallos cambian las direcciones constantemente.
 - **Los consumidores quieren nombres estables.** El código debería decir «payments», no una dirección IP.
 - **Las entradas desactualizadas causan errores.** Enrutar tráfico a una instancia muerta cuesta tiempos de espera agotados y reintentos.
 - **El registro es crítico.** Si nada puede encontrar nada, todo el sistema se detiene, así que debe ser de alta disponibilidad.
@@ -236,7 +236,7 @@ El `index` funciona como el índice de modificación de Consul o la revisión de
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los consumidores usan nombres lógicos, sin verse afectados por el escalamiento ni los nuevos despliegues | Otro sistema crítico que operar, asegurar, actualizar y monitorear |
+| Los consumidores usan nombres lógicos, sin verse afectados por el escalamiento ni los nuevos despliegues | Otro sistema crítico que operar, asegurar, actualizar y supervisar |
 | Las instancias fallidas se quitan de forma automática | Las entradas pueden estar desactualizadas hasta un TTL, así que los clientes todavía necesitan reintentos |
 | Los metadatos ricos permiten el enrutamiento consciente de zonas y los canarios | La lógica de registro y de salud debe integrarse con cada servicio o plataforma |
 | Las vigilancias empujan los cambios rápido a muchos consumidores | Elegir consistencia o disponibilidad ante una partición tiene consecuencias reales |
@@ -247,7 +247,7 @@ La tensión central es la frescura contra la disponibilidad. Un registro fuertem
 
 - **Usa arrendamientos, no registros permanentes.** Cada registro debería expirar a menos que se renueve, o las instancias detenidas se quedarán para siempre.
 - **Afina el TTL y el intervalo de renovación juntos.** Renueva a un tercio del TTL o menos, para que un latido perdido no desaloje a una instancia sana.
-- **Revisa la disponibilidad, no solo la vida.** Una instancia que está arriba pero todavía calentando cachés o migrando su esquema no debería recibir tráfico todavía.
+- **Revisa la disponibilidad, no solo la vida.** Una instancia que está activa pero todavía calentando cachés o migrando su esquema no debería recibir tráfico todavía.
 - **Guarda en caché en los consumidores** y sigue usando la última lista conocida si el registro no es alcanzable.
 - **Protégete contra el desalojo masivo.** Si la mayoría de las instancias desaparecen a la vez, sospecha de un problema de red antes de vaciar la lista (Eureka llama a esto autopreservación).
 - **Asegura las escrituras.** Cualquiera que pueda registrar una instancia puede secuestrar tráfico; exige autenticación y autorización para el registro.
@@ -255,7 +255,7 @@ La tensión central es la frescura contra la disponibilidad. Un registro fuertem
 
 ## Usos conocidos
 
-Netflix Eureka es un registro construido para AWS e integrado en Spring Cloud. HashiCorp Consul proporciona un catálogo con revisiones de salud, interfaces DNS y HTTP, y consultas bloqueantes. Apache ZooKeeper y etcd son almacenes basados en consenso que se usan con frecuencia como registros; etcd respalda la API de Kubernetes, que rastrea los extremos de cada Service. AWS Cloud Map ofrece un registro administrado para los recursos en la nube.
+Netflix Eureka es un registro construido para AWS e integrado en Spring Cloud. HashiCorp Consul proporciona un catálogo con revisiones de salud, interfaces DNS y HTTP, y consultas bloqueantes. Apache ZooKeeper y etcd son almacenes basados en consenso que se usan con frecuencia como registros; etcd respalda la API de Kubernetes, que registra los extremos de cada Service. AWS Cloud Map ofrece un registro gestionado para los recursos en la nube.
 
 ## Patrones relacionados
 

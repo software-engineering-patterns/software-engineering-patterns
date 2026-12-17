@@ -3,7 +3,7 @@ title: Fragmentación
 slug: fragmentación
 category: cloud
 kind: pattern
-summary: Divide un conjunto de datos grande de forma horizontal entre varias bases de datos independientes, llamadas fragmentos, para que el almacenamiento, el rendimiento y las fallas escalen con el número de fragmentos en lugar de con los límites de un solo servidor.
+summary: Divide un conjunto de datos grande de forma horizontal entre varias bases de datos independientes, llamadas fragmentos, para que el almacenamiento, el rendimiento y los fallos escalen con el número de fragmentos en lugar de con los límites de un solo servidor.
 aliases:
   - Particionamiento horizontal
   - Particionamiento
@@ -37,19 +37,19 @@ Particionamiento horizontal (horizontal partitioning). Muchas bases de datos sim
 
 ## Intención
 
-Escalar un almacén de datos más allá de la capacidad de almacenamiento, cómputo y red de un solo servidor, y limitar el radio de impacto de las fallas, distribuyendo los datos entre almacenes independientes según una clave.
+Escalar un almacén de datos más allá de la capacidad de almacenamiento, cómputo y red de un solo servidor, y limitar el radio de impacto de los fallos, distribuyendo los datos entre almacenes independientes según una clave.
 
 ## Problema
 
-Una plataforma de facturación entre empresas empezó con un servidor PostgreSQL. Cinco años después atiende a 12,000 empresas y guarda 4 TB de facturas. Ya usa el tipo de instancia más grande que ofrece el proveedor de nube, y la base de datos todavía se está quedando sin margen.
+Una plataforma de facturación entre empresas empezó con un servidor PostgreSQL. Cinco años después atiende a 12 000 empresas y guarda 4 TB de facturas. Ya usa el tipo de instancia más grande que ofrece el proveedor de nube, y la base de datos todavía se está quedando sin margen.
 
-Los síntomas se acumulan. El fin de mes, cuando todos los clientes cierran sus libros a la vez, sube la latencia de escritura de 5 milisegundos a más de un segundo. El vacuum y el mantenimiento de índices batallan para seguir el ritmo de los cambios. Los respaldos tardan nueve horas y las restauraciones tardarían más, así que un desastre significaría un día de caída para cada cliente. Un informe desbocado de un cliente grande frena la facturación de los 12,000. Una actualización de versión mayor planeada se ha pospuesto dos veces porque significa una ventana de mantenimiento para todo el negocio.
+Los síntomas se acumulan. El fin de mes, cuando todos los clientes cierran sus libros a la vez, sube la latencia de escritura de 5 milisegundos a más de un segundo. El vacuum y el mantenimiento de índices batallan para seguir el ritmo de los cambios. Los respaldos tardan nueve horas y las restauraciones tardarían más, así que un desastre significaría un día de caída para cada cliente. Un informe desbocado de un cliente grande frena la facturación de los 12 000. Una actualización de versión mayor planificada se ha pospuesto dos veces porque significa una ventana de mantenimiento para todo el negocio.
 
 Las réplicas de lectura ayudaron con las consultas de informes, pero cada escritura todavía va a un primario. El escalamiento vertical llegó al techo. Los datos y la carga de escritura necesitan repartirse entre más de una máquina.
 
 ## Contexto y fuerzas
 
-- **Los servidores individuales tienen límites estrictos.** El almacenamiento, el CPU, la memoria, las IOPS (operaciones de entrada/salida por segundo) y el ancho de banda de red llegan a un tope, y las máquinas más grandes son desproporcionadamente caras.
+- **Los servidores individuales tienen límites estrictos.** El almacenamiento, la CPU, la memoria, las IOPS (operaciones de entrada/salida por segundo) y el ancho de banda de red llegan a un tope, y las máquinas más grandes son desproporcionadamente caras.
 - **Las escrituras no escalan con réplicas.** La replicación reparte las lecturas, pero en una configuración de un solo líder cada escritura todavía cae en un nodo.
 - **La mayoría de las solicitudes tocan una entidad.** En muchos sistemas, una solicitud se refiere a un tenant, una persona usuaria o un pedido, lo que da una clave natural para dividir los datos.
 - **Algunas consultas abarcan todo.** Los informes, las búsquedas y las revisiones de unicidad entre todos los clientes son más difíciles una vez que los datos están divididos.
@@ -61,7 +61,7 @@ Las réplicas de lectura ayudaron con las consultas de informes, pero cada escri
 
 Elige una clave de fragmentación que incluyan la mayoría de las solicitudes, define una estrategia que mapee cada clave a un fragmento y enruta cada solicitud a través de ese mapeo. Cada fragmento es una base de datos completa e independiente, a menudo con sus propias réplicas para la disponibilidad. La guía de Azure describe tres estrategias:
 
-- **Búsqueda.** Un mapa de fragmentos guarda qué fragmento tiene cada clave o grupo de claves. Ofrece el mayor control: puedes colocar un tenant grande en su propio fragmento o mover un tenant sin volver a aplicar el hash a nadie más. El costo es una búsqueda extra, que guardas en caché de forma agresiva, y un mapa que debe ser de alta disponibilidad por sí mismo.
+- **Búsqueda.** Un mapa de fragmentos guarda qué fragmento tiene cada clave o grupo de claves. Ofrece el mayor control: puedes colocar un tenant grande en su propio fragmento o mover un tenant sin volver a aplicar el hash a nadie más. El coste es una búsqueda extra, que guardas en caché de forma agresiva, y un mapa que debe ser de alta disponibilidad por sí mismo.
 - **Rango.** Las claves se mantienen en rangos ordenados, y cada rango vive en un fragmento, como en las [Particiones por rango de claves](../particiones-por-rango-de-claves/). Los escaneos por rango sobre claves adyacentes se quedan en un fragmento, lo que conviene a las series de tiempo y a los identificadores ordenados. El peligro son los puntos calientes: si las claves nuevas siempre van en aumento, cada escritura nueva le pega al último fragmento.
 - **Hash.** Un hash de la clave decide el fragmento, lo que reparte las claves de forma pareja. El ingenuo «hash módulo número de fragmentos» obliga a mover casi todas las claves cuando agregas un fragmento, así que los sistemas prácticos aplican el hash hacia un número grande y fijo de cubetas virtuales y mapean las cubetas a los fragmentos ([Particiones fijas](../particiones-fijas/)), o usan el [Hashing consistente](../hashing-consistente/).
 
@@ -93,7 +93,7 @@ flowchart LR
     Report -.-> S4
 ```
 
-La API pasa el ID del tenant con cada solicitud. El enrutador primero revisa el mapa de fragmentos en busca de una colocación explícita (el tenant muy grande tiene su propio fragmento); si no, aplica el hash al tenant hacia una de 4,096 cubetas y busca qué fragmento es dueño de esa cubeta. Las solicitudes de un solo tenant van a exactamente un fragmento. El informe ocasional entre tenants se distribuye a cada fragmento y fusiona los resultados, lo que es más lento y conviene atender desde una [Vista materializada](../vista-materializada/) separada o un almacén analítico.
+La API pasa el ID del tenant con cada solicitud. El enrutador primero revisa el mapa de fragmentos en busca de una colocación explícita (el tenant muy grande tiene su propio fragmento); si no, aplica el hash al tenant hacia una de 4096 cubetas y busca qué fragmento es dueño de esa cubeta. Las solicitudes de un solo tenant van a exactamente un fragmento. El informe ocasional entre tenants se distribuye a cada fragmento y fusiona los resultados, lo que es más lento y conviene atender desde una [Vista materializada](../vista-materializada/) separada o un almacén analítico.
 
 ## Ejemplo
 
@@ -210,38 +210,38 @@ Dos decisiones de este diseño rinden frutos después. El número de cubetas es 
 
 - Un servidor de base de datos no puede guardar los datos ni sostener la carga de escritura, ni siquiera en el tamaño más grande que estás dispuesto a pagar.
 - La mayoría de las operaciones incluyen de forma natural una clave, como un tenant, una persona usuaria o una cuenta, y rara vez necesitan datos de muchas claves a la vez.
-- Quieres limitar el radio de impacto de las fallas, el mantenimiento y los tenants ruidosos a una fracción de tus clientes.
+- Quieres limitar el radio de impacto de los fallos, el mantenimiento y los tenants ruidosos a una fracción de tus clientes.
 - Debes colocar algunos datos en regiones específicas por latencia o residencia de datos, y la clave de fragmentación puede expresarlo.
 - Los tiempos de respaldo, restauración y actualización de una base de datos grande se volvieron riesgos operativos.
 
 ## Cuándo no usarlo
 
-- Una sola base de datos bien afinada con réplicas de lectura, mejores índices o archivado de datos viejos todavía cubriría tus necesidades. La fragmentación es difícil de deshacer; pospónla hasta que los números te obliguen.
+- Una sola base de datos bien afinada con réplicas de lectura, mejores índices o archivado de datos antiguos todavía cubriría tus necesidades. La fragmentación es difícil de deshacer; pospónla hasta que los números te obliguen.
 - La mayoría de las consultas importantes unen o agregan sobre todas las claves. Pasarás la vida escribiendo consultas distribuidas y peleando con la consistencia entre fragmentos.
 - No hay una buena clave de fragmentación: ningún atributo aparece en la mayoría de las consultas y reparte la carga de forma pareja.
 - Necesitas transacciones de varias entidades sobre claves arbitrarias con consistencia fuerte. Las transacciones distribuidas entre fragmentos son lentas y complejas.
-- Tienes disponible una base de datos distribuida administrada que particiona de forma automática. Deja que ella maneje la colocación y el rebalanceo.
+- Tienes disponible una base de datos distribuida gestionada que particiona de forma automática. Deja que ella gestione la colocación y el rebalanceo.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | El almacenamiento y el rendimiento de escritura escalan con el número de fragmentos | Las consultas, los joins y las transacciones entre fragmentos se vuelven lentos o no están disponibles |
-| Una falla o un evento de mantenimiento afecta solo las claves de un fragmento | Una clave de fragmentación mal elegida causa fragmentos calientes y es muy costosa de cambiar |
-| Las bases de datos más pequeñas se respaldan, restauran y actualizan más rápido | Rebalancear datos en línea es complejo y riesgoso |
+| Un fallo o un evento de mantenimiento afecta solo las claves de un fragmento | Una clave de fragmentación mal elegida causa fragmentos calientes y es muy costosa de cambiar |
+| Las bases de datos más pequeñas se respaldan, restauran y actualizan más rápido | Rebalancear datos en línea es complejo y arriesgado |
 | Los tenants ruidosos pueden aislarse en fragmentos dedicados | Las restricciones de unicidad y las secuencias deben ser globales o rediseñarse |
-| Los datos pueden colocarse cerca de las personas usuarias o dentro de las jurisdicciones requeridas | Más bases de datos que monitorear, parchar, asegurar y pagar |
+| Los datos pueden colocarse cerca de las personas usuarias o dentro de las jurisdicciones requeridas | Más bases de datos que supervisar, parchar, asegurar y pagar |
 
-La tensión central está entre la independencia y la cohesión. Entre más pueda cada fragmento atender solicitudes por su cuenta, mejor escala la fragmentación y mejor contiene las fallas. Entre más abarquen tus consultas e invariantes varios fragmentos, más pagas en latencia de distribución, coordinación distribuida y complejidad operativa. La clave de fragmentación es donde resuelves esto: elígela para que las operaciones que más te importan, y las transacciones que deben ser atómicas, se queden todas dentro de un solo fragmento. Espera que el trabajo que no encaja, como la analítica y la búsqueda global, se mueva a almacenes derivados separados.
+La tensión central está entre la independencia y la cohesión. Entre más pueda cada fragmento atender solicitudes por su cuenta, mejor escala la fragmentación y mejor contiene los fallos. Entre más abarquen tus consultas e invariantes varios fragmentos, más pagas en latencia de distribución, coordinación distribuida y complejidad operativa. La clave de fragmentación es donde resuelves esto: elígela para que las operaciones que más te importan, y las transacciones que deben ser atómicas, se queden todas dentro de un solo fragmento. Espera que el trabajo que no encaja, como la analítica y la búsqueda global, se mueva a almacenes derivados separados.
 
 ## Notas de implementación
 
 - **Elige la clave a partir de tus patrones de acceso.** Escribe tus diez consultas y transacciones más importantes; la clave de fragmentación debe aparecer en casi todas.
-- **Planea para el sesgo.** Monitorea el tamaño y la carga por clave, y conserva una forma de darle a un tenant ballena su propio fragmento, como hace el mapa de tenants fijados.
+- **Planea para el sesgo.** Supervisa el tamaño y la carga por clave, y conserva una forma de darle a un tenant ballena su propio fragmento, como hace el mapa de tenants fijados.
 - **Evita las claves que crecen de forma monótona con la fragmentación por rango.** Las marcas de tiempo y los IDs autoincrementales envían cada inserción al último fragmento. Aplícales un hash, o ponles como prefijo un valor mejor distribuido.
 - **Genera IDs globalmente únicos.** Usa UUIDs o un esquema que incluya el fragmento o la cubeta, en lugar de secuencias por fragmento que colisionan.
 - **Mantén pequeños y replicados los datos de referencia compartidos.** Los códigos de país y las tasas de impuestos pueden copiarse a cada fragmento; no hagas joins entre fragmentos por ellos.
-- **Guarda en caché el mapa de fragmentos, versiónalo y maneja la desactualización.** Un enrutador con un mapa viejo debe recibir una señal clara de «fragmento equivocado» o «en mudanza», no escribir en silencio en la ubicación vieja.
+- **Guarda en caché el mapa de fragmentos, versiónalo y gestiona la desactualización.** Un enrutador con un mapa antiguo debe recibir una señal clara de «fragmento equivocado» o «en mudanza», no escribir en silencio en la ubicación antigua.
 - **Ensaya el rebalanceo.** Mover una cubeta implica copiar, ponerse al día con los cambios, un breve congelamiento de escrituras y un cambio del mapa. Automatízalo y practícalo antes de necesitarlo.
 - **Prueba el enrutamiento con pruebas basadas en propiedades.** Genera muchas claves y verifica que cada clave mapee a exactamente un fragmento, antes y después de un rebalanceo simulado.
 
@@ -261,7 +261,7 @@ La tensión central está entre la independencia y la cohesión. Entre más pued
 - [Hashing consistente](../hashing-consistente/): una estrategia de hash que mueve pocas claves cuando se agregan o quitan nodos.
 - [Tabla de índices](../tabla-de-índices/): proporciona búsquedas por atributos distintos de la clave de fragmentación, sin distribuir a cada fragmento.
 - [Sellos de despliegue](../sellos-de-despliegue/): replica toda la pila de la aplicación por grupo de tenants; la fragmentación divide solo la capa de datos.
-- [Fragmentación aleatoria](../fragmentación-aleatoria/): le asigna a cada cliente una combinación aleatoria de recursos para contener las fallas; a pesar del nombre, trata del aislamiento, no de la colocación de datos.
+- [Fragmentación aleatoria](../fragmentación-aleatoria/): le asigna a cada cliente una combinación aleatoria de recursos para contener los fallos; a pesar del nombre, trata del aislamiento, no de la colocación de datos.
 - [Vista materializada](../vista-materializada/): atiende las consultas entre fragmentos desde una copia precalculada con la forma de la consulta.
 - [Geodo](../geodo/): despliega backends completos en muchas regiones; a menudo depende de datos fragmentados o replicados por geografía.
 

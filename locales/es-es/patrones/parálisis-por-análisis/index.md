@@ -28,41 +28,41 @@ related:
 
 ## Resumen
 
-La [parálisis por análisis](https://en.wikipedia.org/wiki/Analysis_paralysis) ocurre cuando un proyecto pasa tanto tiempo intentando entender y especificar el problema por completo que nunca empieza a resolverlo, o empieza tan tarde que el análisis ya está obsoleto cuando llega el código. Los documentos de requisitos crecen, los modelos se vuelven más abstractos, cada decisión abre tres preguntas nuevas, y la confianza del equipo baja en lugar de subir. El trabajo se siente responsable, porque es cuidadoso, pero no produce retroalimentación, y sin retroalimentación el análisis deja de converger.
+La [parálisis por análisis](https://en.wikipedia.org/wiki/Analysis_paralysis) ocurre cuando un proyecto pasa tanto tiempo intentando entender y especificar el problema por completo que nunca empieza a resolverlo, o empieza tan tarde que el análisis ya está obsoleto cuando llega el código. Los documentos de requisitos crecen, los modelos se hacen más abstractos, cada decisión abre tres preguntas nuevas, y la confianza del equipo baja en lugar de subir. El trabajo parece responsable, porque es cuidadoso, pero no produce retroalimentación, y sin retroalimentación el análisis deja de converger.
 
 Brown, Malveau, McCormick y Mowbray ubican su raíz en la creencia de que el problema se puede conocer por completo de antemano: que con suficiente análisis, puedes dejar bien el diseño antes de escribir cualquier código. En la mayor parte del software, las cosas más importantes que aprendes vienen de construir y entregar, así que el análisis sin construcción termina dando vueltas en el mismo lugar.
 
 ## También conocido como
 
-Sobreanálisis, y «muerte por planeación» en la conversación. La frase es anterior al software; describe la toma de decisiones individual y organizacional en general. En el software está muy ligada a las fases pesadas por adelantado, como una etapa extendida de requisitos o de diseño en un [modelo en cascada](https://en.wikipedia.org/wiki/Waterfall_model).
+Sobreanálisis, y «muerte por planificación» en la conversación. La frase es anterior al software; describe la toma de decisiones individual y organizacional en general. En el software está muy ligada a las fases pesadas por adelantado, como una etapa extendida de requisitos o de diseño en un [modelo en cascada](https://en.wikipedia.org/wiki/Waterfall_model).
 
-Mantenla separada de sus vecinos. El [Gran diseño por adelantado](../gran-diseño-por-adelantado/) es un *método*: hacer el diseño antes de la construcción. La parálisis por análisis es el *modo de falla* en el que esa fase de diseño nunca termina. La [Discusión del cobertizo para bicicletas](../discusión-del-cobertizo-para-bicicletas/) es pasar un tiempo desproporcionado en decisiones triviales; la parálisis por análisis puede involucrar decisiones importantes que simplemente nunca se toman. El [Diseño por comité](../diseño-por-comité/) trata de demasiadas personas dándole forma a un diseño; a menudo causa parálisis por análisis, pero una sola persona perfeccionista puede producir parálisis por su cuenta.
+Mantenla separada de sus vecinos. El [Gran diseño por adelantado](../gran-diseño-por-adelantado/) es un *método*: hacer el diseño antes de la construcción. La parálisis por análisis es el *modo de fallo* en el que esa fase de diseño nunca termina. La [Discusión del cobertizo para bicicletas](../discusión-del-cobertizo-para-bicicletas/) es pasar un tiempo desproporcionado en decisiones triviales; la parálisis por análisis puede involucrar decisiones importantes que simplemente nunca se toman. El [Diseño por comité](../diseño-por-comité/) trata de demasiadas personas dándole forma a un diseño; a menudo causa parálisis por análisis, pero una sola persona perfeccionista puede producir parálisis por su cuenta.
 
 ## Síntomas
 
 - **La fase de análisis se sigue extendiendo.** Los hitos de «requisitos completos» o «arquitectura aprobada» se recorren una y otra vez, mientras no existe software que funcione.
 - **Los documentos crecen, las decisiones no.** La especificación tiene cientos de páginas, pero las preguntas clave (qué base de datos, qué clientes primero, cuál es el flujo central) siguen «abiertas».
-- **Los modelos se vuelven más abstractos con el tiempo.** En lugar de describir el problema en sus propios términos, el diseño se convierte en frameworks genéricos que «manejarán cualquier caso». Esta deriva hacia la abstracción es una de las señales más confiables.
+- **Los modelos se hacen más abstractos con el tiempo.** En lugar de describir el problema en sus propios términos, el diseño se convierte en frameworks genéricos que «gestionarán cualquier caso». Esta deriva hacia la abstracción es una de las señales más fiables.
 - **Las preguntas nuevas llegan más rápido que las respuestas.** Cada revisión plantea casos límite que requieren más análisis, y nadie tiene la autoridad ni los criterios para decir «es suficiente».
 - **Miedo a lo irreversible.** Cada decisión se trata como permanente, así que cada decisión necesita más evidencia.
 - **Se proponen spikes pero no se hacen.** La gente debate qué mostraría un prototipo en lugar de construir uno en una tarde.
-- **El equipo no puede hacer una demo de nada.** Los interesados han visto diapositivas y diagramas, pero nada que corra.
+- **El equipo no puede hacer una demo de nada.** Los interesados han visto diapositivas y diagramas, pero nada que funcione.
 - **Los requisitos originales ya están desactualizados** antes de que se apruebe el análisis, así que el análisis vuelve a empezar.
 
 ## Causas
 
 - **El supuesto de que el problema se puede conocer por completo.** Los problemas de software a menudo son [problemas perversos](https://en.wikipedia.org/wiki/Wicked_problem): solo los entiendes probando soluciones. El análisis por sí solo no puede cerrar esa brecha.
 - **El miedo a la culpa.** En las organizaciones que castigan los errores visibles, el análisis interminable es un lugar seguro donde esconderse. Un diseño que nunca se termina nunca está equivocado.
-- **Ningún dueño de las decisiones.** Cuando nadie es responsable de tomar una decisión, el consenso se vuelve el umbral, y el consenso sobre preguntas abiertas rara vez llega. La dinámica del [Diseño por comité](../diseño-por-comité/) lo empeora.
-- **El perfeccionismo.** La meta se vuelve el mejor diseño posible en lugar de un diseño lo bastante bueno para aprender de él. Aplica el viejo dicho de que [lo perfecto es enemigo de lo bueno](https://en.wikipedia.org/wiki/Perfect_is_the_enemy_of_good).
+- **Ningún dueño de las decisiones.** Cuando nadie es responsable de tomar una decisión, el consenso se convierte en el umbral, y el consenso sobre preguntas abiertas rara vez llega. La dinámica del [Diseño por comité](../diseño-por-comité/) lo empeora.
+- **El perfeccionismo.** El objetivo pasa a ser el mejor diseño posible en lugar de un diseño lo bastante bueno para aprender de él. Aplica el antiguo dicho de que [lo perfecto es enemigo de lo bueno](https://en.wikipedia.org/wiki/Perfect_is_the_enemy_of_good).
 - **Contratos y compuertas de aprobación.** Los contratos de precio fijo y las compuertas por fase que requieren una especificación completa empujan a los equipos a seguir especificando hasta que cada riesgo esté «cubierto».
-- **Inexperiencia con la entrega incremental.** Los equipos que nunca han entregado una rebanada delgada e iterado pueden no creer que funcione, así que se refugian en el análisis.
+- **Inexperiencia con la entrega incremental.** Los equipos que nunca han entregado una porción delgada e iterado pueden no creer que funcione, así que se refugian en el análisis.
 - **Alcance poco claro.** Si nadie ha decidido qué entra en la primera versión, hay que analizar cada funcionalidad posible.
 
 ## Consecuencias
 
 - **Sin retroalimentación, no hay aprendizaje.** Solo descubres que las personas usuarias querían algo distinto, o que la tecnología elegida no aguanta la carga, después de construir. Retrasar la construcción retrasa ese descubrimiento.
-- **Se queman el calendario y el presupuesto sin producto.** Los proyectos con parálisis por análisis pueden consumir grandes cantidades de tiempo y dinero y luego cancelarse antes de entregar nada.
+- **Se queman el calendario y el presupuesto sin producto.** Los proyectos con parálisis por análisis pueden consumir grandes cantidades de tiempo y dinero y después cancelarse antes de entregar nada.
 - **Diseños sobregeneralizados.** El análisis que intenta cubrir cada caso produce frameworks y puntos de extensión que nadie necesita, lo que es [generalidad especulativa](../generalidad-especulativa/) a escala arquitectónica.
 - **La moral se desploma.** Los ingenieros quieren construir. Meses de reuniones sin código causan frustración y rotación.
 - **Implementación apresurada.** Cuando la fecha límite por fin obliga a empezar, la fase de construcción se comprime, y el análisis cuidadoso se abandona bajo presión, a veces convirtiendo el proyecto en una [Marcha de la muerte](../marcha-de-la-muerte/).
@@ -70,7 +70,7 @@ Mantenla separada de sus vecinos. El [Gran diseño por adelantado](../gran-dise�
 
 ## Ejemplo
 
-Una red de clínicas quiere reservación de citas en línea. Seis meses después, la «arquitectura» consiste en interfaces cuidadosamente revisadas para cada caso que el equipo pudo imaginar. Nada las implementa.
+Una red de clínicas quiere reserva de citas en línea. Seis meses después, la «arquitectura» consiste en interfaces cuidadosamente revisadas para cada caso que el equipo pudo imaginar. Nada las implementa.
 
 ```typescript
 // scheduling-core.ts, version 14 of the design. No implementations exist yet.
@@ -110,20 +110,20 @@ export interface Constraint { expression: string } // syntax TBD, see open issue
 export interface TenantConfig { id: string; featureFlags: Record<string, boolean> }
 ```
 
-Cada interfaz aquí es defendible por sí sola. Juntas muestran el problema: el diseño anticipa multitenencia, pagos, múltiples proveedores de calendario y un lenguaje de restricciones, pero nadie ha reservado una sola cita. Las preguntas abiertas sobre las zonas horarias y la sintaxis de las restricciones llevan semanas «en revisión» porque nadie sabe cómo los pacientes y las recepcionistas reales van a usar el sistema. Mientras tanto, las clínicas siguen tomando reservaciones por teléfono.
+Cada interfaz aquí es defendible por sí sola. Juntas muestran el problema: el diseño anticipa multitenencia, pagos, múltiples proveedores de calendario y un lenguaje de restricciones, pero nadie ha reservado una sola cita. Las preguntas abiertas sobre las zonas horarias y la sintaxis de las restricciones llevan semanas «en revisión» porque nadie sabe cómo los pacientes y las recepcionistas reales van a usar el sistema. Mientras tanto, las clínicas siguen tomando reservas por teléfono.
 
 ## Solución refactorizada
 
 Brown y sus colegas recomiendan el desarrollo incremental e iterativo: analiza lo suficiente para empezar, entrega una pieza pequeña y deja que lo que aprendas guíe la siguiente ronda de análisis. La práctica moderna te da herramientas específicas.
 
 - **Construye un [Esqueleto ambulante](../esqueleto-ambulante/).** Un flujo delgado, de punta a punta, desplegado. Convierte las preguntas de diseño abstractas en preguntas concretas.
-- **Haz un [Spike](../spike/)** para cada incógnita riesgosa: un experimento corto y desechable que responda una sola pregunta.
+- **Haz un [Spike](../spike/)** para cada incógnita arriesgada: un experimento corto y desechable que responda una sola pregunta.
 - **Aplica [Tiempo acotado](../tiempo-acotado/) al análisis.** Dale a cada decisión un presupuesto fijo. Cuando se acabe, decide con lo que sabes.
-- **Clasifica las decisiones por su reversibilidad.** La carta de 2015 de Jeff Bezos a los accionistas de Amazon distingue las decisiones de Tipo 1 (puertas de un solo sentido, difíciles de revertir, que valen un análisis cuidadoso) de las decisiones de Tipo 2 (puertas de dos sentidos, baratas de revertir, que toman rápido grupos pequeños). La mayoría de las decisiones de software son de Tipo 2.
+- **Clasifica las decisiones por su reversibilidad.** La carta de 2015 de Jeff Bezos a los accionistas de Amazon distingue las decisiones de Tipo 1 (puertas de un solo sentido, difíciles de revertir, que valen un análisis cuidadoso) de las decisiones de Tipo 2 (puertas de dos sentidos, baratas de revertir, que toman rápido los grupos pequeños). La mayoría de las decisiones de software son de Tipo 2.
 - **Registra las decisiones** en un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/), para que una decisión se pueda tomar con supuestos conocidos y revisarse después sin reabrirlo todo.
 - **Entrega un [Producto mínimo viable](../producto-mínimo-viable/)** a personas usuarias reales, y deja que su comportamiento responda las preguntas que el análisis no pudo.
 
-Aquí está el esqueleto ambulante para la clínica: una clínica, un tipo de médico, una zona horaria, ningún motor de reglas. Corre, se le puede hacer una demo y se puede poner frente a una recepcionista esta semana.
+Aquí está el esqueleto ambulante para la clínica: una clínica, un tipo de médico, una zona horaria, ningún motor de reglas. Funciona, se le puede hacer una demo y se puede poner frente a una recepcionista esta semana.
 
 ```typescript
 export interface Slot { doctorId: string; start: Date; durationMinutes: number }
@@ -185,7 +185,7 @@ const [first] = service.availableSlots("dr_okafor", tomorrow);
 if (first) console.log(service.book("pat_1043", first));
 ```
 
-El esqueleto es ingenuo, y ese es el punto. En una semana de uso real, el equipo va a saber si los pacientes cancelan más de lo esperado, si las recepcionistas necesitan sobrerreservar y si las citas de 20 minutos tienen sentido. Esos hallazgos deciden cuál de las catorce versiones del diseño viejo valía algo. Fíjate en que la única decisión de Tipo 1, dónde viven los datos de los pacientes, recibió un análisis cuidadoso; todo lo demás se decidió rápido y se marcó como reversible.
+El esqueleto es ingenuo, y ese es el punto. En una semana de uso real, el equipo va a saber si los pacientes cancelan más de lo esperado, si las recepcionistas necesitan sobrerreservar y si las citas de 20 minutos tienen sentido. Esos hallazgos deciden cuál de las catorce versiones del diseño antiguo valía algo. Fíjate en que la única decisión de Tipo 1, dónde viven los datos de los pacientes, recibió un análisis cuidadoso; todo lo demás se decidió rápido y se marcó como reversible.
 
 ## Cuándo usarlo
 
@@ -202,20 +202,20 @@ Incluso entonces, el análisis debería tener un criterio de salida claro, para 
 
 - **Productos y mercados nuevos.** Las personas usuarias y los requisitos se desconocen, y solo entregar los va a revelar.
 - **Decisiones reversibles.** La elección del framework, las fronteras internas entre módulos y la mayoría de las selecciones de tecnología se pueden cambiar. Decide rápido y revisa con datos.
-- **Cuando nada corre después de semanas de trabajo.** Eso por sí solo es una señal para dejar de analizar y construir un esqueleto.
+- **Cuando nada funciona después de semanas de trabajo.** Eso por sí solo es una señal para dejar de analizar y construir un esqueleto.
 - **Cuando las preguntas nuevas superan a las respuestas.** Un análisis que diverge no va a converger por sí solo; un spike o un prototipo sí.
 - **Cuando el equipo está debatiendo qué mostraría un prototipo.** Construye el prototipo.
 
 ## Patrones relacionados
 
-- [Gran diseño por adelantado](../gran-diseño-por-adelantado/): el método cuyo modo de falla es este.
+- [Gran diseño por adelantado](../gran-diseño-por-adelantado/): el método cuyo modo de fallo es este.
 - [Spike](../spike/): un experimento corto que reemplaza el debate con evidencia.
 - [Tiempo acotado](../tiempo-acotado/): un presupuesto fijo que obliga a tomar una decisión.
 - [Esqueleto ambulante](../esqueleto-ambulante/): la implementación de punta a punta más pequeña, que aterriza el diseño en la realidad.
 - [Producto mínimo viable](../producto-mínimo-viable/): aprender de las personas usuarias en lugar de los documentos.
-- [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/): hace explícitas y revisables las decisiones, para que se sientan menos definitivas.
+- [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/): hace explícitas y revisables las decisiones, para que parezcan menos definitivas.
 - [Diseño por comité](../diseño-por-comité/): una causa frecuente, cuando nadie puede decidir solo.
-- [Discusión del cobertizo para bicicletas](../discusión-del-cobertizo-para-bicicletas/): la falla relacionada de gastar el esfuerzo de análisis en trivialidades.
+- [Discusión del cobertizo para bicicletas](../discusión-del-cobertizo-para-bicicletas/): el fallo relacionado de gastar el esfuerzo de análisis en trivialidades.
 
 ## Referencias y lecturas adicionales
 

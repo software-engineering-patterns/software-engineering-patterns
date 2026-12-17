@@ -6,7 +6,7 @@ kind: pattern
 summary: Las personas que construyen un producto lo usan ellas mismas, para trabajo real y antes que los clientes, para que sean las primeras en sentir sus defectos y su fricción.
 aliases:
   - Comerse tu propia comida para perros
-  - Beberse tu propia champaña
+  - Beberse tu propio champán
   - Autoalojamiento
   - Dogfooding
   - Eating your own dog food
@@ -31,11 +31,11 @@ related:
 
 ## Resumen
 
-El dogfooding significa que la organización que construye un producto usa ese producto ella misma, para su propio trabajo real, y por lo general antes de que lo reciban los clientes externos. Quienes construyen se vuelven los primeros usuarios y los más exigentes. Los bugs, las funcionalidades faltantes y las molestias diarias salen a la luz temprano, frente a las personas que pueden corregirlos, en lugar de llegar después como tickets de soporte.
+El dogfooding significa que la organización que construye un producto usa ese producto ella misma, para su propio trabajo real, y por lo general antes de que lo reciban los clientes externos. Quienes construyen se convierten en los primeros usuarios y los más exigentes. Los bugs, las funcionalidades que faltan y las molestias diarias salen a la luz pronto, frente a las personas que pueden corregirlos, en lugar de llegar después como tickets de soporte.
 
 ## También conocido como
 
-[Comerse tu propia comida para perros](https://en.wikipedia.org/wiki/Eating_your_own_dog_food) (Eating your own dog food), la frase completa. «Beberse tu propia champaña» (Drinking your own champagne) e «icecreaming» se propusieron como alternativas más amables. «Autoalojamiento» (Self-hosting) es el término neutral, y en los compiladores tiene un significado específico: un [compilador autoalojado](https://en.wikipedia.org/wiki/Self-hosting_(compilers)) se compila a sí mismo. Los desarrolladores de mainframes de IBM han usado «comerse su propia cocina» (eating our own cooking).
+[Comerse tu propia comida para perros](https://en.wikipedia.org/wiki/Eating_your_own_dog_food) (Eating your own dog food), la frase completa. «Beberse tu propio champán» (Drinking your own champagne) e «icecreaming» se propusieron como alternativas más amables. «Autoalojamiento» (Self-hosting) es el término neutral, y en los compiladores tiene un significado específico: un [compilador autoalojado](https://en.wikipedia.org/wiki/Self-hosting_(compilers)) se compila a sí mismo. Los desarrolladores de mainframes de IBM han usado «comerse su propia cocina» (eating our own cooking).
 
 ## Intención
 
@@ -45,18 +45,18 @@ Poner a quienes construyen el producto en el asiento de la persona usuaria para 
 
 Considera una empresa que construye un producto de chat de equipo y coordinación de incidentes. Los ingenieros trabajan duro, la suite de pruebas está en verde, el pipeline de [Entrega continua](../entrega-continua/) entrega varias veces al día. Internamente, sin embargo, los ingenieros se coordinan con la herramienta de chat de un competidor, y los incidentes de guardia se llevan en otro producto más. Nadie del equipo usa su propio producto para algo más que una prueba de humo.
 
-Las consecuencias aparecen despacio. La búsqueda en hilos largos es lenta una vez que un canal tiene un año de historia, pero ningún dato de prueba tiene un año de historia. Las notificaciones con una conexión móvil inestable llegan dos veces o nunca, lo que nadie nota con el Wi-Fi de la oficina y una cuenta de prueba. El flujo de «iniciar un incidente» tiene siete pasos, lo que se veía bien en una revisión de diseño y se siente insoportable a las tres de la mañana. Cada problema termina llegando al equipo como un ticket de soporte, filtrado por un agente de soporte, semanas después de escribir el código, y compite en el backlog contra funcionalidades nuevas que un gerente de producto puede mostrar.
+Las consecuencias aparecen despacio. La búsqueda en hilos largos es lenta una vez que un canal tiene un año de historia, pero ningún dato de prueba tiene un año de historia. Las notificaciones con una conexión móvil inestable llegan dos veces o nunca, lo que nadie nota con el Wi-Fi de la oficina y una cuenta de prueba. El flujo de «iniciar un incidente» tiene siete pasos, lo que parecía bien en una revisión de diseño y resulta insoportable a las tres de la mañana. Cada problema termina llegando al equipo como un ticket de soporte, filtrado por un agente de soporte, semanas después de escribir el código, y compite en el backlog contra funcionalidades nuevas que un responsable de producto puede mostrar.
 
-Las pruebas automatizadas verifican lo que pensaste especificar. Los estudios de usabilidad y los programas beta observan a otras personas por periodos cortos. Ninguno les da a quienes construyen la experiencia vivida de depender del producto cuando importa. El equipo necesita un ciclo de retroalimentación continuo, realista y personal.
+Las pruebas automatizadas verifican lo que pensaste especificar. Los estudios de usabilidad y los programas beta observan a otras personas por periodos cortos. Ninguno les da a quienes construyen la experiencia vivida de depender del producto cuando importa. El equipo necesita un bucle de retroalimentación continuo, realista y personal.
 
 ## Contexto y fuerzas
 
 - **Los modelos mentales de quienes construyen difieren de los de las personas usuarias.** Los ingenieros saben dónde vive cada configuración y qué significa cada error; el uso real expone lo que ya no ven.
-- **Las condiciones realistas son difíciles de simular.** Los volúmenes de datos reales, las redes reales, las interrupciones reales y lo que realmente está en juego producen fallas que ningún ambiente de prueba produce.
+- **Las condiciones realistas son difíciles de simular.** Los volúmenes de datos reales, las redes reales, las interrupciones reales y lo que realmente está en juego producen fallos que ningún entorno de prueba produce.
 - **La retroalimentación pierde fuerza con la distancia.** Un defecto con el que te topas tú mismo en un mal momento se corrige; el mismo defecto en un ticket se clasifica.
 - **Los empleados no son clientes.** Son más técnicos, más indulgentes, están configurados distinto y a veces tienen accesos que los clientes no tienen.
 - **Las personas usuarias internas pagan un impuesto de productividad.** Una versión inestable frena a toda la empresa, y el uso forzado de una herramienta inferior daña la moral.
-- **Entregar primero a la gente de dentro necesita infraestructura.** Necesitas una forma de dirigir a los empleados a las versiones más nuevas y de capturar su retroalimentación con contexto.
+- **Entregar primero a la gente de dentro necesita infraestructura.** Necesitas una forma de dirigir a los empleados a las versiones más nuevas y de recoger su retroalimentación con contexto.
 
 ## Solución
 
@@ -65,13 +65,13 @@ Haz del producto tu propia herramienta predeterminada para el trabajo para el qu
 Los participantes son:
 
 - **Equipo de producto**: las personas que construyen el producto, que se comprometen a usarlo para su propio trabajo.
-- **Anillo de dogfooding**: una población de personas usuarias internas (el equipo de producto, luego toda la empresa) que reciben las versiones antes que los clientes externos. Muchas organizaciones usan varios anillos: el equipo mismo, luego todos los empleados, luego un [Lanzamiento canario](../lanzamiento-canario/) a una porción de clientes, luego todos.
-- **Mecanismo de ruteo**: cómo reciben las personas usuarias internas la versión más nueva, por lo general un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) por cuenta u organización, un despliegue interno aparte o un canal de actualización previo al lanzamiento para el software instalado.
-- **Canal de retroalimentación**: una forma de baja fricción de reportar problemas desde dentro del producto, etiquetada automáticamente con la versión, el ambiente y el contexto de la persona usuaria.
+- **Anillo de dogfooding**: una población de personas usuarias internas (el equipo de producto, después toda la empresa) que reciben las versiones antes que los clientes externos. Muchas organizaciones usan varios anillos: el equipo mismo, después todos los empleados, después un [Lanzamiento canario](../lanzamiento-canario/) a una porción de clientes, después todos.
+- **Mecanismo de enrutamiento**: cómo reciben las personas usuarias internas la versión más nueva, por lo general un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) por cuenta u organización, un despliegue interno aparte o un canal de actualización previo al lanzamiento para el software instalado.
+- **Canal de retroalimentación**: una forma de baja fricción de informar de problemas desde dentro del producto, etiquetada automáticamente con la versión, el entorno y el contexto de la persona usuaria.
 - **Puerta de promoción**: criterios explícitos que una versión debe cumplir en el anillo de dogfooding antes de llegar a los clientes, como un periodo mínimo de uso real y ningún informe interno abierto de alta severidad.
-- **Patrocinador directivo**: alguien que hace de «usamos nuestro propio producto» una expectativa y acepta el costo ocasional de la disrupción interna.
+- **Patrocinador directivo**: alguien que hace de «usamos nuestro propio producto» una expectativa y acepta el coste ocasional de la disrupción interna.
 
-El dogfooding trata de *quién* usa el software y *por qué*, no de *cómo* se despliega. Los lanzamientos canario, los lanzamientos oscuros y los interruptores de funcionalidades son técnicas de despliegue que hacen práctico el dogfooding; el patrón en sí es el compromiso de que quienes construyen dependen de lo que construyen. También complementa preguntar: una [Encuesta de experiencia de desarrollo](../encuesta-de-experiencia-de-desarrollo/) te dice lo que reportan las personas usuarias, mientras que el dogfooding te deja sentirlo tú mismo.
+El dogfooding trata de *quién* usa el software y *por qué*, no de *cómo* se despliega. Los lanzamientos canario, los lanzamientos oscuros y los interruptores de funcionalidades son técnicas de despliegue que hacen práctico el dogfooding; el patrón en sí es el compromiso de que quienes construyen dependen de lo que construyen. También complementa preguntar: una [Encuesta de experiencia de desarrollo](../encuesta-de-experiencia-de-desarrollo/) te dice lo que cuentan las personas usuarias, mientras que el dogfooding te deja sentirlo tú mismo.
 
 ## Estructura
 
@@ -89,11 +89,11 @@ flowchart LR
     Triage -. "blocking issues" .-> Gate2
 ```
 
-Una versión nueva llega primero al equipo que la escribió, luego al resto de la empresa, luego a un conjunto pequeño de clientes y finalmente a todos. Cada persona usuaria interna puede reportar problemas desde dentro del producto, y esos informes traen la versión para que la clasificación pueda atarlos a un cambio. Las puertas de promoción leen tanto el uso como los informes abiertos, así que una versión que nadie ha usado de verdad, o una que tiene problemas serios conocidos, no avanza.
+Una versión nueva llega primero al equipo que la escribió, después al resto de la empresa, después a un conjunto pequeño de clientes y finalmente a todos. Cada persona usuaria interna puede informar de problemas desde dentro del producto, y esos informes traen la versión para que la clasificación pueda atarlos a un cambio. Las puertas de promoción leen tanto el uso como los informes abiertos, así que una versión que nadie ha usado de verdad, o una que tiene problemas serios conocidos, no avanza.
 
 ## Ejemplo
 
-El TypeScript de abajo es el lado de la aplicación de una configuración de dogfooding basada en anillos para el producto de chat. Asigna a cada persona usuaria a un anillo de entrega, registra el uso interno real, captura la retroalimentación con contexto y decide si una versión se puede promover al siguiente anillo.
+El TypeScript de abajo es el lado de la aplicación de una configuración de dogfooding basada en anillos para el producto de chat. Asigna a cada persona usuaria a un anillo de entrega, registra el uso interno real, recoge la retroalimentación con contexto y decide si una versión se puede promover al siguiente anillo.
 
 ```typescript
 type Ring = "team" | "employees" | "canary" | "general";
@@ -244,8 +244,8 @@ El bloqueador en este ejemplo es el tipo de defecto que el dogfooding existe par
 
 - Cuando tus empleados son malos sustitutos de tus clientes: un sistema clínico para hospitales, una app para niños o un producto para un mercado y un idioma que tu personal no comparte. Usa investigación con personas usuarias reales, programas beta y un [Producto mínimo viable](../producto-mínimo-viable/), y trata el uso interno como una señal menor como mucho.
 - Como sustituto de las pruebas de usabilidad. La gente de dentro ya aprendió los rodeos; su tolerancia no es la de tus clientes.
-- Cuando forzar un producto inmaduro en toda la empresa pondría en peligro trabajo crítico, por ejemplo hacer que la nómina o el monitoreo de seguridad dependan de una versión alfa. Limita el anillo o conserva una alternativa.
-- Cuando la configuración interna difiere tanto de la de los clientes (permisos especiales, redes internas, banderas sin liberar) que el éxito interno demuestra poco.
+- Cuando forzar un producto inmaduro en toda la empresa pondría en peligro trabajo crítico, por ejemplo hacer que la nómina o la monitorización de seguridad dependan de una versión alfa. Limita el anillo o conserva una alternativa.
+- Cuando la configuración interna difiere tanto de la de los clientes (permisos especiales, redes internas, indicadores sin publicar) que el éxito interno demuestra poco.
 - Como una regla política que prohíbe mejores herramientas para trabajo no relacionado. Usar el producto que construyes es útil; rechazar por principio cada producto de la competencia no lo es.
 
 ## Ventajas y desventajas
@@ -254,40 +254,40 @@ El bloqueador en este ejemplo es el tipo de defecto que el dogfooding existe par
 | --- | --- |
 | Encuentra defectos bajo condiciones reales que las pruebas no ven | Los empleados son usuarios sesgados: expertos, indulgentes, configurados distinto |
 | Les da a quienes construyen una motivación directa y vivida para corregir la fricción | Las versiones inestables le cobran un impuesto a la productividad de toda la organización |
-| Acorta el ciclo de retroalimentación de semanas a horas | Puede crear puntos ciegos al optimizar para los flujos de trabajo internos |
+| Acorta el bucle de retroalimentación de semanas a horas | Puede crear puntos ciegos al optimizar para los flujos de trabajo internos |
 | Construye credibilidad ante los clientes («nosotros también funcionamos con él») | La adopción forzada de una herramienta inferior daña la moral |
 | Se combina de forma natural con despliegues por anillos y de bajo riesgo | Puede deslizarse hacia el pensamiento de «no inventado aquí» |
 
-La tensión central está entre el realismo y la representatividad. El uso interno es tan real como puede ser: lo que está en juego es real, los datos son reales, la frustración es real. También es una muestra de una población muy inusual. Entre más dependes del dogfooding, más arriesgas construir el producto que quieren tus propios ingenieros. Mantén separados los dos tipos de evidencia: trata los hallazgos del dogfooding como evidencia fuerte sobre defectos y confiabilidad, y evidencia más débil sobre lo que valoran los clientes. Combínalo con investigación de clientes y telemetría de producción, y vigila las funcionalidades que solo pide la gente de dentro.
+La tensión central está entre el realismo y la representatividad. El uso interno es tan real como puede ser: lo que está en juego es real, los datos son reales, la frustración es real. También es una muestra de una población muy inusual. Cuanto más dependes del dogfooding, más arriesgas construir el producto que quieren tus propios ingenieros. Mantén separados los dos tipos de evidencia: trata los hallazgos del dogfooding como evidencia fuerte sobre defectos y fiabilidad, y evidencia más débil sobre lo que valoran los clientes. Combínalo con investigación de clientes y telemetría de producción, y vigila las funcionalidades que solo pide la gente de dentro.
 
 ## Notas de implementación
 
 - **Haz que la versión interna sea la predeterminada, no algo opcional.** Los anillos de dogfooding opcionales atraen a entusiastas que toleran el dolor; los anillos predeterminados miden lo que todos experimentan.
 - **Conserva una salida de emergencia.** Deja que las personas usuarias internas vuelvan a la versión estable para el trabajo crítico, y cuenta los regresos como una señal.
-- **Reporta desde dentro del producto.** Un atajo que captura la versión, la ruta, la plataforma y los logs recientes obtiene muchos más informes que un formulario en una página de la intranet.
+- **Informa desde dentro del producto.** Un atajo que recoge la versión, la ruta, la plataforma y los logs recientes obtiene muchos más informes que un formulario en una página de la intranet.
 - **Cuidado con la deriva hacia el [no inventado aquí](https://en.wikipedia.org/wiki/Not_invented_here).** El dogfooding aplica a lo que construyes, no a cada herramienta que usa tu empresa.
 - **Quita los privilegios internos.** Opera las cuentas de dogfooding con permisos y configuraciones parecidos a los de los clientes cuando sea posible, o el éxito interno va a esconder bugs de permisos y de incorporación.
 - **Distínguelo de los lanzamientos canario.** Un [Lanzamiento canario](../lanzamiento-canario/) expone a clientes reales a un riesgo pequeño y vigila las métricas; el dogfooding expone primero a tu propia gente y depende de su criterio además de las métricas. Muchos equipos hacen ambos, en ese orden.
-- **Distínguelo de los lanzamientos oscuros.** Un [Lanzamiento oscuro](../lanzamiento-oscuro/) corre caminos de código nuevos de forma invisible para las personas usuarias; el dogfooding es un uso visible y deliberado.
+- **Distínguelo de los lanzamientos oscuros.** Un [Lanzamiento oscuro](../lanzamiento-oscuro/) ejecuta caminos de código nuevos de forma invisible para las personas usuarias; el dogfooding es un uso visible y deliberado.
 
 ## Usos conocidos
 
-- Microsoft: según la historia que suele contarse, el correo de 1988 del gerente Paul Maritz «Eating our own Dogfood» popularizó el término internamente, y el equipo de Windows NT bajo Dave Cutler corría famosamente versiones diarias de NT en sus propias máquinas, una historia contada en *Showstopper!*.
-- La migración interna del correo de Microsoft a Exchange a mediados de los noventa usó un ambiente de prueba con el nombre clave «Dogfood».
-- Oracle ha declarado que corre Oracle Linux en su propia gran flota de servidores.
-- Hewlett-Packard, Mozilla, Apple y Atari están entre las organizaciones que se reporta que lo practicaron, las dos últimas en la era temprana de los ordenadores personales.
+- Microsoft: según la historia que suele contarse, el correo de 1988 del directivo Paul Maritz «Eating our own Dogfood» popularizó el término internamente, y el equipo de Windows NT bajo Dave Cutler ejecutaba famosamente versiones diarias de NT en sus propias máquinas, una historia contada en *Showstopper!*.
+- La migración interna del correo de Microsoft a Exchange a mediados de los noventa usó un entorno de prueba con el nombre en clave «Dogfood».
+- Oracle ha declarado que ejecuta Oracle Linux en su propia gran flota de servidores.
+- Hewlett-Packard, Mozilla, Apple y Atari están entre las organizaciones que, según se informa, lo practicaron, las dos últimas en la era temprana de los ordenadores personales.
 - Donald Knuth argumentó en su artículo de 1989 sobre los errores de TeX que quien diseña un sistema también debería ser quien lo implementa y su primer usuario a gran escala, una formulación temprana de la idea en el software.
 
 ## Patrones relacionados
 
 - [Lanzamiento canario](../lanzamiento-canario/): el anillo de cara a los clientes que a menudo sigue a los anillos internos de dogfooding.
-- [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): el mecanismo usual para dirigir a los empleados a comportamiento sin liberar.
+- [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): el mecanismo usual para dirigir a los empleados a comportamiento sin publicar.
 - [Lanzamiento oscuro](../lanzamiento-oscuro/): ejercicio invisible en producción de código nuevo, mientras que el dogfooding es un uso visible y deliberado.
 - [Camino dorado](../camino-dorado/): los equipos de plataforma deberían construir sus propios servicios sobre el camino que ofrecen.
 - [Equipo de plataforma](../equipo-de-plataforma/): el tipo de equipo que más se beneficia de ser su propio primer cliente.
 - [Encuesta de experiencia de desarrollo](../encuesta-de-experiencia-de-desarrollo/): pregunta a las personas usuarias cómo se siente la experiencia; el dogfooding deja que quienes construyen la sientan directamente.
 - [Producto mínimo viable](../producto-mínimo-viable/): aprender de personas usuarias externas reales cuando la gente de dentro no es representativa.
-- [Entrega continua](../entrega-continua/): las entregas frecuentes y confiables hacen prácticos los anillos internos.
+- [Entrega continua](../entrega-continua/): las entregas frecuentes y fiables hacen prácticos los anillos internos.
 
 ## Referencias y lecturas adicionales
 

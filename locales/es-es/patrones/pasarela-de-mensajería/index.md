@@ -41,15 +41,15 @@ Encapsular el acceso al sistema de mensajería respecto del resto de la aplicaci
 
 Una plataforma de préstamos necesita una puntuación crediticia antes de aprobar un préstamo. La integración con el buró de crédito se ejecuta como un servicio separado al que solo se llega mediante un [broker de mensajes](https://en.wikipedia.org/wiki/Message_broker): envías un mensaje de solicitud a `credit.score.requests` con una dirección de respuesta y un ID de correlación, y una respuesta llega algún tiempo después a tu cola de respuestas.
 
-La primera implementación pone esta lógica directamente en el servicio de aprobación de préstamos. La función `approveLoan` crea una conexión con el broker, genera un ID de correlación, serializa a la persona solicitante en el formato JSON del buró, fija el encabezado `reply-to`, publica, se suscribe a la cola de respuestas, filtra las respuestas por ID de correlación, analiza la respuesta y maneja un tiempo de espera. Cuarenta líneas de plomería rodean cuatro líneas de política de préstamos.
+La primera implementación pone esta lógica directamente en el servicio de aprobación de préstamos. La función `approveLoan` crea una conexión con el broker, genera un ID de correlación, serializa a la persona solicitante en el formato JSON del buró, fija el encabezado `reply-to`, publica, se suscribe a la cola de respuestas, filtra las respuestas por ID de correlación, analiza la respuesta y gestiona un tiempo de espera. Cuarenta líneas de fontanería rodean cuatro líneas de política de préstamos.
 
-Luego se necesita la misma revisión de crédito en el flujo de preaprobación, y la plomería se copia. Una prueba unitaria para la regla de aprobación ahora necesita un broker falso. Cuando el equipo de plataforma cambia de broker, encuentra llamadas al cliente del broker en nueve archivos de tres servicios. Cuando el buró cambia su formato de mensaje, cada copia necesita actualizarse. Nadie puede leer las reglas de préstamos sin leer primero el código de mensajería.
+Luego se necesita la misma revisión de crédito en el flujo de preaprobación, y la fontanería se copia. Una prueba unitaria para la regla de aprobación ahora necesita un broker falso. Cuando el equipo de plataforma cambia de broker, encuentra llamadas al cliente del broker en nueve archivos de tres servicios. Cuando el buró cambia su formato de mensaje, cada copia necesita actualizarse. Nadie puede leer las reglas de préstamos sin leer primero el código de mensajería.
 
 ## Contexto y fuerzas
 
 - **Las APIs de mensajería son genéricas y de bajo nivel.** Las conexiones, las sesiones, los canales, los encabezados, los acuses de recibo y la serialización no tienen relación con la pregunta de negocio que se está haciendo.
-- **El código de negocio debería expresar la intención.** «Obtén la puntuación crediticia de esta persona solicitante» es la idea; el código debería verse así.
-- **La asincronía se filtra.** La solicitud-respuesta por mensajería requiere correlación, tiempos de espera y manejo de respuestas que quienes llaman no deberían reimplementar.
+- **El código de negocio debería expresar la intención.** «Obtén la puntuación crediticia de esta persona solicitante» es la idea; el código debería parecerse a eso.
+- **La asincronía se filtra.** La solicitud-respuesta por mensajería requiere correlación, tiempos de espera y gestión de respuestas que quienes llaman no deberían reimplementar.
 - **La capacidad de prueba importa.** La lógica de negocio debería poder probarse sin un broker.
 - **La infraestructura cambia.** Los brokers, los nombres de canales y los formatos de mensajes cambian en un calendario distinto al de las reglas de negocio.
 - **Ocultar demasiado es peligroso.** Las llamadas de mensajería son remotas y pueden ser lentas o fallar. Una interfaz que parece una llamada local puede engañar a quienes la llaman.
@@ -61,7 +61,7 @@ Crea una pasarela: una clase con una interfaz específica del dominio que sea el
 1. Convierte los objetos de dominio en mensajes, normalmente delegando en un [Mapeador de mensajería](../mapeador-de-mensajería/).
 2. Los envía al canal correcto con los encabezados correctos.
 3. Para las interacciones de solicitud-respuesta, asigna un [Identificador de correlación](../identificador-de-correlación/), fija una [Dirección de retorno](../dirección-de-retorno/), espera la respuesta correspondiente y la convierte de vuelta en un objeto de dominio.
-4. Traduce las fallas de mensajería (tiempos de espera agotados, errores del broker, respuestas de error) en excepciones con significado para el dominio.
+4. Traduce los fallos de mensajería (tiempos de espera agotados, errores del broker, respuestas de error) en excepciones con significado para el dominio.
 
 Los participantes son:
 
@@ -70,7 +70,7 @@ Los participantes son:
 - **Sistema de mensajería**: los canales y el broker detrás de ellos.
 - **Código de la aplicación**: depende solo de la interfaz.
 
-Las pasarelas vienen en dos sabores. Una **pasarela síncrona** le devuelve la respuesta a quien llama, bloqueando o, en TypeScript, devolviendo una promesa que se resuelve cuando llega la respuesta. Una **pasarela asíncrona** devuelve de inmediato después de enviar y entrega la respuesta después mediante un callback, un evento o un manejador separado. Las promesas de TypeScript difuminan esta línea, pero la distinción sigue importando para los tiempos de espera y para lo que pasa cuando quien llamó ya se fue antes de que llegue la respuesta.
+Las pasarelas vienen en dos sabores. Una **pasarela síncrona** le devuelve la respuesta a quien llama, bloqueando o, en TypeScript, devolviendo una promesa que se resuelve cuando llega la respuesta. Una **pasarela asíncrona** retorna de inmediato después de enviar y entrega la respuesta después mediante un callback, un evento o un manejador separado. Las promesas de TypeScript difuminan esta línea, pero la distinción sigue importando para los tiempos de espera y para lo que pasa cuando quien llamó ya se fue antes de que llegue la respuesta.
 
 Una pasarela de mensajería es el lado de salida, orientado a la aplicación, de un [Extremo de mensajes](../extremo-de-mensajes/). Su imagen en espejo es el [Activador de servicios](../activador-de-servicios/), que recibe mensajes e invoca un método de servicio común. Es una especialización para la mensajería de la [Pasarela](../pasarela/) de Fowler, y pariente de la [Fachada](../fachada/): simplifica un subsistema complejo. Se distingue de un [Adaptador de canal](../adaptador-de-canal/), que conecta desde fuera con un canal a una aplicación que no sabe nada de mensajería (a menudo una que no puedes modificar), y de una [Pasarela de API](../pasarela-de-api/), que es un punto de entrada a nivel de red para clientes externos.
 
@@ -245,36 +245,36 @@ La pasarela convierte los resultados a nivel de mensajería en excepciones de do
 - La misma interacción de mensajería se usa desde varios lugares del código.
 - Quieres probar unitariamente la lógica de negocio sin un broker.
 - Podrías cambiar el broker, la organización de los canales o el formato de los mensajes sin cambiar el código de negocio.
-- Quieres ofrecer una API de apariencia síncrona sobre un intercambio asíncrono de solicitud-respuesta, con los tiempos de espera manejados en un solo lugar.
+- Quieres ofrecer una API de apariencia síncrona sobre un intercambio asíncrono de solicitud-respuesta, con los tiempos de espera gestionados en un solo lugar.
 
 ## Cuándo no usarlo
 
 - La aplicación es en sí un pipeline de procesadores de mensajes (enrutadores, filtros, traductores), donde los mensajes son el dominio. Ocultarlos agrega indirección sin beneficio.
 - No puedes modificar la aplicación, o esta debería seguir sin saber nada de mensajería. Un [Adaptador de canal](../adaptador-de-canal/) la conecta desde fuera.
 - Necesitas recibir mensajes e invocar lógica de la aplicación. Ese es el trabajo de un [Activador de servicios](../activador-de-servicios/), la contraparte de entrada de la pasarela.
-- La pasarela ocultaría la latencia y los modos de falla que quienes llaman deben manejar. Si quienes llaman necesitan saber que una operación es asíncrona y puede terminar horas después, modela eso de forma explícita en lugar de disfrazarlo como una llamada a método que devuelve un valor.
-- Un framework ya genera la pasarela a partir de una interfaz, como pueden hacerlo Spring Integration y Apache Camel. Úsalo en lugar de escribir la plomería a mano.
+- La pasarela ocultaría la latencia y los modos de fallo que quienes llaman deben gestionar. Si quienes llaman necesitan saber que una operación es asíncrona y puede terminar horas después, modela eso de forma explícita en lugar de disfrazarlo como una llamada a método que devuelve un valor.
+- Un framework ya genera la pasarela a partir de una interfaz, como pueden hacerlo Spring Integration y Apache Camel. Úsalo en lugar de escribir la fontanería a mano.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El código de negocio se lee como lógica de dominio, libre de plomería de mensajería | Una capa más que escribir, nombrar y mantener |
-| El código de mensajería vive en un solo lugar y cambia en un solo lugar | Una interfaz de llamada a método puede ocultar la latencia remota y la falla parcial |
+| El código de negocio se lee como lógica de dominio, libre de fontanería de mensajería | Una capa más que escribir, nombrar y mantener |
+| El código de mensajería vive en un solo lugar y cambia en un solo lugar | Una interfaz de llamada a método puede ocultar la latencia remota y el fallo parcial |
 | La lógica de negocio puede probarse con un stub simple | Las pasarelas síncronas retienen recursos mientras esperan las respuestas |
 | Los cambios de broker, de canal y de formato se quedan locales | El estado de las solicitudes pendientes vive en memoria y se pierde al reiniciar |
 | Los errores de mensajería se vuelven excepciones de dominio con significado | Una pasarela que crece hasta cubrir cada interacción se vuelve un objeto dios |
 
-La tensión central es el encapsulamiento contra la honestidad. Una pasarela es valiosa precisamente porque oculta los detalles de mensajería, y peligrosa cuando oculta el hecho de que una llamada es remota, asíncrona y puede fallar. Mantén la interfaz con forma de dominio y devuelve promesas; haz que los modos de falla sean parte de la interfaz mediante tipos de error específicos; y dale un tiempo de espera a cada método de solicitud-respuesta. La meta es ocultar cómo ocurre la conversación, no que ocurre.
+La tensión central es el encapsulamiento contra la honestidad. Una pasarela es valiosa precisamente porque oculta los detalles de mensajería, y peligrosa cuando oculta el hecho de que una llamada es remota, asíncrona y puede fallar. Mantén la interfaz con forma de dominio y devuelve promesas; haz que los modos de fallo sean parte de la interfaz mediante tipos de error específicos; y dale un tiempo de espera a cada método de solicitud-respuesta. La meta es ocultar cómo ocurre la conversación, no que ocurre.
 
 ## Notas de implementación
 
 - **Una pasarela por colaborador.** Agrupa los métodos según el servicio remoto o la capacidad con la que hablan (`CreditBureauGateway`, `InventoryGateway`), no una pasarela para toda la mensajería.
 - **Delega la conversión.** Mantén el mapeo entre los objetos de dominio y los cuerpos de los mensajes en un [Mapeador de mensajería](../mapeador-de-mensajería/) para que la pasarela se enfoque en el intercambio en sí.
 - **Usa un canal de respuestas privado por instancia**, o uno compartido con consumo selectivo, y relaciona siempre las respuestas con un [Identificador de correlación](../identificador-de-correlación/).
-- **Planea para los reinicios.** Las tablas de pendientes en memoria desaparecen cuando un proceso muere. Si las respuestas no deben perderse, persiste la solicitud y procesa las respuestas con un manejador que no dependa de quien llamó originalmente, al estilo de un [Gestor de procesos](../gestor-de-procesos/).
-- **Combínala con patrones de resiliencia.** Un [Tiempo de espera](../tiempo-de-espera/) es obligatorio para la solicitud-respuesta, y un [Interruptor automático](../interruptor-automático/) alrededor del método de la pasarela evita que un buró caído deje atoradas a quienes llaman.
-- **Los métodos de disparar y olvidar** deberían devolver de todos modos una promesa que se resuelva cuando el broker haya aceptado el mensaje, para que quienes llaman sepan si el envío tuvo éxito.
+- **Planifica para los reinicios.** Las tablas de pendientes en memoria desaparecen cuando un proceso muere. Si las respuestas no deben perderse, persiste la solicitud y procesa las respuestas con un manejador que no dependa de quien llamó originalmente, al estilo de un [Gestor de procesos](../gestor-de-procesos/).
+- **Combínala con patrones de resiliencia.** Un [Tiempo de espera](../tiempo-de-espera/) es obligatorio para la solicitud-respuesta, y un [Interruptor automático](../interruptor-automático/) alrededor del método de la pasarela evita que un buró caído deje atascadas a quienes llaman.
+- **Los métodos de disparar y olvidar** deberían devolver igualmente una promesa que se resuelva cuando el broker haya aceptado el mensaje, para que quienes llaman sepan si el envío tuvo éxito.
 - **Prueba la pasarela en sí** contra un bus en memoria que pueda entregar las respuestas tarde, fuera de orden o nunca.
 
 ## Usos conocidos

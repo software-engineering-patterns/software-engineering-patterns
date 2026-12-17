@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Una alternativa de respaldo es la respuesta que das cuando la respuesta real no está disponible. Cuando una llamada falla, agota su tiempo de espera o la rechaza un interruptor automático, quien llama devuelve un sustituto que preparó de antemano: el último valor bueno conocido, un valor predeterminado razonable, un resultado vacío pero válido, o la salida de un camino más barato. La persona usuaria recibe algo útil, y la falla se queda local.
+Una alternativa de respaldo es la respuesta que das cuando la respuesta real no está disponible. Cuando una llamada falla, agota su tiempo de espera o la rechaza un interruptor automático, quien llama devuelve un sustituto que preparó de antemano: el último valor bueno conocido, un valor predeterminado razonable, un resultado vacío pero válido, o la salida de un camino más barato. La persona usuaria recibe algo útil, y el fallo se queda local.
 
 ## También conocido como
 
@@ -35,15 +35,15 @@ Respuesta de respaldo (fallback response), Plan B. Hystrix llamaba `getFallback`
 
 ## Intención
 
-Contener la falla de una sola dependencia definiendo, con anticipación, cómo se ve un resultado sustituto aceptable, y devolviendo ese sustituto de una forma que el resto del sistema pueda reconocer.
+Contener el fallo de una sola dependencia definiendo, con anticipación, cómo es un resultado sustituto aceptable, y devolviendo ese sustituto de una forma que el resto del sistema pueda reconocer.
 
 ## Problema
 
 Una página de detalle de producto en una tienda en línea llama a cinco servicios: catálogo, precios, inventario, reseñas y recomendaciones. Una noche, el servicio de recomendaciones empieza a agotar su tiempo de espera. El manejador de la página espera las cinco llamadas juntas, así que cuando recomendaciones lanza una excepción, toda la página devuelve un `500`. Los clientes no pueden ver un producto, mucho menos comprarlo, porque un carrusel de «también te podría gustar» está roto.
 
-El manejo de errores es técnicamente correcto: algo falló y la falla se reportó. También es comercialmente absurdo. La página tiene una jerarquía de importancia clara, y el código no la expresa. Nadie decidió qué debería hacer la página sin recomendaciones, así que el comportamiento predeterminado se volvió «nada funciona».
+La gestión de errores es técnicamente correcta: algo falló y el fallo se notificó. También es comercialmente absurdo. La página tiene una jerarquía de importancia clara, y el código no la expresa. Nadie decidió qué debería hacer la página sin recomendaciones, así que el comportamiento predeterminado se volvió «nada funciona».
 
-El arreglo es tomar esa decisión de forma explícita, por dependencia: sin recomendaciones, mostrar los más vendidos de una lista en caché; sin reseñas, ocultar la sección de reseñas; sin inventario en vivo, mostrar «consulta la disponibilidad en el checkout»; sin precios, fallar, porque mostrar un precio equivocado es peor que no mostrar nada.
+La solución es tomar esa decisión de forma explícita, por dependencia: sin recomendaciones, mostrar los más vendidos de una lista en caché; sin reseñas, ocultar la sección de reseñas; sin inventario en vivo, mostrar «consulta la disponibilidad en el checkout»; sin precios, fallar, porque mostrar un precio equivocado es peor que no mostrar nada.
 
 ## Contexto y fuerzas
 
@@ -51,21 +51,21 @@ El arreglo es tomar esa decisión de forma explícita, por dependencia: sin reco
 - **Las personas usuarias valoran las respuestas parciales.** Una página sin carrusel es mucho mejor que una página de error.
 - **Algunos datos nunca deben sustituirse.** Un precio desactualizado, un saldo de cuenta predeterminado o una decisión de autorización adivinada pueden causar un daño real.
 - **Las alternativas de respaldo rara vez se ejercitan.** El código que solo se ejecuta durante una interrupción es el código con menos probabilidad de funcionar durante una interrupción.
-- **Las alternativas de respaldo también pueden fallar.** Una alternativa que llama a otro servicio remoto tiene los mismos modos de falla que el original.
-- **Quienes llaman necesitan saberlo.** Ocultar por completo una alternativa de respaldo hace que el sistema se vea sano cuando no lo está, y puede envenenar cachés o decisiones posteriores.
+- **Las alternativas de respaldo también pueden fallar.** Una alternativa que llama a otro servicio remoto tiene los mismos modos de fallo que el original.
+- **Quienes llaman necesitan saberlo.** Ocultar por completo una alternativa de respaldo hace que el sistema parezca sano cuando no lo está, y puede envenenar cachés o decisiones posteriores.
 
 ## Solución
 
-Envuelve cada llamada a una dependencia no crítica para que, ante una falla, devuelva un sustituto en lugar de lanzar una excepción. Decide el sustituto junto con las personas dueñas del producto, porque es más una decisión de negocio que técnica.
+Envuelve cada llamada a una dependencia no crítica para que, ante un fallo, devuelva un sustituto en lugar de lanzar una excepción. Decide el sustituto junto con las personas dueñas del producto, porque es más una decisión de negocio que técnica.
 
 Tipos comunes de alternativa de respaldo, más o menos del más al menos útil:
 
 - **Último valor bueno conocido.** Atiende una copia en caché de la respuesta exitosa más reciente, posiblemente desactualizada. Funciona bien para catálogos, configuración y recomendaciones.
 - **Valor predeterminado estático o precalculado.** Una lista curada de los más vendidos, una estimación de envío predeterminada, un banner genérico.
 - **Cálculo más barato.** Una respuesta simple basada en reglas en lugar de un modelo de aprendizaje automático, o una aproximación local en lugar de una llamada remota.
-- **Resultado vacío pero válido.** Una lista vacía, a menudo construida como un objeto del patrón [Caso especial](../caso-especial/), para que quien llama pueda mostrar «sin recomendaciones» sin un manejo especial.
+- **Resultado vacío pero válido.** Una lista vacía, a menudo construida como un objeto del patrón [Caso especial](../caso-especial/), para que quien llama pueda mostrar «sin recomendaciones» sin una gestión especial.
 - **Acción diferida.** Acepta la solicitud y termínala después, como encolar un pago o un correo.
-- **Falla rápido con un error claro.** Para los datos que deben ser correctos, la alternativa correcta es una falla explícita y bien descrita.
+- **Falla rápido con un error claro.** Para los datos que deben ser correctos, la alternativa correcta es un fallo explícito y bien descrito.
 
 Los participantes son:
 
@@ -88,7 +88,7 @@ flowchart TD
     E -->|no| G[Return static default, source: default]
 ```
 
-Quien llama siempre pasa por el envoltorio. Una llamada exitosa actualiza como efecto secundario la copia del último valor bueno conocido, así que el tráfico normal mantiene continuamente la alternativa. Ante una falla, el envoltorio recorre una cadena corta de sustitutos y etiqueta el resultado con su origen.
+Quien llama siempre pasa por el envoltorio. Una llamada exitosa actualiza como efecto secundario la copia del último valor bueno conocido, así que el tráfico normal mantiene continuamente la alternativa. Ante un fallo, el envoltorio recorre una cadena corta de sustitutos y etiqueta el resultado con su origen.
 
 ## Ejemplo
 
@@ -221,7 +221,7 @@ declare function loadBundledBestsellers(): ProductSummary[];
 declare const metrics: { increment(name: string, labels: Record<string, string>): void };
 ```
 
-Fíjate cómo la página cambia su propia redacción cuando atiende la lista predeterminada, y muestra «las reseñas no están disponibles por el momento» en lugar de «todavía no hay reseñas». La alternativa es honesta. En la práctica, un 404 de reseñas también se manejaría antes de llegar a `withFallback`; el hook `shouldFallback` aquí muestra el principio de que no todo error merece un sustituto.
+Fíjate cómo la página cambia su propia redacción cuando atiende la lista predeterminada, y muestra «las reseñas no están disponibles por el momento» en lugar de «todavía no hay reseñas». La alternativa es honesta. En la práctica, un 404 de reseñas también se gestionaría antes de llegar a `withFallback`; el hook `shouldFallback` aquí muestra el principio de que no todo error merece un sustituto.
 
 ## Cuándo usarlo
 
@@ -235,8 +235,8 @@ Fíjate cómo la página cambia su propia redacción cuando atiende la lista pre
 
 - Para datos donde una respuesta equivocada o desactualizada cause daño: precios en el checkout, saldos de cuentas, revisiones de autorización y de permisos, datos médicos o de seguridad.
 - Cuando el camino alternativo depende de la misma infraestructura que el primario (la misma base de datos, red o región), así que ambos fallan juntos.
-- Cuando la alternativa es mucho más cara que el primario, como recurrir de una caché a un escaneo completo de la base de datos, lo que convierte una falla pequeña en una sobrecarga.
-- Cuando nadie va a notar que la alternativa está en uso. Las alternativas silenciosas pueden ejecutarse durante meses y ocultar defectos reales; si no puedes monitorearla, prefiere un error claro.
+- Cuando la alternativa es mucho más cara que el primario, como recurrir de una caché a un escaneo completo de la base de datos, lo que convierte un fallo pequeño en una sobrecarga.
+- Cuando nadie va a notar que la alternativa está en uso. Las alternativas silenciosas pueden ejecutarse durante meses y ocultar defectos reales; si no puedes supervisarla, prefiere un error claro.
 - Como forma de evitar decidir la semántica de los errores. «Devolver null ante cualquier excepción» es [Ocultamiento de errores](../ocultamiento-de-errores/), no una alternativa de respaldo.
 
 ## Ventajas y desventajas
@@ -245,16 +245,16 @@ Fíjate cómo la página cambia su propia redacción cuando atiende la lista pre
 | --- | --- |
 | Mantiene funcionando la experiencia principal cuando falla una dependencia no crítica | Los datos desactualizados o predeterminados pueden engañar a las personas usuarias o a los sistemas posteriores |
 | Contiene la falla de forma local en lugar de propagarla en cascada | Los caminos de código alternativos rara vez se ejercitan y pueden echarse a perder |
-| Se combina de forma natural con los interruptores automáticos y los tiempos de espera | Agrega un modo que debe diseñarse, probarse y monitorearse |
-| Hace explícitas las prioridades del negocio en el código | Puede enmascarar interrupciones si no se rastrea el uso de la alternativa y no se alerta sobre él |
-| A menudo es barata cuando la alternativa es una caché o una constante | Las alternativas que llaman a otros servicios agregan nuevos modos de falla y carga |
+| Se combina de forma natural con los interruptores automáticos y los tiempos de espera | Agrega un modo que debe diseñarse, probarse y supervisarse |
+| Hace explícitas las prioridades del negocio en el código | Puede enmascarar interrupciones si no se registra el uso de la alternativa y no se alerta sobre él |
+| A menudo es barata cuando la alternativa es una caché o una constante | Las alternativas que llaman a otros servicios agregan nuevos modos de fallo y carga |
 
-La tensión central está entre la disponibilidad y la corrección. Cada alternativa de respaldo cambia la respuesta correcta por una disponible, y ese intercambio está bien para un carrusel y es peligroso para un saldo. La Amazon Builders' Library va más allá y argumenta que muchas estrategias de alternativa de respaldo son riesgosas en sí mismas, porque rara vez se prueban y cambian el comportamiento del sistema justo en el peor momento. Su consejo es preferir diseños donde el camino «alternativo» sea el que se ejercita todo el tiempo, por ejemplo, atendiendo siempre desde una copia que se actualiza de forma local. Mantén las alternativas simples, locales y visibles, y niégate a agregarlas para los datos que deben ser correctos.
+La tensión central está entre la disponibilidad y la corrección. Cada alternativa de respaldo cambia la respuesta correcta por una disponible, y ese intercambio está bien para un carrusel y es peligroso para un saldo. La Amazon Builders' Library va más allá y argumenta que muchas estrategias de alternativa de respaldo son arriesgadas en sí mismas, porque rara vez se prueban y cambian el comportamiento del sistema justo en el peor momento. Su consejo es preferir diseños donde el camino «alternativo» sea el que se ejercita todo el tiempo, por ejemplo, atendiendo siempre desde una copia que se actualiza de forma local. Mantén las alternativas simples, locales y visibles, y niégate a agregarlas para los datos que deben ser correctos.
 
 ## Notas de implementación
 
 - **Etiqueta los resultados sustituidos.** Devuelve un marcador de origen o un tipo distinto para que quienes llaman, las cachés y los registros puedan distinguir lo real del sustituto. No escribas los valores alternativos de vuelta en cachés compartidas como si fueran frescos.
-- **Acota la desactualización.** Decide qué tan viejo puede ser un último valor bueno conocido, y pasa al valor predeterminado o a un error más allá de esa edad.
+- **Acota la desactualización.** Decide lo antiguo que puede ser un último valor bueno conocido, y pasa al valor predeterminado o a un error más allá de esa edad.
 - **Mantén locales las alternativas.** Una alternativa que hace una llamada de red necesita su propio tiempo de espera y su propia alternativa, y esa cadena se alarga rápido. Prefiere las constantes, los datos empaquetados y las cachés dentro del proceso.
 - **Ejercítalas continuamente.** Ejecuta los caminos alternativos en las pruebas, en los experimentos de [Ingeniería del caos](../ingeniería-del-caos/) e, idealmente, en producción mediante un pequeño porcentaje del tráfico o simulacros del patrón [Día de simulacro](../día-de-simulacro/).
 - **Cuenta y alerta.** Una métrica del uso de alternativas por dependencia a menudo es la señal más temprana de problemas.
@@ -271,7 +271,7 @@ La tensión central está entre la disponibilidad y la corrección. Cada alterna
 
 - [Interruptor automático](../interruptor-automático/): decide cuándo dejar de llamar a una dependencia; la alternativa de respaldo decide qué devolver en su lugar.
 - [Degradación elegante](../degradación-elegante/): la estrategia de todo el sistema que las alternativas de respaldo implementan llamada por llamada.
-- [Tiempo de espera](../tiempo-de-espera/): convierte los cuelgues en fallas que pueden disparar una alternativa.
+- [Tiempo de espera](../tiempo-de-espera/): convierte los cuelgues en fallos que pueden disparar una alternativa.
 - [Reintento](../reintento/): primero vuelve a intentar el primario; una alternativa de respaldo es lo que pasa cuando los reintentos se agotan o no son apropiados.
 - [Conmutación por error](../conmutación-por-error/): cambia a una réplica redundante para obtener una respuesta completa, en lugar de aceptar una menor.
 - [Estabilidad estática](../estabilidad-estática/): diseña sistemas para que sigan funcionando con el estado existente, reduciendo la necesidad de modos alternativos.

@@ -38,11 +38,11 @@ Solicitud idempotente (idempotent request), clave de deduplicación de solicitud
 
 ## Intención
 
-Hacer que sea seguro para un cliente reintentar una solicitud que cambia el estado después de una falla ambigua, permitiendo que el servidor detecte los duplicados de una operación lógica y los responda con el resultado de la operación que ya ocurrió.
+Hacer que sea seguro para un cliente reintentar una solicitud que cambia el estado después de un fallo ambiguo, permitiendo que el servidor detecte los duplicados de una operación lógica y los responda con el resultado de la operación que ya ocurrió.
 
 ## Problema
 
-Tu app móvil envía `POST /payments` para cobrarle a un cliente $42.00. La solicitud llega al servidor, el servidor cobra a la tarjeta mediante el proveedor de pagos, escribe la fila del pago y empieza a enviar la respuesta `201 Created`. En ese momento el teléfono entra a un túnel. La conexión se cae y la app ve un error de red.
+Tu app móvil envía `POST /payments` para cobrarle a un cliente 42,00 $. La solicitud llega al servidor, el servidor cobra a la tarjeta mediante el proveedor de pagos, escribe la fila del pago y empieza a enviar la respuesta `201 Created`. En ese momento el teléfono entra a un túnel. La conexión se cae y la app ve un error de red.
 
 ¿Qué debería hacer la app? No puede saber cuál de tres cosas pasó:
 
@@ -50,16 +50,16 @@ Tu app móvil envía `POST /payments` para cobrarle a un cliente $42.00. La soli
 2. El servidor falló a la mitad. Reintentar puede o no ser lo correcto.
 3. El servidor tuvo éxito y solo se perdió la respuesta. Reintentar le cobra al cliente dos veces.
 
-Esta es la ambigüedad central de cualquier llamada remota, que se hizo famosa con el [problema de los dos generales](https://en.wikipedia.org/wiki/Two_Generals%27_Problem): un emisor que no ve una confirmación no puede saber si la acción surtió efecto. Un `GET` o un `PUT` que fija un valor es [idempotente](https://en.wikipedia.org/wiki/Idempotence), así que repetirlo es inofensivo. Un `POST` que crea un pago no lo es. Sin ayuda del servidor, el cliente queda atorado eligiendo entre «tal vez al cliente nunca se le cobra» y «tal vez al cliente se le cobra dos veces», y de cualquier forma llegan los tickets de soporte.
+Esta es la ambigüedad central de cualquier llamada remota, que se hizo famosa con el [problema de los dos generales](https://en.wikipedia.org/wiki/Two_Generals%27_Problem): un emisor que no ve una confirmación no puede saber si la acción surtió efecto. Un `GET` o un `PUT` que fija un valor es [idempotente](https://en.wikipedia.org/wiki/Idempotence), así que repetirlo es inofensivo. Un `POST` que crea un pago no lo es. Sin ayuda del servidor, el cliente queda atascado eligiendo entre «tal vez al cliente nunca se le cobra» y «tal vez al cliente se le cobra dos veces», y de cualquier forma llegan los tickets de soporte.
 
-El mismo problema aparece sin que intervenga ninguna persona: un balanceador de carga reintenta una solicitud hacia arriba después de un tiempo de espera, un ejecutor de procesos vuelve a ejecutar una tarea después de la caída de un worker, o una política de [Reintento](../reintento/) en una malla de servicios dispara un segundo intento que se traslapa con un primero lento.
+El mismo problema aparece sin que intervenga ninguna persona: un balanceador de carga reintenta una solicitud hacia arriba después de un tiempo de espera, un ejecutor de procesos vuelve a ejecutar una tarea después de la caída de un worker, o una política de [Reintento](../reintento/) en una malla de servicios dispara un segundo intento que se solapa con un primero lento.
 
 ## Contexto y fuerzas
 
 - **Las redes pierden respuestas, no solo solicitudes.** Los tiempos de espera y las conexiones caídas dejan al cliente sin saber el resultado.
-- **Los reintentos son esenciales para la confiabilidad.** Las fallas transitorias son comunes, y negarse a reintentar hace frágil al sistema.
-- **Algunas operaciones deben ocurrir a lo más una vez.** Cobrar dinero, enviar mercancía, emitir reembolsos y enviar notificaciones están visiblemente mal cuando se duplican.
-- **Las claves naturales de deduplicación son raras.** Dos pagos idénticos de $42.00 del mismo cliente con un minuto de diferencia pueden ser ambos legítimos, así que el servidor no puede deduplicar solo por la carga útil.
+- **Los reintentos son esenciales para la fiabilidad.** Los fallos transitorios son comunes, y negarse a reintentar hace frágil al sistema.
+- **Algunas operaciones deben ocurrir como mucho una vez.** Cobrar dinero, enviar mercancía, emitir reembolsos y enviar notificaciones están visiblemente mal cuando se duplican.
+- **Las claves naturales de deduplicación son raras.** Dos pagos idénticos de 42,00 $ del mismo cliente con un minuto de diferencia pueden ser ambos legítimos, así que el servidor no puede deduplicar solo por la carga útil.
 - **El servidor debe guardar algo.** Recordar los resultados cuesta almacenamiento y agrega una escritura en el camino crítico.
 - **La concurrencia es real.** Un reintento puede llegar mientras el primer intento todavía se está ejecutando, así que una simple revisión de «¿ya vi esto?» no basta.
 - **Los efectos secundarios no siempre son locales.** Si la operación llama a un tercero, la propia transacción de la base de datos del servidor no puede cubrirlo.
@@ -83,7 +83,7 @@ Los participantes son:
 - **Operación de negocio**: el trabajo no idempotente en sí, como cobrar a una tarjeta.
 - **Servicios posteriores**: idealmente también aceptan una clave de idempotencia, para que el servidor pueda pasarles su propia clave cuando los reintenta.
 
-El Internet-Draft del grupo de trabajo HTTPAPI del IETF, «The Idempotency-Key HTTP Header Field», estandariza el nombre del encabezado y sugiere códigos de estatus: `400 Bad Request` cuando falta una clave requerida, `409 Conflict` cuando una solicitud con la misma clave todavía se está procesando y `422 Unprocessable Content` cuando una clave se reutiliza con una carga útil distinta.
+El Internet-Draft del grupo de trabajo HTTPAPI del IETF, «The Idempotency-Key HTTP Header Field», estandariza el nombre del encabezado y sugiere códigos de estado: `400 Bad Request` cuando falta una clave requerida, `409 Conflict` cuando una solicitud con la misma clave todavía se está procesando y `422 Unprocessable Content` cuando una clave se reutiliza con una carga útil distinta.
 
 ## Estructura
 
@@ -294,7 +294,7 @@ export async function handleCreatePayment(req: IncomingRequest): Promise<StoredR
 }
 ```
 
-Y el lado del cliente, que es donde empieza el patrón. La clave se crea una vez, fuera del ciclo de reintentos:
+Y el lado del cliente, que es donde empieza el patrón. La clave se crea una vez, fuera del bucle de reintentos:
 
 ```typescript
 export async function payForOrder(orderId: string, amountCents: number): Promise<{ paymentId: string }> {
@@ -322,13 +322,13 @@ export async function payForOrder(orderId: string, amountCents: number): Promise
 }
 ```
 
-Unos cuantos detalles importan. La clave se genera antes del ciclo, nunca dentro; generar una clave nueva por intento anula en silencio todo el patrón. La respuesta 409 se trata como «inténtalo después», porque el primer intento todavía se está ejecutando. El retraso usa el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) para que muchos clientes que se recuperan juntos no se sincronicen. Y los resultados 5xx del lado del servidor liberan la clave, para que el siguiente intento de verdad vuelva a ejecutar la operación.
+Unos cuantos detalles importan. La clave se genera antes del bucle, nunca dentro; generar una clave nueva por intento anula en silencio todo el patrón. La respuesta 409 se trata como «inténtalo después», porque el primer intento todavía se está ejecutando. El retraso usa el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) para que muchos clientes que se recuperan juntos no se sincronicen. Y los resultados 5xx del lado del servidor liberan la clave, para que el siguiente intento de verdad vuelva a ejecutar la operación.
 
 ## Cuándo usarlo
 
 - Una API pública o interna expone operaciones no idempotentes (`POST` que crea, transfiere, cobra, envía) y los clientes reintentan ante los tiempos de espera.
-- Los duplicados tienen un costo real: dinero movido dos veces, dos envíos, dos correos de bienvenida, inventario reservado dos veces.
-- Los clientes están en redes poco confiables, como apps móviles, navegadores o dispositivos IoT.
+- Los duplicados tienen un coste real: dinero movido dos veces, dos envíos, dos correos de bienvenida, inventario reservado dos veces.
+- Los clientes están en redes poco fiables, como apps móviles, navegadores o dispositivos IoT.
 - Los intermediarios (pasarelas, mallas de servicios, planificadores de procesos) pueden reintentar en tu nombre sin conocer la semántica.
 - Llamas a un tercero que admite claves de idempotencia y quieres que tus propios reintentos sean seguros de punta a punta.
 
@@ -337,7 +337,7 @@ Unos cuantos detalles importan. La clave se genera antes del ciclo, nunca dentro
 - La operación ya es idempotente por naturaleza, como `PUT /users/42/email` con un valor completo, o `DELETE /carts/17`. Haz la operación idempotente por diseño en lugar de agregar una tabla de claves.
 - Una clave de negocio natural ya identifica la operación de forma única, como «una factura por pedido y mes de facturación». Una restricción de unicidad sobre esa clave es más simple y más fuerte.
 - Estás consumiendo mensajes de una cola. Usa el [Receptor idempotente](../receptor-idempotente/), con la clave en el ID del mensaje, que es la forma del lado de la mensajería de la misma idea.
-- Los duplicados son baratos e inofensivos, como un evento de analítica que de todos modos se cuenta de forma aproximada.
+- Los duplicados son baratos e inofensivos, como un evento de analítica que igualmente se cuenta de forma aproximada.
 - Lecturas. Las solicitudes `GET` ya deberían ser seguras; guardarlas en caché es un asunto distinto.
 
 ## Ventajas y desventajas
@@ -348,7 +348,7 @@ Unos cuantos detalles importan. La clave se genera antes del ciclo, nunca dentro
 | Los reintentos devuelven el resultado original, así que los clientes ven un solo resultado consistente | El almacenamiento crece con el tráfico y necesita una política de retención y limpieza |
 | Funciona para operaciones sin una clave natural de deduplicación | La corrección depende de que los clientes reutilicen bien las claves, lo que no puedes hacer cumplir |
 | Se compone de punta a punta cuando los servicios posteriores también aceptan claves | La atomicidad entre el registro de la clave y los efectos secundarios externos es difícil |
-| Están surgiendo un encabezado y códigos de estatus estándar, así que los clientes saben qué esperar | Las respuestas repetidas pueden estar desactualizadas si el recurso cambió después de la primera llamada |
+| Están surgiendo un encabezado y códigos de estado estándar, así que los clientes saben qué esperar | Las respuestas repetidas pueden estar desactualizadas si el recurso cambió después de la primera llamada |
 
 La tensión central está entre lo que el servidor puede hacer atómico y lo que de verdad toca la operación. Cuando el cambio de negocio y el registro de la clave viven en la misma base de datos, puedes confirmarlos en una sola transacción y el patrón es hermético. Cuando la operación llama a un proveedor de pagos, envía un correo o publica un evento, hay una ventana en la que el efecto secundario ocurrió pero la clave todavía no se marcó como completada. Cierras esa ventana empujando la idempotencia hacia fuera (pasándole una clave derivada al proveedor), registrando el progreso por pasos para que un intento reclamado reanude en lugar de reiniciar, o difiriendo los efectos secundarios mediante una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/). La clave por sí sola no garantiza nada; es el gancho del que cuelga el resto del diseño.
 
@@ -356,7 +356,7 @@ La tensión central está entre lo que el servidor puede hacer atómico y lo que
 
 - **Delimita las claves a quien llama.** La unicidad de las claves debería ser por cuenta o por credencial. Un espacio de nombres global permite que el error de un inquilino choque con la solicitud de otro.
 - **Toma la huella de la solicitud.** Guardar un hash del método, la ruta y el cuerpo detecta a los clientes que reutilizan una clave para una operación distinta. Devuelve 422 en lugar de repetir una respuesta que pertenece a una solicitud distinta.
-- **Decide qué resultados registrar.** Los éxitos y los errores deterministas del cliente (fallas de validación) son seguros de repetir. Los errores transitorios del servidor normalmente no: libera la clave para que un reintento se ejecute de nuevo.
+- **Decide qué resultados registrar.** Los éxitos y los errores deterministas del cliente (fallos de validación) son seguros de repetir. Los errores transitorios del servidor normalmente no: libera la clave para que un reintento se ejecute de nuevo.
 - **Maneja las caídas a la mitad de la operación.** Un candado con expiración (`lockedUntil` en el ejemplo) permite que un reintento posterior tome el control de un intento cuyo proceso murió. El texto de Brandur Leach sobre las claves al estilo de Stripe va más allá con «fases atómicas» y puntos de recuperación, para que un intento reanudado se salte los pasos que ya se confirmaron.
 - **Elige una ventana de retención.** Stripe documenta que las claves pueden podarse después de al menos 24 horas. Tu ventana debe exceder el horizonte de reintentos más largo de tus clientes, incluidas las colas móviles fuera de línea.
 - **Señala las repeticiones.** Algunas APIs agregan un encabezado de respuesta que indica un resultado repetido. Ayuda a depurar sin cambiar la lógica del cliente.
@@ -375,8 +375,8 @@ La tensión central está entre lo que el servidor puede hacer atómico y lo que
 - [Reintento](../reintento/): la razón por la que existe este patrón; una clave de idempotencia es lo que hace seguro reintentar una solicitud no idempotente.
 - [Receptor idempotente](../receptor-idempotente/): la contraparte en la mensajería, donde el consumidor deduplica por el ID del mensaje; la clave de idempotencia es la forma de solicitud/respuesta impulsada por una clave elegida por el cliente.
 - [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/): espacia los reintentos que la clave hace seguros.
-- [Tiempo de espera](../tiempo-de-espera/): crea las fallas ambiguas de «¿sí pasó?» que resuelven las claves de idempotencia.
-- [Identificador de correlación](../identificador-de-correlación/): se ve parecido (un ID en un encabezado) pero une mensajes relacionados en lugar de deduplicar operaciones.
+- [Tiempo de espera](../tiempo-de-espera/): crea los fallos ambiguos de «¿sí pasó?» que resuelven las claves de idempotencia.
+- [Identificador de correlación](../identificador-de-correlación/): parece similar (un ID en un encabezado) pero une mensajes relacionados en lugar de deduplicar operaciones.
 - [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): hace que los efectos secundarios como la publicación de eventos se confirmen de forma atómica con el registro de la clave.
 - [Interruptor automático](../interruptor-automático/): detiene los reintentos durante las interrupciones sostenidas; las claves mantienen inofensivos los reintentos que sí ocurren.
 - [Tormenta de reintentos](../tormenta-de-reintentos/): el antipatrón de los reintentos sin control; las claves evitan los efectos duplicados pero no reducen la carga.

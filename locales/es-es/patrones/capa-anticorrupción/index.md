@@ -41,7 +41,7 @@ Aislar un [Contexto delimitado](../contexto-delimitado/) del modelo de un sistem
 
 ## Problema
 
-Estás construyendo un nuevo servicio de preparación de pedidos que rastrea los envíos para la clientela. Los pedidos y las operaciones del almacén de la empresa todavía corren en un sistema de [planificación de recursos empresariales](https://en.wikipedia.org/wiki/Enterprise_resource_planning) (ERP) de veinte años, y durante los próximos dos años la preparación de pedidos tiene que leer de él el estatus de los envíos.
+Estás construyendo un nuevo servicio de preparación de pedidos que sigue los envíos para la clientela. Los pedidos y las operaciones del almacén de la empresa todavía corren en un sistema de [planificación de recursos empresariales](https://en.wikipedia.org/wiki/Enterprise_resource_planning) (ERP) de veinte años, y durante los próximos dos años la preparación de pedidos tiene que leer de él el estado de los envíos.
 
 La API de integración del ERP devuelve registros como este:
 
@@ -50,9 +50,9 @@ La API de integración del ERP devuelve registros como este:
   "CARR": "UPSG", "TRKNO": "", "LINES": [{ "ITMNO": "TOOL-0042", "QTY": "0005", "UOM": "EA" }] }
 ```
 
-El estatus `"03"` significa «preparación de pedidos», a menos que el almacén sea `W9`, donde significa «devuelto a existencias» por razones históricas. Una fecha de envío de `"00000000"` significa «no enviado». Las cantidades son cadenas rellenadas con ceros. Los códigos de transportista son un mnemónico de cuatro letras de una tabla que el equipo del ERP mantiene en una hoja de cálculo.
+El estado `"03"` significa «preparación de pedidos», a menos que el almacén sea `W9`, donde significa «devuelto a existencias» por razones históricas. Una fecha de envío de `"00000000"` significa «no enviado». Las cantidades son cadenas rellenadas con ceros. Los códigos de transportista son un mnemónico de cuatro letras de una tabla que el equipo del ERP mantiene en una hoja de cálculo.
 
-La forma más rápida de integrarse es usar estos registros directamente: pasar `STAT` de un lado a otro, compararlo con `"03"` en el código de notificaciones a la clientela, analizar `SHPDT` en la página de rastreo y buscar los transportistas en tres lugares distintos. En un año, el servicio nuevo está lleno de códigos del ERP. Tus personas expertas en el dominio hablan de «envíos que están en tránsito», pero el código habla de «STAT 04 con un SHPDT distinto de cero». El servicio nuevo se volvió en silencio una extensión del viejo. Cuando por fin se reemplaza el ERP, cada uno de esos lugares tiene que cambiar, y nadie recuerda por qué `W9` es especial.
+La forma más rápida de integrarse es usar estos registros directamente: pasar `STAT` de un lado a otro, compararlo con `"03"` en el código de notificaciones a la clientela, analizar `SHPDT` en la página de seguimiento y buscar los transportistas en tres lugares distintos. En un año, el servicio nuevo está lleno de códigos del ERP. Tus personas expertas en el dominio hablan de «envíos que están en tránsito», pero el código habla de «STAT 04 con un SHPDT distinto de cero». El servicio nuevo se volvió en silencio una extensión del antiguo. Cuando por fin se reemplaza el ERP, cada uno de esos lugares tiene que cambiar, y nadie recuerda por qué `W9` es especial.
 
 ## Contexto y fuerzas
 
@@ -94,7 +94,7 @@ flowchart LR
     FA -->|ERP records and codes| ERP[(Legacy ERP)]
 ```
 
-El código de aplicación llama al puerto `ShipmentTracking` y recibe objetos `Shipment` con estatus como `"in-transit"`. El adaptador obtiene los registros en bruto mediante la fachada y se los entrega al traductor. Cada código del ERP, cada cadena rellenada y cada excepción de almacén se maneja dentro de la frontera punteada. Nada a la izquierda de la capa importa un tipo del ERP.
+El código de aplicación llama al puerto `ShipmentTracking` y recibe objetos `Shipment` con estado como `"in-transit"`. El adaptador obtiene los registros en bruto mediante la fachada y se los entrega al traductor. Cada código del ERP, cada cadena rellenada y cada excepción de almacén se gestiona dentro de la frontera punteada. Nada a la izquierda de la capa importa un tipo del ERP.
 
 ## Ejemplo
 
@@ -265,7 +265,7 @@ Cuando el ERP se reemplace con un nuevo servicio de gestión de pedidos, escribe
 
 - Debes integrarte con un sistema heredado cuyo modelo es confuso, inconsistente o está lleno de códigos que contaminarían tu diseño.
 - Dependes de una plataforma de terceros (un proveedor de pagos, un ERP, un CRM) cuyo modelo refleja la visión del mundo de su proveedor en lugar de la tuya.
-- Estás separando servicios de un monolito con una [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/) y los servicios nuevos todavía deben leer o escribir los datos del sistema viejo durante la transición.
+- Estás separando servicios de un monolito con una [Aplicación higuera estranguladora](../aplicación-higuera-estranguladora/) y los servicios nuevos todavía deben leer o escribir los datos del sistema antiguo durante la transición.
 - El equipo de río arriba no puede o no quiere cambiar su interfaz para ti, y su modelo difiere de forma significativa del de tu dominio.
 - Esperas reemplazar el sistema externo después y quieres que el reemplazo toque solo un componente.
 
@@ -287,13 +287,13 @@ Cuando el ERP se reemplace con un nuevo servicio de gestión de pedidos, escribe
 | Las funciones traductoras puras son fáciles de probar unitariamente | Los desajustes semánticos todavía necesitan decisiones humanas; la capa solo les da un hogar |
 | Limita el radio de impacto de los cambios de río arriba | Algunos conceptos se traducen mal en ambas direcciones, causando viajes redondos con pérdida |
 
-La tensión central está entre la integridad del modelo y el costo de integración. Cada concepto que traduce la ACL es un concepto alrededor del cual tu dominio no tiene que doblarse, y cada uno es código de mapeo que alguien debe escribir y mantener. Invierte el esfuerzo donde el modelo externo más choca con el tuyo y donde tu código más depende de él, y confórmate donde los conceptos externos ya encajan bien.
+La tensión central está entre la integridad del modelo y el coste de integración. Cada concepto que traduce la ACL es un concepto alrededor del cual tu dominio no tiene que doblarse, y cada uno es código de mapeo que alguien debe escribir y mantener. Invierte el esfuerzo donde el modelo externo más choca con el tuyo y donde tu código más depende de él, y confórmate donde los conceptos externos ya encajan bien.
 
 ## Notas de implementación
 
 - **Define el puerto desde tu dominio hacia adentro.** Escribe `ShipmentTracking` como si el ERP no existiera, y luego haz que el ERP encaje en él. Si el puerto menciona códigos externos, la capa tiene fugas.
 - **Mantén puro el traductor.** Sin E/S en las funciones de traducción; eso las hace triviales de probar con registros externos grabados.
-- **Falla de forma ruidosa ante los códigos desconocidos** de los que dependes, y envíalos al monitoreo. Un valor por defecto silencioso (tratar un estatus desconocido como «esperando preparación de pedidos») esconde problemas reales.
+- **Falla de forma ruidosa ante los códigos desconocidos** de los que dependes, y envíalos a la supervisión. Un valor por defecto silencioso (tratar un estado desconocido como «esperando preparación de pedidos») esconde problemas reales.
 - **Registra las decisiones semánticas.** Comentarios como la nota sobre `W9` en el traductor son la memoria institucional que el sistema heredado nunca escribió.
 - **Traduce en ambas direcciones.** Los comandos salientes (cancelaciones, retenciones) merecen el mismo cuidado que los datos entrantes.
 - **Considera los eventos.** Cuando el sistema externo puede publicar cambios, o puedes capturarlos con la [Captura de datos de cambios](../captura-de-datos-de-cambios/), la ACL puede traducirlos a tus propios eventos según el patrón [Evento de dominio](../evento-de-dominio/) y mantener un modelo de lectura local, lo que elimina el acoplamiento en tiempo de ejecución.

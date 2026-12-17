@@ -3,7 +3,7 @@ title: Programación en pareja
 slug: programación-en-pareja
 category: organizational
 kind: pattern
-summary: Dos desarrolladores trabajan en el mismo código al mismo tiempo, uno escribiendo y otro guiando, e intercambian los papeles seguido, para que el diseño, la revisión y el intercambio de conocimiento ocurran de forma continua en lugar de después.
+summary: Dos desarrolladores trabajan en el mismo código al mismo tiempo, uno escribiendo y otro guiando, e intercambian los papeles a menudo, para que el diseño, la revisión y el intercambio de conocimiento ocurran de forma continua en lugar de después.
 aliases:
   - Trabajo en pareja
   - Pair Programming
@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-En la programación en pareja, dos desarrolladores trabajan juntos en una tarea en una sola estación de trabajo (o en un editor compartido). Quien conduce (driver) escribe y piensa en la línea actual; quien navega (navigator) observa, piensa hacia adelante y detecta errores. Intercambian los papeles seguido. Programar en pareja cuesta más horas-persona por tarea que trabajar solo, y a cambio obtienes una revisión continua, una difusión más rápida del conocimiento y menos defectos que llegan a las etapas posteriores.
+En la programación en pareja, dos desarrolladores trabajan juntos en una tarea en una sola estación de trabajo (o en un editor compartido). Quien conduce (driver) escribe y piensa en la línea actual; quien navega (navigator) observa, piensa hacia adelante y detecta errores. Intercambian los papeles a menudo. Programar en pareja cuesta más horas-persona por tarea que trabajar solo, y a cambio obtienes una revisión continua, una difusión más rápida del conocimiento y menos defectos que llegan a las etapas posteriores.
 
 ## También conocido como
 
@@ -47,19 +47,19 @@ La revisión de código asíncrona detecta algunos problemas, pero los detecta t
 
 - **La revisión vale más cuando es temprana.** Un problema de diseño detectado mientras se escribe cuesta segundos; el mismo problema detectado en un pull request cuesta reescribir.
 - **El conocimiento se difunde haciendo, no leyendo.** La gente aprende un código cambiándolo con alguien que lo entiende.
-- **Dos personas cuestan más que una.** Programar en pareja más o menos duplica las horas-persona frente al teclado, y los gerentes ven ese costo primero.
+- **Dos personas cuestan más que una.** Programar en pareja más o menos duplica las horas-persona frente al teclado, y los responsables ven ese coste primero.
 - **La concentración es frágil.** Un desarrollador solo se distrae con el correo y el chat; una pareja se mantiene mutuamente en la tarea, pero programar en pareja todo el día cansa.
-- **Las personas son distintas.** A algunos desarrolladores la colaboración constante les resulta agotadora, y las parejas disparejas pueden ser frustrantes.
+- **Las personas son distintas.** A algunos desarrolladores la colaboración constante les resulta agotadora, y las parejas desequilibradas pueden ser frustrantes.
 - **Algunas tareas son triviales.** Renombrar una clave de configuración no se beneficia de dos mentes.
 
 ## Solución
 
 Dos personas se sientan frente a una máquina (o comparten un editor de forma remota) y trabajan en una tarea. Asigna los papeles y rótalos:
 
-- **Quien conduce (driver)**: tiene el teclado, escribe el código, va narrando lo que hace y se enfoca en el paso inmediato.
+- **Quien conduce (driver)**: tiene el teclado, escribe el código, va narrando lo que hace y se centra en el paso inmediato.
 - **Quien navega (navigator)**: revisa cada línea conforme aparece, tiene en mente el panorama general (la siguiente prueba, el diseño, los casos límite) y sugiere la dirección. Quien navega no dicta las teclas a menos que use deliberadamente el estilo fuerte.
 
-Intercambien los papeles al menos cada 15 a 30 minutos, o en puntos naturales como una prueba que pasa. Rota las parejas en el equipo cada uno o dos días para que el conocimiento se difunda más allá de una sola pareja. Tomen descansos. Varios estilos funcionan bien:
+Intercambiad los papeles al menos cada 15 a 30 minutos, o en puntos naturales como una prueba que pasa. Rota las parejas en el equipo cada uno o dos días para que el conocimiento se difunda más allá de una sola pareja. Tomad descansos. Varios estilos funcionan bien:
 
 - **Pareja ping-pong**: combinada con el [Desarrollo guiado por pruebas](../desarrollo-guiado-por-pruebas/). Una persona escribe una prueba que falla, la otra la hace pasar y escribe la siguiente prueba que falla, y así sucesivamente.
 - **Pareja de estilo fuerte**: descrita por Llewellyn Falco. Las ideas deben pasar por las manos de la otra persona, así que quien tiene la idea navega y la otra conduce. Es especialmente buena para enseñar, porque la persona experta explica en lugar de escribir.
@@ -81,11 +81,11 @@ stateDiagram-v2
     RotatePairs --> [*]
 ```
 
-Dentro de una sesión, los papeles se alternan en un ciclo corto: un temporizador, o un cambio natural como una prueba que se pone en verde. Los descansos interrumpen la sesión con regularidad, porque programar en pareja es intenso. A una cadencia más larga, las parejas rotan para que una persona lleve hacia adelante el contexto de una historia mientras una pareja nueva aporta ojos frescos y aprende el área.
+Dentro de una sesión, los papeles se alternan en un bucle corto: un temporizador, o un cambio natural como una prueba que se pone en verde. Los descansos interrumpen la sesión con regularidad, porque programar en pareja es intenso. A una cadencia más larga, las parejas rotan para que una persona lleve hacia adelante el contexto de una historia mientras una pareja nueva aporta ojos frescos y aprende el área.
 
 ## Ejemplo
 
-Dos herramientas cotidianas hacen más fluida la programación en pareja: un planificador de rotaciones que reparte las parejas en el equipo conservando el contexto de las historias, y los metadatos de los commits que les dan crédito a ambos autores. El TypeScript de abajo planea las parejas de mañana. Mantiene a una persona en cada historia en curso (el «ancla») para que no se pierda el contexto, la empareja con quien haya hecho pareja hace más tiempo y prefiere juntar a alguien nuevo en un área con alguien con experiencia en ella.
+Dos herramientas cotidianas hacen más fluida la programación en pareja: un planificador de rotaciones que reparte las parejas en el equipo conservando el contexto de las historias, y los metadatos de los commits que les dan crédito a ambos autores. El TypeScript de abajo planifica las parejas de mañana. Mantiene a una persona en cada historia en curso (el «ancla») para que no se pierda el contexto, la empareja con quien haya hecho pareja hace más tiempo y prefiere juntar a alguien nuevo en un área con alguien con experiencia en ella.
 
 ```typescript
 interface Developer {
@@ -151,7 +151,7 @@ export function coAuthorTrailers(pair: Pairing, emails: ReadonlyMap<string, stri
 }
 ```
 
-Planeando el siguiente día del equipo de optimización de rutas:
+Planificando el siguiente día del equipo de optimización de rutas:
 
 ```typescript
 const team: Developer[] = [
@@ -185,18 +185,18 @@ Grace se queda en la historia de ventanas de tiempo que mejor conoce, y Tariq, q
 
 ## Cuándo usarlo
 
-- El código es complejo, riesgoso o poco entendido, como la concurrencia, el manejo de dinero, la seguridad o un módulo heredado con pocas pruebas.
+- El código es complejo, arriesgado o poco entendido, como la concurrencia, la gestión de dinero, la seguridad o un módulo heredado con pocas pruebas.
 - El conocimiento está concentrado en una o dos personas y quieres subir el factor bus.
 - Para incorporar a personas nuevas al equipo, sobre todo en estilo fuerte con una persona con experiencia navegando.
 - Se están tomando decisiones de diseño mientras programas, y equivocarse sería caro de deshacer.
 - La revisión asíncrona es un cuello de botella, y quieres reemplazar parte de ella con revisión mientras escribes.
-- Para depurar un problema difícil de producción, donde las preguntas de una segunda persona a menudo rompen una fijación (el mismo efecto de la [depuración con patito de hule](https://en.wikipedia.org/wiki/Rubber_duck_debugging), con un patito que contesta).
+- Para depurar un problema difícil de producción, donde las preguntas de una segunda persona a menudo rompen una fijación (el mismo efecto de la [depuración con patito de goma](https://en.wikipedia.org/wiki/Rubber_duck_debugging), con un patito que contesta).
 
 ## Cuándo no usarlo
 
 - La tarea es rutinaria y bien entendida: actualizaciones de dependencias, cambios de textos, renombramientos mecánicos.
-- El trabajo es investigación abierta o lectura donde dos personas no pueden compartir una pantalla de forma útil; hagan pareja sobre el resultado.
-- Se empareja a la gente contra su voluntad por orden de la gerencia. Programar en pareja de forma forzada, sin rotación y todo el día genera resentimiento y agotamiento. Respeta el [Ritmo sostenible](../ritmo-sostenible/).
+- El trabajo es investigación abierta o lectura donde dos personas no pueden compartir una pantalla de forma útil; haced pareja sobre el resultado.
+- Se empareja a la gente contra su voluntad por orden de la dirección. Programar en pareja de forma forzada, sin rotación y todo el día genera resentimiento y agotamiento. Respeta el [Ritmo sostenible](../ritmo-sostenible/).
 - Las zonas horarias o las herramientas hacen dolorosa la colaboración en tiempo real y no hay una buena configuración de editor compartido o de pantalla compartida.
 - Todo el equipo necesita alinearse en un diseño o aprender una técnica a la vez. La [Programación en grupo](../programación-en-grupo/) la difunde más rápido que una serie de parejas.
 
@@ -204,24 +204,24 @@ Grace se queda en la historia de ventanas de tiempo que mejor conoce, y Tariq, q
 
 | Ventajas | Desventajas |
 | --- | --- |
-| La revisión continua detecta temprano los defectos y las fallas de diseño | Más horas-persona por tarea que trabajar solo |
-| El conocimiento se difunde rápido; menos puntos únicos de falla | Cansa; programar en pareja todo el día no es sostenible para la mayoría |
-| Las parejas se mantienen enfocadas y toman menos atajos | Los desajustes de personalidad y de habilidades causan fricción |
+| La revisión continua detecta pronto los defectos y los fallos de diseño | Más horas-persona por tarea que trabajar solo |
+| El conocimiento se difunde rápido; menos puntos únicos de fallo | Cansa; programar en pareja todo el día no es sostenible para la mayoría |
+| Las parejas se mantienen concentradas y toman menos atajos | Los desajustes de personalidad y de habilidades causan fricción |
 | Incorporación rápida de personas nuevas al equipo | Es difícil medir la contribución individual, que algunos sistemas de recompensas exigen |
-| Puede reemplazar buena parte de la cola de revisión asíncrona | La pareja remota necesita buenas herramientas y horarios que se traslapen |
+| Puede reemplazar buena parte de la cola de revisión asíncrona | La pareja remota necesita buenas herramientas y horarios que se solapen |
 
-La tensión central está entre el costo por tarea y el costo del sistema completo. Programar en pareja gasta visiblemente a dos personas en una tarea. El retorno es menos visible: defectos que nunca llegan a revisión ni a producción, diseños que no necesitan retrabajo y un equipo que ya no se atora cuando una persona falta. La investigación refleja este panorama mixto. Cockburn y Williams reportaron un aumento modesto de horas-persona con menos defectos, y el metaanálisis de 2009 de Hannay y sus colegas encontró efectos de pequeños a medianos cuya dirección dependía de la complejidad de la tarea y de la experiencia de los programadores. Programa en pareja donde la complejidad o la concentración del conocimiento sean altas, trabaja solo donde la tarea sea rutinaria, y juzga la programación en pareja por el tiempo de entrega y los defectos que escapan y no por las horas gastadas.
+La tensión central está entre el coste por tarea y el coste del sistema completo. Programar en pareja gasta visiblemente a dos personas en una tarea. El retorno es menos visible: defectos que nunca llegan a revisión ni a producción, diseños que no necesitan retrabajo y un equipo que ya no se atasca cuando una persona falta. La investigación refleja este panorama mixto. Cockburn y Williams informaron de un aumento modesto de horas-persona con menos defectos, y el metaanálisis de 2009 de Hannay y sus colegas encontró efectos de pequeños a medianos cuya dirección dependía de la complejidad de la tarea y de la experiencia de los programadores. Programa en pareja donde la complejidad o la concentración del conocimiento sean altas, trabaja solo donde la tarea sea rutinaria, y juzga la programación en pareja por el tiempo de entrega y los defectos que escapan y no por las horas gastadas.
 
 ## Notas de implementación
 
-- **Intercambien los papeles seguido.** Si una persona escribe durante una hora, la otra se volvió público. Usen un temporizador o el ping-pong con pruebas.
+- **Intercambiad los papeles a menudo.** Si una persona escribe durante una hora, la otra se ha convertido en público. Usad un temporizador o el ping-pong con pruebas.
 - **Rota las parejas.** Diario o cada pocos días. Mantén un ancla en cada historia para que el contexto pase, y rota el otro lugar.
-- **Tomen descansos.** Un descanso corto cada hora más o menos es normal. Planea algo de tiempo a solas cada día para el correo, la lectura y la reflexión.
-- **Hablen constantemente.** Quien conduce narra; quien navega hace preguntas. El silencio por lo general significa que una persona se desconectó.
+- **Tomad descansos.** Un descanso corto cada hora más o menos es normal. Planifica algo de tiempo a solas cada día para el correo, la lectura y la reflexión.
+- **Hablad constantemente.** Quien conduce narra; quien navega hace preguntas. El silencio por lo general significa que una persona se desconectó.
 - **Cuida las dinámicas de poder.** Un desarrollador sénior que coge el teclado enseña menos que uno que navega. El estilo fuerte ayuda.
-- **Prepárate para el trabajo remoto.** Usa un editor compartido o una pantalla compartida con un mecanismo rápido para pasar el control; herramientas de grupo como mob.sh también sirven para parejas. Mantengan las cámaras encendidas si a la pareja le ayuda.
-- **Da crédito a ambos autores.** Agrega trailers de coautoría a los commits para que la historia y las métricas reflejen a la pareja.
-- **Ajusta la política de revisión.** Un cambio hecho en pareja ya lo revisó una segunda persona. Muchos equipos relajan u omiten la [Revisión de código](../revisión-de-código/) formal para el trabajo en pareja, lo que vuelve práctico el [Desarrollo basado en el tronco](../desarrollo-basado-en-el-tronco/).
+- **Prepárate para el trabajo remoto.** Usa un editor compartido o una pantalla compartida con un mecanismo rápido para pasar el control; herramientas de grupo como mob.sh también sirven para parejas. Mantened las cámaras encendidas si a la pareja le ayuda.
+- **Da crédito a ambos autores.** Añade trailers de coautoría a los commits para que la historia y las métricas reflejen a la pareja.
+- **Ajusta la política de revisión.** Un cambio hecho en pareja ya lo revisó una segunda persona. Muchos equipos relajan u omiten la [Revisión de código](../revisión-de-código/) formal para el trabajo en pareja, lo que hace práctico el [Desarrollo basado en el tronco](../desarrollo-basado-en-el-tronco/).
 
 ## Usos conocidos
 

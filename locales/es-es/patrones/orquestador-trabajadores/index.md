@@ -32,7 +32,7 @@ related:
 
 ## Resumen
 
-En el patrón orquestador-trabajadores, una llamada a un modelo de lenguaje (el orquestador) lee la tarea, decide qué subtareas necesita y le entrega cada una a una llamada trabajadora con su propio prompt y contexto enfocados. Los trabajadores por lo general corren en paralelo, y el orquestador, o un paso de síntesis aparte, combina sus salidas. El rasgo que lo define es que las subtareas no se conocen de antemano: el modelo las planea para cada entrada.
+En el patrón orquestador-trabajadores, una llamada a un modelo de lenguaje (el orquestador) lee la tarea, decide qué subtareas necesita y le entrega cada una a una llamada trabajadora con su propio prompt y contexto específicos. Los trabajadores por lo general se ejecutan en paralelo, y el orquestador, o un paso de síntesis aparte, combina sus salidas. El rasgo que lo define es que las subtareas no se conocen de antemano: el modelo las planifica para cada entrada.
 
 ## También conocido como
 
@@ -40,7 +40,7 @@ Orquestador-trabajador (Orchestrator-Worker), planificador-ejecutor (Planner-Exe
 
 ## Intención
 
-Manejar tareas complejas cuya descomposición depende de la entrada, dejando que un modelo planee el desglose mientras cada unidad de trabajo se mantiene pequeña, enfocada y verificable, y corriendo de forma concurrente las unidades independientes.
+Gestionar tareas complejas cuya descomposición depende de la entrada, dejando que un modelo planifique el desglose mientras cada unidad de trabajo se mantiene pequeña, centrada y verificable, y ejecutando de forma concurrente las unidades independientes.
 
 ## Problema
 
@@ -48,34 +48,34 @@ Un equipo de compras pide un informe de debida diligencia antes de firmar con un
 
 Podrías escribir un pipeline fijo de [Encadenamiento de prompts](../encadenamiento-de-prompts/) o un conjunto fijo de secciones paralelas, pero el conjunto correcto de verificaciones cambia con cada solicitud. Programar a fuego el superconjunto desperdicia llamadas y produce informes inflados llenos de secciones irrelevantes. Un solo prompt grande al que se le pide «haz toda la investigación relevante» se queda sin contexto a la mitad, entrelaza hilos a medio terminar y cubre cada uno de forma superficial.
 
-Necesitas algo que pueda mirar la solicitud, decidir qué trabajo implica y luego hacer ese trabajo a fondo, pieza por pieza.
+Necesitas algo que pueda mirar la solicitud, decidir qué trabajo implica y después hacer ese trabajo a fondo, pieza por pieza.
 
 ## Contexto y fuerzas
 
 - **La descomposición depende de la entrada.** No puedes listar las subtareas antes de ver la solicitud.
-- **Cada subtarea se beneficia del enfoque.** Un trabajador con una sola pregunta y su propia ventana de contexto llega más hondo que una llamada que hace malabares con todo.
-- **Las subtareas a menudo son independientes.** Correrlas de forma concurrente recorta el tiempo real.
-- **Los planes pueden ser malos.** El orquestador puede inventar subtareas redundantes, traslapadas o fuera de alcance, o demasiadas.
-- **El costo se multiplica.** Cada trabajador es al menos una llamada más al modelo, a menudo con herramientas y recuperación.
+- **Cada subtarea se beneficia de la concentración.** Un trabajador con una sola pregunta y su propia ventana de contexto llega más hondo que una llamada que hace malabares con todo.
+- **Las subtareas a menudo son independientes.** Ejecutarlas de forma concurrente recorta el tiempo real.
+- **Los planes pueden ser malos.** El orquestador puede inventar subtareas redundantes, solapadas o fuera de alcance, o demasiadas.
+- **El coste se multiplica.** Cada trabajador es al menos una llamada más al modelo, a menudo con herramientas y recuperación.
 - **La síntesis pierde detalle.** Fusionar muchos informes de trabajadores en una sola respuesta arriesga perder o distorsionar hallazgos.
 
 ## Solución
 
-Reparte la responsabilidad entre un modelo que planea, muchos modelos que trabajan y código que hace cumplir los límites.
+Reparte la responsabilidad entre un modelo que planifica, muchos modelos que trabajan y código que hace cumplir los límites.
 
 Los participantes son:
 
 - **Orquestador**: una llamada a un LLM que recibe la tarea y devuelve un plan, una lista de subtareas con objetivos claros, formato de salida esperado y límites. La salida estructurada hace que el plan sea legible por máquina.
-- **Validador del plan**: código que verifica el plan antes de que algo corra. Pone un tope al número de subtareas, quita los duplicados, rechaza herramientas o alcances que los trabajadores no pueden usar y recurre a un plan predeterminado si la salida del orquestador no sirve.
+- **Validador del plan**: código que verifica el plan antes de que algo se ejecute. Pone un tope al número de subtareas, quita los duplicados, rechaza herramientas o alcances que los trabajadores no pueden usar y recurre a un plan predeterminado si la salida del orquestador no sirve.
 - **Trabajadores**: llamadas a LLM independientes, por lo general instancias de [LLM aumentado](../llm-aumentado/) con herramientas de búsqueda o de acceso a datos. Cada una recibe solo la descripción de su subtarea y el contexto que necesita, no la conversación completa.
 - **Sintetizador**: una llamada a un LLM (a menudo el orquestador de nuevo) que combina los resultados de los trabajadores en la salida final, señalando huecos y conflictos.
-- **Ejecutor**: código que despacha a los trabajadores con concurrencia acotada, tiempos de espera y manejo de fallas.
+- **Ejecutor**: código que despacha a los trabajadores con concurrencia acotada, tiempos de espera y gestión de fallos.
 
 En qué se distingue de sus vecinos en el catálogo:
 
 - De [Seccionamiento y votación](../seccionamiento-y-votación/): ahí, tú escribes las secciones en código. Aquí, el modelo las escribe para cada solicitud.
 - Del [Encadenamiento de prompts](../encadenamiento-de-prompts/): los pasos de una cadena son fijos y secuenciales; las subtareas del orquestador son dinámicas y por lo general paralelas.
-- Del [Agente autónomo](../agente-autónomo/): un agente da vueltas de forma abierta, decidiendo cada acción siguiente a partir de la retroalimentación del entorno hasta que juzga que terminó. Orquestador-trabajadores es un flujo de trabajo acotado: planear, ejecutar, sintetizar, quizá una ronda más, y detenerse. En la práctica, los trabajadores pueden ser agentes pequeños, y el orquestador puede ser el agente líder de un sistema más grande.
+- Del [Agente autónomo](../agente-autónomo/): un agente da vueltas de forma abierta, decidiendo cada acción siguiente a partir de la retroalimentación del entorno hasta que juzga que terminó. Orquestador-trabajadores es un flujo de trabajo acotado: planificar, ejecutar, sintetizar, quizá una ronda más, y detenerse. En la práctica, los trabajadores pueden ser agentes pequeños, y el orquestador puede ser el agente líder de un sistema más grande.
 - De la [Orquestación](../orquestación/) de servicios y del [Gestor de procesos](../gestor-de-procesos/): esos coordinan servicios predefinidos mediante un flujo de trabajo conocido. La versión con LLM inventa el flujo de trabajo para cada solicitud.
 
 ## Estructura
@@ -103,11 +103,11 @@ sequenceDiagram
     S-->>C: synthesized answer with gaps noted
 ```
 
-El orquestador produce un plan, el código lo valida y lo recorta, los trabajadores corren de forma concurrente con un límite de concurrencia, y el sintetizador fusiona sus informes. Si el sintetizador reporta huecos importantes, el ejecutor puede permitir una ronda de seguimiento con subtareas dirigidas antes de rendirse.
+El orquestador produce un plan, el código lo valida y lo recorta, los trabajadores se ejecutan de forma concurrente con un límite de concurrencia, y el sintetizador fusiona sus informes. Si el sintetizador informa de huecos importantes, el ejecutor puede permitir una ronda de seguimiento con subtareas dirigidas antes de rendirse.
 
 ## Ejemplo
 
-Este constructor de informes pone un tope de seis subtareas al plan, corre como mucho tres trabajadores a la vez y permite una sola ronda de seguimiento. Los trabajadores usan una herramienta de búsqueda mediante una interfaz al estilo de `AugmentedLlm`.
+Este constructor de informes pone un tope de seis subtareas al plan, ejecuta como mucho tres trabajadores a la vez y permite una sola ronda de seguimiento. Los trabajadores usan una herramienta de búsqueda mediante una interfaz al estilo de `AugmentedLlm`.
 
 ```typescript
 interface ModelClient {
@@ -214,7 +214,7 @@ export class DueDiligenceOrchestrator {
 }
 ```
 
-Llamarlo es una sola línea; todo el comportamiento dinámico se queda adentro.
+Llamarlo es una sola línea; todo el comportamiento dinámico se queda dentro.
 
 ```typescript
 declare const model: ModelClient;
@@ -228,19 +228,19 @@ console.log(`${subtasks} subtasks; unresolved: ${gaps.join("; ") || "none"}`);
 console.log(brief);
 ```
 
-Tres detalles cargan con la mayor parte de la seguridad. El validador descarta las herramientas que los trabajadores no pueden usar, sin importar lo que pida el orquestador. El tope y la única ronda de seguimiento ponen un techo firme al costo. Y al sintetizador se le pide citar los ids de las subtareas, para que quien lea pueda rastrear cada afirmación hasta el informe de un trabajador.
+Tres detalles cargan con la mayor parte de la seguridad. El validador descarta las herramientas que los trabajadores no pueden usar, sin importar lo que pida el orquestador. El tope y la única ronda de seguimiento ponen un techo firme al coste. Y al sintetizador se le pide citar los ids de las subtareas, para que quien lea pueda rastrear cada afirmación hasta el informe de un trabajador.
 
 ## Cuándo usarlo
 
 - Las subtareas dependen de la entrada y no se pueden enumerar en código (cambios de código que tocan un conjunto desconocido de archivos, preguntas de investigación de alcance variable).
-- Cada subtarea necesita un enfoque profundo, sus propias herramientas o más contexto del que cabe en una llamada.
-- Muchas subtareas son independientes y pueden correr en paralelo para recortar la latencia.
+- Cada subtarea necesita una atención profunda, sus propias herramientas o más contexto del que cabe en una llamada.
+- Muchas subtareas son independientes y pueden ejecutarse en paralelo para recortar la latencia.
 - La salida es una síntesis de varias investigaciones, como un informe, una revisión o un cambio en varios archivos.
-- Quieres un comportamiento acotado y auditable en lugar de un ciclo de agente abierto.
+- Quieres un comportamiento acotado y auditable en lugar de un bucle de agente abierto.
 
 ## Cuándo no usarlo
 
-- Las subtareas son las mismas para cada entrada. Escríbelas y usa [Seccionamiento y votación](../seccionamiento-y-votación/) o [Encadenamiento de prompts](../encadenamiento-de-prompts/); te ahorras una llamada de planeación y quitas un modo de falla.
+- Las subtareas son las mismas para cada entrada. Escríbelas y usa [Seccionamiento y votación](../seccionamiento-y-votación/) o [Encadenamiento de prompts](../encadenamiento-de-prompts/); te ahorras una llamada de planificación y quitas un modo de fallo.
 - La tarea está fuertemente acoplada, con cada parte dependiendo de todas las demás. Los trabajadores aislados van a producir piezas que no encajan entre sí.
 - La tarea necesita adaptarse continuamente a la retroalimentación de un entorno durante muchos pasos. Eso es un [Agente autónomo](../agente-autónomo/).
 - Una sola llamada con un buen prompt ya la resuelve. Los sistemas de varias llamadas pueden usar varias veces los tokens de una sola llamada.
@@ -251,38 +251,38 @@ Tres detalles cargan con la mayor parte de la seguridad. El validador descarta l
 | Ventajas | Desventajas |
 | --- | --- |
 | Adapta la descomposición a cada entrada | La calidad del plan varía y es difícil de probar de forma exhaustiva |
-| Los trabajadores reciben contextos limpios y enfocados | El costo en tokens es varias veces el de una sola llamada |
-| Las subtareas independientes corren en paralelo | La síntesis puede perder, difuminar o atribuir mal los detalles |
-| El informe de cada trabajador es un artefacto intermedio rastreable | Las subtareas traslapadas desperdician esfuerzo y producen contradicciones |
-| Las rondas acotadas mantienen predecibles el costo y el tiempo de ejecución | Más piezas móviles: planificador, validador, trabajadores, sintetizador |
+| Los trabajadores reciben contextos limpios y centrados | El coste en tokens es varias veces el de una sola llamada |
+| Las subtareas independientes se ejecutan en paralelo | La síntesis puede perder, difuminar o atribuir mal los detalles |
+| El informe de cada trabajador es un artefacto intermedio rastreable | Las subtareas solapadas desperdician esfuerzo y producen contradicciones |
+| Las rondas acotadas mantienen predecibles el coste y el tiempo de ejecución | Más piezas móviles: planificador, validador, trabajadores, sintetizador |
 
-La tensión central está entre la flexibilidad y el control. Dejar que un modelo decida el trabajo es lo que hace que el patrón maneje entradas variadas, y también lo que lo hace caro e impredecible. Deja la planeación con el modelo y los límites en el código: pon tope a las subtareas y las rondas, restringe las herramientas, exige planes estructurados y registra cada plan para que puedas ver lo que el orquestador de verdad hace con el tráfico real. El informe de Anthropic sobre su sistema de investigación con varios agentes describe orquestadores tempranos que lanzaban demasiados subagentes para preguntas simples; unas pautas de esfuerzo explícitas en el prompt fueron parte de la corrección.
+La tensión central está entre la flexibilidad y el control. Dejar que un modelo decida el trabajo es lo que hace que el patrón gestione entradas variadas, y también lo que lo hace caro e impredecible. Deja la planificación con el modelo y los límites en el código: pon tope a las subtareas y las rondas, restringe las herramientas, exige planes estructurados y registra cada plan para que puedas ver lo que el orquestador de verdad hace con el tráfico real. El informe de Anthropic sobre su sistema de investigación con varios agentes describe orquestadores tempranos que lanzaban demasiados subagentes para preguntas simples; unas pautas de esfuerzo explícitas en el prompt fueron parte de la corrección.
 
 ## Notas de implementación
 
 - **Escribe descripciones detalladas de las subtareas.** Los objetivos vagos («investiga al proveedor») llevan a que los trabajadores se dupliquen entre sí. Pídele al orquestador el objetivo, la salida esperada y los límites de cada subtarea.
 - **Ajusta el esfuerzo a la tarea.** Dile al orquestador cuántas subtareas son apropiadas para solicitudes simples, medianas y complejas.
-- **Valida los planes en código.** Trata el plan como entrada no confiable: pon tope a la longitud, filtra las herramientas, quita duplicados y ten un plan predeterminado para la salida basura.
+- **Valida los planes en código.** Trata el plan como entrada no fiable: pon tope a la longitud, filtra las herramientas, quita duplicados y ten un plan predeterminado para la salida basura.
 - **Aísla el contexto de los trabajadores.** Dale a cada trabajador su subtarea y solo el contexto que necesita. El contexto compartido invita a los trabajadores a desviarse al territorio de los demás.
 - **Devuelve resultados condensados.** Los trabajadores deberían devolver hallazgos compactos, no transcripciones crudas, para que la síntesis quepa en el contexto.
-- **Maneja las fallas parciales.** Un trabajador fallido se vuelve un hueco señalado, no una omisión silenciosa.
-- **Evalúa de punta a punta y por etapa.** Califica por separado los planes (cobertura, redundancia), los informes de los trabajadores (precisión) y las salidas finales; un ciclo de [Evaluador-optimizador](../evaluador-optimizador/) sobre el paso de síntesis es una adición común.
+- **Gestiona los fallos parciales.** Un trabajador fallido se convierte en un hueco señalado, no una omisión silenciosa.
+- **Evalúa de punta a punta y por etapa.** Califica por separado los planes (cobertura, redundancia), los informes de los trabajadores (precisión) y las salidas finales; un bucle de [Evaluador-optimizador](../evaluador-optimizador/) sobre el paso de síntesis es una adición común.
 
 ## Usos conocidos
 
 - «Building effective agents» de Anthropic cita productos de programación que hacen cambios complejos en varios archivos y tareas de búsqueda que reúnen y analizan información de varias fuentes.
-- La funcionalidad Research de Anthropic usa un agente líder que planea y lanza subagentes para buscar en paralelo, como se describe en «How we built our multi-agent research system» (2025).
-- HuggingGPT usa un modelo de lenguaje para planear tareas, seleccionar modelos especialistas de Hugging Face para cada una y resumir los resultados.
+- La funcionalidad Research de Anthropic usa un agente líder que planifica y lanza subagentes para buscar en paralelo, como se describe en «How we built our multi-agent research system» (2025).
+- HuggingGPT usa un modelo de lenguaje para planificar tareas, seleccionar modelos especialistas de Hugging Face para cada una y resumir los resultados.
 - La guía de orquestación de agentes de Microsoft documenta el patrón de orquestación magentic, en el que un agente gestor construye y adapta un libro de tareas (un plan en curso) para agentes especializados.
 
 ## Patrones relacionados
 
 - [Seccionamiento y votación](../seccionamiento-y-votación/): subtareas paralelas fijas; úsalo cuando puedas escribir la división.
 - [Encadenamiento de prompts](../encadenamiento-de-prompts/): pasos secuenciales fijos; un trabajador puede ser en sí una cadena.
-- [Agente autónomo](../agente-autónomo/): el ciclo abierto; orquestador-trabajadores es su primo acotado, en forma de flujo de trabajo.
+- [Agente autónomo](../agente-autónomo/): el bucle abierto; orquestador-trabajadores es su primo acotado, en forma de flujo de trabajo.
 - [LLM aumentado](../llm-aumentado/): el bloque de construcción de cada trabajador.
 - [Evaluador-optimizador](../evaluador-optimizador/): a menudo envuelve el paso de síntesis para verificar la cobertura y la precisión.
-- [Dispersión-recolección](../dispersión-recolección/): el patrón de mensajería para repartir en abanico y agregar, con destinatarios fijos en lugar de planeados.
+- [Dispersión-recolección](../dispersión-recolección/): el patrón de mensajería para repartir en abanico y agregar, con destinatarios fijos en lugar de planificados.
 - [Orquestación](../orquestación/): coordinación central de servicios mediante un flujo de trabajo predefinido.
 - [Gestor de procesos](../gestor-de-procesos/): enruta mensajes por pasos que un componente central decide en tiempo de ejecución, el análogo clásico más cercano.
 

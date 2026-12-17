@@ -3,7 +3,7 @@ title: Pantalla esqueleto
 slug: pantalla-esqueleto
 category: user-interface
 kind: pattern
-summary: Mientras carga el contenido, muestra un contorno gris con la forma de la página que está por aparecer en lugar de un indicador de carga, y luego pon el contenido real en el mismo layout.
+summary: Mientras carga el contenido, muestra un contorno gris con la forma de la página que está a punto de aparecer en lugar de un indicador de carga, y después pon el contenido real en el mismo layout.
 aliases:
   - Cargador esqueleto
   - Marcador de contenido
@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una pantalla esqueleto es un estado de carga que se ve como una versión en blanco de la página que está por aparecer: barras grises donde irá el texto, cajas donde irán las imágenes, todo en el layout final. Reemplaza el indicador de carga con un adelanto de la estructura, así que la persona usuaria ve un avance hacia algo específico y la página no brinca cuando llegan los datos. Cambia cómo se siente la espera y, bien hecha, también elimina el desplazamiento del layout; no hace que nada cargue más rápido.
+Una pantalla esqueleto es un estado de carga con el aspecto de una versión en blanco de la página que está a punto de aparecer: barras grises donde irá el texto, cajas donde irán las imágenes, todo en el layout final. Reemplaza el indicador de carga con un adelanto de la estructura, así que la persona usuaria ve un avance hacia algo específico y la página no da saltos cuando llegan los datos. Cambia cómo se siente la espera y, bien hecha, también elimina el desplazamiento del layout; no hace que nada cargue más rápido.
 
 ## También conocido como
 
@@ -38,20 +38,20 @@ Cargador esqueleto (skeleton loader), marcador de contenido (content placeholder
 
 ## Intención
 
-Hacer que la espera del contenido se sienta más corta y más predecible mostrando de inmediato la forma del resultado, manteniendo estable el layout cuando el contenido real reemplaza a los marcadores, y enfocando la atención en lo que viene en lugar de en el hecho de que algo es lento.
+Hacer que la espera del contenido se sienta más corta y más predecible mostrando de inmediato la forma del resultado, manteniendo estable el layout cuando el contenido real reemplaza a los marcadores, y centrando la atención en lo que viene en lugar de en el hecho de que algo es lento.
 
 ## Problema
 
-Imagina un tablero de administración de órdenes. Haces clic en «Órdenes» y la aplicación pide las últimas 50 órdenes a una API que normalmente responde en 300 milisegundos y a veces tarda tres segundos. La primera versión muestra un indicador de carga centrado en una página vacía. Luego la lista aparece de golpe, empujando el pie de página hacia abajo, moviendo la barra de filtros y sacando el botón «Exportar» de debajo del cursor de la persona que estaba esperando para hacer clic en él.
+Imagina un panel de administración de pedidos. Haces clic en «Pedidos» y la aplicación pide los últimos 50 pedidos a una API que normalmente responde en 300 milisegundos y a veces tarda tres segundos. La primera versión muestra un indicador de carga centrado en una página vacía. Después la lista aparece de golpe, empujando el pie de página hacia abajo, moviendo la barra de filtros y sacando el botón «Exportar» de debajo del cursor de la persona que estaba esperando para hacer clic en él.
 
-Aquí hay tres cosas mal. Primero, el indicador de carga solo dice «espera»; no da ninguna pista de lo que viene ni de cuánto falta, así que cada segundo se siente largo. Segundo, el cambio de la página vacía a la lista completa es brusco y, como no se reservó el layout, el contenido se mueve bajo los ojos y las manos de la persona usuaria. Ese movimiento se puede medir como [Cumulative Layout Shift](https://web.dev/articles/optimize-cls) (CLS), una de las Core Web Vitals. Tercero, en las respuestas rápidas el indicador de carga destella una fracción de segundo, lo que se lee como una falla y no como un estado de carga.
+Aquí hay tres cosas mal. Primero, el indicador de carga solo dice «espera»; no da ninguna pista de lo que viene ni de cuánto falta, así que cada segundo se siente largo. Segundo, el cambio de la página vacía a la lista completa es brusco y, como no se reservó el layout, el contenido se mueve bajo los ojos y las manos de la persona usuaria. Ese movimiento se puede medir como [Cumulative Layout Shift](https://web.dev/articles/optimize-cls) (CLS), una de las Core Web Vitals. Tercero, en las respuestas rápidas el indicador de carga destella una fracción de segundo, lo que se interpreta como un fallo y no como un estado de carga.
 
-Luke Wroblewski describió la observación central en 2013 mientras construía la aplicación móvil Polar. Después de que el equipo agregó indicadores de carga, las personas usuarias se quejaron de lo mucho que había que esperar en la aplicación. Su conclusión fue que los indicadores de progreso hacen que la gente mire el reloj: llaman la atención sobre la espera misma. Mostrar una versión en blanco de la página e ir cargando la información en ella poco a poco mueve la atención hacia el contenido.
+Luke Wroblewski describió la observación central en 2013 mientras construía la aplicación móvil Polar. Después de que el equipo añadió indicadores de carga, las personas usuarias se quejaron de lo mucho que había que esperar en la aplicación. Su conclusión fue que los indicadores de progreso hacen que la gente mire el reloj: llaman la atención sobre la espera misma. Mostrar una versión en blanco de la página e ir cargando la información en ella poco a poco mueve la atención hacia el contenido.
 
 ## Contexto y fuerzas
 
 - **El tiempo percibido difiere del tiempo medido.** El [rendimiento percibido](https://en.wikipedia.org/wiki/Perceived_performance) depende de la retroalimentación, de la previsibilidad y de hacia dónde va la atención, no solo de los milisegundos.
-- **Las personas usuarias necesitan retroalimentación después de más o menos una décima de segundo.** Los límites clásicos de tiempo de respuesta de Jakob Nielsen ponen «se siente instantáneo» alrededor de 0.1 segundos y «el hilo de pensamiento no se interrumpe» alrededor de 1 segundo. Pasado eso, la persona usuaria necesita ver que algo está pasando.
+- **Las personas usuarias necesitan retroalimentación después de más o menos una décima de segundo.** Los límites clásicos de tiempo de respuesta de Jakob Nielsen ponen «se percibe como instantáneo» alrededor de 0,1 segundos y «el hilo de pensamiento no se interrumpe» alrededor de 1 segundo. Pasado eso, la persona usuaria necesita ver que algo está pasando.
 - **La estabilidad del layout importa.** El contenido que se mueve después de aparecer causa clics equivocados y pérdida de la posición de lectura.
 - **Los destellos son peores que nada.** Un marcador que aparece 50 milisegundos y desaparece es ruido visual.
 - **El esqueleto debe coincidir con la realidad.** Un esqueleto con forma de cuadrícula de tres columnas que se resuelve en una sola lista es una promesa rota.
@@ -68,7 +68,7 @@ Los participantes son:
 
 - **Vista esqueleto**: un render simplificado del componente con bloques marcadores de tamaño fijo, marcados como ocultos para las tecnologías de asistencia.
 - **Vista de contenido**: el componente real, que comparte los contenedores de layout con el esqueleto.
-- **Controlador de carga**: sigue la petición, decide cuándo mostrar el esqueleto, hace cumplir el tiempo mínimo de visualización y maneja los errores y la cancelación.
+- **Controlador de carga**: sigue la petición, decide cuándo mostrar el esqueleto, hace cumplir el tiempo mínimo de visualización y gestiona los errores y la cancelación.
 - **Región viva o estado ocupado**: le dice a las tecnologías de asistencia que la región está cargando (por ejemplo con [aria-busy](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy)) y cuándo está lista.
 
 Una pantalla esqueleto está entre dos vecinos. Un indicador de carga o una barra de progreso es retroalimentación genérica sin información de layout. La [Interfaz optimista](../interfaz-optimista/) muestra el resultado previsto de la propia acción de la persona usuaria antes de que el servidor lo confirme. Un esqueleto muestra solo la estructura de datos que el cliente todavía no tiene.
@@ -87,11 +87,11 @@ stateDiagram-v2
     Error --> Pending: retry
 ```
 
-Una carga empieza en Pendiente, donde la pantalla sigue mostrando lo que mostraba antes. Si los datos llegan dentro del retraso, la vista pasa directo a Contenido y el esqueleto nunca aparece. Si no, el esqueleto se dibuja y se queda al menos el tiempo mínimo, después del cual el contenido lo reemplaza en los mismos espacios del layout. Las fallas pasan a un estado de Error que reemplaza el esqueleto con un mensaje y una acción para reintentar; un esqueleto que brilla para siempre después de una falla es un bug común y confuso.
+Una carga empieza en Pendiente, donde la pantalla sigue mostrando lo que mostraba antes. Si los datos llegan dentro del retraso, la vista pasa directo a Contenido y el esqueleto nunca aparece. Si no, el esqueleto se dibuja y se queda al menos el tiempo mínimo, después del cual el contenido lo reemplaza en los mismos espacios del layout. Los fallos pasan a un estado de Error que reemplaza el esqueleto con un mensaje y una acción para reintentar; un esqueleto que brilla para siempre después de un fallo es un bug común y confuso.
 
 ## Ejemplo
 
-El controlador de abajo no depende de ningún framework. Recibe un cargador y una función de dibujo, aplica las reglas del retraso y de la visualización mínima, y soporta la cancelación mediante una `AbortSignal` para que navegar a otra parte no dibuje resultados viejos.
+El controlador de abajo no depende de ningún framework. Recibe un cargador y una función de dibujo, aplica las reglas del retraso y de la visualización mínima, y admite la cancelación mediante una `AbortSignal` para que navegar a otra parte no dibuje resultados obsoletos.
 
 ```typescript
 export type LoadState<T> =
@@ -136,7 +136,7 @@ export async function loadWithSkeleton<T>(
 }
 ```
 
-Aquí está el controlador dibujando una lista de órdenes. Las filas esqueleto usan el mismo contenedor de fila y las mismas alturas fijas que las filas reales, así que el cambio no causa desplazamiento del layout. Los datos reales se escriben con `textContent`, nunca como HTML.
+Aquí está el controlador dibujando una lista de pedidos. Las filas esqueleto usan el mismo contenedor de fila y las mismas alturas fijas que las filas reales, así que el cambio no causa desplazamiento del layout. Los datos reales se escriben con `textContent`, nunca como HTML.
 
 ```typescript
 interface OrderSummary {
@@ -222,14 +222,14 @@ export function showOrders(status: "open" | "shipped"): Promise<void> {
 void showOrders("open");
 ```
 
-El CSS (que no se muestra) le da a `.order-row` una altura fija, le da a cada `.sk-bar` un fondo gris claro y esquinas redondeadas, y agrega una animación de shimmer suave que se apaga bajo la media query [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion). Ocho filas esqueleto es una aproximación a la primera pantalla típica; más de lo que cabe en una pantalla no aporta nada.
+El CSS (que no se muestra) le da a `.order-row` una altura fija, le da a cada `.sk-bar` un fondo gris claro y esquinas redondeadas, y añade una animación de shimmer suave que se apaga bajo la media query [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion). Ocho filas esqueleto es una aproximación a la primera pantalla típica; más de lo que cabe en una pantalla no aporta nada.
 
 ## Cuándo usarlo
 
 - Una vista va a estar vacía el tiempo suficiente para notarse (más o menos de 300 milisegundos a unos cuantos segundos) mientras cargan los datos.
-- La forma del contenido se conoce de antemano: listas, tarjetas, perfiles, feeds, tableros, páginas de artículos.
-- El desplazamiento del layout al cargar es un problema real, medido o reportado.
-- Estás llenando un [Shell de aplicación](../shell-de-aplicación/) con contenido, y el shell ya está en pantalla.
+- La forma del contenido se conoce de antemano: listas, tarjetas, perfiles, feeds, paneles, páginas de artículos.
+- El desplazamiento del layout al cargar es un problema real, medido o notificado.
+- Estás rellenando un [Shell de aplicación](../shell-de-aplicación/) con contenido, y el shell ya está en pantalla.
 - Distintas regiones cargan de forma independiente, y quieres que cada una se resuelva por su cuenta sin bloquear a las demás.
 
 ## Cuándo no usarlo
@@ -246,11 +246,11 @@ El CSS (que no se muestra) le da a `.order-row` una altura fija, le da a cada `.
 | --- | --- |
 | La espera se siente más corta y más predecible | No reduce el tiempo real de carga; puede esconder un backend lento |
 | Reserva espacio, así que el contenido llega sin desplazamiento del layout | Duplica el conocimiento del layout; los esqueletos se alejan de los componentes reales |
-| Las personas usuarias pueden orientarse antes de que llegue el contenido | Un esqueleto que no coincide engaña y luego sacude |
-| Permite que las regiones carguen y se resuelvan de forma independiente | Muchas regiones brillando a la vez se ven saturadas y pueden distraer |
+| Las personas usuarias pueden orientarse antes de que llegue el contenido | Un esqueleto que no coincide engaña y después sacude |
+| Permite que las regiones carguen y se resuelvan de forma independiente | Muchas regiones brillando a la vez resultan saturadas y pueden distraer |
 | Funciona bien con el envío por flujo y el dibujado incremental | Necesita trabajo extra para los lectores de pantalla y el movimiento reducido |
 
-La tensión central está entre tranquilizar y ser honesto. Un esqueleto promete «este contenido está por aparecer, y se verá más o menos así». Cuando la promesa se cumple rápido, las personas usuarias sienten que la aplicación responde. Cuando la espera se alarga, el mismo esqueleto se vuelve una forma educada de esconder un sistema lento, y las personas usuarias aprenden que las cajas grises significan «ve a hacer otra cosa». Reserva los esqueletos para esperas que ya trabajaste para acortar, y mide los tiempos de carga reales en lugar de confiar en cómo se siente el esqueleto.
+La tensión central está entre tranquilizar y ser honesto. Un esqueleto promete «este contenido está a punto de aparecer, y tendrá más o menos este aspecto». Cuando la promesa se cumple rápido, las personas usuarias sienten que la aplicación responde. Cuando la espera se alarga, el mismo esqueleto se convierte en una forma educada de esconder un sistema lento, y las personas usuarias aprenden que las cajas grises significan «ve a hacer otra cosa». Reserva los esqueletos para esperas que ya trabajaste para acortar, y mide los tiempos de carga reales en lugar de confiar en cómo se siente el esqueleto.
 
 ## Notas de implementación
 
@@ -259,9 +259,9 @@ La tensión central está entre tranquilizar y ser honesto. Un esqueleto promete
 - **Usa un retraso y un tiempo mínimo de visualización.** Los 150 y 400 milisegundos del ejemplo son puntos de partida razonables; ajústalos contra los percentiles reales de latencia.
 - **No animes demasiado.** Basta con un shimmer lento y de bajo contraste. Apágalo bajo las preferencias de movimiento reducido. Algunos equipos se saltan por completo la animación y aun así obtienen la mayor parte del beneficio.
 - **Anuncia el estado a las tecnologías de asistencia.** Esconde los marcadores con `aria-hidden`, fija `aria-busy` en la región mientras carga y asegúrate de que el contenido cargado o un error se anuncien o puedan recibir el foco.
-- **Maneja siempre la falla y la cancelación.** Reemplaza el esqueleto con un error y una acción para reintentar, e ignora los resultados de las peticiones que la persona usuaria abandonó.
-- **Envía por flujo cuando puedas.** Con el dibujado en el servidor y el envío por flujo, el servidor puede mandar el esqueleto como alternativa de una región y enviar después el contenido real dentro de ella, así que no hace falta una petición del lado del cliente. La alternativa (fallback) de `Suspense` de React es una forma muy usada de esto.
-- **Prueba el camino lento.** Limita la red en las herramientas de desarrollo del navegador y agrega latencia artificial en desarrollo, o los estados esqueleto se van a pudrir sin que nadie los vea.
+- **Gestiona siempre el fallo y la cancelación.** Reemplaza el esqueleto con un error y una acción para reintentar, e ignora los resultados de las peticiones que la persona usuaria abandonó.
+- **Envía por flujo cuando puedas.** Con el dibujado en el servidor y el envío por flujo, el servidor puede enviar el esqueleto como alternativa de una región y enviar después el contenido real dentro de ella, así que no hace falta una petición del lado del cliente. La alternativa (fallback) de `Suspense` de React es una forma muy usada de esto.
+- **Prueba el camino lento.** Limita la red en las herramientas de desarrollo del navegador y añade latencia artificial en desarrollo, o los estados esqueleto se van a pudrir sin que nadie los vea.
 
 ## Usos conocidos
 
@@ -272,11 +272,11 @@ La tensión central está entre tranquilizar y ser honesto. Un esqueleto promete
 
 ## Patrones relacionados
 
-- [Shell de aplicación](../shell-de-aplicación/): guarda en caché la estructura estática de una aplicación; las pantallas esqueleto llenan el área de contenido dentro del shell mientras cargan los datos.
+- [Shell de aplicación](../shell-de-aplicación/): guarda en caché la estructura estática de una aplicación; las pantallas esqueleto rellenan el área de contenido dentro del shell mientras cargan los datos.
 - [Interfaz optimista](../interfaz-optimista/): muestra de inmediato el resultado esperado de la propia acción de la persona usuaria; un esqueleto muestra solo la estructura de datos que no tienes.
 - [Carga diferida](../carga-diferida/): difiere la obtención del contenido fuera de pantalla; los esqueletos son el marcador habitual de esas regiones diferidas.
 - [Renderizado del lado del servidor](../renderizado-del-lado-del-servidor/): puede eliminar la necesidad de un esqueleto, o enviar uno por flujo como alternativa para las regiones lentas.
-- [Mejora progresiva](../mejora-progresiva/): parte de contenido que funciona sin scripts y luego agrega los estados de carga como una mejora.
+- [Mejora progresiva](../mejora-progresiva/): parte de contenido que funciona sin scripts y después añade los estados de carga como una mejora.
 - [Lista virtualizada](../lista-virtualizada/): las listas largas a menudo muestran filas esqueleto para los elementos cuyos datos todavía no se han obtenido.
 - [Degradación elegante](../degradación-elegante/): lo que hace la vista cuando la carga falla, en lugar de brillar para siempre.
 

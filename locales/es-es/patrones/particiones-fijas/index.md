@@ -30,26 +30,26 @@ related:
 
 ## Resumen
 
-Las particiones fijas dividen los datos en muchas más particiones lógicas que nodos, y fijan ese número durante toda la vida del clúster. Una clave siempre produce el mismo hash hacia la misma partición, así que la asignación de clave a partición nunca cambia. Cuando entran o salen nodos, el clúster mueve particiones completas entre nodos y actualiza una pequeña tabla de particiones, en lugar de volver a calcular el hash y reacomodar claves individuales.
+Las particiones fijas dividen los datos en muchas más particiones lógicas que nodos, y fijan ese número durante toda la vida del clúster. Una clave siempre produce el mismo hash hacia la misma partición, así que la asignación de clave a partición nunca cambia. Cuando entran o salen nodos, el clúster mueve particiones completas entre nodos y actualiza una pequeña tabla de particiones, en lugar de volver a calcular el hash y reorganizar claves individuales.
 
 ## También conocido como
 
-Particiones virtuales (virtual partitions), cubetas virtuales (virtual buckets; Couchbase las llama vBuckets), slots (los 16,384 hash slots de Redis Cluster) o particionamiento por hash predividido (pre-split hash partitioning).
+Particiones virtuales (virtual partitions), cubetas virtuales (virtual buckets; Couchbase las llama vBuckets), slots (los 16 384 hash slots de Redis Cluster) o particionamiento por hash predividido (pre-split hash partitioning).
 
 ## Intención
 
-Mantener estable para siempre la asignación de una clave a su partición, para que escalar el clúster solo cambie qué nodo es dueño de cada partición, y para que los datos que hay que mover durante el rebalanceo estén acotados, sean predecibles y se muevan en unidades grandes y manejables.
+Mantener estable para siempre la asignación de una clave a su partición, para que escalar el clúster solo cambie qué nodo es dueño de cada partición, y para que los datos que hay que mover durante el rebalanceo estén acotados, sean predecibles y se muevan en unidades grandes y gestionables.
 
 ## Problema
 
-Supón que operas un almacén de pedidos en tres nodos y eliges el nodo con la fórmula obvia: calcula el hash del ID del pedido y luego toma el resultado módulo el número de nodos. Funciona el primer día. Luego se acerca el Buen Fin, agregas un cuarto nodo y la fórmula cambia de `hash % 3` a `hash % 4`. Aproximadamente tres cuartas partes de todas las claves ahora se asignan a un nodo distinto. Cada nodo empieza a transmitir la mayoría de sus datos a todos los demás, las cachés se enfrían y, durante las horas que tarda la migración, el clúster no puede decir con certeza dónde vive cualquier pedido.
+Supón que operas un almacén de pedidos en tres nodos y eliges el nodo con la fórmula obvia: calcula el hash del ID del pedido y luego toma el resultado módulo el número de nodos. Funciona el primer día. Luego se acerca el Black Friday, agregas un cuarto nodo y la fórmula cambia de `hash % 3` a `hash % 4`. Aproximadamente tres cuartas partes de todas las claves ahora se asignan a un nodo distinto. Cada nodo empieza a transmitir la mayoría de sus datos a todos los demás, las cachés se enfrían y, durante las horas que tarda la migración, el clúster no puede decir con certeza dónde vive cualquier pedido.
 
 La causa raíz es que el número de nodos está dentro de la fórmula de ubicación de las claves. Cualquier cambio en el tamaño del clúster cambia la respuesta para la mayoría de las claves. Quieres un esquema de ubicación en el que agregar un nodo de cuatro mueva más o menos una cuarta parte de los datos, toda hacia el nodo nuevo, y en el que «¿qué nodo tiene el pedido 81723?» se responda con una búsqueda en una tabla pequeña que cambia de forma atómica.
 
 ## Contexto y fuerzas
 
-- **Los clústeres cambian de tamaño.** Los nodos se agregan por capacidad, se quitan por costo y se pierden por fallas. La ubicación debe sobrevivir a las tres cosas.
-- **Mover datos es caro.** Copiar datos consume red, disco y CPU, y compite con el tráfico en vivo. Quieres mover lo menos posible, y en unidades que puedas rastrear.
+- **Los clústeres cambian de tamaño.** Los nodos se agregan por capacidad, se quitan por coste y se pierden por fallos. La ubicación debe sobrevivir a las tres cosas.
+- **Mover datos es caro.** Copiar datos consume red, disco y CPU, y compite con el tráfico en vivo. Quieres mover lo menos posible, y en unidades que puedas seguir.
 - **El enrutamiento debe ser barato.** Cada solicitud necesita encontrar el nodo correcto. Una tabla diminuta que se puede cachear es más barata que un directorio por clave.
 - **La carga debe mantenerse pareja.** Las particiones deberían repartirse de forma pareja entre los nodos, incluso cuando el número de nodos cambia con el tiempo.
 - **Hay que ponerse de acuerdo en algunos metadatos.** Cada cliente y cada nodo necesitan la misma vista de quién es dueño de qué, o las solicitudes van al lugar equivocado.
@@ -57,7 +57,7 @@ La causa raíz es que el número de nodos está dentro de la fórmula de ubicaci
 
 ## Solución
 
-Elige desde el principio un número de particiones mucho mayor que el número de nodos que esperas, por ejemplo 271, 1,024 o 16,384, y nunca lo cambies. Asigna una clave a una partición con una [función hash](https://en.wikipedia.org/wiki/Hash_function) estable: `partition = hash(key) % partitionCount`. Como `partitionCount` es constante, la partición de una clave también lo es.
+Elige desde el principio un número de particiones mucho mayor que el número de nodos que esperas, por ejemplo 271, 1024 o 16 384, y nunca lo cambies. Asigna una clave a una partición con una [función hash](https://en.wikipedia.org/wiki/Hash_function) estable: `partition = hash(key) % partitionCount`. Como `partitionCount` es constante, la partición de una clave también lo es.
 
 Por separado, mantén una **tabla de particiones** que asigne cada partición a un nodo. Esa tabla es lo único que cambia cuando cambia el clúster. Cuando entra un nodo, el clúster elige algunas particiones de los nodos más ocupados, las copia al nodo nuevo y luego cambia la propiedad en la tabla. Cuando un nodo muere, sus particiones se reasignan a los sobrevivientes (normalmente a los nodos que ya tienen réplicas de ellas).
 
@@ -164,7 +164,7 @@ export function rebalance(
 }
 ```
 
-El enrutador cachea una tabla y la refresca cuando un nodo reporta una versión más nueva.
+El enrutador cachea una tabla y la refresca cuando un nodo notifica una versión más nueva.
 
 ```typescript
 export class WrongOwnerError extends Error {
@@ -225,8 +225,8 @@ La copia de los datos en sí es infraestructura y no se muestra aquí. Una secue
 
 - Tu carga de trabajo depende de consultas por rango sobre claves ordenadas (series de tiempo, listados alfabéticos, recorridos por prefijo). El hash dispersa a los vecinos entre particiones; usa en su lugar [Particiones por rango de claves](../particiones-por-rango-de-claves/).
 - No puedes predecir el crecimiento en absoluto y los datos por partición podrían volverse con el tiempo demasiado grandes para moverlos. El particionamiento por rango de claves puede dividir particiones de forma dinámica; las particiones fijas no pueden sin un reparticionamiento disruptivo.
-- El conjunto de datos es lo bastante pequeño para un solo nodo o un solo primario con réplicas. El particionamiento agrega un costo de enrutamiento y de operación que no necesitas.
-- No tienes un lugar confiable para ponerte de acuerdo sobre la tabla de particiones. Sin acuerdo, dos nodos podrían creer ambos que son dueños de una partición.
+- El conjunto de datos es lo bastante pequeño para un solo nodo o un solo primario con réplicas. El particionamiento agrega un coste de enrutamiento y de operación que no necesitas.
+- No tienes un lugar fiable para ponerte de acuerdo sobre la tabla de particiones. Sin acuerdo, dos nodos podrían creer ambos que son dueños de una partición.
 - Necesitas una ubicación entre pares sin ninguna tabla central. El [Hashing consistente](../hashing-consistente/) permite que cada nodo calcule la ubicación solo a partir de la membresía.
 
 ## Ventajas y desventajas
@@ -236,10 +236,10 @@ La copia de los datos en sí es infraestructura y no se muestra aquí. Una secue
 | La partición de una clave nunca cambia, así que la lógica de enrutamiento es trivial y estable | El número de particiones es fijo; cambiarlo significa un reparticionamiento completo |
 | El rebalanceo mueve particiones completas, así que solo se mueven los datos que deben moverse | Pocas particiones limitan el crecimiento; demasiadas agregan sobrecarga de memoria, archivos y replicación por partición |
 | Las particiones son unidades naturales para la replicación, los respaldos y la limitación | Necesita una tabla de particiones fuertemente consistente y alguien que la gestione |
-| Un reparto parejo entre nodos es fácil de calcular y verificar | El hash destruye el orden de las claves, así que los recorridos por rango pegan en cada partición |
+| Un reparto parejo entre nodos es fácil de calcular y verificar | El hash destruye el orden de las claves, así que los recorridos por rango tocan cada partición |
 | Los clientes pueden enrutar directamente a los dueños con una pequeña tabla cacheada | Una clave caliente sigue cayendo en una sola partición; más particiones no la reparten |
 
-La tensión central es la elección del número de particiones. Un número mayor te da un balanceo de grano más fino y espacio para crecer, pero cada partición carga costos fijos: archivos abiertos, flujos de replicación, entradas de metadatos y elecciones de líder si cada partición es un grupo replicado. Un número menor es barato de operar, pero limita cuántos nodos pueden participar de forma útil y hace más grande cada movimiento. Elige el número a partir de tu clúster más grande previsible, multiplícalo para tener margen y acepta que la elección es casi permanente.
+La tensión central es la elección del número de particiones. Un número mayor te da un balanceo de grano más fino y espacio para crecer, pero cada partición carga costes fijos: archivos abiertos, flujos de replicación, entradas de metadatos y elecciones de líder si cada partición es un grupo replicado. Un número menor es barato de operar, pero limita cuántos nodos pueden participar de forma útil y hace más grande cada movimiento. Elige el número a partir de tu clúster más grande previsible, multiplícalo para tener margen y acepta que la elección es casi permanente.
 
 ## Notas de implementación
 
@@ -255,8 +255,8 @@ La tensión central es la elección del número de particiones. Un número mayor
 
 - Apache Kafka fija el número de particiones por tópico al crearlo y asigna las claves de los registros a las particiones por hash; aumentarlo después cambia la asignación de los registros con clave, por eso el número se elige con cuidado.
 - Hazelcast distribuye los datos en 271 particiones de forma predeterminada y migra particiones completas cuando entran o salen miembros.
-- Couchbase Server asigna las claves a 1,024 vBuckets y mueve vBuckets entre nodos durante el rebalanceo.
-- Redis Cluster divide el espacio de claves en 16,384 hash slots y migra slots entre nodos.
+- Couchbase Server asigna las claves a 1024 vBuckets y mueve vBuckets entre nodos durante el rebalanceo.
+- Redis Cluster divide el espacio de claves en 16 384 hash slots y migra slots entre nodos.
 - Riak usa un anillo de particiones (nodos virtuales) de tamaño fijo elegido al crear el clúster.
 - El artículo de Dynamo de Amazon describe una variante con Q particiones de igual tamaño como la estrategia con las mejores propiedades de balanceo y de arranque.
 

@@ -44,7 +44,7 @@ Separar un cómputo paralelo en fases de modo que ningún worker empiece la fase
 
 Una cadena minorista simula el inventario de 400 almacenes regionales para los próximos 90 días para decidir dónde colocar las existencias de temporada navideña. Cada día simulado tiene dos pasos. Primero, cada almacén vende según su pronóstico de demanda. Segundo, los almacenes se reequilibran: cada uno mueve una fracción de la diferencia de existencias hacia sus vecinos, un modelo de transbordo lateral que es un [cómputo de esténcil](https://en.wikipedia.org/wiki/Stencil_code) clásico. Cuatro hilos worker se reparten los almacenes, 100 cada uno, y comparten los niveles de existencias en memoria compartida.
 
-La primera versión paralela simplemente deja que cada worker recorra sus días en un ciclo. Los resultados cambian de una ejecución a otra. La razón es una carrera de datos entre fases: el worker 2 llega al paso de reequilibrio del día 14 y lee las existencias de un vecino que es del worker 3, que todavía está aplicando las ventas del día 14, o que ya se adelantó al día 15. El reequilibrio lee una mezcla de ayer, hoy y mañana.
+La primera versión paralela simplemente deja que cada worker recorra sus días en un bucle. Los resultados cambian de una ejecución a otra. La razón es una carrera de datos entre fases: el worker 2 llega al paso de reequilibrio del día 14 y lee las existencias de un vecino que es del worker 3, que todavía está aplicando las ventas del día 14, o que ya se adelantó al día 15. El reequilibrio lee una mezcla de ayer, hoy y mañana.
 
 La segunda versión crea workers nuevos para cada paso de cada día y los une, una [Bifurcación-unión](../bifurcación-unión/) por paso. Los resultados ahora son correctos, pero 180 rondas de arrancar workers, copiar la configuración y calentar las cachés cuestan más que la simulación misma. Lo que la simulación necesita es mantener corriendo a los cuatro workers y hacer que se encuentren al final de cada paso.
 
@@ -61,18 +61,18 @@ La segunda versión crea workers nuevos para cada paso de cada día y los une, u
 
 Dale al grupo un objeto barrera compartido que sepa cuántas partes esperar. Una implementación típica guarda tres piezas de estado:
 
-- un **conteo de llegadas** para la fase actual,
+- un **recuento de llegadas** para la fase actual,
 - una **generación** (o número de fase) que se incrementa cada vez que la barrera se dispara, y
 - una bandera de **rota** que se activa si alguna parte se rinde.
 
-Cuando llega una parte, registra la generación actual e incrementa el conteo. Si no es la última, espera hasta que la generación cambie. La última llegada restablece el conteo a cero, incrementa la generación y despierta a todos. Esperar sobre la generación, en lugar de sobre el conteo, es lo que hace que la barrera sea reutilizable con seguridad: una parte rápida que corre hacia la siguiente fase y llega de nuevo no puede confundirse con una parte lenta que todavía no sale de la anterior. Los algoritmos clásicos logran lo mismo con la «inversión de sentido».
+Cuando llega una parte, registra la generación actual e incrementa el recuento. Si no es la última, espera hasta que la generación cambie. La última llegada restablece el recuento a cero, incrementa la generación y despierta a todos. Esperar sobre la generación, en lugar de sobre el recuento, es lo que hace que la barrera sea reutilizable con seguridad: una parte rápida que corre hacia la siguiente fase y llega de nuevo no puede confundirse con una parte lenta que todavía no sale de la anterior. Los algoritmos clásicos logran lo mismo con la «inversión de sentido».
 
 Muchas barreras también ofrecen una **acción de barrera**, código que la última llegada ejecuta exactamente una vez por fase antes de que nadie se libere, lo que es útil para intercambiar búferes, revisar la convergencia o registrar el progreso. El `CyclicBarrier` de Java acepta una; el ejemplo le devuelve `true` a la última llegada para que quien llama pueda hacer lo mismo.
 
 Los participantes son:
 
 - **Partes**: los workers que calculan y luego llegan.
-- **Barrera**: el conteo compartido, la generación y la bandera de rota, más el mecanismo de espera y despertar.
+- **Barrera**: el recuento compartido, la generación y la bandera de rota, más el mecanismo de espera y despertar.
 - **Datos de fase compartidos**: lo que cada parte escribe en una fase y las otras leen en la siguiente.
 - **Acción de barrera** (opcional): el trabajo por fase que se hace una vez, mientras todos están detenidos.
 
@@ -97,7 +97,7 @@ sequenceDiagram
     Note over W1,W3: all start phase n + 1
 ```
 
-Los workers 1 y 3 terminan la fase antes y esperan. El worker 2, el rezagado, llega al último; su llegada restablece el conteo, avanza la generación y libera a todos. Los tres empiezan la siguiente fase sabiendo que cada escritura de la fase anterior está completa y visible.
+Los workers 1 y 3 terminan la fase antes y esperan. El worker 2, el rezagado, llega al último; su llegada restablece el recuento, avanza la generación y libera a todos. Los tres empiezan la siguiente fase sabiendo que cada escritura de la fase anterior está completa y visible.
 
 ## Ejemplo
 
@@ -209,7 +209,7 @@ try {
 }
 ```
 
-La segunda barrera es fácil de olvidar y es igual de necesaria que la primera. Sin ella, un worker rápido intercambiaría los búferes y empezaría el reequilibrio del día siguiente, escribiendo en el arreglo que un worker lento todavía está leyendo.
+La segunda barrera es fácil de olvidar y es igual de necesaria que la primera. Sin ella, un worker rápido intercambiaría los búferes y empezaría el reequilibrio del día siguiente, escribiendo en el array que un worker lento todavía está leyendo.
 
 El hilo principal asigna la memoria compartida, reparte los almacenes, arranca los workers y lee el resultado:
 
@@ -274,25 +274,25 @@ La simulación ahora da la misma respuesta en cada ejecución, y los cuatro work
 - Los workers solo necesitan pasarse elementos entre sí. Una cola o un canal entre etapas ([Productor-consumidor](../productor-consumidor/)) permite que las etapas rápidas se adelanten en lugar de esperar.
 - Las tareas son irregulares y se crean de forma dinámica. Las barreras hacen que todos esperen al más lento; el [Robo de trabajo](../robo-de-trabajo/) equilibra esas cargas en su lugar.
 - Señales de una sola vez de «espera hasta que termine la inicialización». Un cerrojo de cuenta o un [Futuro y promesa](../futuro-y-promesa/) es la herramienta correcta.
-- Los participantes están distribuidos entre máquinas con redes poco confiables. Una barrera distribuida necesita servicios de coordinación y manejo de fallas mucho más allá de este patrón.
+- Los participantes están distribuidos entre máquinas con redes poco fiables. Una barrera distribuida necesita servicios de coordinación y gestión de fallos mucho más allá de este patrón.
 - El conjunto de participantes cambia de una fase a otra. Usa una primitiva al estilo phaser con registro dinámico.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Modelo mental simple: las fases nunca se traslapan | El worker más lento marca el paso de cada fase |
+| Modelo mental simple: las fases nunca se solapan | El worker más lento marca el paso de cada fase |
 | Hace deterministas los algoritmos paralelos por fases | Una parte que falla o es lenta bloquea a todas las demás a menos que la barrera pueda romperse o agotar su tiempo de espera |
 | Mantiene vivos a los workers y su estado a lo largo de las fases | Las esperas bloqueantes ocupan hilos, lo que es un problema en los bucles de eventos |
-| Proporciona visibilidad de memoria entre fases | El costo de sincronización por fase limita qué tan finas pueden ser las fases |
+| Proporciona visibilidad de memoria entre fases | El coste de sincronización por fase limita lo finas que pueden ser las fases |
 | Se combina con el doble búfer para una separación limpia de lectura y escritura | El número de partes es fijo en las barreras cíclicas |
 
-La tensión central está entre la simplicidad y el tiempo ocioso. Una barrera facilita el razonamiento, ya que cada fase ve los resultados completos de la anterior, y paga eso con cada worker esperando al más lento. Mantén bajo ese costo equilibrando el trabajo por fase, haciendo las fases grandes en relación con el costo de la barrera y quitando las barreras que no se necesitan. Algunos algoritmos pueden reemplazar una barrera global con sincronización punto a punto entre vecinos, lo que permite que los workers lejanos se separen con seguridad.
+La tensión central está entre la simplicidad y el tiempo ocioso. Una barrera facilita el razonamiento, ya que cada fase ve los resultados completos de la anterior, y paga eso con cada worker esperando al más lento. Mantén bajo ese coste equilibrando el trabajo por fase, haciendo las fases grandes en relación con el coste de la barrera y quitando las barreras que no se necesitan. Algunos algoritmos pueden reemplazar una barrera global con sincronización punto a punto entre vecinos, lo que permite que los workers lejanos se separen con seguridad.
 
 ## Notas de implementación
 
 - **Cuenta generaciones, no solo llegadas.** Una barrera reutilizable debe distinguir las fases sucesivas; el contador de generaciones (o la inversión de sentido) es lo que evita que una parte rápida se cuele por la barrera de la siguiente fase.
-- **Maneja siempre las fallas.** Dales un tiempo de espera a las esperas y rompe la barrera cuando una parte falle, como hace el ejemplo. El `CyclicBarrier` de Java lanza `BrokenBarrierException` a cada quien espera por la misma razón.
+- **Maneja siempre los fallos.** Dales un tiempo de espera a las esperas y rompe la barrera cuando una parte falle, como hace el ejemplo. El `CyclicBarrier` de Java lanza `BrokenBarrierException` a cada quien espera por la misma razón.
 - **Escala el algoritmo con el número de núcleos.** Un solo contador compartido se vuelve un punto caliente en máquinas grandes. Las barreras de árbol combinador y de diseminación, descritas por Mellor-Crummey y Scott, reparten el tráfico.
 - **No bloquees un bucle de eventos.** En JavaScript, usa `Atomics.wait` solo en los workers. Para tareas asíncronas en un solo hilo, una barrera asíncrona construida con promesas (cada llegada espera una promesa compartida que resuelve la última llegada) da la misma semántica de fases sin bloquear.
 - **Usa la última llegada.** El `true` que se devuelve (o una acción de barrera) es el lugar para el trabajo de una vez por fase, como una revisión de convergencia o el informe de progreso.
@@ -301,10 +301,10 @@ La tensión central está entre la simplicidad y el tiempo ocioso. Una barrera f
 ## Usos conocidos
 
 - `CyclicBarrier` y `Phaser` de Java en `java.util.concurrent`.
-- `System.Threading.Barrier` de .NET, que admite una acción posterior a la fase y conteos de participantes dinámicos.
+- `System.Threading.Barrier` de .NET, que admite una acción posterior a la fase y recuentos de participantes dinámicos.
 - `std::barrier` de C++20 (con una función de finalización) y el `std::latch` de una sola vez.
 - `pthread_barrier_wait` de los hilos POSIX.
-- `#pragma omp barrier` de OpenMP y la barrera implícita al final de un ciclo paralelo.
+- `#pragma omp barrier` de OpenMP y la barrera implícita al final de un bucle paralelo.
 - `MPI_Barrier` de MPI para programas de memoria distribuida.
 - `__syncthreads()` de CUDA, que sincroniza todos los hilos de un bloque de hilos de GPU.
 - Pregel de Google y los sistemas modelados a partir de él (Apache Giraph) ejecutan algoritmos de grafos en superpasos separados por barreras globales.

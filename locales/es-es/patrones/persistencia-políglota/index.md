@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-La persistencia políglota significa elegir la tecnología de almacenamiento por tipo de dato en lugar de forzar todo dentro de una sola base de datos. Los pedidos pueden vivir en una base de datos relacional, los documentos de productos en un almacén de documentos, los carritos en un almacén de clave-valor y la búsqueda en un motor de búsqueda, cada uno elegido porque encaja con cómo se usan esos datos. El costo es real: más tecnologías que operar, y una consistencia entre almacenes que ninguna transacción por sí sola puede darte.
+La persistencia políglota significa elegir la tecnología de almacenamiento por tipo de dato en lugar de forzar todo dentro de una sola base de datos. Los pedidos pueden vivir en una base de datos relacional, los documentos de productos en un almacén de documentos, los carritos en un almacén de clave-valor y la búsqueda en un motor de búsqueda, cada uno elegido porque encaja con cómo se usan esos datos. El coste es real: más tecnologías que operar, y una consistencia entre almacenes que ninguna transacción por sí sola puede darte.
 
 ## También conocido como
 
@@ -41,9 +41,9 @@ Asignar cada cuerpo de datos a un almacén cuyo modelo de datos, capacidades de 
 
 Una tienda en línea ejecuta todo en una sola base de datos relacional. Durante años esa fue la decisión correcta. Luego la carga de trabajo creció en varias direcciones a la vez.
 
-El catálogo de productos tiene 2 millones de productos en 400 categorías, y cada categoría tiene sus propios atributos: el tamaño de pantalla para las televisiones, el número de hilos para las sábanas, el voltaje para las herramientas eléctricas. El equipo lo modela con una tabla de entidad-atributo-valor, y ahora cada página de producto arma un producto a partir de docenas de filas. La búsqueda de texto libre ejecuta consultas `LIKE '%term%'` que no pueden usar índices ni ordenar los resultados por relevancia, así que el equipo le agrega una exportación nocturna a un motor de búsqueda, y la clientela ve los precios de ayer en los resultados de búsqueda. Los carritos de compra se escriben en cada clic y expiran después de una semana, y representan el 60 por ciento del tráfico de escritura en la base de datos primaria siendo los datos de menor valor que contiene. Las recomendaciones («quienes compraron esto también compraron») necesitan recorridos de varios saltos que se convierten en SQL recursivo que nadie quiere tocar.
+El catálogo de productos tiene 2 millones de productos en 400 categorías, y cada categoría tiene sus propios atributos: el tamaño de pantalla para las televisiones, el número de hilos para las sábanas, el voltaje para las herramientas eléctricas. El equipo lo modela con una tabla de entidad-atributo-valor, y ahora cada página de producto monta un producto a partir de docenas de filas. La búsqueda de texto libre ejecuta consultas `LIKE '%term%'` que no pueden usar índices ni ordenar los resultados por relevancia, así que el equipo le agrega una exportación nocturna a un motor de búsqueda, y la clientela ve los precios de ayer en los resultados de búsqueda. Los carritos de compra se escriben en cada clic y expiran después de una semana, y representan el 60 por ciento del tráfico de escritura en la base de datos primaria siendo los datos de menor valor que contiene. Las recomendaciones («quienes compraron esto también compraron») necesitan recorridos de varios saltos que se convierten en SQL recursivo que nadie quiere tocar.
 
-Nada de esto son fallas de las bases de datos relacionales en general. Son señales de que a un solo almacén se le está pidiendo ser un almacén de documentos, un motor de búsqueda, una caché y una [base de datos de grafos](https://en.wikipedia.org/wiki/Graph_database) al mismo tiempo, y es mediocre en las cuatro cosas mientras los pedidos y los pagos que de verdad necesitan transacciones relacionales compiten con ellas por la capacidad.
+Nada de esto son fallos de las bases de datos relacionales en general. Son señales de que a un solo almacén se le está pidiendo ser un almacén de documentos, un motor de búsqueda, una caché y una [base de datos de grafos](https://en.wikipedia.org/wiki/Graph_database) al mismo tiempo, y es mediocre en las cuatro cosas mientras los pedidos y los pagos que de verdad necesitan transacciones relacionales compiten con ellas por la capacidad.
 
 ## Contexto y fuerzas
 
@@ -51,17 +51,17 @@ Nada de esto son fallas de las bases de datos relacionales en general. Son seña
 - **Los patrones de acceso difieren.** Las búsquedas puntuales, la relevancia de texto completo, los recorridos por rangos de tiempo y los recorridos de grafos favorecen índices y motores distintos.
 - **Las necesidades de consistencia difieren.** Los pagos necesitan transacciones atómicas; los carritos y las recomendaciones toleran la [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency).
 - **Las necesidades de escalado difieren.** Los carritos necesitan escalado horizontal barato de las escrituras; los pedidos necesitan garantías fuertes más que escala.
-- **Cada almacén extra cuesta operación.** Los respaldos, las actualizaciones, el monitoreo, la seguridad, el conocimiento de guardia y las licencias se multiplican.
+- **Cada almacén extra cuesta operación.** Los respaldos, las actualizaciones, la supervisión, la seguridad, el conocimiento de guardia y las licencias se multiplican.
 - **La consistencia entre almacenes es difícil.** Ninguna transacción abarca una base de datos relacional y un motor de búsqueda.
 
 ## Solución
 
-Particiona los datos según cómo se usan, elige un almacén por partición y haz que un almacén sea la fuente de verdad de cada hecho. Los otros almacenes que necesitan los mismos datos los reciben mediante un camino de propagación asíncrono y confiable y se tratan como copias derivadas y reconstruibles.
+Particiona los datos según cómo se usan, elige un almacén por partición y haz que un almacén sea la fuente de verdad de cada hecho. Los otros almacenes que necesitan los mismos datos los reciben mediante un camino de propagación asíncrono y fiable y se tratan como copias derivadas y reconstruibles.
 
 Los participantes son:
 
 - **Sistemas de registro**: los almacenes dueños de cada tipo de dato. Un hecho tiene exactamente un dueño.
-- **Almacenes derivados**: almacenes que guardan proyecciones de datos cuyo dueño está en otro lado, como un índice de búsqueda construido a partir del catálogo.
+- **Almacenes derivados**: almacenes que guardan proyecciones de datos cuyo dueño está en otro sitio, como un índice de búsqueda construido a partir del catálogo.
 - **Camino de propagación**: el mecanismo que mueve los cambios de los sistemas de registro a los almacenes derivados, normalmente una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o una [Captura de datos de cambios](../captura-de-datos-de-cambios/) que alimenta un registro o una cola.
 - **Capa de acceso a datos**: los repositorios o puertos de la aplicación que esconden la API de cada almacén detrás de interfaces orientadas al dominio.
 
@@ -197,20 +197,20 @@ export async function onCatalogChange(
 }
 ```
 
-Cada almacén hace aquello en lo que es bueno. La base de datos relacional maneja la transacción que debe ser atómica. El almacén de clave-valor absorbe el ir y venir de los carritos con expiración integrada. El motor de búsqueda ordena por relevancia. El almacén de documentos guarda el contenido flexible de los productos. La bandeja de salida y el indexador hacen del índice de búsqueda una copia derivada y reconstruible en lugar de una segunda fuente de verdad.
+Cada almacén hace aquello en lo que es bueno. La base de datos relacional gestiona la transacción que debe ser atómica. El almacén de clave-valor absorbe el ir y venir de los carritos con expiración integrada. El motor de búsqueda ordena por relevancia. El almacén de documentos guarda el contenido flexible de los productos. La bandeja de salida y el indexador hacen del índice de búsqueda una copia derivada y reconstruible en lugar de una segunda fuente de verdad.
 
 ## Cuándo usarlo
 
 - Partes distintas de tus datos tienen formas o patrones de acceso claramente diferentes, y un solo almacén está atendiendo mal a algunas de ellas.
 - Una carga de trabajo necesita una capacidad de la que carece tu base de datos principal o que hace mal: relevancia de texto completo, recorrido de grafos, compresión de series de tiempo, rendimiento de escritura muy alto con expiración.
-- Puedes nombrar un solo sistema de registro para cada hecho y construir una propagación confiable hacia los almacenes derivados.
+- Puedes nombrar un solo sistema de registro para cada hecho y construir una propagación fiable hacia los almacenes derivados.
 - Tu equipo, o un proveedor de servicios gestionados, puede operar con competencia los almacenes adicionales, incluidos los respaldos y las actualizaciones.
 - Los servicios ya son dueños de sus datos (por ejemplo, bajo [Base de datos por servicio](../base-de-datos-por-servicio/)), así que cada uno puede elegir su almacén de forma independiente.
 
 ## Cuándo no usarlo
 
-- Tu base de datos actual maneja la carga de trabajo con un ajuste razonable. Las bases de datos relacionales modernas también ofrecen columnas JSON, búsqueda de texto completo y extensiones que pueden bastar.
-- El equipo es pequeño y no tiene capacidad para operar, asegurar y monitorear varias tecnologías de datos.
+- Tu base de datos actual soporta la carga de trabajo con un ajuste razonable. Las bases de datos relacionales modernas también ofrecen columnas JSON, búsqueda de texto completo y extensiones que pueden bastar.
+- El equipo es pequeño y no tiene capacidad para operar, asegurar y supervisar varias tecnologías de datos.
 - Los datos necesitan consistencia fuerte entre lo que se volverían almacenes separados. Dividirlos te obliga a una compensación al estilo [Saga](../saga/) donde antes bastaba una transacción.
 - Eliges los almacenes por moda o por el currículum, sin un patrón de acceso específico en el que falle el almacén actual.
 - Una [base de datos multimodelo](https://en.wikipedia.org/wiki/Multi-model_database) o una sola plataforma gestionada cubre los modelos necesarios con una sola huella operativa.
@@ -231,11 +231,11 @@ La tensión central está entre el ajuste y la simplicidad operativa. Cada almac
 
 - **Evita las escrituras dobles.** Escribir en la base de datos relacional y luego en el motor de búsqueda desde la misma solicitud los deja inconsistentes cada vez que falla la segunda escritura. Usa una bandeja de salida o [Captura de datos de cambios](../captura-de-datos-de-cambios/) en su lugar.
 - **Haz reconstruibles los almacenes derivados.** Mantén un proceso de relleno documentado y probado que reindexe desde la fuente; lo necesitarás después de cambios de mapeo e incidentes.
-- **Haz idempotentes a los consumidores.** La propagación volverá a entregar; los upserts por ID con revisiones de versión manejan eso.
+- **Haz idempotentes a los consumidores.** La propagación volverá a entregar; los upserts por ID con revisiones de versión resuelven eso.
 - **Expón con honestidad la desactualización.** Si los resultados de búsqueda pueden ir unos segundos detrás del catálogo, completa los datos desde la fuente de verdad antes de mostrar los precios, como hace el ejemplo con el contenido de los productos.
 - **Esconde los almacenes detrás de puertos.** Las interfaces con forma de dominio mantienen legibles los casos de uso y hacen posible reemplazar un almacén después.
 - **Estandariza la operación.** Usa servicios gestionados donde puedas, y mantén consistentes entre almacenes los respaldos, las métricas y las alertas.
-- **Cuidado con la [Dependencia del proveedor](../dependencia-del-proveedor/)**, sobre todo con los almacenes gestionados propietarios cuyos lenguajes de consulta y funciones no tienen equivalente en otro lado.
+- **Cuidado con la [Dependencia del proveedor](../dependencia-del-proveedor/)**, sobre todo con los almacenes gestionados propietarios cuyos lenguajes de consulta y funciones no tienen equivalente en otro sitio.
 
 ## Usos conocidos
 
@@ -249,7 +249,7 @@ La tensión central está entre el ajuste y la simplicidad operativa. Cada almac
 - [Base de datos por servicio](../base-de-datos-por-servicio/): le da a cada servicio un almacén privado; a menudo es la precondición organizacional de la persistencia políglota.
 - [Base de datos compartida](../base-de-datos-compartida/): la elección opuesta, un solo esquema para todos los componentes.
 - [Captura de datos de cambios](../captura-de-datos-de-cambios/): transmite los cambios de un sistema de registro a los almacenes derivados.
-- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publica los cambios de forma confiable junto con una transacción local.
+- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): publica los cambios de forma fiable junto con una transacción local.
 - [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/): modelos de lectura separados, a menudo alojados en almacenes distintos del modelo de escritura.
 - [Desnormalización](../desnormalización/): los almacenes derivados normalmente guardan copias desnormalizadas con la forma de sus consultas.
 - [Saga](../saga/): coordina las transacciones de negocio que ahora abarcan almacenes sin una transacción compartida.

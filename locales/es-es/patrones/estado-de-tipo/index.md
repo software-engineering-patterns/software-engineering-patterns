@@ -3,7 +3,7 @@ title: Estado de tipo
 slug: estado-de-tipo
 category: functional
 kind: pattern
-summary: Rastrea el estado de protocolo de un objeto en su tipo estático, para que llamar a una operación en el estado equivocado sea un error de compilación en lugar de una falla en tiempo de ejecución.
+summary: Rastrea el estado de protocolo de un objeto en su tipo estático, para que llamar a una operación en el estado equivocado sea un error de compilación en lugar de un fallo en tiempo de ejecución.
 aliases:
   - Patrón de estado de tipo
   - Programación orientada a estados de tipo
@@ -44,7 +44,7 @@ Un servicio de pago se integra con un procesador de tarjetas cuyo protocolo tien
 
 - `capture()`, `void()` y `refund()` empiezan cada uno con `if (this.status !== "authorized") throw ...`.
 - Una corrección de madrugada en el flujo de cancelación de pedidos llama a `refund()` sobre un pago que solo estaba autorizado. La revisión lanza una excepción, el proceso de cancelación falla y la retención se queda en la tarjeta del cliente durante siete días.
-- La revisión de código no puede detectar el error con facilidad, porque `payment.refund()` se ve igual de válido que `payment.void()` en el punto de llamada. Solo el estado en tiempo de ejecución, desconocido para quien lee, decide cuál es legal.
+- La revisión de código no puede detectar el error con facilidad, porque `payment.refund()` parece igual de válido que `payment.void()` en el punto de llamada. Solo el estado en tiempo de ejecución, desconocido para quien lee, decide cuál es legal.
 
 El protocolo es conocido, finito y pequeño. Aun así nada en los tipos del código lo refleja, así que el compilador no puede ayudar.
 
@@ -53,7 +53,7 @@ El protocolo es conocido, finito y pequeño. Aun así nada en los tipos del cód
 - **Los protocolos están en todas partes.** Las conexiones, los archivos, las transacciones, los constructores, los pagos y los periféricos de hardware tienen órdenes de operaciones legales.
 - **Las revisiones en tiempo de ejecución atrapan los errores tarde.** Un error de «estado inválido» lanzado en producción suele ser la primera señal de un error de secuencia.
 - **El compilador ve los puntos de llamada.** Si los estados son tipos, cada mal uso es visible durante la compilación.
-- **El aliasing socava el estado estático.** Si dos referencias apuntan al mismo objeto y una avanza su estado, el tipo estático de la otra ahora es una mentira. Los lenguajes con propiedad (Rust) o tipos lineales manejan esto; TypeScript no.
+- **El aliasing socava el estado estático.** Si dos referencias apuntan al mismo objeto y una avanza su estado, el tipo estático de la otra ahora es una mentira. Los lenguajes con propiedad (Rust) o tipos lineales resuelven esto; TypeScript no.
 - **El estado a menudo depende de datos en tiempo de ejecución.** Si la autorización tuvo éxito solo se sabe después de una llamada de red, así que el código debe ramificarse y el estado estático debe seguir la rama.
 - **Ergonomía.** Codificar los estados en los tipos agrega parámetros genéricos y más tipos que entender.
 
@@ -73,7 +73,7 @@ Los participantes son:
 - **Transiciones**: métodos o funciones con tipo `Payment<A> -> Payment<B>`.
 - **Código cliente**: que solo puede expresar secuencias legales.
 
-El estado de tipo difiere del patrón [Estado](../estado/), que también modela los estados del protocolo pero despacha según ellos en tiempo de ejecución: el objeto cambia su comportamiento internamente, y las llamadas ilegales las maneja el objeto de estado (a menudo lanzando una excepción). El estado de tipo mueve ese conocimiento al verificador de tipos. También difiere de [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/), que restringe qué *datos* pueden existir; el estado de tipo restringe qué *operaciones* pueden llamarse y en qué orden.
+El estado de tipo difiere del patrón [Estado](../estado/), que también modela los estados del protocolo pero despacha según ellos en tiempo de ejecución: el objeto cambia su comportamiento internamente, y las llamadas ilegales las gestiona el objeto de estado (a menudo lanzando una excepción). El estado de tipo mueve ese conocimiento al verificador de tipos. También difiere de [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/), que restringe qué *datos* pueden existir; el estado de tipo restringe qué *operaciones* pueden llamarse y en qué orden.
 
 ## Estructura
 
@@ -196,7 +196,7 @@ async function cancelAfterAuthorization(payment: Payment<"authorized">): Promise
 
 La línea comentada es el error del planteamiento del problema. Ya no compila, y el mensaje de error apunta exactamente a la regla del protocolo que se rompió.
 
-Queda un hueco, y vale la pena ser honestos al respecto: TypeScript no te impide conservar la referencia vieja `authorized` y llamar a `capture()` sobre ella dos veces. Rust lo impide porque `capture(self)` consume el valor. En TypeScript, agrega una guarda en tiempo de ejecución contra el doble uso (una bandera de «consumido», o una clave de idempotencia en el procesador) donde importe.
+Queda un hueco, y vale la pena ser honestos al respecto: TypeScript no te impide conservar la referencia antigua `authorized` y llamar a `capture()` sobre ella dos veces. Rust lo impide porque `capture(self)` consume el valor. En TypeScript, agrega una guarda en tiempo de ejecución contra el doble uso (una bandera de «consumido», o una clave de idempotencia en el procesador) donde importe.
 
 ## Cuándo usarlo
 
@@ -204,7 +204,7 @@ Queda un hueco, y vale la pena ser honestos al respecto: TypeScript no te impide
 - Publicas una biblioteca y quieres que las personas usuarias descubran la secuencia legal mediante el autocompletado y los errores de compilación en lugar de la documentación.
 - Constructores con pasos obligatorios: un constructor de solicitudes que no te deja llamar a `send()` hasta que se fijen una URL y un método (un [Constructor](../constructor/) con tipos).
 - Tu lenguaje hace cumplir la propiedad única o el uso lineal (Rust, o lenguajes con [sistemas de tipos subestructurales](https://en.wikipedia.org/wiki/Substructural_type_system)), así que el estado estático no puede perderse por aliasing.
-- Flujos de trabajo donde cada paso produce datos nuevos que necesita el siguiente, así que devolver un valor nuevo con tipo es natural de todos modos.
+- Flujos de trabajo donde cada paso produce datos nuevos que necesita el siguiente, así que devolver un valor nuevo con tipo es natural igualmente.
 
 ## Cuándo no usarlo
 
@@ -219,7 +219,7 @@ Queda un hueco, y vale la pena ser honestos al respecto: TypeScript no te impide
 | Ventajas | Desventajas |
 | --- | --- |
 | Las secuencias de operaciones ilegales son errores de compilación | Más tipos y parámetros genéricos que leer y mantener |
-| El autocompletado muestra solo las operaciones legales para el estado actual | Sin propiedad ni tipos lineales, las referencias viejas todavía pueden usarse mal |
+| El autocompletado muestra solo las operaciones legales para el estado actual | Sin propiedad ni tipos lineales, las referencias antiguas todavía pueden usarse mal |
 | No hay revisiones defensivas de «estado inválido» en cada método | El estado se pierde cuando los valores se serializan o se guardan |
 | El protocolo queda documentado en las firmas | La ramificación en tiempo de ejecución produce uniones que deben estrecharse en cada paso |
 | Refactorizar el protocolo saca a la luz cada punto de llamada afectado | Las API que mutan deben rediseñarse para devolver valores nuevos |
@@ -233,7 +233,7 @@ La tensión central está entre la certeza estática y la realidad dinámica. El
 - **Devuelve, no mutes.** Mutar al receptor y cambiar su tipo estático es imposible en TypeScript. Devuelve el siguiente estado como un valor nuevo.
 - **Proporciona guardas de tipo para la ramificación.** Métodos como `isAuthorized()` permiten que quienes llaman estrechen limpiamente una unión de estados.
 - **Combínalo con la gestión de recursos.** Para los descriptores que deben cerrarse, empareja el estado de tipo con [La adquisición de recursos es inicialización](../la-adquisición-de-recursos-es-inicialización/) o las declaraciones `using` para que se llegue al estado final incluso ante errores.
-- **En Rust, consume `self`.** Recibir `self` por valor en los métodos de transición hace inutilizable el estado viejo, lo que cierra por completo el hueco del aliasing.
+- **En Rust, consume `self`.** Recibir `self` por valor en los métodos de transición hace inutilizable el estado antiguo, lo que cierra por completo el hueco del aliasing.
 
 ## Usos conocidos
 

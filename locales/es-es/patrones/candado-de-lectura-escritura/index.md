@@ -45,7 +45,7 @@ Permitir el acceso concurrente de solo lectura a datos compartidos mientras se g
 
 Un servicio de pedidos cotiza precios a partir de un conjunto de listas de precios regionales guardadas en el disco local: un `manifest.json` que contiene los tipos de cambio y una versión del catálogo, más un archivo por región. Una cotización lee el manifiesto y luego el archivo de la región, y debe ver ambos de la misma publicación; un manifiesto de la versión 42 combinado con un archivo de precios de la versión 43 produce un total equivocado.
 
-Una vez por hora un proceso de sincronización descarga listas de precios nuevas y reescribe los archivos uno por uno. Cada paso es una operación de archivo asíncrona, así que las cotizaciones siguen ejecutándose entre las escrituras. Sin coordinación, algunas cotizaciones leen una mezcla de archivos viejos y nuevos.
+Una vez por hora un proceso de sincronización descarga listas de precios nuevas y reescribe los archivos uno por uno. Cada paso es una operación de archivo asíncrona, así que las cotizaciones siguen ejecutándose entre las escrituras. Sin coordinación, algunas cotizaciones leen una mezcla de archivos antiguos y nuevos.
 
 La primera corrección es un simple [mutex](https://en.wikipedia.org/wiki/Lock_(computer_science)) alrededor de la cotización y la sincronización. Es correcto, pero las cotizaciones ahora se ejecutan una a la vez. Hay cientos de cotizaciones por segundo y una sincronización por hora, y hiciste que los cientos se esperen entre sí para protegerse contra la una. Las lecturas no entran en conflicto con las lecturas; solo el escritor es peligroso.
 
@@ -54,7 +54,7 @@ La primera corrección es un simple [mutex](https://en.wikipedia.org/wiki/Lock_(
 - **Dominan las lecturas.** Los datos se leen mucho con más frecuencia de lo que cambian, a menudo por órdenes de magnitud.
 - **Las lecturas tardan lo suficiente para importar.** Si una lectura son unos cuantos nanosegundos de trabajo en memoria, un candado simple es más barato que la contabilidad de un candado de lectura-escritura. El patrón da frutos cuando las lecturas implican E/S, recorridos grandes o varios pasos.
 - **Los escritores necesitan exclusividad.** Un escritor que cambia varias piezas relacionadas no debe ser observado a la mitad.
-- **Los escritores no deben morir de inanición.** Con un flujo constante de lectores que se traslapan, un candado ingenuo nunca llega a cero lectores, y el escritor espera para siempre.
+- **Los escritores no deben morir de inanición.** Con un flujo constante de lectores que se solapan, un candado ingenuo nunca llega a cero lectores, y el escritor espera para siempre.
 - **Los lectores tampoco deben morir de inanición.** Una política que siempre favorece a los escritores puede detener a los lectores bajo una carga con muchas escrituras.
 - **Las promociones son tentadoras y peligrosas.** El código que tiene un candado de lectura y luego quiere escribir es una fuente clásica de [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) cuando dos lectores intentan promoverse a la vez.
 
@@ -70,7 +70,7 @@ Lleva la cuenta de dos cosas: cuántos lectores tienen el candado actualmente y 
 Los participantes son:
 
 - **Recurso compartido**: los datos o el estado externo que se protege (los archivos de precios).
-- **Candado de lectura-escritura**: guarda el conteo de lectores, la bandera del escritor y la cola de quienes esperan, y hace cumplir la política.
+- **Candado de lectura-escritura**: guarda el recuento de lectores, la bandera del escritor y la cola de quienes esperan, y hace cumplir la política.
 - **Lectores**: adquieren el candado en modo compartido y no deben modificar el recurso.
 - **Escritores**: adquieren el candado en modo exclusivo y pueden modificar cualquier cosa.
 
@@ -230,8 +230,8 @@ Fíjate en que la descarga ocurre fuera del candado de escritura. Solo el paso c
 
 ## Cuándo no usarlo
 
-- Las secciones críticas son diminutas. La contabilidad extra (y la contención de la línea de caché en el conteo compartido de lectores) puede hacer que un candado de lectura-escritura sea más lento que un mutex simple. Mide antes de cambiar.
-- Las escrituras son frecuentes. Con lecturas y escrituras más o menos equilibradas, el candado se comporta como un mutex con costo extra.
+- Las secciones críticas son diminutas. La contabilidad extra (y la contención de la línea de caché en el recuento compartido de lectores) puede hacer que un candado de lectura-escritura sea más lento que un mutex simple. Mide antes de cambiar.
+- Las escrituras son frecuentes. Con lecturas y escrituras más o menos equilibradas, el candado se comporta como un mutex con coste extra.
 - Los datos son lo bastante pequeños para copiarse. La [Copia en escritura](../copia-en-escritura/), donde los escritores construyen una instantánea inmutable nueva e intercambian una referencia, no les impone ningún bloqueo a los lectores. En el ejemplo, escribir cada versión en un directorio nuevo e intercambiar un puntero eliminaría el candado por completo.
 - Los conflictos son raros y los lectores pueden reintentar. El [Control de concurrencia optimista](../control-de-concurrencia-optimista/) (o las lecturas optimistas de `StampedLock` de Java) evita bloquear a los escritores.
 - La protección debe abarcar procesos o máquinas. Un candado dentro del proceso no hace nada por otra instancia; usa el bloqueo de la base de datos, candados de archivo o un [Candado distribuido](../candado-distribuido/).
@@ -256,7 +256,7 @@ La tensión central está entre la concurrencia de lectura y la latencia de escr
 - **Mantén cortas las escrituras.** Prepara los datos nuevos fuera del candado y retén el candado de escritura solo para instalarlos.
 - **Libera siempre.** Usa `try`/`finally` o el [Bloqueo con alcance](../bloqueo-con-alcance/) para que una excepción no pueda dejar el candado retenido para siempre.
 - **La reentrada varía.** Algunos candados permiten que un hilo vuelva a adquirir un candado de lectura que ya tiene; otros se interbloquean si hay un escritor formado en medio. Los candados asíncronos como el del ejemplo no son reentrantes en absoluto, así que no llames a `quote` desde dentro de `publish`.
-- **Prueba la inanición de forma explícita.** Arranca un flujo de lectores que se traslapan, forma a un escritor y verifica que el escritor termine dentro de un límite. Luego haz lo contrario.
+- **Prueba la inanición de forma explícita.** Arranca un flujo de lectores que se solapan, forma a un escritor y verifica que el escritor termine dentro de un límite. Luego haz lo contrario.
 - **Haz intercambiable la estrategia de candado** cuando no estés seguro de si le gana a un mutex; el [Bloqueo con estrategia](../bloqueo-con-estrategia/) describe ese diseño.
 
 ## Usos conocidos

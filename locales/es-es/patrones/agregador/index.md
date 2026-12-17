@@ -39,11 +39,11 @@ No lo confundas con el [Agregado](../agregado/) del diseño guiado por el domini
 
 ## Intención
 
-Convertir varios mensajes individuales pero relacionados de vuelta en un solo mensaje que los consumidores posteriores puedan manejar como un todo, sin que esos consumidores necesiten saber que el trabajo alguna vez se dividió.
+Convertir varios mensajes individuales pero relacionados de vuelta en un solo mensaje que los consumidores posteriores puedan procesar como un todo, sin que esos consumidores necesiten saber que el trabajo alguna vez se dividió.
 
 ## Problema
 
-Tu sistema de pedidos divide cada pedido en partidas para que los almacenes puedan apartar inventario en paralelo (consulta [Divisor](../divisor/)). Cada trabajador de almacén publica un resultado: apartado, pendiente por falta de existencias o fallido. El cliente, sin embargo, debería recibir un correo que diga «tres artículos se envían hoy, uno está pendiente», no cuatro correos separados en orden aleatorio. Facturación debería cobrar una vez por lo que realmente se envía.
+Tu sistema de pedidos divide cada pedido en partidas para que los almacenes puedan reservar inventario en paralelo (consulta [Divisor](../divisor/)). Cada trabajador de almacén publica un resultado: reservado, pendiente por falta de existencias o fallido. El cliente, sin embargo, debería recibir un correo que diga «tres artículos se envían hoy, uno está pendiente», no cuatro correos separados en orden aleatorio. Facturación debería cobrar una vez por lo que realmente se envía.
 
 Así que algo tiene que escuchar el flujo de resultados, que mezcla líneas de miles de pedidos, y deducir que estos cuatro resultados pertenecen al pedido 81723 y que debería haber cuatro. Luego tiene que esperar, porque los resultados llegan en momentos distintos. Y debe lidiar con los casos incómodos: un almacén está caído y su resultado nunca llega; un resultado se entrega dos veces; un resultado llega diez minutos después de que ya te rendiste y enviaste el correo.
 
@@ -62,7 +62,7 @@ Ninguno de esos casos es exótico. En cualquier sistema donde los mensajes viaja
 
 Coloca un agregador en el canal donde llegan los mensajes relacionados. Mantiene un almacén de grupos abiertos indexado por identificador de correlación. Para cada mensaje entrante:
 
-1. **Correlaciona**: lee el [Identificador de correlación](../identificador-de-correlación/) y encuentra o crea el grupo. Si el grupo ya estaba cerrado, maneja el mensaje como una llegada tardía (normalmente lo registra y lo descarta, o lo enruta a otro lado).
+1. **Correlaciona**: lee el [Identificador de correlación](../identificador-de-correlación/) y encuentra o crea el grupo. Si el grupo ya estaba cerrado, trata el mensaje como una llegada tardía (normalmente lo registra y lo descarta, o lo enruta a otro sitio).
 2. **Deduplica**: ignora una parte cuyo ID de mensaje ya guardó.
 3. **Guarda** la parte en el grupo y persiste el grupo.
 4. **Revisa la completitud** usando la estrategia elegida.
@@ -72,13 +72,13 @@ Un temporizador separado revisa los grupos abiertos y libera (o hace fallar) los
 
 Hohpe y Woolf enumeran varias estrategias de completitud, y te encontrarás con todas:
 
-- **Esperar a todos**: completo cuando llegó el número esperado de partes. El conteo esperado normalmente viene de los metadatos de secuencia del divisor.
+- **Esperar a todos**: completo cuando llegó el número esperado de partes. El recuento esperado normalmente viene de los metadatos de secuencia del divisor.
 - **Tiempo de espera**: completo después de un tiempo fijo, con lo que haya llegado.
 - **El primero mejor**: completo en cuanto llega la primera respuesta aceptable.
 - **Tiempo de espera con anulación**: espera hasta el tiempo de espera, pero libera antes si aparece una respuesta lo bastante buena.
 - **Evento externo**: completo cuando un mensaje separado lo dice, como una señal de fin de día.
 
-El algoritmo de agregación es igual de variado: elegir la mejor parte (la cotización más baja), condensar las partes en un resumen (monto total, promedio) o reunirlas todas en una lista para evaluarlas después.
+El algoritmo de agregación es igual de variado: elegir la mejor parte (la cotización más baja), condensar las partes en un resumen (importe total, promedio) o reunirlas todas en una lista para evaluarlas después.
 
 Los participantes son el canal de entrada, el agregador con su almacén de grupos, la estrategia de completitud, la función de agregación, un temporizador y el canal de salida.
 
@@ -199,7 +199,7 @@ export class InMemoryGroupStore<T> implements GroupStore<T> {
 }
 ```
 
-Aquí está agregando los resultados de los almacenes en una confirmación de pedido. Si un almacén nunca responde en 15 minutos, el cliente de todos modos recibe una confirmación, marcada como parcial para que atención a clientes pueda darle seguimiento.
+Aquí está agregando los resultados de los almacenes en una confirmación de pedido. Si un almacén nunca responde en 15 minutos, el cliente de todos modos recibe una confirmación, marcada como parcial para que atención al cliente pueda darle seguimiento.
 
 ```typescript
 interface LineResult {
@@ -258,8 +258,8 @@ Tres detalles importan más de lo que parece. El agregador aprende el tamaño es
 ## Cuándo no usarlo
 
 - Solo necesitas los mensajes en el orden correcto, no combinados. Usa un [Resecuenciador](../resecuenciador/).
-- Estás combinando flujos de eventos continuos y sin límite en cubetas de tiempo (por ejemplo, clics por minuto). Las ventanas del procesamiento de flujos, como en las [Ventanas](../ventanas/), manejan el tiempo del evento, las marcas de agua y los datos tardíos de forma más robusta.
-- Las respuestas devuelven dentro de una sola solicitud síncrona. Las llamadas concurrentes simples, como en la [Composición de API](../composición-de-api/) o la [Agregación en la pasarela](../agregación-en-la-pasarela/), son más simples que un estado de agregación durable.
+- Estás combinando flujos de eventos continuos y sin límite en cubetas de tiempo (por ejemplo, clics por minuto). Las ventanas del procesamiento de flujos, como en las [Ventanas](../ventanas/), gestionan el tiempo del evento, las marcas de agua y los datos tardíos de forma más robusta.
+- Las respuestas vuelven dentro de una sola solicitud síncrona. Las llamadas concurrentes simples, como en la [Composición de API](../composición-de-api/) o la [Agregación en la pasarela](../agregación-en-la-pasarela/), son más simples que un estado de agregación durable.
 - Después de combinar, debes decidir pasos posteriores, compensar o ramificar. Eso es un [Gestor de procesos](../gestor-de-procesos/) o una [Saga](../saga/), de los cuales un agregador es un caso especial estrecho.
 - Nadie puede decirte cuándo está completo un grupo. Un agregador sin regla de completitud solo acumula estado hasta un tiempo de espera, lo que es un trabajo por lotes disfrazado.
 
@@ -267,20 +267,20 @@ Tres detalles importan más de lo que parece. El agregador aprende el tamaño es
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Restaura un solo resultado coherente después de un trabajo en paralelo o distribuido | Con estado: necesita un almacén durable, limpieza y planeación de capacidad |
+| Restaura un solo resultado coherente después de un trabajo en paralelo o distribuido | Con estado: necesita un almacén durable, limpieza y planificación de capacidad |
 | Los consumidores posteriores nunca ven la división | Las reglas de completitud y los tiempos de espera son difíciles de hacer bien |
 | Admite políticas flexibles: todos, el primero, el mejor, por fecha límite | La concurrencia sobre el mismo grupo necesita candados o particionamiento |
-| La deduplicación y el manejo de las llegadas tardías viven en un solo lugar | Introduce latencia: el resultado espera a la parte más lenta |
+| La deduplicación y la gestión de las llegadas tardías viven en un solo lugar | Introduce latencia: el resultado espera a la parte más lenta |
 | La lógica de combinación es una función pura y fácil de probar | Los resultados parciales le pasan decisiones difíciles al negocio |
 
-La tensión central está entre la completitud y la oportunidad. Esperar cada parte da el resultado más exacto y la peor latencia, y si cualquier parte se pierde no da ningún resultado. Liberar antes da respuestas rápidas que pueden estar mal o incompletas. No hay una respuesta técnica para esto: pregúntale al negocio cuánto vale un resultado parcial y cuánto puede esperar un cliente, y luego codifícalo como un tiempo de espera y una bandera de «parcial» que los sistemas posteriores deben manejar de forma explícita.
+La tensión central está entre la completitud y la oportunidad. Esperar cada parte da el resultado más exacto y la peor latencia, y si cualquier parte se pierde no da ningún resultado. Liberar antes da respuestas rápidas que pueden estar mal o incompletas. No hay una respuesta técnica para esto: pregúntale al negocio cuánto vale un resultado parcial y cuánto puede esperar un cliente, y luego codifícalo como un tiempo de espera y una bandera de «parcial» que los sistemas posteriores deben gestionar de forma explícita.
 
 ## Notas de implementación
 
 - **Protégete de las actualizaciones concurrentes.** Si dos consumidores procesan partes del mismo grupo a la vez, ambos pueden cargar, agregar y guardar, y una escritura gana. Particiona el canal de entrada por ID de correlación para que un consumidor sea dueño de cada grupo, o usa concurrencia optimista sobre el registro del grupo.
 - **Persiste el estado, y acótalo.** Usa un almacén que sobreviva a los reinicios. Expira los marcadores de IDs cerrados después de un periodo razonable, o crecerán sin límite.
 - **Libera exactamente una vez.** Emitir el resultado y cerrar el grupo son dos pasos. Si te caes entre ellos, el grupo se liberará otra vez; haz idempotente la salida, por ejemplo, usando el ID de correlación como el ID de mensaje de la salida.
-- **Cuidado con el grupo vacío.** Si un divisor produce cero partes, el agregador nunca ve nada y nunca se dispara. Manéjalo en el divisor.
+- **Cuidado con el grupo vacío.** Si un divisor produce cero partes, el agregador nunca ve nada y nunca se dispara. Gestiónalo en el divisor.
 - **Elige el tiempo de espera en relación con el respondedor sano más lento**, no con el promedio, y mide con qué frecuencia los grupos agotan su tiempo de espera. Una tasa alta significa un respondedor roto, no un problema de ajuste.
 - **Mantén pura la etapa de combinación.** Dadas las mismas partes en el mismo orden, debería producir la misma salida. Eso la hace trivial de probar unitariamente, y seguras las reproducciones.
 - **Prueba con un reloj inyectable.** La opción `now` permite que las pruebas adelanten el tiempo para disparar el barredor sin dormir.
@@ -294,7 +294,7 @@ La tensión central está entre la completitud y la oportunidad. Esperar cada pa
 
 ## Patrones relacionados
 
-- [Divisor](../divisor/): produce las partes que un agregador vuelve a armar después.
+- [Divisor](../divisor/): produce las partes que un agregador vuelve a montar después.
 - [Identificador de correlación](../identificador-de-correlación/): cómo sabe el agregador qué mensajes van juntos.
 - [Dispersión-recolección](../dispersión-recolección/): difunde una solicitud y usa un agregador para reunir las respuestas.
 - [Procesador de mensajes compuesto](../procesador-de-mensajes-compuesto/): divisor, enrutador y agregador trabajando juntos.
@@ -312,4 +312,4 @@ La tensión central está entre la completitud y la oportunidad. Esperar cada pa
 - Claus Ibsen y Jonathan Anstey, *Camel in Action*, 2.ª edición, Manning, 2018. <https://www.manning.com/books/camel-in-action-second-edition>
 - Documentación de Apache Flink, «Windows». <https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/>
 - Microsoft, «Gateway Aggregation pattern», Azure Architecture Center. El primo síncrono, en tiempo de solicitud. <https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation>
-- Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017. El capítulo 11, «Stream Processing», cubre los joins, las ventanas y la tolerancia a fallas de los operadores de flujos con estado.
+- Martin Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017. El capítulo 11, «Stream Processing», cubre los joins, las ventanas y la tolerancia a fallos de los operadores de flujos con estado.

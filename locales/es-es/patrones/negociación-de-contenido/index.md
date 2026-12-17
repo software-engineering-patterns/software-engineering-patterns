@@ -37,13 +37,13 @@ Conneg, negociación dirigida por el servidor (Server-Driven Negotiation) o nego
 
 ## Intención
 
-Separar la identidad de un recurso del formato de sus representaciones, para que distintos clientes puedan obtener desde la misma dirección la forma que mejor entienden, y para que se puedan agregar formatos nuevos sin URIs nuevas.
+Separar la identidad de un recurso del formato de sus representaciones, para que distintos clientes puedan obtener desde la misma dirección la forma que mejor entienden, y para que se puedan añadir formatos nuevos sin URIs nuevas.
 
 ## Problema
 
-Un servicio de facturación expone las facturas en `/v1/invoices`. La aplicación web quiere JSON. El equipo de finanzas quiere abrir la misma lista en una hoja de cálculo, así que alguien agrega `/v1/invoices.csv`. Luego una subsidiaria europea quiere las descripciones de las líneas de factura en alemán, y aparece `/v1/de/invoices`. Una integración de un socio todavía necesita XML, y le sigue `/v1/invoices.xml`. Cada variante tuvo su propio manejador, su propia verificación de autorización y sus propios bugs: la exportación CSV ignora el filtro de fechas, y la ruta en alemán olvidó la verificación de tenant.
+Un servicio de facturación expone las facturas en `/v1/invoices`. La aplicación web quiere JSON. El equipo de finanzas quiere abrir la misma lista en una hoja de cálculo, así que alguien añade `/v1/invoices.csv`. Después una filial europea quiere las descripciones de las líneas de factura en alemán, y aparece `/v1/de/invoices`. Una integración de un socio todavía necesita XML, y le sigue `/v1/invoices.xml`. Cada variante tuvo su propio gestor, su propia verificación de autorización y sus propios bugs: la exportación CSV ignora el filtro de fechas, y la ruta en alemán olvidó la verificación de tenant.
 
-Los enlaces también se rompen. Una factura JSON que enlaza a `/v1/customers/42` manda a JSON a un cliente que prefiere CSV. Y como cada variante tiene su propia URI, la misma factura se guarda en caché cuatro veces bajo cuatro claves, sin forma de saber que son el mismo recurso.
+Los enlaces también se rompen. Una factura JSON que enlaza a `/v1/customers/42` envía a JSON a un cliente que prefiere CSV. Y como cada variante tiene su propia URI, la misma factura se guarda en caché cuatro veces bajo cuatro claves, sin forma de saber que son el mismo recurso.
 
 La confusión de fondo es entre *qué* quiere el cliente (las facturas de marzo) y *cómo* las quiere representadas. El sistema de [tipos de medio](https://en.wikipedia.org/wiki/Media_type) y los encabezados de negociación de HTTP existen para mantener esas dos cosas separadas.
 
@@ -64,11 +64,11 @@ Trata la URI como el recurso y deja que los encabezados de la petición elijan l
 2. **El servidor elige.** Compara lo que puede producir con lo que el cliente acepta, elige la coincidencia de mayor calidad y desempata con su propio orden de preferencia.
 3. **El servidor etiqueta el resultado.** `Content-Type`, `Content-Language` y `Content-Encoding` describen lo que de verdad se envió.
 4. **El servidor les avisa a las cachés.** `Vary: Accept, Accept-Language` hace que las cachés compartidas guarden una entrada aparte por cada combinación de los valores de esos encabezados.
-5. **El servidor maneja el «sin coincidencia».** Cuando no existe nada aceptable, responde `406 Not Acceptable`, o ignora el encabezado y envía la representación predeterminada, lo que el RFC 9110 también permite. Para los cuerpos de las peticiones, el caso espejo es `415 Unsupported Media Type` cuando el `Content-Type` que envió el cliente no está soportado.
+5. **El servidor gestiona el «sin coincidencia».** Cuando no existe nada aceptable, responde `406 Not Acceptable`, o ignora el encabezado y envía la representación predeterminada, lo que el RFC 9110 también permite. Para los cuerpos de las peticiones, el caso espejo es `415 Unsupported Media Type` cuando el `Content-Type` que envió el cliente no está admitido.
 
-Los participantes son el **cliente**, que declara sus preferencias; el **negociador**, que analiza los encabezados y elige una variante; los **escritores de representaciones** (serializadores), uno por formato soportado; y las **cachés**, que respetan `Vary`.
+Los participantes son el **cliente**, que declara sus preferencias; el **negociador**, que analiza los encabezados y elige una variante; los **escritores de representaciones** (serializadores), uno por formato admitido; y las **cachés**, que respetan `Vary`.
 
-La [negociación de contenido](https://en.wikipedia.org/wiki/Content_negotiation) se usa a menudo para el [Versionado de API](../versionado-de-api/) mediante tipos de medio de proveedor como `application/vnd.example.invoice.v2+json`. Es una decisión legítima, pero es versionado entregado mediante negociación, y hereda los costos de la negociación: las versiones son invisibles en las URLs y en los logs, y cada caché debe variar según `Accept`.
+La [negociación de contenido](https://en.wikipedia.org/wiki/Content_negotiation) se usa a menudo para el [Versionado de API](../versionado-de-api/) mediante tipos de medio de proveedor como `application/vnd.example.invoice.v2+json`. Es una decisión legítima, pero es versionado entregado mediante negociación, y hereda los costes de la negociación: las versiones son invisibles en las URLs y en los logs, y cada caché debe variar según `Accept`.
 
 ## Estructura
 
@@ -85,7 +85,7 @@ flowchart TD
     H --> C[(Shared cache keys on URI + Accept)]
 ```
 
-El manejador obtiene el recurso una sola vez, sin importar el formato. El negociador califica cada formato que soporta el servidor contra el encabezado `Accept` del cliente, usando para cada uno el rango coincidente más específico. La mejor calificación positiva elige un escritor. La respuesta siempre lleva `Vary: Accept`, para que las cachés mantengan separadas las variantes CSV y JSON.
+El gestor obtiene el recurso una sola vez, sin importar el formato. El negociador puntúa cada formato que admite el servidor frente al encabezado `Accept` del cliente, usando para cada uno el rango coincidente más específico. La mejor puntuación positiva elige un escritor. La respuesta siempre lleva `Vary: Accept`, para que las cachés mantengan separadas las variantes CSV y JSON.
 
 ## Ejemplo
 
@@ -138,7 +138,7 @@ export function negotiate(acceptHeader: string | null, supported: readonly strin
 }
 ```
 
-El manejador carga las facturas una sola vez y se las pasa a un escritor que elige el negociador. Los errores también se negocian: un cliente que no puede aceptar JSON igual recibe un cuerpo de [Detalles del problema](../detalles-del-problema/), porque el RFC 9110 permite que un servidor envíe un error en una forma que el cliente no pidió.
+El gestor carga las facturas una sola vez y se las pasa a un escritor que elige el negociador. Los errores también se negocian: un cliente que no puede aceptar JSON igual recibe un cuerpo de [Detalles del problema](../detalles-del-problema/), porque el RFC 9110 permite que un servidor envíe un error en una forma que el cliente no pidió.
 
 ```typescript
 interface Invoice {
@@ -209,21 +209,21 @@ const csv = await fetch("https://billing.example.com/v1/invoices?month=2026-03",
 console.log(csv.headers.get("content-type")); // "text/csv; charset=utf-8"
 ```
 
-Agregar XML después significa agregar un escritor. La lógica de filtrado, autorización y consulta se queda en un solo lugar, así que la exportación CSV ya no puede ignorar el filtro de fechas.
+Añadir XML después significa añadir un escritor. La lógica de filtrado, autorización y consulta se queda en un solo lugar, así que la exportación CSV ya no puede ignorar el filtro de fechas.
 
 ## Cuándo usarlo
 
 - El mismo recurso de verdad tiene varias representaciones útiles: JSON para los programas, CSV para las hojas de cálculo, PDF para imprimir, imágenes en varios formatos.
 - Atiendes a personas usuarias en varios idiomas y quieres una URI por recurso en lugar de una por idioma.
-- Quieres que los servidores y los proxies manejen de forma transparente la compresión (`Accept-Encoding`).
-- Los clientes son programas que pueden fijar encabezados de forma confiable, como los clientes de API y los SDKs (kits de desarrollo de software).
+- Quieres que los servidores y los proxies gestionen de forma transparente la compresión (`Accept-Encoding`).
+- Los clientes son programas que pueden fijar encabezados de forma fiable, como los clientes de API y los SDKs (kits de desarrollo de software).
 - Estás adoptando un formato estándar junto a uno heredado, por ejemplo `application/problem+json` junto a un formato de error existente.
 
 ## Cuándo no usarlo
 
 - Los clientes no pueden fijar encabezados: enlaces en correos, barras de direcciones de los navegadores o herramientas que solo reciben una URL. Ofrece además, o en su lugar, un parámetro de consulta o una extensión de archivo.
 - Las «representaciones» en realidad son recursos distintos, como un resumen y un informe completo con datos distintos. Dales URIs distintas, o usa la [Respuesta parcial](../respuesta-parcial/) para la selección de campos.
-- Caché a través de una infraestructura que ignora o maneja mal `Vary`, de modo que las variantes se filtrarían entre clientes.
+- Caché a través de una infraestructura que ignora o gestiona mal `Vary`, de modo que las variantes se filtrarían entre clientes.
 - La facilidad de depuración y de descubrimiento importa más que la pureza de las URIs. El formato en la URL es visible en los logs, fácil de compartir y fácil de probar en un navegador.
 - Necesitas formas de respuesta distintas por tipo de cliente. Ese es trabajo de [Backends para frontends](../backends-para-frontends/), no de la negociación de formato.
 
@@ -233,18 +233,18 @@ Agregar XML después significa agregar un escritor. La lógica de filtrado, auto
 | --- | --- |
 | Una URI por recurso, sin importar el formato o el idioma | La elección de la representación es invisible en la URL, en los logs y en los marcadores |
 | Lógica compartida: consulta, filtrado y autorización escritos una sola vez | Las cachés deben variar según los encabezados, lo que reduce la tasa de aciertos |
-| Los formatos nuevos se agregan sin endpoints nuevos | Analizar `Accept` correctamente (comodines, `q`, especificidad) es quisquilloso |
+| Los formatos nuevos se añaden sin endpoints nuevos | Analizar `Accept` correctamente (comodines, `q`, especificidad) es quisquilloso |
 | Mecanismo HTTP estándar que entienden los navegadores, los proxies y las CDNs | Algunos clientes envían encabezados vagos como `*/*`, lo que hace decisivo al predeterminado |
-| Forma limpia de desplegar tipos de medio nuevos junto a los viejos | Los errores y los casos límite (`406`, `415`) necesitan un diseño deliberado |
+| Forma limpia de desplegar tipos de medio nuevos junto a los antiguos | Los errores y los casos límite (`406`, `415`) necesitan un diseño deliberado |
 
 La tensión central está entre un modelo de recursos limpio y la visibilidad práctica. La negociación de contenido mantiene las URIs con sentido y la lógica en un solo lugar, pero esconde la representación elegida en encabezados que la gente no ve cuando pega un enlace o lee un log de acceso. Muchas APIs se quedan con la negociación como mecanismo y con un parámetro de consulta (como `?format=csv`) como una sobrescritura explícita que tiene prioridad, lo que deja contentos tanto a los programas como a las personas.
 
 ## Notas de implementación
 
 - **Envía siempre `Vary`.** Toda respuesta cuyo contenido depende de `Accept`, `Accept-Language` o `Accept-Encoding` debe listar esos encabezados en `Vary`, incluidas las respuestas de error y las respuestas `304`.
-- **Decide qué significan `*/*` y un encabezado ausente.** Ordena tus tipos soportados para que el predeterminado sea deliberado, por lo general JSON para una API.
-- **Devuelve `406` o un predeterminado, de forma consistente.** Devolver `406` es estricto y claro; caer al predeterminado es más amigable con los clientes descuidados. Elige uno por API y documéntalo.
-- **Rechaza con `415` los cuerpos de petición desconocidos.** La negociación cubre lo que envías; las verificaciones de `Content-Type` cubren lo que recibes. Para `PATCH`, el encabezado `Accept-Patch` (RFC 5789) anuncia los tipos de cuerpo soportados; si no, lístalos en un detalle del problema.
+- **Decide qué significan `*/*` y un encabezado ausente.** Ordena tus tipos admitidos para que el predeterminado sea deliberado, por lo general JSON para una API.
+- **Devuelve `406` o un predeterminado, de forma consistente.** Devolver `406` es estricto y claro; recurrir al predeterminado es más amigable con los clientes descuidados. Elige uno por API y documéntalo.
+- **Rechaza con `415` los cuerpos de petición desconocidos.** La negociación cubre lo que envías; las verificaciones de `Content-Type` cubren lo que recibes. Para `PATCH`, el encabezado `Accept-Patch` (RFC 5789) anuncia los tipos de cuerpo admitidos; si no, lístalos en un detalle del problema.
 - **Dale a cada variante su propio ETag.** Una [Solicitud condicional](../solicitud-condicional/) no debe tratar los cuerpos CSV y JSON como los mismos bytes.
 - **Usa una biblioteca en producción** cuando tu framework la ofrezca. La mayoría de los frameworks web incluyen negociadores probados; el ejemplo muestra las reglas, no una razón para reimplementarlas.
 - **Distínguela de los formatos de mensaje en la integración.** En la mensajería, un [Indicador de formato](../indicador-de-formato/) en cada mensaje le dice al receptor cómo analizarlo, y un [Traductor de mensajes](../traductor-de-mensajes/) convierte entre formatos. La negociación de contenido ocurre antes de producir la respuesta, entre el cliente y el servidor.
@@ -253,7 +253,7 @@ La tensión central está entre un modelo de recursos limpio y la visibilidad pr
 ## Usos conocidos
 
 - Los navegadores web envían `Accept`, `Accept-Language` y `Accept-Encoding` en cada petición, y los servidores web y las CDNs los usan para elegir formatos comprimidos, localizados o de imagen modernos.
-- La API REST de GitHub recomienda `Accept: application/vnd.github+json` y soporta tipos de medio personalizados en algunos endpoints, como las versiones crudas o en HTML del contenido de los archivos.
+- La API REST de GitHub recomienda `Accept: application/vnd.github+json` y admite tipos de medio personalizados en algunos endpoints, como las versiones crudas o en HTML del contenido de los archivos.
 - ASP.NET Core y Spring MVC eligen formateadores de salida o convertidores de mensajes según el encabezado `Accept`.
 - Los servidores de RDF (Resource Description Framework) y de Linked Data comúnmente sirven Turtle, JSON-LD o HTML desde la misma URI mediante negociación.
 

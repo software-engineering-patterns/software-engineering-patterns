@@ -46,7 +46,7 @@ Una empresa de servicio de campo les da a sus técnicos tabletas que funcionan s
 
 Ambas tabletas descargan la orden mientras dice «programada». En el sótano, el técnico A la marca «en progreso» y anota «se reemplazó el filtro». Al otro lado de la ciudad, la técnica B, que tampoco tiene señal, la marca «en espera» y anota «falta una pieza». Después, ambas tabletas se sincronizan.
 
-Si las oficinas centrales conservan la escritura que tenga la marca de tiempo más tardía, las notas de uno de los técnicos desaparecen sin dejar rastro. Un [Reloj de Lamport](../reloj-de-lamport/) o un [Reloj lógico híbrido](../reloj-lógico-híbrido/) no lo hacen mejor: ambos dan un orden total, así que una escritura de todos modos «gana» y la otra se descarta en silencio. Y aun así, a veces más tarde de verdad significa más nuevo: si el técnico A edita la orden dos veces, la segunda edición debería simplemente reemplazar a la primera.
+Si las oficinas centrales conservan la escritura que tenga la marca de tiempo más tardía, las notas de uno de los técnicos desaparecen sin dejar rastro. Un [Reloj de Lamport](../reloj-de-lamport/) o un [Reloj lógico híbrido](../reloj-lógico-híbrido/) no lo hacen mejor: ambos dan un orden total, así que una escritura «gana» igualmente y la otra se descarta en silencio. Y aun así, a veces más tarde de verdad significa más nuevo: si el técnico A edita la orden dos veces, la segunda edición debería simplemente reemplazar a la primera.
 
 Necesitas una marca de versión que pueda distinguir «esta edición se hizo conociendo aquella» de «estas dos ediciones nunca se vieron».
 
@@ -56,7 +56,7 @@ Necesitas una marca de versión que pueda distinguir «esta edición se hizo con
 - **La mayoría de las escrituras no son conflictos.** Las ediciones secuenciales deberían reemplazarse entre sí automáticamente, sin molestar a nadie.
 - **Los conflictos reales no deben perderse.** Las ediciones independientes de dos personas son información, y el negocio necesita ambas.
 - **Sin reloj global ni coordinador.** La comparación debe funcionar solo a partir de las dos versiones.
-- **Los metadatos tienen un costo.** Lo que adjuntes a cada valor se guarda, se transmite y se compara en cada sincronización.
+- **Los metadatos tienen un coste.** Lo que adjuntes a cada valor se guarda, se transmite y se compara en cada sincronización.
 - **El conjunto de réplicas cambia.** Se agregan y se retiran dispositivos; se reemplazan servidores.
 
 ## Solución
@@ -69,7 +69,7 @@ Dale a cada réplica un ID único. Adjunta a cada versión guardada un mapa de I
   - Son **iguales** si cada entrada coincide.
   - Son **concurrentes** si `a` tiene alguna entrada mayor que la de `b` y `b` tiene alguna entrada mayor que la de `a`.
 - **Fusiona** dos vectores tomando el máximo de cada entrada. El vector fusionado describe una versión que ha visto ambas historias.
-- **Sincroniza**: cuando las réplicas intercambian versiones, cada una conserva cada versión que no esté reemplazada por otra. Las versiones concurrentes se conservan lado a lado como «hermanas».
+- **Sincroniza**: cuando las réplicas intercambian versiones, cada una conserva cada versión que no esté reemplazada por otra. Las versiones concurrentes se conservan una junto a otra como «hermanas».
 - **Resuelve**: una aplicación, una persona usuaria o una función de fusión combina las hermanas en un solo valor y lo escribe con el vector fusionado, que las reemplaza a todas.
 
 Estas comparaciones definen un [orden parcial](https://en.wikipedia.org/wiki/Partially_ordered_set), no uno total, y ese es el punto: «concurrente» es una respuesta real.
@@ -229,19 +229,19 @@ Si el técnico A hubiera editado dos veces antes de sincronizar, el vector de la
 | Ventajas | Desventajas |
 | --- | --- |
 | Detecta exactamente las escrituras concurrentes, sin relojes ni coordinación | Los metadatos crecen con el número de réplicas que han escrito un dato |
-| Las actualizaciones secuenciales se reemplazan entre sí automáticamente | Las aplicaciones deben manejar las hermanas y proporcionar la lógica de resolución |
+| Las actualizaciones secuenciales se reemplazan entre sí automáticamente | Las aplicaciones deben gestionar las hermanas y proporcionar la lógica de resolución |
 | Permite que la sincronización y la antientropía descarten de forma segura las versiones obsoletas | Quitar de forma segura los IDs de réplicas retiradas requiere cuidado |
 | La comparación y la fusión son operaciones locales y simples | Los vectores por servidor no pueden distinguir a los clientes concurrentes que escriben a través de un mismo servidor |
 | Funciona a través de particiones, periodos sin conexión y enlaces multirregión | Las hermanas pueden acumularse si los clientes escriben sin leer primero |
 
-La tensión central está entre la precisión y el costo. Una marca de tiempo de Lamport es un número y toma una decisión por ti; un vector de versiones es un mapa y te obliga a decidir. Ese es un buen intercambio cuando las escrituras concurrentes son raras pero valiosas, y uno malo cuando son frecuentes y desechables. Mantén pequeños los vectores asignando las entradas a réplicas estables en lugar de a cada cliente, e invierte en la resolución: una función de fusión para los casos comunes y una interfaz de usuario clara para el resto.
+La tensión central está entre la precisión y el coste. Una marca de tiempo de Lamport es un número y toma una decisión por ti; un vector de versiones es un mapa y te obliga a decidir. Ese es un buen intercambio cuando las escrituras concurrentes son raras pero valiosas, y uno malo cuando son frecuentes y desechables. Mantén pequeños los vectores asignando las entradas a réplicas estables en lugar de a cada cliente, e invierte en la resolución: una función de fusión para los casos comunes y una interfaz de usuario clara para el resto.
 
 ## Notas de implementación
 
-- **Usa IDs de réplica estables y únicos.** Reutilizar un ID después de borrar un dispositivo puede hacer que las escrituras nuevas parezcan viejas.
+- **Usa IDs de réplica estables y únicos.** Reutilizar un ID después de borrar un dispositivo puede hacer que las escrituras nuevas parezcan antiguas.
 - **Lee antes de escribir.** Una escritura debe llevar el vector fusionado de lo que vio quien escribe, o parecerá concurrente con todo.
 - **Cuidado con los vectores por servidor en los almacenes mediados por servidor.** Si dos clientes escriben a través del mismo servidor, un vector de versiones simple no puede distinguir sus escrituras. Los vectores de versiones punteados (dotted version vectors), de Almeida, Baquero y sus colegas, resuelven esto y Riak los adoptó.
-- **Poda con cuidado.** Quitar entradas para mantener pequeños los vectores puede hacer que los descendientes parezcan concurrentes o, peor, que las versiones concurrentes parezcan ordenadas. Prefiere podar solo las entradas más viejas que cualquier versión que todavía pudiera estar en tránsito.
+- **Poda con cuidado.** Quitar entradas para mantener pequeños los vectores puede hacer que los descendientes parezcan concurrentes o, peor, que las versiones concurrentes parezcan ordenadas. Prefiere podar solo las entradas más antiguas que cualquier versión que todavía pudiera estar en tránsito.
 - **Codifica de forma compacta.** Ordena las entradas por ID para tener una forma canónica, lo que también simplifica las revisiones de igualdad y el hashing.
 - **Prueba el orden parcial.** Las pruebas basadas en propiedades deberían revisar que la fusión sea conmutativa, asociativa e idempotente, y que una versión escrita siempre esté «después» de sus entradas.
 
@@ -250,7 +250,7 @@ La tensión central está entre la precisión y el costo. Una marca de tiempo de
 - Parker y sus colegas, en el grupo de Gerald Popek en UCLA (que también construyó el sistema operativo distribuido LOCUS), presentaron los vectores de versiones para detectar copias en conflicto de archivos replicados después de particiones de red.
 - El artículo Dynamo de Amazon describe relojes vectoriales adjuntos a los objetos, con hermanas que se devuelven al cliente para su reconciliación (el ejemplo del carrito de compras).
 - Riak adjunta un contexto causal a los objetos, usando relojes vectoriales y después vectores de versiones punteados, y expone las hermanas a los clientes.
-- El catálogo de Joshi describe los vectores de versiones para un almacén de llave-valor sin líder, conservando los valores concurrentes para que el cliente los resuelva.
+- El catálogo de Joshi describe los vectores de versiones para un almacén de clave-valor sin líder, conservando los valores concurrentes para que el cliente los resuelva.
 
 ## Patrones relacionados
 

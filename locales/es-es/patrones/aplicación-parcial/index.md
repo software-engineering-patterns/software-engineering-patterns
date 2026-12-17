@@ -40,7 +40,7 @@ Derivar funciones específicas y listas para usar a partir de funciones generale
 
 ## Problema
 
-Una plataforma de comercio electrónico tiene una función general de notificaciones. Está bien probada y maneja los reintentos, las plantillas y el registro de auditoría para cada canal:
+Una plataforma de comercio electrónico tiene una función general de notificaciones. Está bien probada y gestiona los reintentos, las plantillas y el registro de auditoría para cada canal:
 
 ```typescript
 async function notify(

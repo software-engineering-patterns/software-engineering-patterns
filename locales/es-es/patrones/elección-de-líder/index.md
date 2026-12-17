@@ -35,7 +35,7 @@ Elección de maestro (Master Election, uso más antiguo). En los catálogos de a
 
 ## Intención
 
-Coordinar las acciones de un conjunto de instancias que colaboran eligiendo a una como líder responsable de gestionar a las demás o de realizar una tarea que no debe ejecutarse de forma concurrente, y detectar su falla para que un nuevo líder tome el control sin intervención humana.
+Coordinar las acciones de un conjunto de instancias que colaboran eligiendo a una como líder responsable de gestionar a las demás o de realizar una tarea que no debe ejecutarse de forma concurrente, y detectar su fallo para que un nuevo líder tome el control sin intervención humana.
 
 ## Problema
 
@@ -49,7 +49,7 @@ Lo que de verdad quieres es que los seis contenedores se pongan de acuerdo, de f
 
 - **Las instancias son intercambiables y desechables.** Cualquiera de ellas puede detenerse, moverse o eliminarse al reducir la escala en cualquier momento.
 - **Algún trabajo debe ocurrir exactamente una vez a la vez.** La ejecución concurrente causa duplicados, conflictos o estado compartido corrupto.
-- **La detección de fallas es imperfecta.** Un líder que deja de responder puede estar muerto, lento o aislado. No puedes saber cuál desde fuera.
+- **La detección de fallos es imperfecta.** Un líder que deja de responder puede estar muerto, lento o aislado. No puedes saber cuál desde fuera.
 - **Los relojes se desfasan y los procesos se pausan.** Un líder puede creer que su periodo es válido durante segundos después de que todos los demás siguieron adelante.
 - **Las elecciones cuestan disponibilidad.** Mientras no existe un líder, el trabajo coordinado se detiene. Los tiempos de espera cortos reducen ese hueco pero disparan elecciones falsas.
 - **Puede que la infraestructura ya exista.** Muchas plataformas ofrecen un almacén consistente (etcd, Apache ZooKeeper, un arrendamiento de blob en la nube, una base de datos) que puede arbitrar las elecciones por ti.
@@ -63,7 +63,7 @@ Hay dos enfoques amplios:
 - **Delegar a un servicio de coordinación.** Las instancias compiten por crear o renovar un registro con semántica de comparar y fijar y un tiempo de vida: un [Arrendamiento](../arrendamiento/). La que tiene éxito es líder hasta que el arrendamiento expira. Los objetos Lease de Kubernetes, la API de elección de etcd, los nodos secuenciales efímeros de ZooKeeper y los arrendamientos de blobs del almacenamiento en la nube funcionan todos así. Esto es lo que la mayoría de las personas desarrolladoras de aplicaciones deberían usar.
 - **Ejecutar un algoritmo de elección entre los propios nodos.** Los nodos votan, y un candidato que reúne un [Quórum](../quórum/) de votos para un nuevo periodo gana, como en Raft. Los algoritmos clásicos como el [algoritmo del abusón](https://en.wikipedia.org/wiki/Bully_algorithm) eligen el nodo con el identificador más alto. Así es como los servicios de coordinación y las bases de datos implementan internamente [Líder y seguidores](../líder-y-seguidores/).
 
-De cualquier forma, cada nuevo periodo de liderazgo recibe un número estrictamente creciente, un [Reloj de generación](../reloj-de-generación/). El líder pasa ese número con cada acción que afecta a los recursos compartidos, y esos recursos rechazan las acciones que llevan un número más viejo. Ese número es un [Token de cercado](../token-de-cercado/), y es lo que vuelve inofensivo a un exlíder pausado.
+De cualquier forma, cada nuevo periodo de liderazgo recibe un número estrictamente creciente, un [Reloj de generación](../reloj-de-generación/). El líder pasa ese número con cada acción que afecta a los recursos compartidos, y esos recursos rechazan las acciones que llevan un número más antiguo. Ese número es un [Token de cercado](../token-de-cercado/), y es lo que vuelve inofensivo a un exlíder pausado.
 
 Los participantes son:
 
@@ -86,7 +86,7 @@ stateDiagram-v2
     Leader --> [*]: graceful shutdown releases lease
 ```
 
-Cada instancia empieza como seguidor y lee periódicamente el registro del arrendamiento. Si el registro falta o expiró, intenta reclamarlo con un comparar y fijar que incrementa la generación. Exactamente una reclamación tiene éxito. El ganador renueva con un temporizador muy dentro de la duración del arrendamiento. Si una renovación falla, o si el líder no puede renovar antes de su propia fecha límite conservadora, deja de liderar de inmediato, aunque no esté seguro de que alguien más haya tomado el control.
+Cada instancia empieza como seguidor y lee periódicamente el registro del arrendamiento. Si el registro falta o expiró, intenta reclamarlo con un comparar y fijar que incrementa la generación. Exactamente una reclamación tiene éxito. El ganador renueva con un temporizador muy dentro de la duración del arrendamiento. Si una renovación falla, o si el líder no puede renovar antes de su propia fecha límite conservadora, deja de liderar de inmediato, aunque no esté seguro de que otra persona haya tomado el control.
 
 ## Ejemplo
 
@@ -247,7 +247,7 @@ elector.start();
 process.once("SIGTERM", () => void elector.stop());
 ```
 
-Dos capas protegen las facturas. La señal de aborto detiene a un líder que sabe que perdió el arrendamiento. El token de cercado detiene a uno que no lo sabe, por ejemplo, un contenedor que se congeló 20 segundos a la mitad del ciclo: cuando se reanuda y llama a `createInvoice` con la generación 41, el repositorio ya vio la generación 42 y se niega.
+Dos capas protegen las facturas. La señal de aborto detiene a un líder que sabe que perdió el arrendamiento. El token de cercado detiene a uno que no lo sabe, por ejemplo, un contenedor que se congeló 20 segundos a la mitad del bucle: cuando se reanuda y llama a `createInvoice` con la generación 41, el repositorio ya vio la generación 42 y se niega.
 
 ## Cuándo usarlo
 
@@ -259,7 +259,7 @@ Dos capas protegen las facturas. La señal de aborto detiene a un líder que sab
 
 ## Cuándo no usarlo
 
-- El trabajo puede dividirse para que cada instancia maneje su propia parte de forma segura, por ejemplo, con [Consumidores en competencia](../consumidores-en-competencia/) sobre una cola. Sin coordinador no hay elección ni un único punto de lentitud.
+- El trabajo puede dividirse para que cada instancia gestione su propia parte de forma segura, por ejemplo, con [Consumidores en competencia](../consumidores-en-competencia/) sobre una cola. Sin coordinador no hay elección ni un único punto de lentitud.
 - Necesitas exclusión mutua de corta duración alrededor de una operación sobre un recurso, no un papel de larga duración. Usa un [Candado distribuido](../candado-distribuido/), que se construye con la misma mecánica de arrendamientos pero se libera después de cada operación.
 - La membresía ya está ordenada y es estable, y puedes derivar al líder sin votar, como «el miembro más antiguo del clúster». Eso es el [Líder emergente](../líder-emergente/).
 - Los duplicados son inofensivos o pueden volverse inofensivos con operaciones idempotentes. Ejecutar el trabajo en todas partes y deduplicar puede ser más simple.
@@ -275,17 +275,17 @@ Dos capas protegen las facturas. La señal de aborto detiene a un líder que sab
 | Se construye sobre primitivas ampliamente disponibles (etcd, ZooKeeper, arrendamientos en la nube) | El líder puede volverse un cuello de botella si se centraliza demasiado trabajo |
 | Las generaciones hacen auditable la historia del liderazgo | El desfase de relojes y los tiempos de espera requieren un ajuste cuidadoso y conservador |
 
-La tensión central está entre la velocidad de detección y las conmutaciones por error falsas. Un arrendamiento corto significa que un líder muerto se reemplaza rápido, pero una pausa de recolección de basura o un tropiezo de la red puede costarle su papel a un líder sano, causando rotación y trabajo de arranque duplicado. Un arrendamiento largo es estable, pero deja el trabajo sin hacer durante más tiempo después de una falla real. Elige el arrendamiento según la interrupción que puedas tolerar, y luego haz seguras las acciones del líder sin importar los tiempos con tokens de cercado, porque ningún ajuste de tiempo de espera puede descartar que dos instancias crean liderar en el mismo momento.
+La tensión central está entre la velocidad de detección y las conmutaciones por error falsas. Un arrendamiento corto significa que un líder muerto se reemplaza rápido, pero una pausa de recolección de basura o un tropiezo de la red puede costarle su papel a un líder sano, causando rotación y trabajo de arranque duplicado. Un arrendamiento largo es estable, pero deja el trabajo sin hacer durante más tiempo después de un fallo real. Elige el arrendamiento según la interrupción que puedas tolerar, y luego haz seguras las acciones del líder sin importar los tiempos con tokens de cercado, porque ningún ajuste de tiempo de espera puede descartar que dos instancias crean liderar en el mismo momento.
 
 ## Notas de implementación
 
-- **El líder debe dejar su puesto según su propio reloj.** No esperes a que te lo digan. Rastrea una fecha límite local a partir de cuando enviaste la solicitud de renovación, usando un reloj monotónico, y deja de trabajar cuando pase.
+- **El líder debe dejar su puesto según su propio reloj.** No esperes a que te lo digan. Lleva una fecha límite local a partir de cuando enviaste la solicitud de renovación, usando un reloj monotónico, y deja de trabajar cuando pase.
 - **Renueva muy dentro del arrendamiento.** Renovar cada tercio de la duración del arrendamiento tolera una o dos renovaciones fallidas.
-- **Pon cerco a cada efecto secundario.** Pasa la generación a las bases de datos y los servicios y haz que rechacen los valores más viejos. El ensayo de Martin Kleppmann sobre los candados distribuidos muestra por qué los arrendamientos por sí solos no pueden garantizar la seguridad.
+- **Pon cerco a cada efecto secundario.** Pasa la generación a las bases de datos y los servicios y haz que rechacen los valores más antiguos. El ensayo de Martin Kleppmann sobre los candados distribuidos muestra por qué los arrendamientos por sí solos no pueden garantizar la seguridad.
 - **Libera al apagar.** Borra o expira el arrendamiento durante el apagado ordenado para que un sucesor tome el control de inmediato y no después de un tiempo de espera.
 - **Observa en lugar de sondear donde puedas.** Los watches de ZooKeeper y la API de elección de etcd avisan a los seguidores en el momento en que desaparece la clave de un líder.
 - **Evita la estampida.** En ZooKeeper, cada candidato vigila solo el nodo inmediatamente anterior al suyo en la secuencia, en lugar de que todos vigilen al líder, para que un cambio de líder despierte a un proceso en lugar de a cientos.
-- **Expón el liderazgo.** Reporta «es líder» y la generación actual como métricas. Dos instancias que reportan liderazgo a la vez son una alerta, no una curiosidad.
+- **Expón el liderazgo.** Publica «es líder» y la generación actual como métricas. Dos instancias que informan de liderazgo a la vez son una alerta, no una curiosidad.
 
 ## Usos conocidos
 

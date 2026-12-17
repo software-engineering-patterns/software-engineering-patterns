@@ -29,48 +29,48 @@ related:
 
 ## Resumen
 
-La [gestión de hongos](https://en.wikipedia.org/wiki/Mushroom_management) es la práctica de mantener a la gente a oscuras y alimentarla, para usar la versión educada del dicho, con abono. En el software suele tomar una forma específica: a los desarrolladores se les mantiene deliberadamente lejos de las personas que van a usar el sistema. Los requisitos les llegan de segunda mano, a través de analistas, gerentes, equipos de cuentas o arquitectos, y las preguntas viajan de vuelta por la misma cadena, lentamente, si es que viajan. Los desarrolladores también saben poco sobre por qué importa el trabajo, qué cambió en el negocio o cómo le va a su software en producción.
+La [gestión de hongos](https://en.wikipedia.org/wiki/Mushroom_management) es la práctica de mantener a la gente a oscuras y alimentarla, para usar la versión educada del dicho, con abono. En el software suele tomar una forma específica: a los desarrolladores se les mantiene deliberadamente lejos de las personas que van a usar el sistema. Los requisitos les llegan de segunda mano, a través de analistas, responsables, equipos de cuentas o arquitectos, y las preguntas viajan de vuelta por la misma cadena, lentamente, si es que viajan. Los desarrolladores también saben poco sobre por qué importa el trabajo, qué cambió en el negocio o cómo le va a su software en producción.
 
-El resultado es software que implementa con fidelidad la descripción transmitida y no atina a la necesidad real. Brown, Malveau, McCormick y Mowbray lo incluyen en *AntiPatterns* (1998), y describen una política explícita en algunas organizaciones de aislar a los desarrolladores de las personas usuarias finales, con la teoría de que eso los mantiene enfocados y protege a las personas usuarias de sus preguntas.
+El resultado es software que implementa con fidelidad la descripción transmitida y no atina a la necesidad real. Brown, Malveau, McCormick y Mowbray lo incluyen en *AntiPatterns* (1998), y describen una política explícita en algunas organizaciones de aislar a los desarrolladores de las personas usuarias finales, con la teoría de que eso los mantiene centrados y protege a las personas usuarias de sus preguntas.
 
 ## También conocido como
 
-«Mantener a oscuras», o la teoría de los hongos de la gestión. Se traslapa con el principio de [necesidad de saber](https://en.wikipedia.org/wiki/Need_to_know) aplicado mucho más allá de la seguridad, y con un [silo de información](https://en.wikipedia.org/wiki/Information_silo) donde el silo es el propio equipo de desarrollo.
+«Mantener a oscuras», o la teoría de los hongos de la gestión. Se solapa con el principio de [necesidad de saber](https://en.wikipedia.org/wiki/Need_to_know) aplicado mucho más allá de la seguridad, y con un [silo de información](https://en.wikipedia.org/wiki/Information_silo) donde el silo es el propio equipo de desarrollo.
 
 Distínguela de sus vecinos. La [Ley de Conway](../ley-de-conway/) explica por qué un equipo aislado construye un sistema cuyas fronteras reflejan el aislamiento; la gestión de hongos es la decisión de gestión que crea el aislamiento. La [Parálisis por análisis](../parálisis-por-análisis/) es demasiado análisis antes de construir; la gestión de hongos es un análisis que hizo alguien más y que se entrega sin su contexto. Y el problema del [Diseño por comité](../diseño-por-comité/) es que hay demasiadas voces en el diseño; aquí las personas que construyen el sistema tienen muy poca voz.
 
 ## Síntomas
 
 - **Los desarrolladores nunca han conocido a una persona usuaria.** Pregúntale al equipo cuándo vio por última vez a alguien usar el producto, y la respuesta es «nunca» o «en la demo del lanzamiento».
-- **Los requisitos llegan como especificaciones terminadas.** Los tickets describen la solución en detalle («agregar una exportación a CSV con estas columnas») sin decir qué problema resuelve.
-- **Las preguntas suben por una cadena y devuelven cambiadas.** Un desarrollador le pregunta a una analista, que le pregunta a un gerente de producto, que le pregunta al líder de la cuenta del cliente. La respuesta llega una semana después y responde una pregunta ligeramente distinta.
+- **Los requisitos llegan como especificaciones terminadas.** Los tickets describen la solución en detalle («añadir una exportación a CSV con estas columnas») sin decir qué problema resuelve.
+- **Las preguntas suben por una cadena y vuelven cambiadas.** Un desarrollador le pregunta a una analista, que le pregunta a un responsable de producto, que le pregunta al líder de la cuenta del cliente. La respuesta llega una semana después y responde una pregunta ligeramente distinta.
 - **«¿Por qué estamos construyendo esto?» no tiene respuesta,** o la respuesta es «el cliente lo pidió».
-- **Sorpresas en la aceptación.** Las funcionalidades pasan la revisión interna y luego las personas usuarias las rechazan o las ignoran, porque a la especificación se le escapó algo que cualquier persona usuaria habría mencionado en cinco minutos.
+- **Sorpresas en la aceptación.** Las funcionalidades pasan la revisión interna y después las personas usuarias las rechazan o las ignoran, porque a la especificación se le escapó algo que cualquier persona usuaria habría mencionado en cinco minutos.
 - **Los datos de producción están vedados.** El equipo no puede ver la analítica de uso, los tickets de soporte ni los informes de errores, así que se entera de los problemas por las escalaciones.
 - **La estrategia se anuncia, no se comparte.** Las reorganizaciones, los cambios de prioridad y los proyectos cancelados llegan sin explicación.
 - **Bajo compromiso.** Los desarrolladores dejan de proponer mejoras porque no pueden saber cuáles importarían.
 
 ## Causas
 
-- **Proteger la relación con el cliente.** Los gerentes de cuenta o los consultores temen que los desarrolladores prometan cosas, digan algo inadecuado o revelen problemas. Mantenerlos separados se siente más seguro.
-- **Proteger el tiempo de los desarrolladores.** Los gerentes creen que hablar con las personas usuarias es una distracción del código. La creencia por lo general sale al revés, porque el costo de construir lo equivocado empequeñece el tiempo ahorrado.
+- **Proteger la relación con el cliente.** Los gestores de cuenta o los consultores temen que los desarrolladores prometan cosas, digan algo inadecuado o revelen problemas. Mantenerlos separados parece más seguro.
+- **Proteger el tiempo de los desarrolladores.** Los responsables creen que hablar con las personas usuarias es una distracción del código. La creencia por lo general sale al revés, porque el coste de construir lo equivocado empequeñece el tiempo ahorrado.
 - **División del trabajo por roles.** Una organización estructurada para que los analistas analicen, los arquitectos diseñen y los desarrolladores implementen se pasará documentos entre esos roles por defecto.
-- **Control y poder.** La información es influencia. Los gerentes que son el único canal hacia el cliente o hacia la estrategia se vuelven indispensables.
+- **Control y poder.** La información es influencia. Los responsables que son el único canal hacia el cliente o hacia la estrategia se vuelven indispensables.
 - **Subcontratación y contratos.** Cuando el equipo de desarrollo trabaja para un proveedor, las capas contractuales entre el proveedor y el cliente a menudo bloquean el contacto directo.
 - **Desconfianza.** En las organizaciones con lo que Ron Westrum llama culturas patológicas o burocráticas, la información fluye mal por diseño; la gente la acapara o sigue los canales en lugar de compartirla con quien la necesita.
 
 ## Consecuencias
 
 - **Lo equivocado se construye correctamente.** Cada entrega de manos pierde contexto, así que la funcionalidad entregada satisface el ticket y no a la persona usuaria.
-- **Ciclos largos de retroalimentación.** Los errores de comprensión salen a la luz solo en la aceptación o en producción, que es el momento más caro para descubrirlos.
+- **Bucles largos de retroalimentación.** Los errores de comprensión salen a la luz solo en la aceptación o en producción, que es el momento más caro para descubrirlos.
 - **Los desarrolladores no pueden hacer buenas concesiones.** Cada decisión de diseño involucra concesiones (rendimiento frente a flexibilidad, simplicidad frente a cobertura) que dependen de cómo se va a usar el sistema. Sin ese conocimiento, los desarrolladores adivinan.
 - **La usabilidad sufre.** Las cosas pequeñas que las personas usuarias habrían notado de inmediato (el orden de los campos, los atajos de teclado, la unidad en la que se muestra un número) pasan desapercibidas.
 - **La moral y la retención caen.** Las personas que no entienden el propósito de su trabajo se desconectan. La investigación de Amy Edmondson sobre la [seguridad psicológica](https://en.wikipedia.org/wiki/Psychological_safety) muestra que los equipos aprenden mejor cuando las personas se sienten libres de hacer preguntas y plantear problemas, lo que la gestión de hongos desalienta.
-- **Los intermediarios se vuelven cuellos de botella.** Toda la comunicación pasa por unas cuantas personas, que se sobrecargan y se vuelven indispensables.
+- **Los intermediarios se convierten en cuellos de botella.** Toda la comunicación pasa por unas cuantas personas, que se sobrecargan y se vuelven indispensables.
 
 ## Ejemplo
 
-Una empresa de distribución construyó una app de preparación de pedidos para dispositivos de mano en su almacén. El requisito vino de un gerente regional de operaciones, a través de una analista de negocio, hasta el equipo de desarrollo. El ticket decía: «Mostrar la lista de preparación de pedidos de un pedido, ordenada por SKU (unidad de mantenimiento de existencias), con una casilla por línea. Los surtidores marcan cada artículo cuando lo surten. Enviar al terminar».
+Una empresa de distribución construyó una app de preparación de pedidos para dispositivos de mano en su almacén. El requisito vino de un responsable regional de operaciones, a través de una analista de negocio, hasta el equipo de desarrollo. El ticket decía: «Mostrar la lista de preparación de pedidos de un pedido, ordenada por SKU (unidad de mantenimiento de existencias), con una casilla por línea. Los preparadores marcan cada artículo cuando lo recogen. Enviar al terminar».
 
 ```typescript
 export interface PickLine {
@@ -97,22 +97,22 @@ export function submit(items: PickListItem[]): { ok: boolean; missing: string[] 
 }
 ```
 
-La app pasó la revisión y coincidía con el ticket. En el almacén, falló. Ordenar por SKU mandaba a los surtidores de un lado a otro del edificio, porque el orden de los SKU no tiene nada que ver con el orden de los anaqueles. Los surtidores usan guantes y no pueden tocar con confianza casillas pequeñas, así que lo marcaban todo al final, lo que volvía inútil `picked`. Y cuando un contenedor estaba vacío, la única forma de enviar era marcar un artículo que nunca se surtió, así que el inventario se desviaba.
+La app pasó la revisión y coincidía con el ticket. En el almacén, falló. Ordenar por SKU enviaba a los preparadores de un lado a otro del edificio, porque el orden de los SKU no tiene nada que ver con el orden de las estanterías. Los preparadores usan guantes y no pueden tocar con confianza casillas pequeñas, así que lo marcaban todo al final, lo que hacía inútil `picked`. Y cuando un contenedor estaba vacío, la única forma de enviar era marcar un artículo que nunca se recogió, así que el inventario se desviaba.
 
-Cualquier surtidor les habría dicho a los desarrolladores las tres cosas en una caminata de diez minutos por los pasillos. Ninguna de las personas de la cadena entre ellos pensó en mencionarlo, porque ninguna de ellas surte pedidos.
+Cualquier surtidor les habría dicho a los desarrolladores las tres cosas en una caminata de diez minutos por los pasillos. Ninguna de las personas de la cadena entre ellos pensó en mencionarlo, porque ninguna de ellas prepara pedidos.
 
 ## Solución refactorizada
 
-Brown y sus colegas recomiendan involucrar directamente a las personas usuarias en el desarrollo, con prototipos y revisiones frecuentes para que los malentendidos salgan a la luz temprano. Hoy las herramientas usuales son:
+Brown y sus colegas recomiendan involucrar directamente a las personas usuarias en el desarrollo, con prototipos y revisiones frecuentes para que los malentendidos salgan a la luz pronto. Hoy las herramientas usuales son:
 
 - **Pon a los desarrolladores en contacto con las personas usuarias.** Visitas a las instalaciones, acompañamiento, participar en llamadas de soporte y sesiones de usabilidad. Esto no significa que los desarrolladores se encarguen de la gestión del producto, solo que escuchen el problema de primera mano.
 - **Organízate alrededor del flujo de valor.** Un [Equipo multifuncional](../equipo-multifuncional/) o un [Equipo alineado al flujo](../equipo-alineado-al-flujo/) tiene las habilidades de producto, diseño e ingeniería que necesita y una línea directa con sus personas usuarias, así que la información no cruza entregas de manos.
 - **Escribe los requisitos como problemas.** Una [Historia de usuario](../historia-de-usuario/) dice quién necesita qué y por qué, lo que invita a la conversación en lugar de reemplazarla.
-- **Convierte las conversaciones en ejemplos ejecutables.** Los escenarios concretos en forma [Dado-cuando-entonces](../dado-cuando-entonces/), escritos con las personas usuarias, se vuelven pruebas de aceptación.
+- **Convierte las conversaciones en ejemplos ejecutables.** Los escenarios concretos en forma [Dado-cuando-entonces](../dado-cuando-entonces/), escritos con las personas usuarias, se convierten en pruebas de aceptación.
 - **Usa tu propio producto.** Donde sea posible, el [Dogfooding](../dogfooding/) convierte al equipo en sus propias primeras personas usuarias.
-- **Comparte el contexto y los datos.** Dale al equipo acceso a la analítica de uso, a los tickets de soporte y a las razones detrás de las prioridades, y hablen de ellos en una [Retrospectiva](../retrospectiva/) regular.
+- **Comparte el contexto y los datos.** Dale al equipo acceso a la analítica de uso, a los tickets de soporte y a las razones detrás de las prioridades, y hablad de ellos en una [Retrospectiva](../retrospectiva/) regular.
 
-Después de que dos desarrolladores pasaron una mañana con los surtidores, los requisitos cambiaron de forma. El código nuevo refleja lo que vieron.
+Después de que dos desarrolladores pasaron una mañana con los preparadores, los requisitos cambiaron de forma. El código nuevo refleja lo que vieron.
 
 ```typescript
 export interface PickLine {
@@ -193,10 +193,10 @@ El cambio organizacional importa más que el código. Una secuencia práctica:
 
 Cierta separación entre los desarrolladores y las personas usuarias, o entre los desarrolladores y cierta información, es deliberada y razonable:
 
-- **Información confidencial.** Las adquisiciones no anunciadas, los despidos con restricciones legales y los incidentes de seguridad bajo investigación pueden requerir de verdad un manejo de necesidad de saber.
+- **Información confidencial.** Las adquisiciones no anunciadas, los despidos con restricciones legales y los incidentes de seguridad bajo investigación pueden requerir de verdad un tratamiento de necesidad de saber.
 - **Datos regulados de las personas usuarias.** Puede que a los desarrolladores no se les permita ver datos de pacientes o de pagos, aunque todavía pueden conocer a las personas usuarias y ver el uso anonimizado.
-- **Proteger el tiempo de las personas usuarias.** Las personas usuarias tienen trabajo. Un gerente de producto que agrupa las preguntas y programa sesiones está ayudando, no escondiendo, siempre y cuando los desarrolladores asistan.
-- **Periodos cortos y enfocados.** Proteger a un equipo de las interrupciones unos días para terminar la corrección de un incidente es enfoque, no gestión de hongos, siempre que al equipo se le informe después.
+- **Proteger el tiempo de las personas usuarias.** Las personas usuarias tienen trabajo. Un responsable de producto que agrupa las preguntas y programa sesiones está ayudando, no escondiendo, siempre y cuando los desarrolladores asistan.
+- **Periodos cortos y centrados.** Proteger a un equipo de las interrupciones unos días para terminar la corrección de un incidente es enfoque, no gestión de hongos, siempre que al equipo se le informe después.
 
 ## Cuándo no usarlo
 
@@ -211,7 +211,7 @@ Cierta separación entre los desarrolladores y las personas usuarias, o entre lo
 - [Equipo multifuncional](../equipo-multifuncional/): pone las habilidades y el contacto con las personas usuarias en un solo equipo.
 - [Equipo alineado al flujo](../equipo-alineado-al-flujo/): un equipo alineado a un flujo de trabajo para un segmento de personas usuarias, con retroalimentación directa de él.
 - [Historia de usuario](../historia-de-usuario/): un formato de requisitos que lleva el quién y el por qué, e invita a la conversación.
-- [Dado-cuando-entonces](../dado-cuando-entonces/): ejemplos concretos escritos con las personas usuarias que se vuelven pruebas.
+- [Dado-cuando-entonces](../dado-cuando-entonces/): ejemplos concretos escritos con las personas usuarias que se convierten en pruebas.
 - [Dogfooding](../dogfooding/): ser tu propia persona usuaria es la cura más directa.
 - [Retrospectiva](../retrospectiva/): un foro regular para sacar a la luz lo que el equipo no sabe.
 - [Ley de Conway](../ley-de-conway/): un equipo aislado produce un sistema con la forma de su aislamiento.

@@ -44,7 +44,7 @@ Permitir que una pieza de lógica de negocio se ejecute bajo varias interpretaci
 
 Toma la misma lógica de reservas de pedidos que se usa en [Mónada libre](../mónada-libre/): buscar el inventario, reservar cuando hay suficiente, registrar un pedido pendiente si no, y registrar el resultado. Quieres que se ejecute en producción contra un servicio de inventario que devuelve promesas, y en las pruebas como un cómputo rápido, determinista y puro sin bucle de eventos. También quieres un modo «describir» que imprima lo que haría el código para un rastro de auditoría.
 
-Con una interfaz inyectada simple, cada operación devuelve `Promise<T>`, así que la versión de prueba todavía tiene que ser asíncrona y la versión de descripción tiene que simular promesas. Con una mónada libre, puedes interpretar el programa como quieras, pero construyes y recorres un árbol de objetos de instrucción en cada llamada, escribes una función de mapeo para cada instrucción y batallas cuando quieres mezclar las operaciones de inventario con, digamos, un conjunto de instrucciones de pagos.
+Con una interfaz inyectada simple, cada operación devuelve `Promise<T>`, así que la versión de prueba todavía tiene que ser asíncrona y la versión de descripción tiene que simular promesas. Con una mónada libre, puedes interpretar el programa como quieras, pero construyes y recorres un árbol de objetos de instrucción en cada llamada, escribes una función de mapeo para cada instrucción y sufres cuando quieres mezclar las operaciones de inventario con, digamos, un conjunto de instrucciones de pagos.
 
 Quieres la flexibilidad de la interpretación con menos maquinaria.
 
@@ -53,7 +53,7 @@ Quieres la flexibilidad de la interpretación con menos maquinaria.
 - **El tipo de efecto debería ser una elección, no algo dado.** Producción quiere promesas, las pruebas quieren valores puros síncronos, el análisis quiere algo completamente distinto.
 - **Seguridad de tipos entre los intérpretes.** El compilador debería obligar a cada intérprete a implementar cada operación con los tipos correctos.
 - **Composición de capacidades.** Una función que necesita inventario y pagos debería decirlo en su firma, y nada más.
-- **Rendimiento.** Asignar una estructura de datos por cada paso, como hace una mónada libre, es un costo que preferirías evitar.
+- **Rendimiento.** Asignar una estructura de datos por cada paso, como hace una mónada libre, es un coste que preferirías evitar.
 - **El soporte del lenguaje varía.** Tagless final depende de abstraer sobre un constructor de tipos (`F<_>`). Haskell y Scala lo admiten directamente. TypeScript necesita una codificación.
 - **Legibilidad.** Las firmas muy genéricas asustan a las personas nuevas. Demasiada abstracción puede enterrar un flujo de trabajo simple.
 
@@ -219,7 +219,7 @@ Fíjate en que la ejecución de prueba es una llamada de función síncrona ordi
 
 ## Cuándo usarlo
 
-- Necesitas que la misma lógica de negocio se ejecute bajo nociones de cómputo de verdad distintas: E/S asíncrona, estado puro para las pruebas, rastreo, estimación de costos o generación de código.
+- Necesitas que la misma lógica de negocio se ejecute bajo nociones de cómputo de verdad distintas: E/S asíncrona, estado puro para las pruebas, trazado, estimación de costes o generación de código.
 - Trabajas en Scala o Haskell, donde las clases de tipos y los tipos de orden superior hacen idiomático el estilo y bibliotecas como Cats Effect y `mtl` lo admiten bien.
 - Quieres que las firmas de las funciones declaren las capacidades con precisión: una función que recibe `Inventory<F>` y `Payments<F>` no puede enviar correos.
 - Estás escribiendo un [lenguaje específico de dominio](https://en.wikipedia.org/wiki/Domain-specific_language) embebido con varias interpretaciones con tipos, como evaluar, imprimir con formato y optimizar, que es el escenario original de Carette, Kiselyov y Shan.
@@ -229,7 +229,7 @@ Fíjate en que la ejecución de prueba es una llamada de función síncrona ordi
 
 - Cada intérprete que necesitas devuelve el mismo tipo de efecto, normalmente `Promise`. Una interfaz simple más la [Inyección de dependencias](../inyección-de-dependencias/) te da la misma capacidad de intercambio con tipos mucho más simples.
 - Necesitas inspeccionar o transformar todo el programa antes de ejecutarlo, por ejemplo, para agrupar o reordenar llamadas. Una estructura libre o aplicativa expone el programa como datos; tagless final no.
-- Tu equipo escribe principalmente TypeScript, Java o Go y no tiene apetito por las codificaciones de tipos de orden superior. El costo cognitivo es real y los mensajes de error son pobres.
+- Tu equipo escribe principalmente TypeScript, Java o Go y no tiene apetito por las codificaciones de tipos de orden superior. El coste cognitivo es real y los mensajes de error son pobres.
 - La lógica del dominio es lo bastante pequeña como para que una división de [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/) ya la mantenga pura.
 - Te descubres escribiendo código genérico en `F` que solo se usa con un `F`. Eso es abstracción sin cliente.
 
@@ -250,7 +250,7 @@ La tensión central está entre la abstracción y la sencillez. Abstraer el tipo
 - **Mantén las álgebras pequeñas y cohesivas.** Separa `Inventory`, `Payments` y `Notifications` en lugar de una sola `AppAlgebra`. Así los programas declaran solo lo que usan.
 - **Escribe las leyes.** «Reservar más de lo disponible está permitido y se vuelve negativo» o «reserve es idempotente por pedido» son contratos que cada intérprete debe respetar. Codifícalos como pruebas compartidas que se ejecutan contra cada intérprete.
 - **Evita filtrar el intérprete.** En cuanto un programa llama a `.then` sobre su resultado, ya no es genérico. La revisión de código debería atrapar las llamadas específicas de `F` en el código genérico.
-- **Cuida la seguridad de la pila.** El intérprete de estado de arriba anida clausuras; las secuencias muy largas pueden desbordar la pila. Un [Trampolín](../trampolín/) dentro de `flatMap` lo arregla.
+- **Cuida la seguridad de la pila.** El intérprete de estado de arriba anida clausuras; las secuencias muy largas pueden desbordar la pila. Un [Trampolín](../trampolín/) dentro de `flatMap` lo soluciona.
 - **Prefiere `Applicative` donde los pasos son independientes.** Requerir solo un [Funtor aplicativo](../funtor-aplicativo/) permite que los intérpretes ejecuten los pasos independientes en paralelo.
 - **En Scala 3 y Haskell, usa restricciones de clases de tipos** (`F[_]: Monad: Inventory`) en lugar de pasar las instancias a mano.
 

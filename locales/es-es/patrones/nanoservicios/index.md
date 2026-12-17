@@ -3,7 +3,7 @@ title: Nanoservicios
 slug: nanoservicios
 category: anti-patterns
 kind: anti-pattern
-summary: Los servicios se dividen de forma tan fina que el costo de correr, llamar y coordinar cada uno supera el trabajo útil que hace.
+summary: Los servicios se dividen de forma tan fina que el coste de ejecutar, llamar y coordinar cada uno supera el trabajo útil que hace.
 aliases:
   - Nano-servicios
   - Una función por servicio
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Los nanoservicios son servicios cortados tan pequeños que cada uno casi no hace nada por sí solo. Una sola operación de negocio, como ponerle precio a un carrito, se abre en abanico a través de una docena de saltos de red, cada uno con su propio pipeline de despliegue, su monitoreo y su rotación de guardia. Arnon Rotem-Gal-Oz, quien le puso nombre al antipatrón en 2014, lo definió con precisión: «A nanoservice is a service whose overhead (communications, maintenance, and so on) outweighs its utility» (un nanoservicio es un servicio cuya carga, comunicaciones, mantenimiento y demás, supera su utilidad). El sistema paga todos los costos de una arquitectura distribuida y obtiene muy poco de la independencia que se suponía que la justificaba.
+Los nanoservicios son servicios cortados tan pequeños que cada uno casi no hace nada por sí solo. Una sola operación de negocio, como ponerle precio a un carrito, se abre en abanico a través de una docena de saltos de red, cada uno con su propio pipeline de despliegue, su monitorización y su rotación de guardia. Arnon Rotem-Gal-Oz, quien le puso nombre al antipatrón en 2014, lo definió con precisión: «A nanoservice is a service whose overhead (communications, maintenance, and so on) outweighs its utility» (un nanoservicio es un servicio cuya carga, comunicaciones, mantenimiento y demás, supera su utilidad). El sistema paga todos los costes de una arquitectura distribuida y obtiene muy poco de la independencia que se suponía que la justificaba.
 
 ## También conocido como
 
@@ -40,28 +40,28 @@ Nano-servicios, una función por servicio, o simplemente «microservicios llevad
 - **Servicios con nombres de funciones, no de capacidades.** `tax-rate-service`, `currency-format-service`, `validate-email-service`, `calculate-discount-service`. Cada uno podría ser una sola función exportada, y en algunos casos literalmente lo es, envuelta en un servidor HTTP.
 - **Una solicitud, muchos saltos.** Una sola acción de una persona usuaria atraviesa cinco, diez o veinte servicios en secuencia. Las vistas de [Rastreo distribuido](../rastreo-distribuido/) parecen escaleras.
 - **Servicios que siempre cambian juntos.** Una regla de descuento nueva necesita publicaciones coordinadas de los servicios de descuentos, precios y carrito. Nadie despliega uno de ellos solo.
-- **La infraestructura empequeñece a la lógica.** El Dockerfile, el chart de Helm, el pipeline de CI, los dashboards y las reglas de alerta de un servicio son más largos que su código de negocio.
+- **La infraestructura empequeñece a la lógica.** El Dockerfile, el chart de Helm, el pipeline de CI, los paneles y las reglas de alerta de un servicio son más largos que su código de negocio.
 - **API conversadoras y de grano fino.** Los llamadores recorren los artículos y hacen una llamada remota por artículo, el antipatrón de [E/S conversadora](../e-s-conversadora/) a nivel de arquitectura.
 - **La propiedad es débil o no existe.** Hay más servicios que ingenieros, así que muchos servicios no tienen un dueño real, solo un nombre en una hoja de cálculo.
-- **Presupuestos de latencia consumidos por la plomería.** La serialización, los handshakes de TLS (Transport Layer Security), los sidecars de la malla de servicios y los reintentos toman más tiempo que el cálculo.
+- **Presupuestos de latencia consumidos por la fontanería.** La serialización, los handshakes de TLS (Transport Layer Security), los sidecars de la malla de servicios y los reintentos llevan más tiempo que el cálculo.
 
 ## Causas
 
-- **Tratar «micro» como una meta de tamaño.** La palabra invita a una carrera hacia abajo. Los equipos equiparan más pequeño con mejor y miden el éxito por la cantidad de servicios o por las líneas de código por servicio, en lugar de preguntar si un servicio corresponde a una capacidad de negocio coherente.
+- **Tratar «micro» como un objetivo de tamaño.** La palabra invita a una carrera hacia abajo. Los equipos equiparan más pequeño con mejor y miden el éxito por la cantidad de servicios o por las líneas de código por servicio, en lugar de preguntar si un servicio corresponde a una capacidad de negocio coherente.
 - **Descomponer por capa técnica o por verbo.** Dividir según funciones («validar», «calcular», «dar formato») en lugar de según cada [Contexto delimitado](../contexto-delimitado/) produce servicios que comparten un solo modelo y no pueden cambiar de forma independiente.
-- **Copiar la forma de las empresas grandes.** Una organización con cincuenta ingenieros adopta la distribución de un servicio por cada equipo de dos que funcionó en una empresa con miles, sin la inversión en plataforma que la hacía costeable. Esta es la [Programación de culto al cargo](../programación-de-culto-al-cargo/) a escala de arquitectura.
-- **Plataformas de despliegue baratas.** Las plataformas de funciones como servicio y las plantillas de Kubernetes hacen que un servicio nuevo sea cuestión de unos minutos, así que el costo marginal de uno más parece cero. El costo de operación llega después.
+- **Copiar la forma de las empresas grandes.** Una organización con cincuenta ingenieros adopta la distribución de un servicio por cada equipo de dos que funcionó en una empresa con miles, sin la inversión en plataforma que la hacía asumible. Esta es la [Programación de culto al cargo](../programación-de-culto-al-cargo/) a escala de arquitectura.
+- **Plataformas de despliegue baratas.** Las plataformas de funciones como servicio y las plantillas de Kubernetes hacen que un servicio nuevo sea cuestión de unos minutos, así que el coste marginal de uno más parece cero. El coste de operación llega después.
 - **Entender mal la reutilización.** «La validación de correos se usa en tres lugares, así que debería ser un servicio». La lógica compartida es mucho más barata de compartir como biblioteca que como dependencia de red.
 - **Fronteras organizacionales trazadas demasiado pequeñas.** Siguiendo la [ley de Conway](https://en.wikipedia.org/wiki/Conway%27s_law), los equipos muy pequeños o la propiedad individual tienden a producir servicios muy pequeños.
 
 ## Consecuencias
 
-- **Cada llamada puede fallar.** Cada salto está sujeto a las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing): la red no es confiable, la latencia no es cero y el ancho de banda no es infinito. Lo que antes era una llamada a una función ahora necesita tiempos de espera, reintentos y un [Interruptor automático](../interruptor-automático/).
-- **Latencia y disponibilidad que se acumulan.** Si diez servicios deben responder todos, y cada uno tiene un 99.9 por ciento de disponibilidad, la cadena tiene más o menos un 99.0 por ciento. La latencia se suma de la misma forma, y la latencia de cola se suma peor.
-- **La consistencia se vuelve un problema distribuido.** Los datos que van juntos están repartidos entre servicios, así que las actualizaciones que eran una sola transacción de base de datos ahora necesitan una [Saga](../saga/) o aceptan la inconsistencia.
-- **El costo operativo escala con la cantidad de servicios.** Cada servicio necesita compilaciones, despliegues, secretos, dashboards, alertas, actualizaciones de dependencias y parches de seguridad. Fowler llama a esto la [prima de los microservicios](https://martinfowler.com/bliki/MicroservicePremium.html); los nanoservicios la pagan muchas veces a cambio de poco.
-- **El cambio se vuelve más difícil, no más fácil.** Como las piezas no son independientes, una sola funcionalidad toca varios repositorios y necesita una publicación coreografiada, que es el rasgo que define a un [Monolito distribuido](../monolito-distribuido/).
-- **La depuración abarca toda la flota.** Reproducir un bug puede requerir correr quince servicios de forma local, así que los desarrolladores prueban contra entornos compartidos y se enteran tarde de las roturas.
+- **Cada llamada puede fallar.** Cada salto está sujeto a las [falacias de la computación distribuida](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing): la red no es fiable, la latencia no es cero y el ancho de banda no es infinito. Lo que antes era una llamada a una función ahora necesita tiempos de espera, reintentos y un [Interruptor automático](../interruptor-automático/).
+- **Latencia y disponibilidad que se acumulan.** Si diez servicios deben responder todos, y cada uno tiene un 99,9 % de disponibilidad, la cadena tiene más o menos un 99,0 %. La latencia se suma de la misma forma, y la latencia de cola se suma peor.
+- **La consistencia se convierte en un problema distribuido.** Los datos que van juntos están repartidos entre servicios, así que las actualizaciones que eran una sola transacción de base de datos ahora necesitan una [Saga](../saga/) o aceptan la inconsistencia.
+- **El coste operativo escala con la cantidad de servicios.** Cada servicio necesita compilaciones, despliegues, secretos, paneles, alertas, actualizaciones de dependencias y parches de seguridad. Fowler llama a esto la [prima de los microservicios](https://martinfowler.com/bliki/MicroservicePremium.html); los nanoservicios la pagan muchas veces a cambio de poco.
+- **El cambio se hace más difícil, no más fácil.** Como las piezas no son independientes, una sola funcionalidad toca varios repositorios y necesita una publicación coreografiada, que es el rasgo que define a un [Monolito distribuido](../monolito-distribuido/).
+- **La depuración abarca toda la flota.** Reproducir un bug puede requerir ejecutar quince servicios de forma local, así que los desarrolladores prueban contra entornos compartidos y se enteran tarde de las roturas.
 
 ## Ejemplo
 
@@ -102,11 +102,11 @@ export async function priceCart(customerId: string, region: string, lines: CartL
 }
 ```
 
-Un carrito con ocho líneas hace catorce llamadas de red, seis de ellas en estricta secuencia. Si cualquiera de los siete servicios se está desplegando, está lento o está mal configurado, el checkout falla. Agregar una regla de «compra dos, llévate uno gratis» significa cambiar los servicios de subtotal, descuento y posiblemente el de precio unitario al unísono, porque la regla necesita las cantidades y los precios juntos. Y `tax-amount-service` es una multiplicación detrás de un balanceador de carga: su meta de disponibilidad, sus alertas y sus actualizaciones de dependencias cuestan tiempo de ingeniería real por una línea de aritmética.
+Un carrito con ocho líneas hace catorce llamadas de red, seis de ellas en estricta secuencia. Si cualquiera de los siete servicios se está desplegando, está lento o está mal configurado, el checkout falla. Añadir una regla de «compra dos, llévate uno gratis» significa cambiar los servicios de subtotal, descuento y posiblemente el de precio unitario al unísono, porque la regla necesita las cantidades y los precios juntos. Y `tax-amount-service` es una multiplicación detrás de un balanceador de carga: su objetivo de disponibilidad, sus alertas y sus actualizaciones de dependencias cuestan tiempo de ingeniería real por una línea de aritmética.
 
 ## Solución refactorizada
 
-Une los servicios que comparten un modelo y cambian juntos en un solo servicio alineado con una capacidad de negocio, aquí «precios», y conserva los pasos como módulos ordinarios dentro de él. Traza las fronteras de los servicios con [Descomposición por capacidad de negocio](../descomposición-por-capacidad-de-negocio/) o con [Descomposición por subdominio](../descomposición-por-subdominio/), no por verbo. Los ayudantes compartidos como el formato de monedas se vuelven una biblioteca.
+Une los servicios que comparten un modelo y cambian juntos en un solo servicio alineado con una capacidad de negocio, aquí «precios», y conserva los pasos como módulos ordinarios dentro de él. Traza las fronteras de los servicios con [Descomposición por capacidad de negocio](../descomposición-por-capacidad-de-negocio/) o con [Descomposición por subdominio](../descomposición-por-subdominio/), no por verbo. Los ayudantes compartidos como el formato de monedas pasan a ser una biblioteca.
 
 ```typescript
 // pricing/rules.ts: pure functions, tested without any network.
@@ -166,14 +166,14 @@ const pricing = new PricingService(
 pricing.priceCart("cust-42", "US-CA", [{ sku: "MUG-01", quantity: 4 }]).then((p) => console.log(p.display));
 ```
 
-Las catorce llamadas se vuelven un solo viaje de ida y vuelta a la base de datos y una llamada remota a la capacidad de clientes, que de verdad le pertenece a otro equipo. Una regla de promoción nueva es un cambio a una sola función, cubierto por pruebas unitarias rápidas y entregado en un solo despliegue. Precios sigue siendo un servicio que se despliega de forma independiente, así que conservas los beneficios de la [Arquitectura de microservicios](../arquitectura-de-microservicios/) donde importan: propiedad separada, escalamiento separado y un almacén de datos separado según [Base de datos por servicio](../base-de-datos-por-servicio/).
+Las catorce llamadas se convierten en un solo viaje de ida y vuelta a la base de datos y una llamada remota a la capacidad de clientes, que de verdad le pertenece a otro equipo. Una regla de promoción nueva es un cambio a una sola función, cubierto por pruebas unitarias rápidas y entregado en un solo despliegue. Precios sigue siendo un servicio que se despliega de forma independiente, así que conservas los beneficios de la [Arquitectura de microservicios](../arquitectura-de-microservicios/) donde importan: propiedad separada, escalado separado y un almacén de datos separado según [Base de datos por servicio](../base-de-datos-por-servicio/).
 
 Para llegar ahí desde un conjunto existente de nanoservicios:
 
 1. **Mapea el acoplamiento de cambios.** Revisa el historial del control de versiones y las notas de publicación en busca de servicios que por lo general se despliegan juntos. Esos son candidatos a unirse.
 2. **Mapea el acoplamiento en tiempo de ejecución.** Usa las trazas para encontrar servicios que siempre llama en secuencia el mismo llamador y nunca nadie más.
-3. **Une detrás de la API existente.** Mueve el código de los servicios pequeños al servicio destino como módulos, conserva un tiempo los endpoints viejos como reenvíos delgados y redirige a los llamadores.
-4. **Retira los cascarones.** Una vez que el tráfico a los endpoints viejos baje a cero, borra sus pipelines, dashboards y alertas. Los ahorros son reales solo cuando la infraestructura también desaparece.
+3. **Une detrás de la API existente.** Mueve el código de los servicios pequeños al servicio destino como módulos, conserva un tiempo los endpoints antiguos como reenvíos delgados y redirige a los llamadores.
+4. **Retira los cascarones.** Una vez que el tráfico a los endpoints antiguos baje a cero, borra sus pipelines, paneles y alertas. Los ahorros son reales solo cuando la infraestructura también desaparece.
 5. **Convierte los ayudantes genéricos en bibliotecas.** El formato, la validación y utilidades puras similares se entregan como paquetes versionados.
 
 Si no tienes claro dónde van las fronteras, un [Monolito modular](../monolito-modular/) con fronteras de módulos impuestas te permite descubrirlas de forma barata antes de pagar por saltos de red.
@@ -183,27 +183,27 @@ Si no tienes claro dónde van las fronteras, un [Monolito modular](../monolito-m
 Los servicios muy pequeños de vez en cuando son una elección sólida y deliberada:
 
 - **Pegamento de verdad independiente y guiado por eventos.** Una función que cambia el tamaño de las imágenes subidas o reenvía cargas útiles de webhooks, sin un modelo compartido y sin llamadores síncronos, puede ser un solo desplegable diminuto sin arrastrar a otros.
-- **Necesidades de ejecución radicalmente distintas.** Una pieza pequeña que necesita una GPU, una licencia especial, una zona de seguridad aislada o un perfil de escalamiento distinto puede justificar su propio proceso aunque su código sea corto.
-- **Aislar dependencias riesgosas.** Envolver una biblioteca nativa propensa a caerse o un plugin no confiable en su propio servicio pequeño contiene sus fallas.
-- **Una plataforma fuerte vuelve despreciable la carga.** Si tu organización ya tiene herramientas maduras y automatizadas de aprovisionamiento, observabilidad y propiedad, el tamaño de equilibrio de un servicio es menor. Aun así, no es cero.
+- **Necesidades de ejecución radicalmente distintas.** Una pieza pequeña que necesita una GPU, una licencia especial, una zona de seguridad aislada o un perfil de escalado distinto puede justificar su propio proceso aunque su código sea corto.
+- **Aislar dependencias arriesgadas.** Envolver una biblioteca nativa propensa a caerse o un plugin no fiable en su propio servicio pequeño contiene sus fallos.
+- **Una plataforma fuerte hace despreciable la carga.** Si tu organización ya tiene herramientas maduras y automatizadas de aprovisionamiento, observabilidad y propiedad, el tamaño de equilibrio de un servicio es menor. Aun así, no es cero.
 
 ## Cuándo no usarlo
 
 - **Cuando las piezas comparten un modelo de dominio.** Si dos servicios intercambian las mismas entidades y cambian juntos, son un solo servicio partido a la mitad.
-- **Cuando las llamadas son síncronas y secuenciales.** La latencia y la probabilidad de falla se acumulan con cada salto en la ruta de la solicitud.
+- **Cuando las llamadas son síncronas y secuenciales.** La latencia y la probabilidad de fallo se acumulan con cada salto en la ruta de la solicitud.
 - **Cuando tienes más servicios que personas que sean sus dueñas.** Los servicios sin dueño se pudren, y sus dependencias se quedan sin parches.
 - **Cuando el dominio es nuevo o sigue cambiando.** Las fronteras trazadas demasiado pronto y demasiado pequeñas son caras de mover, como sostiene Fowler en [MonolithFirst](https://martinfowler.com/bliki/MonolithFirst.html).
 - **Cuando la «reutilización» es la única razón.** Comparte una biblioteca, no un endpoint de red.
 
 ## Patrones relacionados
 
-- [Arquitectura de microservicios](../arquitectura-de-microservicios/): el estilo que los nanoservicios rebasan; los buenos microservicios tienen un tamaño pensado alrededor de las capacidades de negocio.
+- [Arquitectura de microservicios](../arquitectura-de-microservicios/): el estilo que los nanoservicios llevan al exceso; los buenos microservicios tienen un tamaño pensado alrededor de las capacidades de negocio.
 - [Monolito distribuido](../monolito-distribuido/): el destino común de los nanoservicios, donde muchos desplegables todavía se deben publicar juntos. Los nanoservicios tratan de servicios demasiado pequeños; un monolito distribuido trata de servicios demasiado acoplados, y los dos a menudo coinciden.
 - [Descomposición por capacidad de negocio](../descomposición-por-capacidad-de-negocio/) y [Descomposición por subdominio](../descomposición-por-subdominio/): las estrategias de descomposición que producen servicios de tamaño sensato.
 - [Contexto delimitado](../contexto-delimitado/): la frontera del diseño guiado por el dominio con la que un servicio por lo general debería coincidir o a la que debería contener.
-- [Monolito modular](../monolito-modular/): una alternativa de menor costo que conserva las fronteras sin saltos de red.
+- [Monolito modular](../monolito-modular/): una alternativa de menor coste que conserva las fronteras sin saltos de red.
 - [E/S conversadora](../e-s-conversadora/): el antipatrón de rendimiento que los servicios de grano fino casi siempre producen.
-- [Base de datos por servicio](../base-de-datos-por-servicio/): una buena regla que se vuelve dolorosa cuando los servicios son demasiado pequeños para ser dueños de datos significativos.
+- [Base de datos por servicio](../base-de-datos-por-servicio/): una buena regla que se hace dolorosa cuando los servicios son demasiado pequeños para ser dueños de datos significativos.
 
 ## Referencias y lecturas adicionales
 

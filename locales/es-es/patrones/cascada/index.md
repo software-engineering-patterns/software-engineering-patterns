@@ -3,7 +3,7 @@ title: Cascada
 slug: cascada
 category: ai-and-ml
 kind: pattern
-summary: Encadena modelos en secuencia para que cada etapa maneje las entradas de las que está segura y pase solo el resto a una etapa posterior, más especializada o más cara.
+summary: Encadena modelos en secuencia para que cada etapa gestione las entradas de las que está segura y pase solo el resto a una etapa posterior, más especializada o más cara.
 aliases:
   - Cascada de modelos
   - Clasificadores en cascada
@@ -31,11 +31,11 @@ related:
 
 ## Resumen
 
-Una cascada corre una secuencia de modelos en la que las etapas tempranas deciden qué entradas pasan a las etapas posteriores. La forma común va de lo barato a lo caro: un modelo rápido responde la mayoría fácil y escala el resto difícil o ambiguo a un modelo más lento y más preciso, y al final a una persona. Una segunda forma divide un problema en subproblemas: un modelo detecta qué tipo de caso es una entrada, y un modelo especializado en ese tipo hace la predicción. De cualquier manera, cada etapa hace el trabajo en el que es buena, y el sistema en conjunto es más barato o más preciso que cualquier modelo individual.
+Una cascada ejecuta una secuencia de modelos en la que las etapas iniciales deciden qué entradas pasan a las etapas posteriores. La forma común va de lo barato a lo caro: un modelo rápido responde la mayoría fácil y escala el resto difícil o ambiguo a un modelo más lento y más preciso, y al final a una persona. Una segunda forma divide un problema en subproblemas: un modelo detecta qué tipo de caso es una entrada, y un modelo especializado en ese tipo hace la predicción. De cualquier manera, cada etapa hace el trabajo en el que es buena, y el sistema en conjunto es más barato o más preciso que cualquier modelo individual.
 
 ## También conocido como
 
-Cascada de modelos (model cascade), [clasificadores en cascada](https://en.wikipedia.org/wiki/Cascading_classifiers) (cascading classifiers), inferencia en varias etapas y, en búsqueda, ranking en varias etapas o recuperar y luego reordenar (retrieve-then-rerank).
+Cascada de modelos (model cascade), [clasificadores en cascada](https://en.wikipedia.org/wiki/Cascading_classifiers) (cascading classifiers), inferencia en varias etapas y, en búsqueda, ranking en varias etapas o recuperar y después reordenar (retrieve-then-rerank).
 
 ## Intención
 
@@ -43,34 +43,34 @@ Gastar el cómputo caro, o la atención humana, solo en las entradas que lo nece
 
 ## Problema
 
-Tu marketplace recibe dos millones de publicaciones de productos al día, y cada una se debe revisar en busca de artículos prohibidos antes de publicarse. Tienes un modelo multimodal grande que lee el título, la descripción y las fotos y juzga las violaciones de políticas con una precisión excelente. Cuesta como un centavo por publicación y tarda dos segundos. Correrlo sobre cada publicación cuesta 20,000 dólares al día y retrasa a cada vendedor.
+Tu marketplace recibe dos millones de publicaciones de productos al día, y cada una se debe revisar en busca de artículos prohibidos antes de publicarse. Tienes un modelo multimodal grande que lee el título, la descripción y las fotos y juzga las violaciones de políticas con una precisión excelente. Cuesta alrededor de un céntimo por publicación y tarda dos segundos. Ejecutarlo sobre cada publicación cuesta 20 000 dólares al día y retrasa a cada vendedor.
 
-Mira el tráfico, sin embargo. Aproximadamente el 90% de las publicaciones están obviamente bien: un libro de bolsillo usado, una funda de teléfono, un casco de bicicleta. Otro pequeño porcentaje está obviamente mal: palabras clave y hashes de imagen que coinciden con productos falsificados o prohibidos conocidos. Una pequeña regresión logística sobre características de texto y una consulta de hash perceptual manejan esos casos en un milisegundo por una fracción diminuta de centavo. Solo el resto ambiguo, quizá el 5%, de verdad necesita el modelo grande, y una fracción de esos necesita a una persona especialista en confianza y seguridad.
+Mira el tráfico, sin embargo. Aproximadamente el 90 % de las publicaciones están obviamente bien: un libro de bolsillo de segunda mano, una funda de teléfono, un casco de bicicleta. Otro pequeño porcentaje está obviamente mal: palabras clave y hashes de imagen que coinciden con productos falsificados o prohibidos conocidos. Una pequeña regresión logística sobre características de texto y una consulta de hash perceptual gestionan esos casos en un milisegundo por una fracción diminuta de céntimo. Solo el resto ambiguo, quizá el 5 %, de verdad necesita el modelo grande, y una fracción de esos necesita a una persona especialista en confianza y seguridad.
 
-El problema opuesto aparece en otra parte de la misma empresa. El modelo de tiempos de envío rinde mal porque la mayoría de los paquetes van por redes terrestres normales mientras que una minoría pasa por aduanas o agentes de carga con dinámicas completamente distintas. Un solo modelo entrenado con todos es mediocre en ambos. Te iría mejor decidiendo primero «¿es este un envío de carga internacional?» y luego prediciendo con un modelo entrenado solo con ese tipo.
+El problema opuesto aparece en otra parte de la misma empresa. El modelo de tiempos de envío rinde mal porque la mayoría de los paquetes van por redes terrestres normales mientras que una minoría pasa por aduanas o agentes de carga con dinámicas completamente distintas. Un solo modelo entrenado con todos es mediocre en ambos. Te iría mejor decidiendo primero «¿es este un envío de carga internacional?» y después prediciendo con un modelo entrenado solo con ese tipo.
 
 ## Contexto y fuerzas
 
 - **La dificultad de las entradas varía.** La mayor parte del tráfico real es fácil; una cola larga es difícil. Un solo modelo dimensionado para la cola difícil desperdicia capacidad en el grueso fácil.
-- **El costo y la latencia escalan con el tamaño del modelo.** Los modelos grandes cuestan más por predicción y responden más lento.
-- **La confianza es imperfecta.** El escalamiento depende de que una etapa sepa cuándo podría estar equivocada. Las puntuaciones sin calibrar vuelven poco confiables los umbrales.
-- **Los errores se acumulan.** Una etapa temprana que se equivoca con confianza nunca escala; su error es definitivo. La precisión de la cascada está limitada por la falsa confianza de sus primeras etapas.
+- **El coste y la latencia escalan con el tamaño del modelo.** Los modelos grandes cuestan más por predicción y responden más lento.
+- **La confianza es imperfecta.** El escalado depende de que una etapa sepa cuándo podría estar equivocada. Las puntuaciones sin calibrar hacen poco fiables los umbrales.
+- **Los errores se acumulan.** Una etapa inicial que se equivoca con confianza nunca escala; su error es definitivo. La precisión de la cascada está limitada por la falsa confianza de sus primeras etapas.
 - **Las subpoblaciones difieren.** Cuando los casos raros se comportan distinto, un modelo entrenado con todo queda dominado por el caso común.
-- **Más etapas, más operaciones.** Cada etapa tiene sus propios datos de entrenamiento, umbrales, monitoreo y versiones, y los cambios en una mueven el tráfico que ve la siguiente.
+- **Más etapas, más operaciones.** Cada etapa tiene sus propios datos de entrenamiento, umbrales, monitorización y versiones, y los cambios en una mueven el tráfico que ve la siguiente.
 
 ## Solución
 
 Organiza los modelos como etapas. Cada etapa produce una predicción con una puntuación de confianza, y una regla de decisión por etapa acepta la predicción y se detiene, o pasa la entrada (y opcionalmente la salida de la etapa) a la siguiente etapa. La última etapa siempre responde; a menudo es una persona revisora.
 
-Fija los umbrales de cada etapa con datos de validación teniendo en mente el costo aguas abajo. Para una primera etapa barata, por lo general quieres una [precisión](https://en.wikipedia.org/wiki/Precision_and_recall) muy alta en las decisiones que acepta, y aceptas que escale más de lo estrictamente necesario. Calibra las puntuaciones de cada etapa para que los umbrales signifiquen lo que dicen.
+Fija los umbrales de cada etapa con datos de validación teniendo en mente el coste aguas abajo. Para una primera etapa barata, por lo general quieres una [precisión](https://en.wikipedia.org/wiki/Precision_and_recall) muy alta en las decisiones que acepta, y aceptas que escale más de lo estrictamente necesario. Calibra las puntuaciones de cada etapa para que los umbrales signifiquen lo que dicen.
 
-Para la variante que divide el problema, la primera etapa es un clasificador que identifica la subpoblación, y cada etapa posterior es un modelo especializado entrenado solo con su subpoblación. Entrena los modelos posteriores con los casos que la primera etapa de verdad les manda, no con agrupaciones de la verdad de referencia, para que vean entradas realistas, incluidos los errores de la primera etapa.
+Para la variante que divide el problema, la primera etapa es un clasificador que identifica la subpoblación, y cada etapa posterior es un modelo especializado entrenado solo con su subpoblación. Entrena los modelos posteriores con los casos que la primera etapa de verdad les envía, no con agrupaciones de la verdad de referencia, para que vean entradas realistas, incluidos los errores de la primera etapa.
 
 Participantes:
 
 - **Etapas**: modelos ordenados del más barato o más general al más caro o más especializado.
 - **Compuerta (regla de decisión)**: por etapa, los umbrales que deciden aceptar o escalar.
-- **Controlador de la cascada**: corre las etapas en orden, registra qué etapa decidió y hace cumplir los presupuestos.
+- **Controlador de la cascada**: ejecuta las etapas en orden, registra qué etapa decidió y hace cumplir los presupuestos.
 - **Etapa terminal**: la etapa que siempre responde, como un modelo grande o una cola de revisión humana.
 
 ## Estructura
@@ -91,7 +91,7 @@ Cada publicación entra en la etapa más barata. Una etapa que está segura en c
 
 ## Ejemplo
 
-El servicio de moderación de abajo implementa un controlador de cascada genérico y tres etapas automatizadas, con una cola humana al final. Cada etapa reporta una probabilidad de violación. Las compuertas aceptan decisiones solo fuera de una banda de incertidumbre, y el controlador registra la etapa que decidió y el costo acumulado.
+El servicio de moderación de abajo implementa un controlador de cascada genérico y tres etapas automatizadas, con una cola humana al final. Cada etapa informa de una probabilidad de violación. Las compuertas aceptan decisiones solo fuera de una banda de incertidumbre, y el controlador registra la etapa que decidió y el coste acumulado.
 
 ```typescript
 type Listing = {
@@ -203,42 +203,42 @@ Las compuertas sostienen el diseño. La consulta de hash puede bloquear ante una
 ## Cuándo usarlo
 
 - Las entradas varían mucho en dificultad y la mayoría son fáciles: moderación, detección de fraude, clasificación de documentos, filtrado de spam, ranking de búsqueda.
-- Existe un modelo de alta precisión pero es demasiado lento o caro para correrlo sobre todo.
+- Existe un modelo de alta precisión pero es demasiado lento o caro para ejecutarlo sobre todo.
 - Necesitas una etapa final con un humano en el circuito y debes mantener pequeña la cola humana.
 - El problema contiene subpoblaciones distintas (casos típicos frente a casos inusuales) que conviene modelar por separado.
-- Aplican metas de latencia estrictas a la mayoría de las solicitudes, mientras que una minoría puede tolerar un camino más lento.
+- Aplican objetivos de latencia estrictos a la mayoría de las solicitudes, mientras que una minoría puede tolerar un camino más lento.
 - Con LLMs, un modelo pequeño puede responder la mayoría de las consultas y un modelo de frontera se reserva para el resto, como se exploró en FrugalGPT.
 
 ## Cuándo no usarlo
 
-- Todas las entradas son más o menos igual de difíciles; las tasas de escalamiento serán altas y la cascada agrega latencia sin ahorrar costo.
-- Las etapas tempranas no pueden producir puntuaciones de confianza confiables, así que no puedes fijar umbrales que mantengan precisas sus decisiones aceptadas.
-- El costo de un error cometido con confianza en una etapa temprana es inaceptable y no se puede acotar con umbrales; corre el modelo preciso sobre todo.
-- La latencia total del camino escalado (la suma de todas las etapas) excede el presupuesto; considera correr las etapas en paralelo, como un [Ensamble](../ensambles/), o enrutar directamente.
-- Un solo clasificador barato puede elegir el modelo correcto de antemano a partir de las características de la entrada; eso es el [Enrutamiento de LLM](../enrutamiento-de-llm/), que evita pagar por los intentos tempranos fallidos.
-- El modelo está fallando más que dudando (tiempos de espera agotados, errores); maneja eso con una [Alternativa de respaldo](../alternativa-de-respaldo/), que trata de la disponibilidad, no de la dificultad.
+- Todas las entradas son más o menos igual de difíciles; las tasas de escalado serán altas y la cascada añade latencia sin ahorrar coste.
+- Las etapas iniciales no pueden producir puntuaciones de confianza fiables, así que no puedes fijar umbrales que mantengan precisas sus decisiones aceptadas.
+- El coste de un error cometido con confianza en una etapa inicial es inaceptable y no se puede acotar con umbrales; ejecuta el modelo preciso sobre todo.
+- La latencia total del camino escalado (la suma de todas las etapas) excede el presupuesto; considera ejecutar las etapas en paralelo, como un [Ensamble](../ensambles/), o enrutar directamente.
+- Un solo clasificador barato puede elegir el modelo correcto de antemano a partir de las características de la entrada; eso es el [Enrutamiento de LLM](../enrutamiento-de-llm/), que evita pagar por los intentos iniciales fallidos.
+- El modelo está fallando más que dudando (tiempos de espera agotados, errores); gestiona eso con una [Alternativa de respaldo](../alternativa-de-respaldo/), que trata de la disponibilidad, no de la dificultad.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Grandes ahorros de costo cuando la mayoría de las entradas son fáciles | Las entradas escaladas pagan la latencia de cada etapa por la que pasan |
-| Baja latencia para el caso común | Los errores con confianza de las etapas tempranas nunca se corrigen |
-| Mantiene manejables las colas de revisión humana | Los umbrales necesitan calibración y reajustes periódicos |
+| Grandes ahorros de coste cuando la mayoría de las entradas son fáciles | Las entradas escaladas pagan la latencia de cada etapa por la que pasan |
+| Baja latencia para el caso común | Los errores con confianza de las etapas iniciales nunca se corrigen |
+| Mantiene gestionables las colas de revisión humana | Los umbrales necesitan calibración y reajustes periódicos |
 | Las etapas especializadas modelan mejor las subpoblaciones | El tráfico de cada etapa depende de las anteriores, lo que complica el entrenamiento y la evaluación |
-| Las etapas se pueden mejorar o reemplazar de forma independiente | Más modelos que versionar, monitorear y mantener consistentes |
+| Las etapas se pueden mejorar o reemplazar de forma independiente | Más modelos que versionar, monitorizar y mantener consistentes |
 
-La tensión central está entre los ahorros y el riesgo de confiar en etapas baratas. Cada entrada que se queda una etapa temprana es dinero ahorrado y, si se equivocó, un error que el mejor modelo nunca pudo corregir. Mover los umbrales intercambia ambos directamente: una banda de incertidumbre más ancha escala más, lo que cuesta dinero y latencia, y atrapa más errores. Mide la curva con datos de validación, elige un punto de operación de forma explícita y revísalo cuando cambien el tráfico o los modelos.
+La tensión central está entre los ahorros y el riesgo de confiar en etapas baratas. Cada entrada que se queda en una etapa inicial es dinero ahorrado y, si se equivocó, un error que el mejor modelo nunca pudo corregir. Mover los umbrales intercambia ambos directamente: una banda de incertidumbre más ancha escala más, lo que cuesta dinero y latencia, y detecta más errores. Mide la curva con datos de validación, elige un punto de operación de forma explícita y revísalo cuando cambien el tráfico o los modelos.
 
 ## Notas de implementación
 
-- **Calibra cada etapa.** Los umbrales sobre puntuaciones sin calibrar derivan cada vez que se reentrena un modelo. El escalado de Platt o la regresión isotónica con datos reservados hacen que una probabilidad de 0.97 siga significando 97%.
-- **Evalúa la cascada de punta a punta.** Reporta la precisión, el costo por entrada, los percentiles de latencia y la tasa de escalamiento de todo el sistema, más la precisión de cada etapa sobre el tráfico que de verdad decide.
+- **Calibra cada etapa.** Los umbrales sobre puntuaciones sin calibrar derivan cada vez que se reentrena un modelo. El escalado de Platt o la regresión isotónica con datos reservados hacen que una probabilidad de 0,97 siga significando 97 %.
+- **Evalúa la cascada de punta a punta.** Informa de la precisión, el coste por entrada, los percentiles de latencia y la tasa de escalado de todo el sistema, más la precisión de cada etapa sobre el tráfico que de verdad decide.
 - **Entrena las etapas posteriores con tráfico realista.** Las etapas posteriores ven una porción sesgada de las entradas. Entrénalas y valídalas con lo que las etapas anteriores de verdad les pasan.
 - **Mantén las etapas en un solo pipeline.** Cuando la cascada divide un problema en subproblemas, reentrena y vuelve a desplegar las etapas juntas en un [Pipeline de ML](../pipeline-de-ml/), porque cambiar la primera etapa cambia los datos de entrenamiento del resto.
-- **Registra el rastro.** Guarda la puntuación de cada etapa con el resultado. Los veredictos humanos sobre los elementos escalados se vuelven datos de entrenamiento etiquetados para las etapas anteriores.
-- **Limita el presupuesto.** Haz cumplir un presupuesto de costo o de tiempo por solicitud para que una ráfaga de entradas difíciles no abrume la etapa cara; desvía la carga a la cola de revisión o a un valor predeterminado conservador.
-- **Vigila la deriva en las tasas de escalamiento.** Una tasa de escalamiento en aumento es una señal temprana de que las entradas cambiaron o de que una etapa se degradó.
+- **Registra el rastro.** Guarda la puntuación de cada etapa con el resultado. Los veredictos humanos sobre los elementos escalados se convierten en datos de entrenamiento etiquetados para las etapas anteriores.
+- **Limita el presupuesto.** Haz cumplir un presupuesto de coste o de tiempo por solicitud para que una ráfaga de entradas difíciles no abrume la etapa cara; desvía la carga a la cola de revisión o a un valor predeterminado conservador.
+- **Vigila la deriva en las tasas de escalado.** Una tasa de escalado en aumento es una señal precoz de que las entradas cambiaron o de que una etapa se degradó.
 
 ## Usos conocidos
 
@@ -254,9 +254,9 @@ La tensión central está entre los ahorros y el riesgo de confiar en etapas bar
 - [Predicciones en dos fases](../predicciones-en-dos-fases/): una cascada dividida entre un dispositivo en el borde y la nube.
 - [Humano en el circuito](../humano-en-el-circuito/): la etapa terminal usual, y la fuente de etiquetas para mejorar las anteriores.
 - [Pipeline de ML](../pipeline-de-ml/): entrena y despliega las etapas juntas para que se mantengan consistentes.
-- [Cadena de responsabilidad](../cadena-de-responsabilidad/): el ancestro orientado a objetos, donde cada manejador atiende una solicitud o la pasa.
+- [Cadena de responsabilidad](../cadena-de-responsabilidad/): el ancestro orientado a objetos, donde cada gestor atiende una solicitud o la pasa.
 - [Replanteamiento](../replanteamiento/): dividir un problema en subproblemas es una forma de replanteamiento.
-- [Alternativa de respaldo](../alternativa-de-respaldo/): escala ante una falla en lugar de ante la incertidumbre.
+- [Alternativa de respaldo](../alternativa-de-respaldo/): escala ante un fallo en lugar de ante la incertidumbre.
 
 ## Referencias y lecturas adicionales
 

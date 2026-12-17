@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El gran diseño por adelantado (BDUF, por sus siglas en inglés) es la práctica de producir un diseño completo y detallado de un sistema, a menudo cientos de páginas de modelos y especificaciones, y aprobarlo antes de que empiece la implementación. El atractivo es real: pensar es más barato que programar, y corregir un diseño en papel cuesta menos que corregirlo en producción. El problema es que el diseño detallado se escribe en el momento en que menos sabes del problema, y luego se trata como un contrato. Cuando la realidad no está de acuerdo con él, lo que ocurre en cuestión de semanas, el equipo o sigue un diseño que sabe que está mal o gasta su energía defendiendo el documento.
+El gran diseño por adelantado (BDUF, por sus siglas en inglés) es la práctica de producir un diseño completo y detallado de un sistema, a menudo cientos de páginas de modelos y especificaciones, y aprobarlo antes de que empiece la implementación. El atractivo es real: pensar es más barato que programar, y corregir un diseño en papel cuesta menos que corregirlo en producción. El problema es que el diseño detallado se escribe en el momento en que menos sabes del problema, y después se trata como un contrato. Cuando la realidad no está de acuerdo con él, lo que ocurre en cuestión de semanas, el equipo o sigue un diseño que sabe que está mal o gasta su energía defendiendo el documento.
 
 ## También conocido como
 
@@ -38,7 +38,7 @@ BDUF, gran diseño inicial, gran modelado por adelantado. El término lo popular
 
 ## Síntomas
 
-- **Una larga fase de diseño sin software corriendo.** Pasan meses entre el arranque del proyecto y la primera línea de código de producción.
+- **Una larga fase de diseño sin software en funcionamiento.** Pasan meses entre el arranque del proyecto y la primera línea de código de producción.
 - **Los documentos de diseño como entregables.** El éxito se mide por la aprobación de especificaciones, diagramas de clases y definiciones de interfaces en lugar de por funcionalidades que funcionan.
 - **Detalle exhaustivo en áreas inciertas.** El documento especifica las columnas de la base de datos para una funcionalidad cuyas reglas nadie ha confirmado con un cliente.
 - **Solicitudes de cambio contra el diseño.** Los desarrolladores que descubren un mejor enfoque deben presentar un cambio formal, así que a menudo no lo hacen.
@@ -47,11 +47,11 @@ BDUF, gran diseño inicial, gran modelado por adelantado. El término lo popular
 
 ## Causas
 
-- **Curvas de costo del cambio de otra época.** La literatura temprana de la ingeniería de software sostenía que los defectos cuestan mucho más de corregir más adelante en un proyecto, lo que animaba a resolverlo todo pronto. Con pruebas automatizadas, herramientas de refactorización y entregas frecuentes, el costo de cambiar el código después es mucho menor de lo que suponían esas curvas.
+- **Curvas de coste del cambio de otra época.** La literatura inicial de la ingeniería de software sostenía que los defectos cuestan mucho más de corregir más adelante en un proyecto, lo que animaba a resolverlo todo pronto. Con pruebas automatizadas, herramientas de refactorización y entregas frecuentes, el coste de cambiar el código después es mucho menor de lo que suponían esas curvas.
 - **Contratación y gobernanza.** Los contratos de precio fijo, las aprobaciones por etapas y los procesos de compras premian una especificación terminada porque se puede estimar, cotizar y auditar.
-- **El [modelo en cascada](https://en.wikipedia.org/wiki/Waterfall_model), tal como se suele malinterpretar.** El artículo de Winston Royce de 1970 se cita a menudo como el origen de las fases secuenciales, pero el propio Royce describió la versión puramente secuencial como riesgosa y defendió la iteración y construir primero un piloto.
+- **El [modelo en cascada](https://en.wikipedia.org/wiki/Waterfall_model), tal como se suele malinterpretar.** El artículo de Winston Royce de 1970 se cita a menudo como el origen de las fases secuenciales, pero el propio Royce describió la versión puramente secuencial como arriesgada y defendió la iteración y construir primero un piloto.
 - **Separación entre diseñadores e implementadores.** Cuando los arquitectos les pasan los diseños a equipos separados, el diseño tiene que estar completo porque no habrá conversación después.
-- **Miedo al retrabajo.** Los equipos que se han quemado con una mala decisión temprana corrigen de más tratando de tomar todas las decisiones antes de empezar.
+- **Miedo al retrabajo.** Los equipos que se han quemado con una mala decisión inicial corrigen de más tratando de tomar todas las decisiones antes de empezar.
 - **Confundir el diseño con la documentación.** Pensar con cuidado es valioso; escribirlo todo en su forma final antes de haber probado nada es la parte que duele.
 
 ## Consecuencias
@@ -61,11 +61,11 @@ BDUF, gran diseño inicial, gran modelado por adelantado. El término lo popular
 - **Sistemas sobreconstruidos.** Diseñar para cada necesidad anticipada produce una flexibilidad que nadie usa, cuyo resultado a nivel de código es la [Generalidad especulativa](../generalidad-especulativa/). Cada abstracción sin uso todavía se tiene que leer, probar y mantener.
 - **Planes rígidos en un mundo que cambia.** Los mercados, las regulaciones y las prioridades cambian durante la propia fase de diseño, así que el diseño aprobado puede estar desactualizado antes de que empiece la programación.
 - **Esfuerzo desperdiciado cuando se cancelan los proyectos.** Un proyecto que se detiene después de la fase de diseño no entrega nada utilizable.
-- **Erosión de la confianza.** Cuando el código diverge del diseño, los documentos se vuelven ficción, y la gente deja de leer cualquier documentación.
+- **Erosión de la confianza.** Cuando el código diverge del diseño, los documentos se convierten en ficción, y la gente deja de leer cualquier documentación.
 
 ## Ejemplo
 
-Un minorista quiere enviar correos a los clientes cuando se envía su pedido. La fase de diseño produce una plataforma de notificaciones: los canales son plugins, el ruteo es un motor de reglas, las plantillas están versionadas y la entrega se abstrae para SMS, notificaciones push y webhooks que nadie ha pedido.
+Un minorista quiere enviar correos a los clientes cuando se envía su pedido. La fase de diseño produce una plataforma de notificaciones: los canales son plugins, el enrutamiento es un motor de reglas, las plantillas están versionadas y la entrega se abstrae para SMS, notificaciones push y webhooks que nadie ha pedido.
 
 ```typescript
 // Excerpt from the approved design, all written before the first email was sent.
@@ -93,7 +93,7 @@ Cuatro meses después, la plataforma tiene un registro, un motor de reglas y un 
 
 ## Solución refactorizada
 
-Haz suficiente diseño para entender el problema y las decisiones riesgosas, luego construye lo más simple que entregue el primer requisito real de extremo a extremo, y deja que el diseño crezca a medida que llegan los requisitos. El XP de Kent Beck llama a esto diseño incremental; el artículo «Is Design Dead?» de Fowler describe cómo la refactorización y las pruebas automatizadas lo hacen práctico. La regla guía es [No vas a necesitarlo](../no-vas-a-necesitarlo/): construye para las necesidades que tienes, mantén el código lo bastante limpio para cambiarlo y conserva unas cuantas costuras donde el cambio es probable.
+Haz suficiente diseño para entender el problema y las decisiones arriesgadas, después construye lo más simple que entregue el primer requisito real de extremo a extremo, y deja que el diseño crezca a medida que llegan los requisitos. El XP de Kent Beck llama a esto diseño incremental; el artículo «Is Design Dead?» de Fowler describe cómo la refactorización y las pruebas automatizadas lo hacen práctico. La regla guía es [No vas a necesitarlo](../no-vas-a-necesitarlo/): construye para las necesidades que tienes, mantén el código lo bastante limpio para cambiarlo y conserva unas cuantas costuras donde el cambio es probable.
 
 ```typescript
 export interface Shipment {
@@ -129,13 +129,13 @@ await notifyShipment(
 );
 ```
 
-Esto se entrega en días y de inmediato le enseña al equipo que los envíos, no los pedidos, son la unidad que les importa a los clientes. Cuando llega SMS como requisito real, agregas un segundo emisor y una pequeña consulta de preferencias; si aparecen un tercer y un cuarto canal, ese es el momento de extraer una interfaz de canal, siguiendo la [Regla de tres](../regla-de-tres/). El diseño sigue siendo deliberado, pero cada decisión se toma cuando hay evidencia para ella.
+Esto se entrega en días y de inmediato le enseña al equipo que los envíos, no los pedidos, son la unidad que les importa a los clientes. Cuando llega SMS como requisito real, añades un segundo emisor y una pequeña consulta de preferencias; si aparecen un tercer y un cuarto canal, ese es el momento de extraer una interfaz de canal, siguiendo la [Regla de tres](../regla-de-tres/). El diseño sigue siendo deliberado, pero cada decisión se toma cuando hay evidencia para ella.
 
 Prácticas que reemplazan un gran diseño por adelantado sin abandonar el diseño:
 
-1. **Diseña primero las partes riesgosas, brevemente.** Identifica las decisiones que son caras de revertir (la propiedad de los datos, las API públicas, las fronteras de seguridad, la tecnología central) y piensa a fondo en esas. Regístralas en un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/).
-2. **Construye un [Esqueleto ambulante](../esqueleto-ambulante/)** o una [Bala trazadora](../bala-trazadora/): una rebanada delgada de extremo a extremo a través de cada capa, desplegada, para que las elecciones de arquitectura se topen pronto con la realidad.
-3. **Haz un [Spike](../spike/)** para cada pregunta técnica abierta, con tiempo acotado y para tirarse.
+1. **Diseña primero las partes arriesgadas, brevemente.** Identifica las decisiones que son caras de revertir (la propiedad de los datos, las API públicas, las fronteras de seguridad, la tecnología central) y piensa a fondo en esas. Regístralas en un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/).
+2. **Construye un [Esqueleto ambulante](../esqueleto-ambulante/)** o una [Bala trazadora](../bala-trazadora/): una porción delgada de extremo a extremo a través de cada capa, desplegada, para que las elecciones de arquitectura se topen pronto con la realidad.
+3. **Haz un [Spike](../spike/)** para cada pregunta técnica abierta, con tiempo acotado y para desecharse.
 4. **Pospón las decisiones reversibles.** Los Poppendieck llaman a esto decidir lo más tarde posible: espera hasta tener la información, pero no tanto que la decisión se tome por omisión.
 5. **Refactoriza de forma continua,** con el respaldo de pruebas, para que cambiar el diseño después sea barato. Sin esa disciplina, «nada de diseño por adelantado» se convierte en nada de diseño.
 
@@ -145,7 +145,7 @@ Un diseño sustancial por adelantado es la elección correcta cuando el cambio e
 
 - **Sistemas críticos para la seguridad y regulados.** La aviónica, los dispositivos médicos y la señalización ferroviaria requieren diseños documentados y revisados antes de la implementación, y los procesos de certificación los esperan.
 - **Hardware y firmware con puntos de publicación fijos.** Cuando el silicio o el dispositivo se entrega una sola vez, no puedes iterar después del lanzamiento.
-- **Protocolos y formatos de archivo públicos.** Un formato de red o una API pública que implementarán terceros es costoso de cambiar, así que un diseño cuidadoso antes de publicarlo rinde frutos.
+- **Protocolos y formatos de archivo públicos.** Un formato de red o una API pública que implementarán terceros es caro de cambiar, así que un diseño cuidadoso antes de publicarlo rinde frutos.
 - **Fronteras contractuales entre organizaciones.** Cuando empresas separadas construyen las partes, las especificaciones de las interfaces se deben acordar por adelantado.
 - **Decisiones de datos grandes e irreversibles.** Las estrategias de particionamiento o los identificadores para sistemas que van a guardar miles de millones de registros merecen primero un análisis real.
 
@@ -154,26 +154,26 @@ Incluso en estos casos, los prototipos, las simulaciones y las publicaciones por
 ## Cuándo no usarlo
 
 - **Cuando los requisitos son inciertos o probablemente van a cambiar.** La mayor parte del software de negocio está en esta categoría.
-- **Cuando puedes desplegar y obtener retroalimentación rápido.** La retroalimentación del software corriendo es más confiable que cualquier documento.
+- **Cuando puedes desplegar y obtener retroalimentación rápido.** La retroalimentación del software en funcionamiento es más fiable que cualquier documento.
 - **Cuando el diseño cubre funcionalidades que nadie ha pedido todavía.** Eso es [Chapado en oro](../chapado-en-oro/) en forma de diseño.
 - **Cuando la propia fase de diseño no deja de crecer.** Si no puedes terminar el diseño porque cada respuesta abre preguntas nuevas, estás en [Parálisis por análisis](../parálisis-por-análisis/).
-- **Cuando el equipo tiene las habilidades y las pruebas para refactorizar de forma segura.** Entonces el costo de posponer las decisiones es bajo.
+- **Cuando el equipo tiene las habilidades y las pruebas para refactorizar de forma segura.** Entonces el coste de posponer las decisiones es bajo.
 
 ## Patrones relacionados
 
 - [No vas a necesitarlo](../no-vas-a-necesitarlo/): el principio de XP que contrarresta construir para futuros imaginados.
-- [Parálisis por análisis](../parálisis-por-análisis/): el modo de falla en el que el diseño nunca termina; el BDUF termina un diseño y luego lo sigue más allá de su utilidad.
+- [Parálisis por análisis](../parálisis-por-análisis/): el modo de fallo en el que el diseño nunca termina; el BDUF termina un diseño y después lo sigue más allá de su utilidad.
 - [Generalidad especulativa](../generalidad-especulativa/): el olor de código que dejan atrás los diseños por adelantado demasiado detallados.
-- [Chapado en oro](../chapado-en-oro/): agregar alcance que nadie pidió; el BDUF a menudo chapa en oro en la etapa de diseño.
-- [Esqueleto ambulante](../esqueleto-ambulante/) y [Bala trazadora](../bala-trazadora/): rebanadas delgadas de extremo a extremo que ponen a prueba la arquitectura pronto.
+- [Chapado en oro](../chapado-en-oro/): añadir alcance que nadie pidió; el BDUF a menudo chapa en oro en la etapa de diseño.
+- [Esqueleto ambulante](../esqueleto-ambulante/) y [Bala trazadora](../bala-trazadora/): porciones delgadas de extremo a extremo que ponen a prueba la arquitectura pronto.
 - [Spike](../spike/): un experimento con tiempo acotado que responde una pregunta de diseño con código.
-- [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/): una forma ligera de capturar las decisiones que sí merecen pensarse pronto.
+- [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/): una forma ligera de recoger las decisiones que sí merecen pensarse pronto.
 - [Mantenlo simple](../mantenlo-simple/): la preferencia general por el diseño más simple que funcione.
 
 ## Referencias y lecturas adicionales
 
 - Kent Beck, *Extreme Programming Explained: Embrace Change*, Addison-Wesley, 1999; 2.ª edición con Cynthia Andres, 2004. Introduce el diseño incremental como alternativa al gran diseño por adelantado.
-- Martin Fowler, «Is Design Dead?», martinfowler.com, revisado en 2004. Compara el diseño planeado con el evolutivo. <https://martinfowler.com/articles/designDead.html>
+- Martin Fowler, «Is Design Dead?», martinfowler.com, revisado en 2004. Compara el diseño planificado con el evolutivo. <https://martinfowler.com/articles/designDead.html>
 - Martin Fowler, «Yagni», martinfowler.com, 2015. <https://martinfowler.com/bliki/Yagni.html>
 - Martin Fowler, «DesignStaminaHypothesis», martinfowler.com, 2007. <https://martinfowler.com/bliki/DesignStaminaHypothesis.html>
 - Winston W. Royce, «Managing the Development of Large Software Systems», Proceedings of IEEE WESCON, 1970.

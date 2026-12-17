@@ -42,9 +42,9 @@ Espaciar los reintentos para que el tráfico total de reintentos caiga rápido c
 
 ## Problema
 
-Una flota de 2,000 dispositivos de rastreo de entregas envía actualizaciones de ubicación a tu API de ingesta. A las 14:02, la base de datos de la API hace una conmutación por error, y durante cuatro segundos cada solicitud falla. Cada dispositivo ve su falla dentro de los mismos pocos cientos de milisegundos.
+Una flota de 2000 dispositivos de seguimiento de entregas envía actualizaciones de ubicación a tu API de ingesta. A las 14:02, la base de datos de la API hace una conmutación por error, y durante cuatro segundos cada solicitud falla. Cada dispositivo ve su fallo dentro de los mismos pocos cientos de milisegundos.
 
-Si los dispositivos reintentan después de un retraso fijo de un segundo, los 2,000 reintentan a las 14:02:01, luego otra vez a las 14:02:02, cada vez como un pico cerrado. Cuando la base de datos vuelve a las 14:02:04, la reciben 2,000 solicitudes simultáneas encima del flujo normal, y sus cachés frías y sus pools de conexiones vacíos ceden. Las fallas vuelven, y el pico se repite.
+Si los dispositivos reintentan después de un retraso fijo de un segundo, los 2000 reintentan a las 14:02:01, luego otra vez a las 14:02:02, cada vez como un pico cerrado. Cuando la base de datos vuelve a las 14:02:04, la reciben 2000 solicitudes simultáneas encima del flujo normal, y sus cachés frías y sus pools de conexiones vacíos ceden. Los fallos vuelven, y el pico se repite.
 
 El [retroceso exponencial](https://en.wikipedia.org/wiki/Exponential_backoff) simple (esperar 1, 2, 4, 8 segundos) reduce el número de reintentos, pero no arregla los picos. Los dispositivos fallaron juntos, así que duplican juntos, y cada ola de reintentos todavía llega como una sola ráfaga sincronizada. Esta es una forma del [problema de la estampida](https://en.wikipedia.org/wiki/Thundering_herd_problem): muchos que esperan despertados en el mismo instante, compitiendo por el mismo recurso.
 
@@ -52,8 +52,8 @@ Lo que necesitas es un calendario que retroceda y además disperse.
 
 ## Contexto y fuerzas
 
-- **Las fallas están correlacionadas.** Los clientes que están reintentando fallaron por la misma razón al mismo tiempo, así que sus relojes están alineados.
-- **La recuperación es frágil.** Un servicio que devuelve de una interrupción tiene cachés frías, clientes que se reconectan y trabajo pendiente. Una ráfaga sincronizada puede volver a tumbarlo.
+- **Los fallos están correlacionados.** Los clientes que están reintentando fallaron por la misma razón al mismo tiempo, así que sus relojes están alineados.
+- **La recuperación es frágil.** Un servicio que vuelve de una interrupción tiene cachés frías, clientes que se reconectan y trabajo pendiente. Una ráfaga sincronizada puede volver a tumbarlo.
 - **Quienes llaman quieren baja latencia.** Las esperas largas mantienen bajo el tráfico de reintentos, pero hacen esperar a cada persona usuaria; las esperas cortas son amables con las personas usuarias y hostiles con la dependencia.
 - **Importa el trabajo total, no solo la carga pico.** Una fluctuación que reparte perfectamente los reintentos pero duplica su número no es una ganancia.
 - **El crecimiento sin límite no sirve.** Un retraso que crece a 17 minutos después de diez intentos ya no es un reintento; es un abandono con pasos extra.
@@ -67,16 +67,16 @@ Calcula cada retraso de reintento en dos pasos.
 2. **Fluctuación.** Elige al azar el retraso real por debajo del techo. Las opciones comunes:
    - **Fluctuación completa**: `random(0, ceiling)`. Simple, y en las simulaciones de Marc Brooker fue la que usó menos trabajo total para clientes en contención.
    - **Fluctuación igual**: `ceiling / 2 + random(0, ceiling / 2)`. Garantiza una espera mínima, pero en las mismas simulaciones hizo un poco más de trabajo que la fluctuación completa y tardó notablemente más.
-   - **Fluctuación descorrelacionada**: `min(cap, random(base, previousDelay * 3))`. Cada retraso depende del anterior en lugar del número de intento, lo que reparte bien a los clientes y funciona de forma natural cuando no se rastrea el conteo de intentos.
+   - **Fluctuación descorrelacionada**: `min(cap, random(base, previousDelay * 3))`. Cada retraso depende del anterior en lugar del número de intento, lo que reparte bien a los clientes y funciona de forma natural cuando no se registra el recuento de intentos.
 
 Los participantes son:
 
 - **Calendario de retroceso**: una función pura del número de intento (y, para la fluctuación descorrelacionada, del retraso anterior) a un retraso.
 - **Fuente aleatoria**: inyectable, para que las pruebas puedan ser deterministas.
-- **Ciclo de reintentos**: la política de [Reintento](../reintento/) que le pregunta al calendario cuánto esperar.
+- **Bucle de reintentos**: la política de [Reintento](../reintento/) que le pregunta al calendario cuánto esperar.
 - **Pista del servidor**: un valor opcional de `Retry-After` que fija un mínimo para el retraso.
 
-El retroceso responde solo «¿cuánto tiempo?». No responde «¿debería reintentar siquiera?» ni «¿cuántas veces?». Eso le corresponde a la política de reintentos y, para las fallas sostenidas, a un [Interruptor automático](../interruptor-automático/).
+El retroceso responde solo «¿cuánto tiempo?». No responde «¿debería reintentar siquiera?» ni «¿cuántas veces?». Eso le corresponde a la política de reintentos y, para los fallos sostenidos, a un [Interruptor automático](../interruptor-automático/).
 
 ## Estructura
 
@@ -93,7 +93,7 @@ flowchart LR
     H --> W[Sleep, then attempt n + 1]
 ```
 
-Un intento fallido produce un techo exponencial. La estrategia de fluctuación elige un punto al azar por debajo de él. Una pista del servidor, si está presente, eleva el retraso al menos a lo que pidió el servidor. El ciclo de reintentos duerme y vuelve a intentar. Con fluctuación completa, 2,000 clientes que fallaron en el mismo instante reparten su primer reintento de forma pareja a lo largo del primer techo, el segundo a lo largo del doble, y así sucesivamente, así que la tasa de llegada al servidor cae de forma suave en lugar de llegar en olas.
+Un intento fallido produce un techo exponencial. La estrategia de fluctuación elige un punto al azar por debajo de él. Una pista del servidor, si está presente, eleva el retraso al menos a lo que pidió el servidor. El bucle de reintentos duerme y vuelve a intentar. Con fluctuación completa, 2000 clientes que fallaron en el mismo instante reparten su primer reintento de forma pareja a lo largo del primer techo, el segundo a lo largo del doble, y así sucesivamente, así que la tasa de llegada al servidor cae de forma suave en lugar de llegar en olas.
 
 ## Ejemplo
 
@@ -146,7 +146,7 @@ export function decorrelatedJitter({ baseMs, capMs, random = Math.random }: Back
 }
 ```
 
-Aquí un dispositivo de rastreo sube un lote de pings de ubicación. Usa fluctuación completa, respeta las respuestas `429` y `503` con `Retry-After`, y se rinde después de seis intentos para que el lote pueda conservarse en disco para el siguiente ciclo de subida.
+Aquí un dispositivo de seguimiento sube un lote de pings de ubicación. Usa fluctuación completa, respeta las respuestas `429` y `503` con `Retry-After`, y se rinde después de seis intentos para que el lote pueda conservarse en disco para la siguiente ronda de subida.
 
 ```typescript
 interface LocationPing {
@@ -216,10 +216,10 @@ console.assert(schedule.nextDelayMs(10) === 500); // capped at 1,000, then halve
 
 ## Cuándo usarlo
 
-- Cualquier ciclo de reintentos contra una dependencia remota compartida: APIs HTTP, bases de datos, colas, almacenamiento de objetos.
+- Cualquier bucle de reintentos contra una dependencia remota compartida: APIs HTTP, bases de datos, colas, almacenamiento de objetos.
 - Muchos clientes (dispositivos, pods, funciones serverless) que pueden fallar en el mismo momento y de otro modo reintentarían al unísono.
-- Ciclos de concurrencia optimista, como compare-and-set o escrituras condicionales, donde los escritores en contención siguen chocando.
-- Ciclos de reconexión para conexiones de larga duración (WebSocket, broker de mensajes, base de datos), en especial después de que un reinicio del servidor desconecta a todos a la vez.
+- Bucles de concurrencia optimista, como compare-and-set o escrituras condicionales, donde los escritores en contención siguen chocando.
+- Bucles de reconexión para conexiones de larga duración (WebSocket, broker de mensajes, base de datos), en especial después de que un reinicio del servidor desconecta a todos a la vez.
 - El sondeo para saber si terminó un trabajo asíncrono cuando el servidor no da ninguna estimación.
 
 ## Cuándo no usarlo
@@ -227,26 +227,26 @@ console.assert(schedule.nextDelayMs(10) === 500); // capped at 1,000, then halve
 - Errores que no se pueden reintentar. Ningún calendario hace que un `400 Bad Request` tenga éxito.
 - Un solo cliente que habla con un recurso dedicado sin contención, donde un retroceso exponencial simple con tope basta y la fluctuación no agrega nada.
 - Solicitudes interactivas con una fecha límite estrecha. Dos intentos rápidos, o una [Alternativa de respaldo](../alternativa-de-respaldo/), son mejores que un retroceso de 20 segundos que la persona usuaria nunca verá terminar.
-- Cuando el servidor te dice exactamente cuándo devolver. Respeta `Retry-After` como mínimo en lugar de inventar tu propio calendario por debajo de él.
+- Cuando el servidor te dice exactamente cuándo volver. Respeta `Retry-After` como mínimo en lugar de inventar tu propio calendario por debajo de él.
 - Como protección para el servidor. El retroceso es cooperativo; los clientes que se portan mal o son maliciosos lo ignoran, así que el servidor todavía necesita [Limitación de tasa](../limitación-de-tasa/) o [Descarte de carga](../descarte-de-carga/).
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Reduce rápido el tráfico de reintentos durante las fallas sostenidas | Aumenta la latencia de las solicitudes que sí se reintentan |
+| Reduce rápido el tráfico de reintentos durante los fallos sostenidos | Aumenta la latencia de las solicitudes que sí se reintentan |
 | Rompe la sincronización entre clientes que fallaron juntos | La aleatoriedad hace más difícil razonar sobre los tiempos de una solicitud individual |
 | Reduce el trabajo total en comparación con calendarios fijos o sin fluctuación | Necesita ajuste: la base y el tope dependen del tiempo de recuperación de la dependencia |
 | Puro, diminuto, fácil de probar con una fuente aleatoria inyectada | Depende de la cooperación del cliente; no ofrece ninguna garantía del lado del servidor |
-| Funciona igual para reintentos, reconexiones y ciclos de contención | Los topes largos pueden ocultar interrupciones a menos que se midan los reintentos |
+| Funciona igual para reintentos, reconexiones y bucles de contención | Los topes largos pueden ocultar interrupciones a menos que se midan los reintentos |
 
-La tensión central está entre la latencia de esta solicitud y la carga sobre la dependencia compartida. Las esperas cortas ayudan a quien llama de forma individual; las esperas largas y repartidas ayudan a todos los demás. El crecimiento exponencial se inclina hacia la dependencia a medida que persisten las fallas, lo cual es correcto: mientras más dura una falla, menos probable es que el siguiente reintento rápido tenga éxito. La fluctuación cuesta un poco de latencia esperada y compra una gran reducción de la carga pico. Mantén pequeña la base para que un tropiezo aislado se reintente casi de inmediato, y fija el tope más o menos en el tiempo que esperas que tarde una conmutación por error.
+La tensión central está entre la latencia de esta solicitud y la carga sobre la dependencia compartida. Las esperas cortas ayudan a quien llama de forma individual; las esperas largas y repartidas ayudan a todos los demás. El crecimiento exponencial se inclina hacia la dependencia a medida que persisten los fallos, lo cual es correcto: cuanto más dura un fallo, menos probable es que el siguiente reintento rápido tenga éxito. La fluctuación cuesta un poco de latencia esperada y compra una gran reducción de la carga pico. Mantén pequeña la base para que un tropiezo aislado se reintente casi de inmediato, y fija el tope más o menos en el tiempo que esperas que tarde una conmutación por error.
 
 ## Notas de implementación
 
 - **Prefiere la fluctuación completa o la descorrelacionada.** La comparación de Brooker encontró que el retroceso exponencial sin fluctuación hacía la mayor cantidad de trabajo, y que la fluctuación completa y la descorrelacionada lo hacían mucho mejor. La fluctuación igual queda en medio.
 - **Limita el retraso y los intentos.** El tope evita que las esperas crezcan de forma absurda; el límite de intentos (o un presupuesto de tiempo transcurrido) decide cuándo rendirse.
-- **Evita el desbordamiento.** En lenguajes con enteros de ancho fijo, `base * 2^n` se desborda después de unas cuantas decenas de intentos; limita primero el número de intento. En JavaScript crece hasta `Infinity`, que `Math.min` maneja, pero limitarlo de todos modos hace clara la intención.
+- **Evita el desbordamiento.** En lenguajes con enteros de ancho fijo, `base * 2^n` se desborda después de unas cuantas decenas de intentos; limita primero el número de intento. En JavaScript crece hasta `Infinity`, que `Math.min` gestiona, pero limitarlo igualmente hace clara la intención.
 - **Usa una fuente aleatoria suficientemente buena.** `Math.random` está bien para la fluctuación. No inicialices cada cliente con la misma semilla, o reintroduces la sincronización.
 - **Combínalo con un presupuesto de reintentos.** El retroceso hace más lento a cada cliente; un presupuesto o un token bucket limita los reintentos en todo el proceso cliente, lo que importa cuando la dependencia está completamente caída.
 - **Aplica fluctuación también al trabajo programado.** Los cron jobs, las expiraciones de caché y las renovaciones de tokens que se disparan en punto crean la misma estampida. Agrega un desfase aleatorio.
@@ -264,8 +264,8 @@ La tensión central está entre la latencia de esta solicitud y la carga sobre l
 
 - [Reintento](../reintento/): decide si reintentar y con qué frecuencia; este patrón decide cuánto esperar.
 - [Tormenta de reintentos](../tormenta-de-reintentos/): el antipatrón que la fluctuación y el retroceso ayudan a evitar.
-- [Interruptor automático](../interruptor-automático/): detiene por completo los reintentos cuando una falla es sostenida.
-- [Tiempo de espera](../tiempo-de-espera/): acota cada intento para que el ciclo de retroceso siga avanzando.
+- [Interruptor automático](../interruptor-automático/): detiene por completo los reintentos cuando un fallo es sostenido.
+- [Tiempo de espera](../tiempo-de-espera/): acota cada intento para que el bucle de retroceso siga avanzando.
 - [Estrangulamiento](../estrangulamiento/): el comportamiento del lado del servidor, a menudo un `429` con `Retry-After`, ante el que los clientes deberían retroceder.
 - [Limitación de tasa](../limitación-de-tasa/): hace cumplir los límites a los clientes que no retroceden de forma voluntaria.
 - [Descarte de carga](../descarte-de-carga/): la propia defensa del servidor cuando el retroceso de los clientes no basta.

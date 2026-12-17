@@ -41,11 +41,11 @@ Hacer seguras y ordenadas las actualizaciones al estado compartido procesándola
 
 ## Problema
 
-Un servicio de monedero guarda en memoria los saldos de los clientes y hace durable cada cambio anexándolo a un [Registro de escritura anticipada](../registro-de-escritura-anticipada/) antes de confirmarlo. El manejador de un cargo se ve así: lee el saldo, revisa que cubra el monto, anexa un registro de «cargado» al registro y luego actualiza el saldo.
+Un servicio de monedero guarda en memoria los saldos de los clientes y hace durable cada cambio anexándolo a un [Registro de escritura anticipada](../registro-de-escritura-anticipada/) antes de confirmarlo. El manejador de un cargo es así: lee el saldo, revisa que cubra el importe, anexa un registro de «cargado» al registro y luego actualiza el saldo.
 
 El servicio se ejecuta en Node.js, que es de un solo hilo, así que el equipo supuso que no podía haber una condición de carrera. Hay una. El anexado al registro es asíncrono, y mientras un cargo espera su escritura a disco, el bucle de eventos ejecuta otro cargo para el mismo monedero. Ambos leen un saldo de 100, ambos deciden que un cargo de 80 está bien, ambos anexan, y el monedero termina en menos 60. En un servidor multihilo, el mismo error aparece sin ningún `await`, solo porque dos hilos se intercalan.
 
-El arreglo habitual es un candado por monedero. Los candados funcionan, pero traen sus propios problemas: quienes llaman se bloquean o deben encolarse por su cuenta, retener un candado durante la E/S a disco alarga la contención, dos candados tomados en distinto orden se interbloquean, y el orden en que quienes esperan adquieren el candado a menudo no está especificado. El registro, mientras tanto, necesita las entradas en un orden bien definido para que reproducirlo después de una caída reconstruya exactamente los mismos saldos.
+La solución habitual es un candado por monedero. Los candados funcionan, pero traen sus propios problemas: quienes llaman se bloquean o deben encolarse por su cuenta, retener un candado durante la E/S a disco alarga la contención, dos candados tomados en distinto orden se interbloquean, y el orden en que quienes esperan adquieren el candado a menudo no está especificado. El registro, mientras tanto, necesita las entradas en un orden bien definido para que reproducirlo después de una caída reconstruya exactamente los mismos saldos.
 
 ## Contexto y fuerzas
 
@@ -68,7 +68,7 @@ Los participantes son:
 - **Estado**: los datos que se protegen, como saldos en memoria, un registro o los metadatos de un clúster.
 - **Finalización**: un futuro o callback por solicitud, que el worker resuelve con el resultado.
 
-Como solo un worker toca el estado, ninguna actualización puede observar otra actualización a medio terminar, y el orden de la cola es el orden de las actualizaciones. Este es el arreglo [productor-consumidor](https://en.wikipedia.org/wiki/Producer%E2%80%93consumer_problem) con exactamente un consumidor, y la misma idea está en la base del buzón del [Modelo de actores](../modelo-de-actores/) y de un [Bucle de eventos](../bucle-de-eventos/).
+Como solo un worker toca el estado, ninguna actualización puede observar otra actualización a medio terminar, y el orden de la cola es el orden de las actualizaciones. Esta es la disposición [productor-consumidor](https://en.wikipedia.org/wiki/Producer%E2%80%93consumer_problem) con exactamente un consumidor, y la misma idea está en la base del buzón del [Modelo de actores](../modelo-de-actores/) y de un [Bucle de eventos](../bucle-de-eventos/).
 
 Un refinamiento útil es dejar que el worker drene todo lo que está encolado en ese momento, lo aplique y luego haga un paso costoso (un vaciado del registro) para todo el grupo antes de completar todos sus futuros. Eso es el [Lote de solicitudes](../lote-de-solicitudes/) del lado del servidor, también conocido como confirmación en grupo.
 
@@ -243,8 +243,8 @@ Los dos cargos compiten exactamente como en el problema, pero ahora no pueden in
 | --- | --- |
 | Sin candados, sin interbloqueos, sin actualizaciones perdidas en el estado protegido | El rendimiento está limitado por un worker |
 | Un solo orden determinista de las actualizaciones | Una actualización lenta retrasa cada actualización detrás de ella |
-| Quienes llaman no se bloquean y reciben un futuro | La profundidad de la cola agrega latencia bajo carga; necesita límites y monitoreo |
-| Punto natural para la confirmación en grupo y el agrupamiento en lotes | Un error en el worker afecta todo lo encolado detrás si no se maneja por elemento |
+| Quienes llaman no se bloquean y reciben un futuro | La profundidad de la cola agrega latencia bajo carga; necesita límites y supervisión |
+| Punto natural para la confirmación en grupo y el agrupamiento en lotes | Un error en el worker afecta todo lo encolado detrás si no se gestiona por elemento |
 | Fácil de razonar y de probar de forma determinista | Las lecturas que necesitan el estado más reciente deben encolarse o aceptar una instantánea un poco desactualizada |
 
 La tensión central es la simplicidad y el orden contra el paralelismo. Un worker hace que la corrección sea fácil de ver y te da el orden que necesitan los registros y las réplicas, pero pone un techo al rendimiento. La salida habitual es fragmentar: una cola por partición, por cuenta o por rango de claves, para que cada cola siga siendo simple y el sistema en conjunto se ejecute en paralelo. Dentro de una cola, mantén corto cada paso y mueve el trabajo lento (E/S) a un paso agrupado que se ejecute una vez por lote.
@@ -273,7 +273,7 @@ La tensión central es la simplicidad y el orden contra el paralelismo. Un worke
 - [Modelo de actores](../modelo-de-actores/): generaliza la idea a muchos actores independientes de un solo hilo con buzones.
 - [Objeto activo](../objeto-activo/): oculta una cola de actualización singular detrás de una interfaz de objeto común.
 - [Bucle de eventos](../bucle-de-eventos/): un despachador de un solo hilo; una cola de actualización singular a menudo se construye sobre uno.
-- [Productor-consumidor](../productor-consumidor/): el arreglo de colas general; aquí con exactamente un consumidor.
+- [Productor-consumidor](../productor-consumidor/): la disposición de colas general; aquí con exactamente un consumidor.
 - [Registro de escritura anticipada](../registro-de-escritura-anticipada/): necesita un solo orden de entradas, que la cola proporciona.
 - [Lote de solicitudes](../lote-de-solicitudes/): el worker que drena un grupo y vacía una vez es el agrupamiento del lado del servidor.
 - [Lista de espera de solicitudes](../lista-de-espera-de-solicitudes/): estaciona las respuestas que dependen de otros nodos para que el worker nunca espere.

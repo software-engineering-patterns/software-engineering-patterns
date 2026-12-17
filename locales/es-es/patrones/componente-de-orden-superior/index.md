@@ -3,7 +3,7 @@ title: Componente de orden superior
 slug: componente-de-orden-superior
 category: user-interface
 kind: pattern
-summary: Una función que recibe un componente y devuelve un componente nuevo que lo envuelve, agregando datos, comportamiento o verificaciones sin cambiar el original.
+summary: Una función que recibe un componente y devuelve un componente nuevo que lo envuelve, añadiendo datos, comportamiento o verificaciones sin cambiar el original.
 aliases:
   - HOC
   - Potenciador de componentes
@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un componente de orden superior (HOC, por higher-order component) es una función que recibe un componente y devuelve un componente nuevo. El componente devuelto dibuja el original, normalmente con props extra inyectadas, y puede agregar comportamiento a su alrededor: leer datos compartidos, verificar permisos, registrar analítica o atrapar errores. La idea es la [función de orden superior](https://en.wikipedia.org/wiki/Higher-order_function) aplicada a los componentes de interfaz. Los HOC fueron la forma principal de compartir lógica entre los componentes de clase de React desde 2015 hasta que llegaron los hooks en 2019, y todavía te los encuentras en bibliotecas y en bases de código antiguas.
+Un componente de orden superior (HOC, por higher-order component) es una función que recibe un componente y devuelve un componente nuevo. El componente devuelto dibuja el original, normalmente con props extra inyectadas, y puede añadir comportamiento a su alrededor: leer datos compartidos, verificar permisos, registrar analítica o capturar errores. La idea es la [función de orden superior](https://en.wikipedia.org/wiki/Higher-order_function) aplicada a los componentes de interfaz. Los HOC fueron la forma principal de compartir lógica entre los componentes de clase de React desde 2015 hasta que llegaron los hooks en 2019, y todavía te los encuentras en bibliotecas y en bases de código antiguas.
 
 ## También conocido como
 
@@ -39,16 +39,16 @@ Reutilizar lógica transversal de los componentes envolviéndolos en una funció
 
 ## Problema
 
-Considera la herramienta interna de soporte de una tienda en línea. Los agentes de soporte ven una docena de paneles: búsqueda de órdenes, emisión de reembolsos, corrección de direcciones, notas de la cuenta, alertas de fraude. Cada panel necesita las mismas tres cosas. Necesita al agente con sesión iniciada. Debe esconderse, o mostrar un mensaje de «no tienes acceso», a menos que el agente tenga un permiso específico como `refunds:issue`. Y debe enviar un evento de analítica de «panel visto» cuando se monta, etiquetado con el nombre del panel.
+Considera la herramienta interna de soporte de una tienda en línea. Los agentes de soporte ven una docena de paneles: búsqueda de pedidos, emisión de reembolsos, corrección de direcciones, notas de la cuenta, alertas de fraude. Cada panel necesita las mismas tres cosas. Necesita al agente con sesión iniciada. Debe esconderse, o mostrar un mensaje de «no tienes acceso», a menos que el agente tenga un permiso específico como `refunds:issue`. Y debe enviar un evento de analítica de «panel visto» cuando se monta, etiquetado con el nombre del panel.
 
-En la primera versión, cada panel hace esto por su cuenta. Cada uno lee la sesión, verifica el permiso con código ligeramente distinto y dispara el evento de analítica en su propio efecto. Luego seguridad pide que se registren las negaciones de permiso. Producto pide el nombre del panel en cada evento de analítica siguiendo un nuevo esquema de nombres. Doce paneles necesitan la misma edición, y dos la hacen mal.
+En la primera versión, cada panel hace esto por su cuenta. Cada uno lee la sesión, verifica el permiso con código ligeramente distinto y dispara el evento de analítica en su propio efecto. Después seguridad pide que se registren las negaciones de permiso. Producto pide el nombre del panel en cada evento de analítica siguiendo un nuevo esquema de nombres. Doce paneles necesitan la misma edición, y dos la hacen mal.
 
 En la era de los componentes de clase no había una forma limpia de compartir esto. Los mixins de `createClass` de los primeros tiempos de React permitían que varias fuentes escribieran en el estado y en los métodos del ciclo de vida del mismo componente, lo que causaba choques de nombres y dependencias escondidas; el equipo de React terminó publicando «Mixins Considered Harmful» para alejar a la gente de ellos. Heredar de una clase base de panel compartida ataba todos los paneles a una sola jerarquía. Lo que quieres es una forma de decir «este panel requiere `refunds:issue`» una sola vez, de forma declarativa, y que la verificación, el registro y la conexión con la sesión ocurran a su alrededor.
 
 ## Contexto y fuerzas
 
 - **La misma responsabilidad aparece en muchos componentes.** La autenticación, los permisos, la analítica, los feature flags y las suscripciones a datos atraviesan las funcionalidades.
-- **Los componentes deberían mantenerse enfocados.** Un formulario de reembolso debería tratar de reembolsos, no de la plomería de la sesión.
+- **Los componentes deberían mantenerse centrados.** Un formulario de reembolso debería tratar de reembolsos, no de la fontanería de la sesión.
 - **La composición le gana a la herencia.** React deliberadamente no tiene una propuesta de herencia de componentes, y los [mixins](https://en.wikipedia.org/wiki/Mixin) resultaron frágiles.
 - **La seguridad de tipos importa.** Las props inyectadas deben desaparecer del tipo de props del componente exterior, o a quienes lo llaman se les pedirán props que no pueden proporcionar.
 - **Los envoltorios son invisibles en el punto de llamada.** Lo que sea que haga el HOC queda escondido del código que dibuja el componente, lo que ayuda y también estorba.
@@ -67,11 +67,11 @@ Los participantes son:
 - **Componente envuelto**: el componente original. Declara las props que necesita, incluidas las que el HOC va a inyectar, y no sabe nada del HOC.
 - **Componente de orden superior**: la función. Define y devuelve un componente interno que obtiene los datos extra (de un contexto, de un almacén o de una suscripción), decide si dibujar y cómo, y dibuja el componente envuelto con sus propias props más las inyectadas.
 - **Componente potenciado**: el componente devuelto. Quienes lo llaman lo dibujan como cualquier otro, pasando solo las props que el HOC no proporciona.
-- **Fábrica de HOC** (opcional): una función que recibe configuración y devuelve un HOC, como `withPermission("refunds:issue")`. Esto permite configurar los HOC y luego componerlos.
+- **Fábrica de HOC** (opcional): una función que recibe configuración y devuelve un HOC, como `withPermission("refunds:issue")`. Esto permite configurar los HOC y después componerlos.
 
 Las reglas que mantienen cuerdos a los HOC vienen directamente de la documentación de React: no mutes el componente envuelto, deja pasar las props no relacionadas, fija un nombre para mostrar (display name) para depurar, y aplica los HOC fuera del render para que la identidad del componente se mantenga estable.
 
-Un HOC es la forma de interfaz del patrón [Decorador](../decorador/): conserva la interfaz (un componente), envuelve una instancia de ella y agrega comportamiento antes o después de delegar.
+Un HOC es la forma de interfaz del patrón [Decorador](../decorador/): conserva la interfaz (un componente), envuelve una instancia de ella y añade comportamiento antes o después de delegar.
 
 ## Estructura
 
@@ -85,7 +85,7 @@ flowchart LR
     Analytics[(Analytics client)] -.-> T
 ```
 
-Cada HOC agrega una capa alrededor del componente. Quien llama dibuja el componente potenciado más exterior y pasa solo `orderId`. `withCurrentAgent` lee la sesión e inyecta `agent`. `withPermission` verifica los permisos del agente y, cuando hace falta, dibuja una negación en lugar del panel. `withPanelTracking` dispara el evento de analítica y, como está dentro de la verificación de permisos, solo cuenta las vistas que se permitieron. El `RefundPanel` más interior recibe `orderId` y `agent` y dibuja el formulario.
+Cada HOC añade una capa alrededor del componente. Quien llama dibuja el componente potenciado más exterior y pasa solo `orderId`. `withCurrentAgent` lee la sesión e inyecta `agent`. `withPermission` verifica los permisos del agente y, cuando hace falta, dibuja una negación en lugar del panel. `withPanelTracking` dispara el evento de analítica y, como está dentro de la verificación de permisos, solo cuenta las vistas que se permitieron. El `RefundPanel` más interior recibe `orderId` y `agent` y dibuja el formulario.
 
 ## Ejemplo
 
@@ -127,7 +127,7 @@ export function withCurrentAgent<P extends WithAgentProps>(Wrapped: ComponentTyp
 }
 ```
 
-El segundo es una fábrica: configúrala con un permiso y obtienes de vuelta un HOC. Necesita `agent` de la capa que está afuera de él, así que conserva `agent` en sus propias props.
+El segundo es una fábrica: configúrala con un permiso y obtienes de vuelta un HOC. Necesita `agent` de la capa que está fuera de él, así que conserva `agent` en sus propias props.
 
 ```tsx
 export function withPermission(permission: string) {
@@ -203,7 +203,7 @@ export function OrderPage({ orderId }: { orderId: string }) {
 
 Ahora cada uno de los demás paneles recibe el mismo tratamiento en una línea, y un cambio en el registro de permisos ocurre exactamente en una función.
 
-Para comparar, el mismo comportamiento en una base de código que prioriza los hooks se ve así. Es más corto y más fácil de tipar, y por eso el código nuevo normalmente lo prefiere.
+Para comparar, el mismo comportamiento en una base de código que prioriza los hooks tiene este aspecto. Es más corto y más fácil de tipar, y por eso el código nuevo normalmente lo prefiere.
 
 ```tsx
 function useRequiredPermission(permission: string, panelName: string) {
@@ -217,11 +217,11 @@ function useRequiredPermission(permission: string, panelName: string) {
 }
 ```
 
-Lo que el hook no puede hacer es decidir, desde afuera, que el componente no debe dibujarse en absoluto. El componente tiene que llamar al hook y ramificar él mismo según `allowed`. Esa capacidad de envolver el dibujado, en lugar de alimentarlo con datos, es donde los HOC todavía se ganan el sueldo.
+Lo que el hook no puede hacer es decidir, desde fuera, que el componente no debe dibujarse en absoluto. El componente tiene que llamar al hook y ramificar él mismo según `allowed`. Esa capacidad de envolver el dibujado, en lugar de alimentarlo con datos, es donde los HOC todavía se ganan el sueldo.
 
 ## Cuándo usarlo
 
-- Necesitas envolver el dibujado en sí: proteger un componente detrás de un permiso o un feature flag, agregar un límite de errores (error boundary) o poner una alternativa de respaldo en su lugar.
+- Necesitas envolver el dibujado en sí: proteger un componente detrás de un permiso o un feature flag, añadir un límite de errores (error boundary) o poner una alternativa de respaldo en su lugar.
 - Estás trabajando con componentes de clase, que no pueden llamar hooks.
 - Una biblioteca necesita potenciar componentes que no le pertenecen, por ejemplo conectándolos a un almacén o inyectándoles traducciones.
 - La misma mejora configurada se aplica a muchos componentes, y expresarla como `export default withX(Component)` se lee con claridad.
@@ -241,7 +241,7 @@ Lo que el hook no puede hacer es decidir, desde afuera, que el componente no deb
 | --- | --- |
 | La lógica transversal vive en una sola función | Las props inyectadas son invisibles en el punto de llamada, así que los datos aparecen «de la nada» |
 | Funciona igual con componentes de clase y de función | Las props de distintos HOC pueden chocar y sobrescribirse en silencio |
-| Puede envolver el dibujado: proteger, reemplazar o decorar la salida | Cada HOC agrega una capa al árbol de componentes y a las trazas de pila |
+| Puede envolver el dibujado: proteger, reemplazar o decorar la salida | Cada HOC añade una capa al árbol de componentes y a las trazas de pila |
 | Los componentes envueltos siguen siendo simples y se pueden probar sin el HOC | Tipar correctamente los HOC genéricos en TypeScript necesita `Omit` y conversiones de tipo |
 | Configurable mediante fábricas y componible por anidamiento | Los métodos estáticos y las refs no pasan sin trabajo extra |
 
@@ -250,11 +250,11 @@ La tensión central está entre el encapsulamiento y la visibilidad. Un HOC esco
 ## Notas de implementación
 
 - **Nunca llames a un HOC dentro del render.** `const Enhanced = withX(Component)` dentro de una función de render crea un tipo de componente nuevo en cada render, así que React desmonta y vuelve a montar el subárbol y se pierde su estado.
-- **No mutes la entrada.** Parchar `Wrapped.prototype` o sus métodos del ciclo de vida se rompe cuando dos HOC parchan el mismo método. Envuelve en su lugar.
+- **No mutes la entrada.** Parchear `Wrapped.prototype` o sus métodos del ciclo de vida se rompe cuando dos HOC parchean el mismo método. Envuelve en su lugar.
 - **Fija `displayName`.** `withPermission(refunds:issue)(RefundPanel)` en React DevTools es mucho más fácil de depurar que una fila de envoltorios anónimos.
 - **Reenvía las refs cuando haga falta.** Una ref en el componente potenciado apunta al envoltorio, no al componente interno. Usa `forwardRef` en las versiones antiguas de React, o pasa `ref` como una prop normal en React 19.
 - **Sube los estáticos de forma deliberada.** Los miembros estáticos de un componente de clase no se copian al envoltorio. El paquete `hoist-non-react-statics` existe para esto.
-- **El orden importa.** Los HOC se componen de adentro hacia afuera. Una verificación de permisos que necesita `agent` debe aplicarse dentro del HOC que inyecta `agent`. Una pequeña función auxiliar `compose` (ver [Composición de funciones](../composición-de-funciones/)) hace explícito el orden.
+- **El orden importa.** Los HOC se componen de dentro hacia fuera. Una verificación de permisos que necesita `agent` debe aplicarse dentro del HOC que inyecta `agent`. Una pequeña función auxiliar `compose` (ver [Composición de funciones](../composición-de-funciones/)) hace explícito el orden.
 - **Prueba las piezas por separado.** Prueba el componente envuelto con props simples, y prueba cada HOC envolviendo un componente trivial que dibuje sus props.
 
 ## Usos conocidos

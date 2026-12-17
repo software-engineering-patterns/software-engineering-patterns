@@ -41,9 +41,9 @@ Permitir que un solicitante que envió muchas solicitudes empareje cada respuest
 
 Tu servicio de pago envía solicitudes de cotización a un servicio de precios a través de un broker de mensajes, siguiendo la [Solicitud-respuesta](../solicitud-respuesta/). Una sola instancia de pago tiene 300 solicitudes de cotización en tránsito en el pico, para 300 compradores distintos. Las respuestas llegan a la cola de respuestas de la instancia en el orden en que precios las termina, que no es el orden en que se enviaron: un carrito con cuarenta artículos tarda más que un carrito con uno. Algunas solicitudes agotan su tiempo de espera y sus respuestas aparecen tarde. Unas cuantas respuestas son duplicados, porque el broker volvió a entregar una solicitud después de que una instancia de precios se cayó a la mitad.
 
-Cada respuesta dice «total: 258.00». ¿Para qué comprador es? Sin algo en la respuesta que apunte de vuelta a la solicitud, la instancia de pago no puede saberlo.
+Cada respuesta dice «total: 258,00». ¿Para qué comprador es? Sin algo en la respuesta que apunte de vuelta a la solicitud, la instancia de pago no puede saberlo.
 
-El problema crece más allá de las respuestas. Un pedido pasa por pago, cobro, inventario y envío, como una docena de mensajes a lo largo de varios minutos. Cuando un cliente llama para decir que su pedido está atorado, soporte busca en los logs de cinco servicios. Sin un identificador compartido en cada mensaje de ese flujo, no hay forma de reconstruir la historia.
+El problema crece más allá de las respuestas. Un pedido pasa por pago, cobro, inventario y envío, como una docena de mensajes a lo largo de varios minutos. Cuando un cliente llama para decir que su pedido está atascado, soporte busca en los logs de cinco servicios. Sin un identificador compartido en cada mensaje de ese flujo, no hay forma de reconstruir la historia.
 
 ## Contexto y fuerzas
 
@@ -52,7 +52,7 @@ El problema crece más allá de las respuestas. Un pedido pasa por pago, cobro, 
 - **Los solicitantes deben limpiar.** Una respuesta a una solicitud que ya agotó su tiempo de espera debe reconocerse y descartarse, no confundirse con la respuesta de otra solicitud.
 - **Las conversaciones abarcan muchos saltos.** Una transacción de negocio puede involucrar muchos mensajes y servicios, y cada uno necesita saber a qué transacción sirve.
 - **Los identificadores deben ser lo bastante únicos.** Dos solicitudes con el mismo identificador hacen que un comprador vea la cotización de otro.
-- **Depurar flujos asíncronos es difícil.** Sin una pila de llamadas que seguir, los identificadores en los mensajes son el único hilo del cual extraer.
+- **Depurar flujos asíncronos es difícil.** Sin una pila de llamadas que seguir, los identificadores en los mensajes son el único hilo del que tirar.
 
 ## Solución
 
@@ -60,7 +60,7 @@ Dale a cada solicitud un identificador único. El respondedor copia ese identifi
 
 Hohpe y Woolf describen dos elecciones comunes para el valor. El respondedor puede copiar el propio identificador de mensaje de la solicitud en el identificador de correlación de la respuesta, o el solicitante puede fijar un identificador de correlación explícito en la solicitud, que el respondedor copia tal cual. El valor también puede ser una clave de negocio, como un número de pedido, cuando esa identifica la conversación de forma natural. *Microservices Patterns* de Chris Richardson describe el mismo mecanismo para la solicitud/respuesta asíncrona entre microservicios: el mensaje de comando lleva un identificador de mensaje y un canal de respuesta, y el identificador de correlación de la respuesta contiene el identificador de mensaje de la solicitud.
 
-Más allá de las respuestas simples, un identificador de correlación puede atravesar toda una conversación. Cada mensaje producido mientras se maneja un mensaje copia el identificador de correlación entrante, así que todos los mensajes de la transacción de negocio lo comparten. Muchos equipos agregan también un identificador de causalidad: el identificador de mensaje del mensaje que causó directamente este. Juntos te dan tanto el grupo (todo lo del pedido 1042) como la cadena (este envío se reservó a causa de ese pago).
+Más allá de las respuestas simples, un identificador de correlación puede atravesar toda una conversación. Cada mensaje producido mientras se procesa un mensaje copia el identificador de correlación entrante, así que todos los mensajes de la transacción de negocio lo comparten. Muchos equipos agregan también un identificador de causalidad: el identificador de mensaje del mensaje que causó directamente este. Juntos te dan tanto el grupo (todo lo del pedido 1042) como la cadena (este envío se reservó a causa de ese pago).
 
 Los participantes son:
 
@@ -69,7 +69,7 @@ Los participantes son:
 - **Respondedor o manejador**: copia el identificador en la respuesta o en cualquier mensaje que envíe como resultado.
 - **Correlacionador**: el código que busca el estado por identificador de correlación: un mapa de solicitudes pendientes, un [Agregador](../agregador/), un [Gestor de procesos](../gestor-de-procesos/) o una instancia de [Saga](../saga/).
 
-Mantén separados a los vecinos. Un identificador de mensaje es único para un mensaje; un identificador de correlación vincula mensajes. Una [Clave de idempotencia](../clave-de-idempotencia/) identifica una operación lógica para que puedan detectarse las repeticiones, no una conversación. Una [Secuencia de mensajes](../secuencia-de-mensajes/) usa un identificador más una posición para volver a armar las partes de un mensaje grande. Un identificador de traza en el [Rastreo distribuido](../rastreo-distribuido/) correlaciona spans técnicos para la observabilidad; un identificador de correlación es parte del propio contrato de mensajes de la aplicación y dirige el comportamiento.
+Mantén separados a los vecinos. Un identificador de mensaje es único para un mensaje; un identificador de correlación vincula mensajes. Una [Clave de idempotencia](../clave-de-idempotencia/) identifica una operación lógica para que puedan detectarse las repeticiones, no una conversación. Una [Secuencia de mensajes](../secuencia-de-mensajes/) usa un identificador más una posición para volver a montar las partes de un mensaje grande. Un identificador de traza en el [Rastreo distribuido](../rastreo-distribuido/) correlaciona spans técnicos para la observabilidad; un identificador de correlación es parte del propio contrato de mensajes de la aplicación y dirige el comportamiento.
 
 ## Estructura
 
@@ -223,7 +223,7 @@ Buscar `ord-1042` en los logs ahora devuelve cada paso de ese pedido a través d
 
 - Una llamada síncrona ya liga la respuesta con la solicitud mediante la conexión, como con una respuesta HTTP. Agregar un encabezado de correlación para emparejar no aporta nada (aunque uno para el rastreo todavía puede ayudar).
 - Necesitas deduplicar los reintentos de la misma operación. Eso es una [Clave de idempotencia](../clave-de-idempotencia/): una clave por operación lógica, no por conversación.
-- Necesitas volver a armar en orden las partes de un mensaje dividido. Usa la [Secuencia de mensajes](../secuencia-de-mensajes/), que agrega una posición y un tamaño al identificador.
+- Necesitas volver a montar en orden las partes de un mensaje dividido. Usa la [Secuencia de mensajes](../secuencia-de-mensajes/), que agrega una posición y un tamaño al identificador.
 - El único objetivo es el análisis técnico de latencia entre servicios. El contexto de traza estándar (por ejemplo, el encabezado `traceparent` del W3C) y las herramientas de [Rastreo distribuido](../rastreo-distribuido/) lo hacen mejor que un encabezado casero.
 - Eventos de un solo sentido sin ninguna conversación a la cual pertenecer. Un identificador de correlación en un evento aislado es inofensivo pero no significa nada.
 
@@ -234,7 +234,7 @@ Buscar `ord-1042` en los logs ahora devuelve cada paso de ese pedido a través d
 | Los solicitantes emparejan las respuestas sin importar el orden, el retraso o la duplicación | Cada manejador debe propagar el identificador; un manejador olvidadizo rompe la cadena |
 | Permite que los agregadores, las sagas y los gestores de procesos encuentren su estado | Los identificadores que son claves de negocio pueden chocar entre conversaciones sobre la misma entidad |
 | Hace que los flujos asíncronos puedan buscarse en los logs | Los identificadores aleatorios no tienen significado, así que necesitan registrarse para ser útiles |
-| Barato: un encabezado, que la mayoría de los brokers admiten de forma nativa | Se traslapa con el rastreo y las claves de idempotencia, lo que confunde a los equipos |
+| Barato: un encabezado, que la mayoría de los brokers admiten de forma nativa | Se solapa con el rastreo y las claves de idempotencia, lo que confunde a los equipos |
 | Permite que el manejador de la respuesta sea distinto del solicitante | Los mapas de solicitudes pendientes sin límite fugan memoria si faltan los tiempos de espera |
 
 La tensión central está entre un significado estrecho y uno amplio. En sentido estrecho, un identificador de correlación empareja una respuesta con una solicitud, lo cual es preciso y fácil. En sentido amplio, etiqueta toda una conversación, lo cual es enormemente útil para la orquestación y la depuración, pero solo si cada componente lo copia fielmente, y solo si todos se ponen de acuerdo en qué significa «conversación». Resuélvelo de forma explícita: define en tu contrato de mensajes qué encabezado lleva el identificador de la conversación, cuál lleva la causa y cuál lleva la identidad del propio mensaje, y haz cumplir la propagación en un auxiliar compartido en lugar de en cada manejador.
@@ -243,10 +243,10 @@ La tensión central está entre un significado estrecho y uno amplio. En sentido
 
 - **Usa el encabezado del broker.** `JMSCorrelationID`, `correlation-id` de AMQP y `CorrelationId` de Service Bus los entienden las herramientas y las funciones de filtrado, como los filtros de correlación de Service Bus.
 - **Genera los identificadores como se debe.** Usa un [identificador único universal](https://en.wikipedia.org/wiki/Universally_unique_identifier) (UUID) u otro esquema resistente a colisiones. Los contadores por instancia chocan después de los reinicios.
-- **Elige con cuidado las claves de negocio.** Un número de pedido funciona como identificador de conversación solo si cada pedido tiene a lo mucho una conversación de ese tipo a la vez. De lo contrario, combínalo con algo único, como `ord-1042:refund-2`.
-- **Quita las entradas pendientes en cada camino.** El éxito, la respuesta de error, el tiempo de espera agotado y la falla de envío deben limpiar la entrada, o el mapa crece para siempre.
+- **Elige con cuidado las claves de negocio.** Un número de pedido funciona como identificador de conversación solo si cada pedido tiene como mucho una conversación de ese tipo a la vez. De lo contrario, combínalo con algo único, como `ord-1042:refund-2`.
+- **Quita las entradas pendientes en cada camino.** El éxito, la respuesta de error, el tiempo de espera agotado y el fallo de envío deben limpiar la entrada, o el mapa crece para siempre.
 - **Trata los identificadores desconocidos como algo normal.** Llegarán respuestas tardías y duplicadas. Descártalas, regístralas y lleva la cuenta.
-- **Propaga en un solo lugar.** Un auxiliar como `followUp` o un middleware de mensajería es más confiable que pedirle a cada autor de manejadores que lo recuerde.
+- **Propaga en un solo lugar.** Un auxiliar como `followUp` o un middleware de mensajería es más fiable que pedirle a cada autor de manejadores que lo recuerde.
 - **Tiende un puente con el rastreo.** Pon el identificador de correlación en los campos de log y en los atributos de los spans, y lleva el contexto de traza junto a él, para que las vistas de negocio y técnicas se unan.
 
 ## Usos conocidos
@@ -264,7 +264,7 @@ La tensión central está entre un significado estrecho y uno amplio. En sentido
 - [Agregador](../agregador/): agrupa los mensajes relacionados por identificador de correlación antes de combinarlos.
 - [Gestor de procesos](../gestor-de-procesos/): usa la correlación para enrutar los mensajes a la instancia de proceso correcta.
 - [Saga](../saga/): correlaciona las respuestas y los eventos de los participantes con la instancia de saga correcta.
-- [Secuencia de mensajes](../secuencia-de-mensajes/): usa un identificador más una posición para volver a armar un mensaje dividido.
+- [Secuencia de mensajes](../secuencia-de-mensajes/): usa un identificador más una posición para volver a montar un mensaje dividido.
 - [Clave de idempotencia](../clave-de-idempotencia/): identifica una operación para la deduplicación, un trabajo distinto al de la correlación.
 - [Rastreo distribuido](../rastreo-distribuido/): correlaciona spans técnicos entre servicios para la observabilidad.
 

@@ -39,11 +39,11 @@ Encontrar las entradas para las que tu código nunca se diseñó antes de que lo
 
 ## Problema
 
-Tu sistema de almacén importa órdenes de compra como archivos CSV de docenas de proveedores. El analizador tiene una suite sólida de pruebas unitarias: líneas bien formadas, un campo faltante, una cantidad negativa, un precio con demasiados decimales. Todos los casos pasan. Luego la herramienta de exportación de un proveedor escribe `1e21` en una columna de cantidad, y el importador lo acepta como entero e intenta reservar mil trillones de unidades. Una semana después, otro archivo contiene `N/A` en la columna de precio, y el analizador guarda `NaN` como precio unitario, lo que envenena cada total de factura que lo toca.
+Tu sistema de almacén importa órdenes de compra como archivos CSV de docenas de proveedores. El analizador tiene una suite sólida de pruebas unitarias: líneas bien formadas, un campo faltante, una cantidad negativa, un precio con demasiados decimales. Todos los casos pasan. Después, la herramienta de exportación de un proveedor escribe `1e21` en una columna de cantidad, y el importador lo acepta como entero e intenta reservar mil trillones de unidades. Una semana después, otro archivo contiene `N/A` en la columna de precio, y el analizador guarda `NaN` como precio unitario, lo que envenena cada total de factura que lo toca.
 
-Cada bug era obvio en retrospectiva e invisible de antemano. Las pruebas basadas en ejemplos solo verifican los casos que imaginó quien las escribió, y esa persona imaginó las entradas que el código se escribió para manejar. El espacio de las cadenas es enorme, y las peligrosas (codificaciones raras, números extremos, separadores incrustados, caracteres de control, campos muy largos) viven donde no estás mirando.
+Cada bug era obvio en retrospectiva e invisible de antemano. Las pruebas basadas en ejemplos solo verifican los casos que imaginó quien las escribió, y esa persona imaginó las entradas que el código se escribió para gestionar. El espacio de las cadenas es enorme, y las peligrosas (codificaciones raras, números extremos, separadores incrustados, caracteres de control, campos muy largos) viven donde no estás mirando.
 
-Para el código que analiza datos no confiables, lo que está en juego es más. En los lenguajes sin seguridad de memoria, estas son las entradas que se convierten en [desbordamientos de buffer](https://en.wikipedia.org/wiki/Buffer_overflow) y ejecución remota de código; en los lenguajes administrados, se convierten en denegación de servicio, corrupción de datos y [denegación de servicio por expresiones regulares](https://en.wikipedia.org/wiki/Regular_expression_denial_of_service).
+Para el código que analiza datos no fiables, lo que está en juego es más. En los lenguajes sin seguridad de memoria, estas son las entradas que se convierten en [desbordamientos de buffer](https://en.wikipedia.org/wiki/Buffer_overflow) y ejecución remota de código; en los lenguajes administrados, se convierten en denegación de servicio, corrupción de datos y [denegación de servicio por expresiones regulares](https://en.wikipedia.org/wiki/Regular_expression_denial_of_service).
 
 ## Contexto y fuerzas
 
@@ -51,21 +51,21 @@ Para el código que analiza datos no confiables, lo que está en juego es más. 
 - **La entrada aleatoria casi siempre se rechaza temprano.** El ruido puro rara vez pasa la primera verificación de sintaxis, así que el fuzzing ingenuo solo prueba la puerta de entrada.
 - **A menudo no hay una salida esperada precisa.** Para una entrada aleatoria rara vez sabes la respuesta correcta, así que necesitas [oráculos de prueba](https://en.wikipedia.org/wiki/Test_oracle) más baratos: «no se cae», «no se cuelga», «hace el viaje de ida y vuelta», «coincide con una implementación de referencia».
 - **El tiempo de máquina es barato; el tiempo humano no.** Un fuzzer puede correr millones de ejecuciones por hora sin supervisión.
-- **Los hallazgos deben ser accionables.** Una entrada que falla de 40 KB es difícil de depurar; una minimizada de 6 bytes es fácil.
+- **Los hallazgos deben ser accionables.** Una entrada de 40 KB que falla es difícil de depurar; una minimizada de 6 bytes es fácil.
 - **Los presupuestos de integración continua (CI) son finitos.** El fuzzing eficaz corre durante horas o días, lo que no cabe en una verificación de pull request.
 
 ## Solución
 
-Escribe un pequeño *objetivo de fuzzing* (fuzz target): una función que recibe bytes arbitrarios o una cadena, se los pasa al código que se prueba y falla solo cuando ocurre algo de verdad mal. Luego deja que un motor de fuzzing la llame millones de veces.
+Escribe un pequeño *objetivo de fuzzing* (fuzz target): una función que recibe bytes arbitrarios o una cadena, se los pasa al código que se prueba y falla solo cuando ocurre algo realmente incorrecto. Después deja que un motor de fuzzing la llame millones de veces.
 
 Los participantes son:
 
 - **Objetivo de fuzzing (arnés)**: adapta la entrada cruda al código que se prueba y afirma los invariantes. Debe ser rápido, determinista y libre de efectos secundarios que persistan entre llamadas.
 - **Corpus semilla**: un conjunto de entradas de ejemplo realistas (archivos válidos, solicitudes grabadas) que le dan al fuzzer una ventaja para pasar la puerta de entrada del analizador.
 - **Motor de mutación o generador**: produce entradas nuevas invirtiendo bits, insertando valores «interesantes», empalmando entradas del corpus o, en los fuzzers basados en gramáticas, generando a partir de una gramática del formato.
-- **Retroalimentación**: la instrumentación de cobertura que le dice al motor si una entrada alcanzó código nuevo. Las entradas que lo logran se agregan al corpus. Esto es lo que hace eficaces a los fuzzers modernos.
-- **Oráculo**: lo que cuenta como falla. Las caídas y las excepciones no atrapadas son la base. Los sanitizadores como [AddressSanitizer](https://en.wikipedia.org/wiki/AddressSanitizer) convierten los errores de memoria silenciosos en caídas; tus propias aserciones convierten los errores de lógica en caídas.
-- **Minimizador y almacén de caídas**: reducen cada entrada que falla a un reproductor pequeño y lo guardan, para que pueda volverse una prueba de regresión permanente.
+- **Retroalimentación**: la instrumentación de cobertura que le dice al motor si una entrada alcanzó código nuevo. Las entradas que lo logran se añaden al corpus. Esto es lo que hace eficaces a los fuzzers modernos.
+- **Oráculo**: lo que cuenta como fallo. Las caídas y las excepciones no capturadas son la base. Los sanitizadores como [AddressSanitizer](https://en.wikipedia.org/wiki/AddressSanitizer) convierten los errores de memoria silenciosos en caídas; tus propias aserciones convierten los errores de lógica en caídas.
+- **Minimizador y almacén de caídas**: reducen cada entrada que falla a un reproductor pequeño y lo guardan, para que pueda convertirse en una prueba de regresión permanente.
 
 La técnica viene de una clase de posgrado de 1988 que impartió Barton Miller en la Universidad de Wisconsin, publicada en 1990 por Miller, Lars Fredriksen y Bryan So. Enviaron caracteres aleatorios a utilidades estándar de UNIX e hicieron caer o colgar aproximadamente entre una cuarta y una tercera parte de ellas. La guía por cobertura, popularizada por American Fuzzy Lop (AFL) de Michał Zalewski y por libFuzzer de LLVM, la convirtió en una práctica de ingeniería generalizada.
 
@@ -83,7 +83,7 @@ flowchart LR
     Crashes --> Regression[Regression tests]
 ```
 
-El motor elige repetidamente una entrada del corpus, la muta y corre el objetivo. Si la corrida alcanza código que ninguna entrada anterior alcanzó, la entrada nueva se une al corpus y se vuelve un peldaño para más mutaciones. Si la corrida falla, el motor reduce la entrada a la versión más pequeña que siga fallando y la guarda. Quienes desarrollan corrigen el bug y hacen commit del reproductor como una prueba unitaria ordinaria, para que el mismo bug no pueda volver.
+El motor elige repetidamente una entrada del corpus, la muta y ejecuta el objetivo. Si la ejecución alcanza código que ninguna entrada anterior alcanzó, la entrada nueva se une al corpus y pasa a ser un peldaño para más mutaciones. Si la ejecución falla, el motor reduce la entrada a la versión más pequeña que siga fallando y la guarda. Quienes desarrollan corrigen el bug y hacen commit del reproductor como una prueba unitaria ordinaria, para que el mismo bug no pueda volver.
 
 ## Ejemplo
 
@@ -157,7 +157,7 @@ export function checkOrderLine(line: string): string | null {
 }
 ```
 
-Un motor guiado por cobertura es la herramienta correcta para el trabajo real, pero un pequeño fuzzer de mutación muestra las piezas en movimiento. Usa un [generador de números pseudoaleatorios](https://en.wikipedia.org/wiki/Pseudorandom_number_generator) con semilla para que cada corrida sea reproducible, muta las semillas con una mezcla de ediciones a nivel de carácter y tokens «interesantes», y minimiza lo que encuentre.
+Un motor guiado por cobertura es la herramienta correcta para el trabajo real, pero un pequeño fuzzer de mutación muestra las piezas en movimiento. Usa un [generador de números pseudoaleatorios](https://en.wikipedia.org/wiki/Pseudorandom_number_generator) con semilla para que cada ejecución sea reproducible, muta las semillas con una mezcla de ediciones a nivel de carácter y tokens «interesantes», y minimiza lo que encuentre.
 
 ```typescript
 // fuzz/run-order-line-fuzz.ts
@@ -234,7 +234,7 @@ for (const [kind, input] of fuzzOrderLines(20_261_211, 200_000)) {
 }
 ```
 
-Con esta semilla, la corrida termina en más o menos un segundo y reporta tres entradas minimizadas. `"C23,2,N"` rompe el invariante del precio, porque `Number("N")` es `NaN`. `"X1Y,9999999999999999,"` rompe el invariante de la cantidad: el número es un entero para JavaScript, pero está fuera del rango seguro, y el precio vacío se volvió cero en silencio. `"X1Y,1,-0"` rompe el viaje de ida y vuelta, porque el analizador conserva un cero negativo que el formateo convierte en `0.00`. Fíjate en lo que no reporta: `0x1F` se acepta alegremente como una cantidad de 31, porque eso no rompe ningún invariante enunciado. Un oráculo solo atrapa lo que dice. Cada entrada minimizada se vuelve una prueba unitaria, y la corrección es analizar los campos con patrones explícitos (`/^\d{1,6}$/` para la cantidad, `/^\d{1,7}(\.\d{1,2})?$/` para el precio) en lugar de confiar en `Number`, en el espíritu de [Analiza, no valides](../analiza-no-valides/).
+Con esta semilla, la ejecución termina en más o menos un segundo e informa de tres entradas minimizadas. `"C23,2,N"` rompe el invariante del precio, porque `Number("N")` es `NaN`. `"X1Y,9999999999999999,"` rompe el invariante de la cantidad: el número es un entero para JavaScript, pero está fuera del rango seguro, y el precio vacío se convirtió en cero en silencio. `"X1Y,1,-0"` rompe el viaje de ida y vuelta, porque el analizador conserva un cero negativo que el formateo convierte en `0.00`. Fíjate en lo que no notifica: `0x1F` se acepta alegremente como una cantidad de 31, porque eso no rompe ningún invariante enunciado. Un oráculo solo detecta lo que dice. Cada entrada minimizada se convierte en una prueba unitaria, y la corrección es analizar los campos con patrones explícitos (`/^\d{1,6}$/` para la cantidad, `/^\d{1,7}(\.\d{1,2})?$/` para el precio) en lugar de confiar en `Number`, en el espíritu de [Analiza, no valides](../analiza-no-valides/).
 
 Para el fuzzing continuo, apunta un motor guiado por cobertura al mismo oráculo. Con Jazzer.js, el objetivo es un módulo que exporta una función `fuzz`:
 
@@ -254,38 +254,38 @@ El motor instrumenta el analizador, hace crecer un directorio de corpus y escrib
 
 - Analizadores, decodificadores y deserializadores para cualquier formato que cruce una frontera de confianza: archivos subidos, protocolos de red, configuración, lenguajes de consulta.
 - Código escrito en lenguajes sin seguridad de memoria, o extensiones nativas llamadas desde código administrado.
-- Funciones con un oráculo barato y fuerte: viajes de ida y vuelta (codificar y luego decodificar), verificaciones diferenciales contra una implementación de referencia, o invariantes sobre la salida.
-- Componentes sensibles para la seguridad como el manejo de tokens de autenticación, el procesamiento de imágenes y la compresión.
+- Funciones con un oráculo barato y fuerte: viajes de ida y vuelta (codificar y después decodificar), verificaciones diferenciales contra una implementación de referencia, o invariantes sobre la salida.
+- Componentes sensibles para la seguridad como la gestión de tokens de autenticación, el procesamiento de imágenes y la compresión.
 - Código maduro cuyas pruebas basadas en ejemplos pasan todas y cuyos informes de bugs siguen viniendo de «entradas raras».
 
 ## Cuándo no usarlo
 
-- Código cuyo comportamiento depende de un estado externo que no se puede reiniciar entre corridas, como una base de datos en vivo o una API remota. Haz fuzzing de un núcleo puro en su lugar.
+- Código cuyo comportamiento depende de un estado externo que no se puede reiniciar entre ejecuciones, como una base de datos en vivo o una API remota. Haz fuzzing de un núcleo puro en su lugar.
 - Lógica donde toda entrada es válida y la única pregunta es si la regla de negocio está bien. Las [Pruebas basadas en propiedades](../pruebas-basadas-en-propiedades/) o las pruebas de ejemplos expresan mejor esas reglas.
 - Como compuerta en cada pull request con un presupuesto de tiempo largo. Corre un fuzzing de humo corto en la CI y las campañas largas en infraestructura dedicada.
 - Para medir si tus pruebas son buenas. Eso son las [Pruebas de mutación](../pruebas-de-mutación/), que mutan el código en lugar de las entradas.
-- Para probar la resiliencia ante fallas de infraestructura como conexiones caídas; usa inyección de fallas o la [Ingeniería del caos](../ingeniería-del-caos/).
+- Para probar la resiliencia ante fallos de infraestructura como conexiones caídas; usa inyección de fallos o la [Ingeniería del caos](../ingeniería-del-caos/).
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Encuentra bugs que a nadie se le ocurrió probar | Solo es tan bueno como su oráculo; los bugs de lógica que no rompen ningún invariante pasan desapercibidos |
-| Corre sin supervisión y escala con el hardware | Necesita corridas largas, y los resultados llegan de forma asíncrona |
+| Corre sin supervisión y escala con el hardware | Necesita ejecuciones largas, y los resultados llegan de forma asíncrona |
 | Produce entradas que fallan minimizadas y reproducibles | Las entradas muy estructuradas necesitan gramáticas o mutadores personalizados para llegar a fondo |
 | Especialmente fuerte con los bugs de memoria y de análisis relevantes para la seguridad | Los objetivos no deterministas producen hallazgos que no puedes reproducir |
 | El corpus que crece sirve también como suite de regresión | Los arneses necesitan mantenimiento conforme cambian las APIs |
 
-La tensión central está entre la amplitud y la profundidad. La mutación sin estructura explora a lo ancho pero pasa la mayor parte de su tiempo en entradas que rechaza la primera verificación. El fuzzing consciente de la estructura (gramáticas, proveedores de entradas tipadas, diccionarios de tokens) llega a fondo en la lógica, al costo de codificar suposiciones sobre el formato, que son justamente las suposiciones que se supone que un fuzzer debe desafiar. La mayoría de los equipos hacen ambas cosas: un arnés estructurado para la profundidad y un arnés de bytes crudos en la frontera más externa.
+La tensión central está entre la amplitud y la profundidad. La mutación sin estructura explora a lo ancho pero pasa la mayor parte de su tiempo en entradas que rechaza la primera verificación. El fuzzing consciente de la estructura (gramáticas, proveedores de entradas tipadas, diccionarios de tokens) llega a fondo en la lógica, a costa de codificar suposiciones sobre el formato, que son justamente las suposiciones que se supone que un fuzzer debe desafiar. La mayoría de los equipos hacen ambas cosas: un arnés estructurado para la profundidad y un arnés de bytes crudos en la frontera más externa.
 
 ## Notas de implementación
 
-- **Mantén deterministas los objetivos.** Siembra cualquier aleatoriedad, congela el tiempo y reinicia el estado global, o la retroalimentación de cobertura del motor se vuelve ruido. La disciplina de una [Prueba hermética](../prueba-hermética/) aplica directamente.
+- **Mantén deterministas los objetivos.** Siembra cualquier aleatoriedad, congela el tiempo y reinicia el estado global, o la retroalimentación de cobertura del motor se convierte en ruido. La disciplina de una [Prueba hermética](../prueba-hermética/) se aplica directamente.
 - **Siembra con datos reales.** Un corpus de archivos realistas permite que el fuzzer empiece dentro del analizador en lugar de en su puerta de entrada.
-- **Agrega un diccionario.** Las palabras clave, los delimitadores y los números mágicos de tu formato aceleran el descubrimiento de forma dramática.
-- **Corre con sanitizadores** en el código nativo: AddressSanitizer, UndefinedBehaviorSanitizer y MemorySanitizer convierten las fallas latentes en caídas inmediatas.
-- **Aísla las corridas.** Los motores de producción corren los objetivos con límites de tiempo y de memoria, a menudo en un proceso aparte, porque un ciclo infinito síncrono no se puede interrumpir desde dentro de JavaScript. Trata un timeout como un hallazgo.
-- **Haz commit de los reproductores.** Cada caída se vuelve una prueba unitaria con nombre, y vale la pena registrar el directorio del corpus en el repositorio o guardarlo en caché entre corridas de CI.
+- **Añade un diccionario.** Las palabras clave, los delimitadores y los números mágicos de tu formato aceleran el descubrimiento de forma dramática.
+- **Corre con sanitizadores** en el código nativo: AddressSanitizer, UndefinedBehaviorSanitizer y MemorySanitizer convierten los fallos latentes en caídas inmediatas.
+- **Aísla las ejecuciones.** Los motores de producción corren los objetivos con límites de tiempo y de memoria, a menudo en un proceso aparte, porque un bucle infinito síncrono no se puede interrumpir desde dentro de JavaScript. Trata un timeout como un hallazgo.
+- **Haz commit de los reproductores.** Cada caída se convierte en una prueba unitaria con nombre, y vale la pena registrar el directorio del corpus en el repositorio o guardarlo en caché entre ejecuciones de CI.
 - **Conoce la diferencia con las pruebas basadas en propiedades.** Ambas generan entradas y verifican propiedades. Las herramientas basadas en propiedades generan valores tipados, corren unos cuantos cientos de casos dentro de la suite unitaria y reducen de forma estructural. Los fuzzers trabajan con bytes o cadenas, usan retroalimentación de cobertura y corren durante horas. La frontera se está difuminando: bibliotecas como fast-check e Hypothesis toman prestadas ideas del fuzzing, y algunos fuzzers aceptan entradas tipadas.
 
 ## Usos conocidos
@@ -303,7 +303,7 @@ La tensión central está entre la amplitud y la profundidad. La mutación sin e
 - [Pruebas de mutación](../pruebas-de-mutación/): mutan el código para calificar las pruebas, mientras que el fuzzing muta las entradas para encontrar bugs.
 - [Validación de entradas](../validación-de-entradas/): la defensa que el fuzzing demuestra incompleta con más frecuencia.
 - [Analiza, no valides](../analiza-no-valides/): un diseño que hace más fáciles de someter a fuzzing y más difíciles de romper a los analizadores.
-- [Ingeniería del caos](../ingeniería-del-caos/): inyecta fallas en la infraestructura en ejecución, mientras que el fuzzing inyecta datos malformados en el código.
+- [Ingeniería del caos](../ingeniería-del-caos/): inyecta fallos en la infraestructura en ejecución, mientras que el fuzzing inyecta datos malformados en el código.
 - [Caja de arena](../caja-de-arena/): contiene el daño cuando un analizador al que no pudiste aplicar fuzzing por completo se topa con una entrada hostil.
 - [Pirámide de pruebas](../pirámide-de-pruebas/): los objetivos de fuzzing suelen estar en el nivel unitario, junto a las pruebas rápidas.
 

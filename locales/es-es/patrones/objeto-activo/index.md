@@ -41,7 +41,7 @@ Desacoplar la invocación de un método de su ejecución, para que los clientes 
 
 Imagina el servicio de inventario de una tienda en línea. El checkout, el mostrador de devoluciones, la app de escaneo del almacén y un proceso nocturno de reabastecimiento cambian todos los niveles de existencias de los mismos SKUs. Cada operación lee la cantidad actual, revisa una regla («nunca vender por debajo de cero», «reservar cinco unidades para los pedidos del marketplace»), escribe la nueva cantidad en la base de datos y publica un evento.
 
-En un entorno de ejecución multihilo, dos checkouts pueden leer «quedan 3 unidades» en el mismo momento y vender 2 cada uno. En Node.js podrías pensar que el hilo único te protege, pero no: cada operación espera la escritura en la base de datos, y mientras espera, otra operación se ejecuta y lee la cantidad vieja. De cualquier forma tienes una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition).
+En un entorno de ejecución multihilo, dos checkouts pueden leer «quedan 3 unidades» en el mismo momento y vender 2 cada uno. En Node.js podrías pensar que el hilo único te protege, pero no: cada operación espera la escritura en la base de datos, y mientras espera, otra operación se ejecuta y lee la cantidad antigua. De cualquier forma tienes una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition).
 
 La corrección obvia es un candado alrededor de cada método. Eso funciona hasta que los métodos se ponen interesantes. Una reserva de un artículo agotado debería esperar al proceso de reabastecimiento en lugar de fallar. Quienes llaman en el camino de la solicitud no deberían bloquearse mientras la base de datos está lenta. Y cada método nuevo es un lugar más donde alguien puede olvidar tomar el candado, o tomar dos candados en el orden equivocado.
 
@@ -53,7 +53,7 @@ Lo que quieres es que el inventario se comporte como un solo empleado detrás de
 - **El estado debería mantenerse simple.** El código dueño de los niveles de existencias es más fácil de escribir y probar si puede suponer que nada más toca el estado mientras se ejecuta.
 - **Algunas llamadas deben esperar una condición.** Una reserva puede necesitar esperar hasta que lleguen existencias, y esa espera no debería detener las llamadas no relacionadas.
 - **El orden importa, pero no siempre es primero en llegar, primero en ser atendido.** Los reabastecimientos deberían adelantarse a las reservas que los están esperando.
-- **La concurrencia tiene un costo extra.** Una cola, un planificador y un cambio de contexto por llamada cuestan más que una llamada directa a un método.
+- **La concurrencia tiene un coste extra.** Una cola, un planificador y un cambio de contexto por llamada cuestan más que una llamada directa a un método.
 
 ## Solución
 
@@ -61,7 +61,7 @@ Divide el objeto en una cara pública que ven quienes llaman y un motor privado 
 
 Los participantes son:
 
-- **Proxy**: expone los mismos métodos que el objeto real. Cada método empaca sus argumentos en una solicitud de método, la encola y devuelve un [futuro](https://en.wikipedia.org/wiki/Futures_and_promises) (una `Promise` en TypeScript). Es un [Proxy](../proxy/) en el sentido clásico.
+- **Proxy**: expone los mismos métodos que el objeto real. Cada método empaqueta sus argumentos en una solicitud de método, la encola y devuelve un [futuro](https://en.wikipedia.org/wiki/Futures_and_promises) (una `Promise` en TypeScript). Es un [Proxy](../proxy/) en el sentido clásico.
 - **Solicitud de método**: un objeto [Comando](../comando/) que guarda los argumentos de la llamada, una guarda que dice si la llamada ya puede ejecutarse y el código que la ejecuta.
 - **Lista de activación**: la cola de solicitudes de método pendientes.
 - **Planificador**: se ejecuta en el hilo de control del objeto activo. Repetidamente elige de la lista de activación una solicitud ejecutable (una cuya guarda sea verdadera) y la ejecuta.
@@ -89,11 +89,11 @@ sequenceDiagram
     S-->>C: resolve Promise
 ```
 
-La llamada del cliente devuelve en cuanto el proxy encola la solicitud. De ahí en adelante el cliente solo tiene un futuro. El planificador, que es dueño del sirviente, saca de la cola las solicitudes cuyas guardas pasan, las ejecuta en turno y resuelve cada futuro. Las solicitudes cuyas guardas fallan se quedan en la cola hasta que una solicitud posterior cambie el estado del sirviente.
+La llamada del cliente retorna en cuanto el proxy encola la solicitud. De ahí en adelante el cliente solo tiene un futuro. El planificador, que es dueño del sirviente, saca de la cola las solicitudes cuyas guardas pasan, las ejecuta en turno y resuelve cada futuro. Las solicitudes cuyas guardas fallan se quedan en la cola hasta que una solicitud posterior cambie el estado del sirviente.
 
 ## Ejemplo
 
-Este ejemplo serializa las operaciones de inventario en un ciclo de planificador asíncrono. Los métodos del sirviente esperan escrituras en la base de datos, y el planificador espera a que termine cada una antes de empezar la siguiente, así que nunca se intercalan dos operaciones. Las reservas pueden, de forma opcional, esperar a que lleguen existencias.
+Este ejemplo serializa las operaciones de inventario en un bucle de planificador asíncrono. Los métodos del sirviente esperan escrituras en la base de datos, y el planificador espera a que termine cada una antes de empezar la siguiente, así que nunca se intercalan dos operaciones. Las reservas pueden, de forma opcional, esperar a que lleguen existencias.
 
 ```typescript
 interface Deferred<T> {
@@ -319,7 +319,7 @@ El sirviente espera una escritura de 20 ms a la mitad de `reserve`, que es justo
 ## Cuándo no usarlo
 
 - Las operaciones son cortas y la contención es baja. Un [Objeto monitor](../objeto-monitor/) o un candado simple cuestan mucho menos que una cola y un cambio de contexto por llamada.
-- Quienes llaman necesitan el resultado de inmediato y de todos modos esperarían el futuro en la siguiente línea; agregaste latencia y no ganaste nada.
+- Quienes llaman necesitan el resultado de inmediato y igualmente esperarían el futuro en la siguiente línea; agregaste latencia y no ganaste nada.
 - El trabajo está limitado por CPU y es paralelizable. Un objeto activo ejecuta una solicitud a la vez; usa un [Pool de hilos](../pool-de-hilos/) o la [Bifurcación-unión](../bifurcación-unión/) en su lugar.
 - Necesitas muchos componentes independientes que serialicen cada uno su propio estado y se envíen mensajes entre sí. Eso es el [Modelo de actores](../modelo-de-actores/), con su supervisión y su direccionamiento, en lugar de un objeto activo construido a mano.
 - El estado vive en una base de datos que ya proporciona transacciones o el [Control de concurrencia optimista](../control-de-concurrencia-optimista/); serializar en memoria duplica ese trabajo y se rompe en cuanto ejecutas dos instancias.
@@ -329,19 +329,19 @@ El sirviente espera una escritura de 20 ms a la mitad de `reserve`, que es justo
 | Ventajas | Desventajas |
 | --- | --- |
 | El código del sirviente no necesita candados y es fácil de razonar | Cada llamada paga la asignación, el encolado y un salto de hilo o de tarea |
-| Quienes llaman nunca se bloquean en el sirviente | Los resultados llegan después; quienes llaman deben manejar futuros y errores de forma asíncrona |
+| Quienes llaman nunca se bloquean en el sirviente | Los resultados llegan después; quienes llaman deben gestionar futuros y errores de forma asíncrona |
 | Las guardas permiten que las llamadas esperen precondiciones sin bloquear a otras | Una guarda que nunca se vuelve verdadera deja una solicitud encolada para siempre a menos que agregues plazos |
 | El planificador puede aplicar políticas de orden | Un solo planificador es un techo de rendimiento y un punto único de contención |
 | Es fácil probar el sirviente por sí solo, de forma síncrona | Depurar es más difícil: las trazas de pila se detienen en la cola |
 
-La tensión central está entre la simplicidad dentro del objeto y el costo en sus bordes. Mover toda la sincronización a una sola cola hace al sirviente trivialmente correcto, pero cada quien llama ahora lidia con la asincronía, y la cola se vuelve el cuello de botella. Usa un objeto activo cuando la corrección de una lógica complicada y con estado valga más que la latencia de cada llamada, y acota la lista de activación para que una avalancha de llamadas se rechace en lugar de encolarse sin límite.
+La tensión central está entre la simplicidad dentro del objeto y el coste en sus bordes. Mover toda la sincronización a una sola cola hace al sirviente trivialmente correcto, pero cada quien llama ahora lidia con la asincronía, y la cola se vuelve el cuello de botella. Usa un objeto activo cuando la corrección de una lógica complicada y con estado valga más que la latencia de cada llamada, y acota la lista de activación para que una avalancha de llamadas se rechace en lugar de encolarse sin límite.
 
 ## Notas de implementación
 
 - **Acota la lista de activación.** Una cola sin límite esconde la sobrecarga hasta que se acaba la memoria. Rechaza con un error claro, como hace `QueueFullError`, y deja que quienes llaman apliquen el [Descarte de carga](../descarte-de-carga/) o retrocedan.
 - **Dales plazos a las guardas.** Una solicitud con guarda sin tiempo de espera es una fuga esperando a pasar. El ejemplo despierta al planificador cuando pasa un plazo para que la solicitud pueda ejecutarse y fallar de forma limpia.
 - **Buscar solicitudes ejecutables es O(n).** Eso está bien para cientos de solicitudes encoladas. Para más, mantén colas separadas por condición de guarda y vuelve a revisar solo aquellas que un cambio de estado podría afectar.
-- **Hilos reales.** En Java o C++, el planificador se ejecuta en un hilo dedicado y la lista de activación es una cola segura para hilos. En JavaScript puedes poner el sirviente en un worker (`worker_threads` o un Web Worker) y usar `postMessage` como la lista de activación, lo que agrega paralelismo real con quien llama al costo de copiar los argumentos.
+- **Hilos reales.** En Java o C++, el planificador se ejecuta en un hilo dedicado y la lista de activación es una cola segura para hilos. En JavaScript puedes poner el sirviente en un worker (`worker_threads` o un Web Worker) y usar `postMessage` como la lista de activación, lo que agrega paralelismo real con quien llama al coste de copiar los argumentos.
 - **No vuelvas a llamar al proxy desde el sirviente para esperarlo.** El planificador está ocupado ejecutando la solicitud actual, así que la solicitud anidada nunca puede empezar: un interbloqueo consigo mismo.
 - **Prueba el sirviente directamente.** Es una clase simple; prueba unitariamente sus reglas de forma síncrona y conserva unas cuantas pruebas de integración para el orden y el comportamiento de las guardas.
 

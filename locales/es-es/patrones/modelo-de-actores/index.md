@@ -3,7 +3,7 @@ title: Modelo de actores
 slug: modelo-de-actores
 category: concurrency
 kind: pattern
-summary: Construye un sistema concurrente a partir de actores, cada uno dueño de un estado privado y un buzón, que interactúan solo enviándose mensajes asíncronos y manejan un mensaje a la vez.
+summary: Construye un sistema concurrente a partir de actores, cada uno dueño de un estado privado y un buzón, que interactúan solo enviándose mensajes asíncronos y procesan un mensaje a la vez.
 aliases:
   - Actores
   - Actor Model
@@ -35,7 +35,7 @@ Actores (Actors). Erlang y Elixir los llaman procesos, Microsoft Orleans llama a
 
 ## Intención
 
-Hacer segura la concurrencia reemplazando el [Estado mutable compartido](../estado-mutable-compartido/) y los candados con dueños de estado aislados y de un solo hilo que se comunican solo mediante mensajes, para que el sistema escale horizontalmente y contenga las fallas de forma natural.
+Hacer segura la concurrencia reemplazando el [Estado mutable compartido](../estado-mutable-compartido/) y los candados con dueños de estado aislados y de un solo hilo que se comunican solo mediante mensajes, para que el sistema escale horizontalmente y contenga los fallos de forma natural.
 
 ## Problema
 
@@ -52,7 +52,7 @@ async function reserve(sku: string, quantity: number): Promise<boolean> {
 
 Dos solicitudes leen «quedan 3» en el mismo momento, ambas deciden que pueden proceder, y ambas escriben «quedan 2». La tienda ahora vendió cuatro teteras que no tiene. Esto es una [actualización perdida](https://en.wikipedia.org/wiki/Lost_update), y pasa incluso en Node.js de un solo hilo, porque cada `await` es un punto donde otra solicitud puede ejecutarse.
 
-Las correcciones habituales tienen costos. Un candado de fila de la base de datos serializa las solicitudes, pero retiene una conexión por cada solicitud en espera y se interbloquea cuando un pedido reserva dos SKUs en orden opuesto a otro. Un candado distribuido agrega un viaje redondo por la red y un modo de falla nuevo. Los reintentos optimistas se atascan justo bajo la contención que crea una venta relámpago. Y ninguno de ellos ayuda con el siguiente requisito: mantener en memoria las reservas de cada SKU por velocidad, repartidas entre varias máquinas, y sobrevivir a la caída de una de ellas.
+Las correcciones habituales tienen costes. Un candado de fila de la base de datos serializa las solicitudes, pero retiene una conexión por cada solicitud en espera y se interbloquea cuando un pedido reserva dos SKUs en orden opuesto a otro. Un candado distribuido agrega un viaje redondo por la red y un modo de fallo nuevo. Los reintentos optimistas se atascan justo bajo la contención que crea una venta relámpago. Y ninguno de ellos ayuda con el siguiente requisito: mantener en memoria las reservas de cada SKU por velocidad, repartidas entre varias máquinas, y sobrevivir a la caída de una de ellas.
 
 ## Contexto y fuerzas
 
@@ -60,7 +60,7 @@ Las correcciones habituales tienen costos. Un candado de fila de la base de dato
 - **Los candados se componen mal.** El código que toma dos candados puede interbloquearse, y el código que olvida uno corrompe los datos.
 - **El código secuencial es fácil de razonar.** Las personas desarrolladoras aciertan con «revisar, luego actuar» cuando nada más puede ejecutarse en medio.
 - **Los sistemas se quedan chicos en una sola máquina.** Quieres el mismo modelo sea que la otra parte esté en el mismo proceso o en otro nodo, lo que es la [transparencia de ubicación](https://en.wikipedia.org/wiki/Location_transparency).
-- **Las fallas deberían quedarse locales.** Un error disparado por el pedido de un cliente no debería tumbar el estado de todos los demás clientes.
+- **Los fallos deberían quedarse locales.** Un error disparado por el pedido de un cliente no debería tumbar el estado de todos los demás clientes.
 - **Los mensajes son asíncronos.** Quien envía y espera cada respuesta pierde la mayor parte del beneficio, y aun así muchas interacciones son por naturaleza de solicitud-respuesta.
 
 ## Solución
@@ -69,13 +69,13 @@ Modela el sistema como una población de actores. Carl Hewitt, Peter Bishop y Ri
 
 1. Enviar un número finito de mensajes a actores cuyas direcciones conoce.
 2. Crear un número finito de actores nuevos.
-3. Decidir cómo manejará el siguiente mensaje, lo que en la práctica significa actualizar su estado privado.
+3. Decidir cómo procesará el siguiente mensaje, lo que en la práctica significa actualizar su estado privado.
 
-Todo lo demás se desprende de esa regla. El estado de un actor solo se alcanza a través de su buzón, y el actor maneja un mensaje a la vez, así que nunca hay un segundo hilo ni una segunda solicitud en curso dentro de él. La exclusión mutua viene de la estructura, no de los candados. Quienes envían no esperan: `tell` deja el mensaje en el buzón y devuelve. Cuando se necesita una respuesta, la solicitud lleva una dirección de respuesta, y quien llama típicamente la envuelve en un futuro según el patrón [Futuro y promesa](../futuro-y-promesa/), con un auxiliar que a menudo se llama `ask`.
+Todo lo demás se desprende de esa regla. El estado de un actor solo se alcanza a través de su buzón, y el actor procesa un mensaje a la vez, así que nunca hay un segundo hilo ni una segunda solicitud en curso dentro de él. La exclusión mutua viene de la estructura, no de los candados. Quienes envían no esperan: `tell` deja el mensaje en el buzón y retorna. Cuando se necesita una respuesta, la solicitud lleva una dirección de respuesta, y quien llama típicamente la envuelve en un futuro según el patrón [Futuro y promesa](../futuro-y-promesa/), con un auxiliar que a menudo se llama `ask`.
 
 Los participantes son:
 
-- **Actor**: estado privado más un comportamiento que maneja un mensaje.
+- **Actor**: estado privado más un comportamiento que procesa un mensaje.
 - **Buzón**: una cola de mensajes que esperan al actor.
 - **Referencia de actor (dirección)**: el único descriptor que tiene el resto del código; admite enviar y nada más.
 - **Sistema de actores (entorno de ejecución)**: crea actores, los planifica sobre hilos, enruta los mensajes y, en los entornos de ejecución distribuidos, coloca a los actores en los nodos.
@@ -99,11 +99,11 @@ flowchart LR
     SUP[Supervisor] -. restarts on failure .-> A
 ```
 
-Muchos remitentes dejan mensajes en un buzón de forma concurrente, y esa es la única estructura compartida. El actor vacía el buzón de forma secuencial, lee y escribe su estado privado, y responde enviando mensajes de vuelta. Si manejar un mensaje lanza un error, el supervisor reemplaza el estado del actor con una instancia fresca en lugar de dejar que un estado a medio actualizar atienda el siguiente mensaje.
+Muchos remitentes dejan mensajes en un buzón de forma concurrente, y esa es la única estructura compartida. El actor vacía el buzón de forma secuencial, lee y escribe su estado privado, y responde enviando mensajes de vuelta. Si procesar un mensaje lanza un error, el supervisor reemplaza el estado del actor con una instancia fresca en lugar de dejar que un estado a medio actualizar atienda el siguiente mensaje.
 
 ## Ejemplo
 
-El siguiente entorno de ejecución de actores mínimo basta para mostrar lo esencial: direcciones, buzones, procesamiento secuencial incluso a través de `await`, buzones acotados con un camino de cartas muertas, una política de supervisión de reiniciar ante una falla y un auxiliar `ask` para la solicitud-respuesta.
+El siguiente entorno de ejecución de actores mínimo basta para mostrar lo esencial: direcciones, buzones, procesamiento secuencial incluso a través de `await`, buzones acotados con un camino de cartas muertas, una política de supervisión de reiniciar ante un fallo y un auxiliar `ask` para la solicitud-respuesta.
 
 ```typescript
 export interface ActorRef<M> {
@@ -191,7 +191,7 @@ export function ask<M, R>(target: ActorRef<M>, build: (replyTo: ReplyTo<R>) => M
 }
 ```
 
-Ahora el actor de inventario. Fíjate en que espera una escritura durable al diario a la mitad de una reserva, exactamente donde la función simple de arriba falló. El buzón garantiza que ningún otro mensaje para este SKU se maneje hasta que la escritura termine y el estado se actualice.
+Ahora el actor de inventario. Fíjate en que espera una escritura durable al diario en mitad de una reserva, exactamente donde la función simple de arriba falló. El buzón garantiza que ningún otro mensaje para este SKU se procese hasta que la escritura termine y el estado se actualice.
 
 ```typescript
 type ReserveResult =
@@ -274,14 +274,14 @@ La fábrica que se pasa a `spawn` también es el camino de recuperación: cuando
 - Muchas entidades independientes (cuentas, carritos, dispositivos, sesiones de juego, salas de chat) reciben cada una un flujo de comandos y necesitan un estado consistente por entidad.
 - La contención se concentra en unas cuantas entidades calientes, y quieres serialización por entidad sin un candado global.
 - El sistema debe escalar entre máquinas, y quieres el mismo modelo de programación en local y en remoto.
-- Las fallas deberían aislarse y recuperarse automáticamente reiniciando el componente afectado.
+- Los fallos deberían aislarse y recuperarse automáticamente reiniciando el componente afectado.
 - La carga de trabajo es guiada por eventos por naturaleza: los mensajes de personas usuarias, dispositivos u otros servicios disparan cambios de estado y más mensajes.
 
 ## Cuándo no usarlo
 
-- El problema es paralelismo de datos sobre un arreglo o un conjunto de datos grande. Usa la [Bifurcación-unión](../bifurcación-unión/) o una colección paralela; los actores agregan el costo de los mensajes sin ayudar.
+- El problema es paralelismo de datos sobre un array o un conjunto de datos grande. Usa la [Bifurcación-unión](../bifurcación-unión/) o una colección paralela; los actores agregan el coste de los mensajes sin ayudar.
 - Una operación necesita un cambio atómico entre muchas entidades. Los actores solo dan consistencia por actor; los invariantes entre actores necesitan una [Saga](../saga/) o un almacén transaccional.
-- Tu sistema es un servicio CRUD directo de solicitud-respuesta sobre una base de datos que ya maneja bien la concurrencia.
+- Tu sistema es un servicio CRUD directo de solicitud-respuesta sobre una base de datos que ya gestiona bien la concurrencia.
 - Necesitas solicitud-respuesta estricta en todos lados. Si cada mensaje va seguido de un `ask` que bloquea a quien llama, construiste llamadas a procedimientos remotos lentas con pasos extra.
 - El equipo no puede invertir en las herramientas de depuración y observabilidad que requieren los flujos de mensajes asíncronos.
 
@@ -290,10 +290,10 @@ La fábrica que se pasa a `spawn` también es el camino de recuperación: cuando
 | Ventajas | Desventajas |
 | --- | --- |
 | No hay candados alrededor del estado del actor; las carreras sobre ese estado son imposibles por construcción | Cada actor es un punto de serialización y puede volverse un cuello de botella |
-| Un solo modelo desde un proceso hasta un clúster | Los flujos asíncronos son más difíciles de rastrear y depurar que las pilas de llamadas |
-| Las fallas se contienen y los supervisores las recuperan | No hay consistencia global; los invariantes entre varios actores necesitan protocolos extra |
+| Un solo modelo desde un proceso hasta un clúster | Los flujos asíncronos son más difíciles de seguir y depurar que las pilas de llamadas |
+| Los fallos se contienen y los supervisores las recuperan | No hay consistencia global; los invariantes entre varios actores necesitan protocolos extra |
 | Encaja de forma natural con el estado por entidad, guardado en memoria por velocidad | Los buzones sin límite esconden la sobrecarga hasta que se acaba la memoria |
-| El rendimiento por entidad es fácil de estimar, ya que un actor maneja un mensaje a la vez | El orden de los mensajes solo se garantiza por cada par de remitente y receptor |
+| El rendimiento por entidad es fácil de estimar, ya que un actor procesa un mensaje a la vez | El orden de los mensajes solo se garantiza por cada par de remitente y receptor |
 
 La tensión central está entre el aislamiento y la coordinación. El aislamiento es lo que hace seguros y escalables a los actores: cada uno es un pequeño programa secuencial con su propio estado. Cada requisito que abarca varios actores tira en sentido contrario y debe cumplirse con protocolos explícitos, como solicitud-respuesta, sagas o consenso. Los actores funcionan mejor cuando eliges sus fronteras a lo largo de las líneas donde tu dominio ya tiene consistencia independiente, típicamente un actor por agregado o entidad, para que la mayoría de los mensajes necesiten un solo actor para ser correctos.
 
@@ -320,7 +320,7 @@ La tensión central está entre el aislamiento y la coordinación. El aislamient
 
 - [Procesos secuenciales comunicantes](../procesos-secuenciales-comunicantes/): también es paso de mensajes, pero los procesos son anónimos y hablan a través de canales con nombre, normalmente con entrega síncrona; los actores tienen nombre y envían de forma asíncrona a buzones.
 - [Objeto activo](../objeto-activo/): un objeto cuyas llamadas a métodos se encolan y se ejecutan en su propio hilo, devolviendo futuros; un pariente orientado a objetos de un actor individual.
-- [Déjalo fallar](../déjalo-fallar/): la filosofía de manejo de errores que la supervisión de actores hace práctica.
+- [Déjalo fallar](../déjalo-fallar/): la filosofía de gestión de errores que la supervisión de actores hace práctica.
 - [Árbol de supervisores](../árbol-de-supervisores/): organiza a los actores en jerarquías que reinician a los hijos que fallan.
 - [Cola de actualización singular](../cola-de-actualización-singular/): una cola y un hilo que actualizan el estado, la misma idea aplicada a un solo componente.
 - [Estado mutable compartido](../estado-mutable-compartido/): el problema que eliminan los actores.

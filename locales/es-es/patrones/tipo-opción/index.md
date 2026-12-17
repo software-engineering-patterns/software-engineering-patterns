@@ -3,7 +3,7 @@ title: Tipo opción
 slug: tipo-opción
 category: functional
 kind: pattern
-summary: Representa un valor que puede estar ausente con un tipo explícito, ya sea Some(value) o None, para que el compilador obligue a cada quien llama a manejar el caso faltante en lugar de dejar que se cuele null.
+summary: Representa un valor que puede estar ausente con un tipo explícito, ya sea Some(value) o None, para que el compilador obligue a cada quien llama a gestionar el caso faltante en lugar de dejar que se cuele null.
 aliases:
   - Tipo opcional
   - Maybe
@@ -36,11 +36,11 @@ Maybe (Haskell, Elm), Optional (Java, Swift), Option (Rust, Scala, F#, OCaml). `
 
 ## Intención
 
-Hacer que «podría no haber un valor aquí» sea parte del tipo, para que la ausencia sea visible en cada uso, se maneje exactamente donde importa y sea imposible de olvidar.
+Hacer que «podría no haber un valor aquí» sea parte del tipo, para que la ausencia sea visible en cada uso, se gestione exactamente donde importa y sea imposible de olvidar.
 
 ## Problema
 
-Un servicio de comercio electrónico envía pedidos. Cada pedido puede tener su propia dirección de envío; si no, se usa la dirección predeterminada del cliente; y si el cliente tampoco tiene una, el pedido debe esperar a que el cliente agregue una. El código que elige la dirección se ve inofensivo:
+Un servicio de comercio electrónico envía pedidos. Cada pedido puede tener su propia dirección de envío; si no, se usa la dirección predeterminada del cliente; y si el cliente tampoco tiene una, el pedido debe esperar a que el cliente agregue una. El código que elige la dirección parece inofensivo:
 
 ```typescript
 function shippingAddressFor(order: Order): Address {
@@ -61,17 +61,17 @@ Un segundo problema, más sutil, aparece en la caché del mismo servicio. Los pe
 - **El respaldo correcto depende de quien llama.** Quien llama puede usar un valor por defecto, pedirle algo a la persona usuaria u omitir el elemento.
 - **La ausencia puede anidarse.** «Todavía no se buscó» y «se buscó y no se encontró» son estados distintos.
 - **El código genérico no debe tragarse la ausencia.** Un `find<T>` sobre una lista de `T | undefined` no puede distinguir un elemento faltante de un elemento que es `undefined`.
-- **La ergonomía importa.** Si manejar el caso faltante es torpe, las personas desarrolladoras lo eliminarán con una conversión forzada.
+- **La ergonomía importa.** Si gestionar el caso faltante es torpe, las personas desarrolladoras lo eliminarán con una conversión forzada.
 
 ## Solución
 
-Dale a la ausencia su propio tipo, una [unión etiquetada](https://en.wikipedia.org/wiki/Tagged_union) de dos casos, `Some` que guarda un valor y `None` que no guarda nada. Las funciones que podrían no producir un valor devuelven `Option<A>` en lugar de `A`. Quienes llaman no pueden alcanzar el valor sin manejar `None`, ya sea haciendo coincidencia de patrones sobre los dos casos o usando combinadores:
+Dale a la ausencia su propio tipo, una [unión etiquetada](https://en.wikipedia.org/wiki/Tagged_union) de dos casos, `Some` que guarda un valor y `None` que no guarda nada. Las funciones que podrían no producir un valor devuelven `Option<A>` en lugar de `A`. Quienes llaman no pueden alcanzar el valor sin gestionar `None`, ya sea haciendo coincidencia de patrones sobre los dos casos o usando combinadores:
 
 - `map(f)` transforma el valor si está presente (Option es un [Funtor](../funtor/)).
 - `flatMap(f)` encadena otra búsqueda que también podría estar ausente (Option es una [Mónada](../mónada/)).
 - `getOrElse(default)` aporta un respaldo en el punto donde quien llama sabe cuál debería ser.
 - `orElse(alternative)` prueba otra fuente.
-- `match({ some, none })` maneja ambos casos de forma explícita.
+- `match({ some, none })` gestiona ambos casos de forma explícita.
 
 Los participantes son:
 
@@ -199,8 +199,8 @@ function shippingAddressLite(order: Order): Address | undefined {
 ## Cuándo no usarlo
 
 - Quien llama necesita saber por qué falta el valor. Usa un [Tipo resultado](../tipo-resultado/) con un error que describa la razón.
-- En TypeScript con `strictNullChecks`, para un campo opcional simple o un valor de retorno. `T | undefined` con `?.` y `??` es el tipo opción idiomático y sin costo; un envoltorio agrega fricción con cada biblioteca que llamas.
-- Existe un comportamiento neutro por defecto que todos los que llaman elegirían de todos modos, como «sin descuento» o «usuario invitado». Un [Objeto nulo](../objeto-nulo/) elimina por completo la ramificación.
+- En TypeScript con `strictNullChecks`, para un campo opcional simple o un valor de retorno. `T | undefined` con `?.` y `??` es el tipo opción idiomático y sin coste; un envoltorio agrega fricción con cada biblioteca que llamas.
+- Existe un comportamiento neutro por defecto que todos los que llaman elegirían igualmente, como «sin descuento» o «usuario invitado». Un [Objeto nulo](../objeto-nulo/) elimina por completo la ramificación.
 - El valor siempre debe estar presente, y su ausencia sería un error. Haz el campo obligatorio y falla rápido en la frontera en lugar de propagar una opción.
 - Envolver colecciones: una lista vacía ya representa «ninguno»; `Option<Order[]>` suele invitar a la confusión entre «no hay lista» y «lista vacía».
 
@@ -209,12 +209,12 @@ function shippingAddressLite(order: Order): Address | undefined {
 | Ventajas | Desventajas |
 | --- | --- |
 | La ausencia es visible en las firmas y la revisa el compilador | Otro tipo envoltorio que aprender, importar y convertir en las fronteras |
-| Quienes llaman eligen el respaldo donde tienen el contexto para elegir bien | En TypeScript se traslapa mucho con `T \| undefined`, así que los equipos deben elegir una convención |
+| Quienes llaman eligen el respaldo donde tienen el contexto para elegir bien | En TypeScript se solapa mucho con `T \| undefined`, así que los equipos deben elegir una convención |
 | Las cadenas de búsquedas se detienen limpiamente en la primera que falla | No dice nada sobre por qué falta el valor |
 | Las opciones se anidan, así que los distintos tipos de ausencia se mantienen distintos | El uso excesivo esparce las opciones hasta lo profundo de código que simplemente debería requerir un valor |
 | Funciona de forma uniforme en el código genérico | Una asignación por cada valor envuelto, lo que importa solo en los caminos calientes |
 
-La tensión central es lo explícito contra la fricción. Cada lugar al que podría faltarle un valor debería decirlo, pero cada envoltorio también cuesta una conversión, una importación y una decisión en el punto de llamada. La respuesta pragmática en TypeScript es dejar que las revisiones de null del compilador hagan la mayor parte del trabajo, convertir a un `Option` explícito solo cuando la ausencia se anida o viaja por código genérico, y empujar el manejo de la ausencia a los bordes para que el núcleo del programa trabaje con valores que definitivamente están ahí.
+La tensión central es lo explícito contra la fricción. Cada lugar al que podría faltarle un valor debería decirlo, pero cada envoltorio también cuesta una conversión, una importación y una decisión en el punto de llamada. La respuesta pragmática en TypeScript es dejar que las revisiones de null del compilador hagan la mayor parte del trabajo, convertir a un `Option` explícito solo cuando la ausencia se anida o viaja por código genérico, y empujar la gestión de la ausencia a los bordes para que el núcleo del programa trabaje con valores que definitivamente están ahí.
 
 ## Notas de implementación
 
@@ -236,7 +236,7 @@ La tensión central es lo explícito contra la fricción. Cada lugar al que podr
 
 ## Patrones relacionados
 
-- [Tipo resultado](../tipo-resultado/): como Option, pero el caso de falla lleva un error que explica qué salió mal.
+- [Tipo resultado](../tipo-resultado/): como Option, pero el caso de fallo lleva un error que explica qué salió mal.
 - [Objeto nulo](../objeto-nulo/): reemplaza la ausencia con un objeto que no hace nada, para que quienes llaman no necesiten revisar en absoluto.
 - [Caso especial](../caso-especial/): un objeto específico del dominio para un caso inusual (un cliente desconocido), un primo más rico del Objeto nulo.
 - [Funtor](../funtor/) y [Mónada](../mónada/): Option es una de las instancias más simples de cada uno, y el lugar más fácil para aprenderlos.

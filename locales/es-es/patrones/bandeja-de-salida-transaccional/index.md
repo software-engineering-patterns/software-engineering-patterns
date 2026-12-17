@@ -42,11 +42,11 @@ Garantizar que un mensaje se publique si, y solo si, se confirma la transacción
 
 ## Problema
 
-Un servicio de pedidos guarda un pedido nuevo y publica un evento `OrderPlaced` para que los servicios de inventario, facturación y correo puedan reaccionar. El primer borrador natural se ve así: inicia una transacción, inserta el pedido, confirma y luego llama a `broker.publish(...)`.
+Un servicio de pedidos guarda un pedido nuevo y publica un evento `OrderPlaced` para que los servicios de inventario, facturación y correo puedan reaccionar. El primer borrador natural es así: inicia una transacción, inserta el pedido, confirma y luego llama a `broker.publish(...)`.
 
-Ahora recorre los casos de falla. Si el proceso se cae, se vuelve a desplegar o pierde su conexión de red después de la confirmación pero antes de la publicación, el pedido existe y nadie en los servicios posteriores se entera nunca. Las existencias nunca se apartan y el cliente nunca recibe una confirmación. Invierte el orden (publicar primero, luego confirmar) y obtienes el error opuesto: la confirmación falla por una violación de restricción o un interbloqueo, y los servicios posteriores actúan con base en un pedido que no existe. Envolver la publicación dentro de la transacción abierta tampoco ayuda: el broker ya aceptó el mensaje antes de que la base de datos decida si confirma.
+Ahora recorre los casos de fallo. Si el proceso se cae, se vuelve a desplegar o pierde su conexión de red después de la confirmación pero antes de la publicación, el pedido existe y nadie en los servicios posteriores se entera nunca. Las existencias nunca se reservan y el cliente nunca recibe una confirmación. Invierte el orden (publicar primero, luego confirmar) y obtienes el error opuesto: la confirmación falla por una violación de restricción o un interbloqueo, y los servicios posteriores actúan con base en un pedido que no existe. Envolver la publicación dentro de la transacción abierta tampoco ayuda: el broker ya aceptó el mensaje antes de que la base de datos decida si confirma.
 
-El arreglo de libro de texto es una transacción distribuida entre la base de datos y el broker usando la [Confirmación en dos fases](../confirmación-en-dos-fases/). En la práctica, la mayoría de los brokers modernos (Apache Kafka, Amazon SQS, la mayoría de los servicios pub/sub en la nube) no participan en transacciones XA, y los que sí lo hacen lo pagan en latencia y fragilidad operativa. Necesitas atomicidad entre dos sistemas que no se van a coordinar entre sí.
+La solución de libro de texto es una transacción distribuida entre la base de datos y el broker usando la [Confirmación en dos fases](../confirmación-en-dos-fases/). En la práctica, la mayoría de los brokers modernos (Apache Kafka, Amazon SQS, la mayoría de los servicios pub/sub en la nube) no participan en transacciones XA, y los que sí lo hacen lo pagan en latencia y fragilidad operativa. Necesitas atomicidad entre dos sistemas que no se van a coordinar entre sí.
 
 ## Contexto y fuerzas
 
@@ -240,14 +240,14 @@ Fíjate en lo que pasa cuando el broker acepta los primeros tres mensajes de un 
 - Un servicio debe cambiar su propia base de datos y notificar a otros servicios sobre ese cambio, y perder o inventar una notificación causaría un daño real.
 - Tu broker no puede unirse a una transacción distribuida con tu base de datos, que es el caso habitual.
 - Ejecutas flujos del patrón [Saga](../saga/) o flujos de trabajo dirigidos por eventos donde cada paso confirma su estado local y luego emite el siguiente comando o evento.
-- Quieres que el servicio siga aceptando escrituras mientras el broker está caído, publicando los pendientes cuando devuelva.
+- Quieres que el servicio siga aceptando escrituras mientras el broker está caído, publicando los pendientes cuando vuelva.
 - Publicas eventos del patrón [Evento de dominio](../evento-de-dominio/) generados por los agregados y quieres guardarlos de forma atómica con el agregado.
 
 ## Cuándo no usarlo
 
 - El mensaje es de mejor esfuerzo, como una pista para precalentar una caché o un ping de métricas, y una pérdida ocasional está bien. Publica directamente.
 - El servicio usa la [Fuente de eventos](../fuente-de-eventos/), donde el almacén de eventos ya es el registro del estado y los suscriptores pueden leerlo; una bandeja de salida lo duplicaría.
-- El almacén de datos no tiene transacciones que abarquen los datos de negocio y la bandeja de salida (algunos almacenes de llave-valor). Busca en su lugar un flujo de cambios nativo o reestructura la escritura.
+- El almacén de datos no tiene transacciones que abarquen los datos de negocio y la bandeja de salida (algunos almacenes de clave-valor). Busca en su lugar un flujo de cambios nativo o reestructura la escritura.
 - Los consumidores necesitan el mensaje de forma síncrona, dentro de la misma solicitud. Una cola en medio, con o sin bandeja de salida, no te dará eso.
 - El broker y la base de datos son el mismo sistema y ya confirman juntos, por ejemplo, una tabla de cola en la misma base de datos que se consume directamente.
 
@@ -257,21 +257,21 @@ Fíjate en lo que pasa cuando el broker acepta los primeros tres mensajes de un 
 | --- | --- |
 | Los cambios de estado y los mensajes son atómicos con solo una transacción local | La entrega se vuelve al menos una vez, así que cada consumidor debe ser idempotente |
 | El camino de la solicitud no depende de la disponibilidad del broker | Agrega latencia entre la confirmación y la publicación (intervalo de sondeo o rezago del registro) |
-| Funciona con cualquier broker, incluidos los que no admiten XA | La tabla de bandeja de salida necesita índices, limpieza y monitoreo |
+| Funciona con cualquier broker, incluidos los que no admiten XA | La tabla de bandeja de salida necesita índices, limpieza y supervisión |
 | Preserva el orden por agregado cuando el relé publica en orden | Un solo relé ordenado limita el rendimiento; escalarlo arriesga el reordenamiento |
 | Los mensajes pueden inspeccionarse y reproducirse desde la base de datos | El seguimiento del registro agrega infraestructura de captura de datos de cambios que operar |
 
-La tensión central está entre la confiabilidad y la simplicidad. Una publicación directa es una línea de código y es correcta casi siempre; la bandeja de salida agrega una tabla, un proceso relé y la obligación de manejar duplicados en cada consumidor, para cubrir la caída poco común en el hueco entre dos escrituras. Para cualquier cosa financiera, relacionada con el inventario o que alimente una saga, esa caída poco común va a ocurrir a escala, así que la maquinaria extra se paga sola. Decide por tipo de mensaje, y sé honesto sobre lo que costaría un mensaje perdido.
+La tensión central está entre la fiabilidad y la simplicidad. Una publicación directa es una línea de código y es correcta casi siempre; la bandeja de salida agrega una tabla, un proceso relé y la obligación de gestionar duplicados en cada consumidor, para cubrir la caída poco común en el hueco entre dos escrituras. Para cualquier cosa financiera, relacionada con el inventario o que alimente una saga, esa caída poco común va a ocurrir a escala, así que la maquinaria extra se paga sola. Decide por tipo de mensaje, y sé honesto sobre lo que costaría un mensaje perdido.
 
 ## Notas de implementación
 
 - **Limpia la bandeja de salida.** Borra o archiva las filas publicadas de forma programada. Una bandeja de salida que crece sin parar hace más lenta la consulta del relé e infla los respaldos.
 - **Indexa la consulta del relé.** Un índice parcial sobre las filas no publicadas (`WHERE published_at IS NULL`) mantiene barato el sondeo.
 - **Mantén el orden por clave, no global.** Publica con el ID del agregado como clave de partición. Si fragmentas el relé, fragmenta por ID de agregado para que los eventos de un pedido se queden en un relé.
-- **Cuidado con los mensajes venenosos.** Un mensaje que el broker rechaza de forma permanente (demasiado grande, tópico inválido) bloquea el lote para siempre. Cuenta los intentos y mueve las fallas persistentes a una tabla de [Canal de mensajes muertos](../canal-de-mensajes-muertos/) con una alerta.
+- **Cuidado con los mensajes venenosos.** Un mensaje que el broker rechaza de forma permanente (demasiado grande, tópico inválido) bloquea el lote para siempre. Cuenta los intentos y mueve los fallos persistentes a una tabla de [Canal de mensajes muertos](../canal-de-mensajes-muertos/) con una alerta.
 - **No mantengas la transacción abierta demasiado tiempo.** Publicar dentro de una transacción de base de datos, como hace el ejemplo, retiene los candados de fila durante las llamadas al broker. Los lotes pequeños lo mantienen barato. Una alternativa es reclamar las filas con una columna de arrendamiento, publicar fuera de la transacción y marcarlas después.
 - **Separa el evento de la tabla.** Guarda una carga de mensaje deliberada y versionada, no un volcado de la fila. La bandeja de salida es parte de tu contrato público.
-- **Monitorea el rezago.** Alerta sobre la antigüedad de la fila no publicada más vieja; es la mejor señal de salud individual para el relé.
+- **Supervisa el rezago.** Alerta sobre la antigüedad de la fila no publicada más antigua; es la mejor señal de salud individual para el relé.
 - **Distínguela de sus vecinos.** El [Publicador por sondeo](../publicador-por-sondeo/) y el [Seguimiento del registro de transacciones](../seguimiento-del-registro-de-transacciones/) son formas de implementar el relé, no alternativas a la bandeja de salida. La [Captura de datos de cambios](../captura-de-datos-de-cambios/) pura sobre las tablas de negocio publica cambios de filas sin una bandeja de salida, lo que acopla a los consumidores con tu esquema. La [Bandeja de entrada transaccional](../bandeja-de-entrada-transaccional/) resuelve el problema espejo del lado del consumo.
 
 ## Usos conocidos

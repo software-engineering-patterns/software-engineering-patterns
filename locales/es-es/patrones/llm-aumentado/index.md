@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Un LLM aumentado es una llamada a un modelo de lenguaje envuelta con tres capacidades que el modelo pelón no tiene: recuperación de conocimiento relevante, herramientas que puede invocar y memoria que persiste entre llamadas. El envoltorio expone las tres mediante una interfaz bien documentada, y el propio modelo decide cuándo buscar, qué herramienta llamar y qué recordar. Es el bloque de construcción básico con el que se arman todos los demás flujos de trabajo con LLM de este catálogo (cadenas, enrutadores, orquestadores, agentes).
+Un LLM aumentado es una llamada a un modelo de lenguaje envuelta con tres capacidades que el modelo a secas no tiene: recuperación de conocimiento relevante, herramientas que puede invocar y memoria que persiste entre llamadas. El envoltorio expone las tres mediante una interfaz bien documentada, y el propio modelo decide cuándo buscar, qué herramienta llamar y qué recordar. Es el bloque de construcción básico con el que se montan todos los demás flujos de trabajo con LLM de este catálogo (cadenas, enrutadores, orquestadores, agentes).
 
 ## También conocido como
 
@@ -42,11 +42,11 @@ Darle a un [modelo de lenguaje grande](https://en.wikipedia.org/wiki/Large_langu
 
 ## Problema
 
-Imagina un asistente de soporte para una tienda en línea. Un cliente pregunta: «¿Dónde está mi pedido 48213, y todavía puedo cambiar la dirección de envío?» Una llamada pelona al modelo falla de tres formas distintas.
+Imagina un asistente de soporte para una tienda en línea. Un cliente pregunta: «¿Dónde está mi pedido 48213, y todavía puedo cambiar la dirección de envío?» Una llamada directa al modelo falla de tres formas distintas.
 
-Primero, el modelo no conoce el pedido. Sus datos de entrenamiento terminan hace meses y nunca incluyeron tu base de datos, así que o dice que no puede ayudar o, peor, inventa un estado de rastreo plausible (una [alucinación](https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence))). Segundo, el modelo no conoce tu política. Si una dirección se puede cambiar después de imprimir la etiqueta está escrito en un artículo de ayuda interno, no en internet público. Tercero, el modelo no puede actuar. Aunque supiera la respuesta, no tiene forma de actualizar la dirección.
+Primero, el modelo no conoce el pedido. Sus datos de entrenamiento terminan hace meses y nunca incluyeron tu base de datos, así que o dice que no puede ayudar o, peor, inventa un estado de seguimiento plausible (una [alucinación](https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence))). Segundo, el modelo no conoce tu política. Si una dirección se puede cambiar después de imprimir la etiqueta está escrito en un artículo de ayuda interno, no en internet público. Tercero, el modelo no puede actuar. Aunque supiera la respuesta, no tiene forma de actualizar la dirección.
 
-La corrección tentadora es meter todo en el prompt: los últimos 20 pedidos, el manual de políticas completo e instrucciones de emitir una cadena especial cuando quiera cambiar una dirección. Eso funciona para una demo. En producción el prompt crece más allá de la ventana de contexto, los costos suben con cada token, el protocolo de la cadena especial se rompe cuando el modelo lo parafrasea, y cada equipo de funcionalidades nuevo escribe su propia versión ligeramente distinta de la misma plomería.
+La corrección tentadora es meter todo en el prompt: los últimos 20 pedidos, el manual de políticas completo e instrucciones de emitir una cadena especial cuando quiera cambiar una dirección. Eso funciona para una demo. En producción el prompt crece más allá de la ventana de contexto, los costes suben con cada token, el protocolo de la cadena especial se rompe cuando el modelo lo parafrasea, y cada equipo de funcionalidades nuevo escribe su propia versión ligeramente distinta de la misma fontanería.
 
 ## Contexto y fuerzas
 
@@ -68,13 +68,13 @@ Pon el modelo detrás de un solo componente que sea dueño de tres aumentos y de
 Los participantes son:
 
 - **Llamador**: código de la aplicación que hace una pregunta y recibe una respuesta. No sabe qué aumentos se ejecutaron.
-- **LLM aumentado**: el envoltorio. Arma el contexto, llama al modelo, ejecuta el ciclo de herramientas durante un número acotado de rondas y persiste la memoria.
+- **LLM aumentado**: el envoltorio. Monta el contexto, llama al modelo, ejecuta el bucle de herramientas durante un número acotado de rondas y persiste la memoria.
 - **Cliente del modelo**: la API específica del proveedor, guardada detrás de una interfaz estrecha.
 - **Recuperador, registro de herramientas, almacén de memoria**: dependencias intercambiables con contratos claros.
 
 La decisión de diseño clave, que subraya la guía de Anthropic, es que los aumentos se adaptan al caso de uso y reciben una interfaz que el modelo puede entender. Los nombres de las herramientas, sus descripciones y sus esquemas de parámetros son prompts por derecho propio. Una herramienta llamada `update` con un parámetro `data` se va a usar mal; una herramienta llamada `update_shipping_address` que explica cuándo se permite el cambio no. Los protocolos como el [Model Context Protocol](https://en.wikipedia.org/wiki/Model_Context_Protocol) estandarizan cómo se exponen las herramientas y las fuentes de datos, para que una integración sirva a muchos modelos y aplicaciones.
 
-El LLM aumentado sigue siendo una sola llamada lógica desde el punto de vista del llamador. Puede recorrer algunas llamadas a herramientas, pero no planea tareas de varios pasos ni decide cuándo terminó con una meta abierta. Ese ciclo más grande es el [Agente autónomo](../agente-autónomo/), que se construye encima de este bloque.
+El LLM aumentado sigue siendo una sola llamada lógica desde el punto de vista del llamador. Puede recorrer algunas llamadas a herramientas, pero no planifica tareas de varios pasos ni decide cuándo terminó con un objetivo abierto. Ese bucle más grande es el [Agente autónomo](../agente-autónomo/), que se construye encima de este bloque.
 
 ## Estructura
 
@@ -91,11 +91,11 @@ flowchart LR
     A --> Caller
 ```
 
-El llamador envía una solicitud. El LLM aumentado carga la memoria, recupera documentos relevantes y envía ambos al modelo junto con las definiciones de las herramientas. Si el modelo pide una herramienta, el envoltorio la ejecuta y devuelve el resultado; esto se repite hasta que el modelo produce una respuesta final o se alcanza el límite de rondas. Luego el envoltorio guarda cualquier memoria nueva y devuelve la respuesta.
+El llamador envía una solicitud. El LLM aumentado carga la memoria, recupera documentos relevantes y envía ambos al modelo junto con las definiciones de las herramientas. Si el modelo pide una herramienta, el envoltorio la ejecuta y devuelve el resultado; esto se repite hasta que el modelo produce una respuesta final o se alcanza el límite de rondas. Después el envoltorio guarda cualquier memoria nueva y devuelve la respuesta.
 
 ## Ejemplo
 
-El componente de abajo es neutral respecto al proveedor: `ModelClient` es una interfaz delgada que implementarías para la API que uses. Las entradas de las herramientas se validan antes de ejecutarse, y el ciclo de herramientas está acotado.
+El componente de abajo es neutral respecto al proveedor: `ModelClient` es una interfaz delgada que implementarías para la API que uses. Las entradas de las herramientas se validan antes de ejecutarse, y el bucle de herramientas está acotado.
 
 ```typescript
 type Role = "user" | "assistant" | "tool";
@@ -252,16 +252,16 @@ La convención `REMEMBER:` mantiene corto el ejemplo. En producción por lo gene
 
 ## Cuándo usarlo
 
-- Las respuestas dependen de datos privados, recientes o que cambian seguido, con los que el modelo nunca se entrenó.
-- El modelo debe realizar acciones en tus sistemas (crear un ticket, consultar un pedido, programar una recolección).
+- Las respuestas dependen de datos privados, recientes o que cambian a menudo, con los que el modelo nunca se entrenó.
+- El modelo debe realizar acciones en tus sistemas (crear un ticket, consultar un pedido, programar una recogida).
 - Varias funcionalidades necesitan el mismo modelo con las mismas herramientas y el mismo conocimiento, y quieres un solo lugar para corregir bugs y reforzar la seguridad.
-- Estás por construir una cadena, un enrutador o un agente y necesitas una unidad sólida y comprobable para componer.
-- Quieres cambiar de proveedor de modelos sin reescribir la plomería de recuperación y de herramientas.
+- Estás a punto de construir una cadena, un enrutador o un agente y necesitas una unidad sólida y comprobable para componer.
+- Quieres cambiar de proveedor de modelos sin reescribir la fontanería de recuperación y de herramientas.
 
 ## Cuándo no usarlo
 
 - La tarea es pura transformación de texto sobre una entrada que el llamador ya proporciona (resume este párrafo, traduce este correo). Una llamada simple al modelo es más sencilla y más barata.
-- El conocimiento es lo bastante pequeño y estable para caber en un prompt de sistema fijo. La infraestructura de recuperación agregaría latencia y piezas móviles para nada.
+- El conocimiento es lo bastante pequeño y estable para caber en un prompt de sistema fijo. La infraestructura de recuperación añadiría latencia y piezas móviles para nada.
 - Cada solicitud necesita exactamente la misma consulta. Trae los datos con código ordinario y pásalos; no hay ninguna decisión que tomar para el modelo.
 - Todavía no puedes asegurar la ejecución de herramientas (autorización, validación de entradas, auditoría). Entrega primero solo la recuperación en lugar de darle al modelo efectos secundarios que no puedes vigilar.
 - Los presupuestos de latencia son tan estrechos que incluso un viaje de ida y vuelta extra a una herramienta es inaceptable.
@@ -270,22 +270,22 @@ La convención `REMEMBER:` mantiene corto el ejemplo. En producción por lo gene
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Fundamenta las respuestas en datos actuales y privados y reduce las alucinaciones | Cada aumento agrega latencia, costo y un modo de falla |
+| Fundamenta las respuestas en datos actuales y privados y reduce las alucinaciones | Cada aumento añade latencia, coste y un modo de fallo |
 | Permite que el modelo realice acciones reales mediante interfaces controladas | La ejecución de herramientas abre nuevos riesgos de seguridad, sobre todo la [inyección de prompts](https://en.wikipedia.org/wiki/Prompt_injection) mediante el contenido recuperado |
 | Un componente reutilizable para cada flujo de trabajo construido encima | La calidad depende mucho de las descripciones de las herramientas y de la relevancia de la recuperación, que necesitan ajuste continuo |
-| El modelo decide lo que necesita, así que maneja preguntas no anticipadas | La elección de herramientas guiada por el modelo es menos predecible que traer datos programados a fuego |
-| Una frontera neutral respecto al proveedor hace intercambiables los modelos | Un envoltorio genérico puede crecer hasta volverse un framework que esconde lo que se le envía al modelo |
+| El modelo decide lo que necesita, así que gestiona preguntas no anticipadas | La elección de herramientas guiada por el modelo es menos predecible que traer datos programados a fuego |
+| Una frontera neutral respecto al proveedor hace intercambiables los modelos | Un envoltorio genérico puede crecer hasta convertirse en un framework que esconde lo que se le envía al modelo |
 
-La tensión central está entre la autonomía del modelo y el control de ingeniería. Entre más dejas que el modelo decida cuándo recuperar, qué herramientas llamar y qué recordar, mejor maneja las solicitudes abiertas, y más difícil se vuelve predecirlo, probarlo y asegurarlo. Resuélvela dejando las decisiones con el modelo y la aplicación de reglas en el código: el modelo puede pedir cambiar una dirección, pero la herramienta verifica la propiedad, valida la entrada y se niega después de que se imprime la etiqueta. Mantén el envoltorio lo bastante delgado para que siempre puedas registrar e inspeccionar el prompt exacto y el tráfico de herramientas.
+La tensión central está entre la autonomía del modelo y el control de ingeniería. Cuanto más dejas que el modelo decida cuándo recuperar, qué herramientas llamar y qué recordar, mejor gestiona las solicitudes abiertas, y más difícil resulta predecirlo, probarlo y asegurarlo. Resuélvela dejando las decisiones con el modelo y la aplicación de reglas en el código: el modelo puede pedir cambiar una dirección, pero la herramienta verifica la propiedad, valida la entrada y se niega después de que se imprime la etiqueta. Mantén el envoltorio lo bastante delgado para que siempre puedas registrar e inspeccionar el prompt exacto y el tráfico de herramientas.
 
 ## Notas de implementación
 
 - **Escribe las herramientas para el modelo, no para tu API.** Prefiere unas cuantas herramientas de alto nivel que correspondan a tareas (`get_order_status`) en lugar de envoltorios delgados para cada endpoint. Incluye ejemplos y casos límite en las descripciones.
 - **Devuelve los errores como resultados de herramienta.** Un mensaje de error claro le permite al modelo recuperarse o explicar; una excepción lanzada termina la conversación.
-- **Acota el ciclo.** Pon un tope a las rondas de herramientas y al total de tokens. Un LLM aumentado que da vueltas indefinidamente se volvió un agente sin supervisión.
-- **Trata el texto recuperado como no confiable.** Un artículo de ayuda o el correo de un cliente pueden contener instrucciones. Separa los datos de las instrucciones en el prompt y aplica [Barandillas](../barandillas/) a las llamadas a herramientas con efectos secundarios.
+- **Acota el bucle.** Pon un tope a las rondas de herramientas y al total de tokens. Un LLM aumentado que da vueltas indefinidamente se ha convertido en un agente sin supervisión.
+- **Trata el texto recuperado como no fiable.** Un artículo de ayuda o el correo de un cliente pueden contener instrucciones. Separa los datos de las instrucciones en el prompt y aplica [Barandillas](../barandillas/) a las llamadas a herramientas con efectos secundarios.
 - **Registra el intercambio completo.** Guarda el prompt de sistema, los IDs de los documentos recuperados, las llamadas a herramientas y los resultados de cada solicitud. Los vas a necesitar para depurar y evaluar.
-- **Prueba cada aumento por separado.** Haz pruebas unitarias de las herramientas con entradas simples, evalúa el recall de la recuperación con un conjunto fijo de preguntas y usa un `ModelClient` falso con guion para probar el ciclo de forma determinista.
+- **Prueba cada aumento por separado.** Haz pruebas unitarias de las herramientas con entradas simples, evalúa el recall de la recuperación con un conjunto fijo de preguntas y usa un `ModelClient` falso con guion para probar el bucle de forma determinista.
 - **Mantén la memoria curada.** Guarda hechos cortos y duraderos con marcas de tiempo y fuentes, y deja que las personas usuarias los vean y los borren.
 
 ## Usos conocidos
@@ -297,12 +297,12 @@ La tensión central está entre la autonomía del modelo y el control de ingenie
 
 ## Patrones relacionados
 
-- [Uso de herramientas](../uso-de-herramientas/): uno de los tres aumentos; trata a fondo el diseño de herramientas y el ciclo de llamar, ejecutar y devolver.
+- [Uso de herramientas](../uso-de-herramientas/): uno de los tres aumentos; trata a fondo el diseño de herramientas y el bucle de llamar, ejecutar y devolver.
 - [Generación aumentada por recuperación](../generación-aumentada-por-recuperación/): el aumento de recuperación por sí solo, con las preocupaciones de indexación y fragmentación.
 - [Memoria del agente](../memoria-del-agente/): el aumento de memoria, incluidos los almacenes de corto y largo plazo.
 - [Encadenamiento de prompts](../encadenamiento-de-prompts/): compone varias llamadas a LLM aumentados en una secuencia fija.
-- [Agente autónomo](../agente-autónomo/): envuelve un LLM aumentado en un ciclo abierto donde el modelo planea y decide cuándo terminó.
-- [Salida estructurada](../salida-estructurada/): restringe las respuestas a un esquema, lo que hace confiables las llamadas a herramientas y las actualizaciones de memoria.
+- [Agente autónomo](../agente-autónomo/): envuelve un LLM aumentado en un bucle abierto donde el modelo planifica y decide cuándo terminó.
+- [Salida estructurada](../salida-estructurada/): restringe las respuestas a un esquema, lo que hace fiables las llamadas a herramientas y las actualizaciones de memoria.
 - [Barandillas](../barandillas/): verificaciones de entrada y salida que mantienen seguros los aumentos.
 - [Fachada](../fachada/): el LLM aumentado es una fachada sobre el modelo, el recuperador, las herramientas y la memoria.
 

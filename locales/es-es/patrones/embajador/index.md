@@ -3,7 +3,7 @@ title: Embajador
 slug: embajador
 category: cloud
 kind: pattern
-summary: Ejecuta un proceso auxiliar junto a tu servicio que haga de proxy de sus llamadas salientes a una dependencia remota, manejando los detalles de conexión como los reintentos, los tiempos de espera, el enrutamiento y las credenciales para que la aplicación no tenga que hacerlo.
+summary: Ejecuta un proceso auxiliar junto a tu servicio que haga de proxy de sus llamadas salientes a una dependencia remota, gestionando los detalles de conexión como los reintentos, los tiempos de espera, el enrutamiento y las credenciales para que la aplicación no tenga que hacerlo.
 aliases:
   - Contenedor embajador
   - Sidecar proxy de salida
@@ -53,16 +53,16 @@ La lógica de conectividad es trabajo real, y pertenece a la relación con el se
 - **Los servicios son políglotas.** Una biblioteca compartida solo ayuda a quienes llaman escritos en el lenguaje al que apunta.
 - **Algún código no puede cambiar.** Las aplicaciones heredadas o de terceros pueden ser imposibles de modificar y, aun así, necesitan el nuevo comportamiento.
 - **La propiedad está dividida.** El equipo dueño de una dependencia a menudo sabe mejor cómo llamarla, pero no es dueño del código de quienes la llaman.
-- **Cada salto cuesta.** Un proceso extra agrega latencia, memoria y otra cosa que desplegar y monitorear.
-- **La localidad importa.** Un auxiliar que se ejecuta en el mismo host que quien llama agrega microsegundos por la interfaz de [loopback](https://en.wikipedia.org/wiki/Loopback); un proxy remoto y compartido agrega un viaje de ida y vuelta por la red y un punto de falla compartido.
+- **Cada salto cuesta.** Un proceso extra agrega latencia, memoria y otra cosa que desplegar y supervisar.
+- **La localidad importa.** Un auxiliar que se ejecuta en el mismo host que quien llama agrega microsegundos por la interfaz de [loopback](https://en.wikipedia.org/wiki/Loopback); un proxy remoto y compartido agrega un viaje de ida y vuelta por la red y un punto de fallo compartido.
 
 ## Solución
 
-Despliega un pequeño proceso proxy junto a cada instancia de la aplicación cliente, en la misma unidad de falla y de planificación. En [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes) esto es un segundo contenedor en el mismo pod; en máquinas virtuales es un segundo proceso o daemon en el mismo host. Los contenedores comparten un espacio de nombres de red, así que la aplicación llega al embajador en `127.0.0.1` y nunca ve la topología real.
+Despliega un pequeño proceso proxy junto a cada instancia de la aplicación cliente, en la misma unidad de fallo y de planificación. En [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes) esto es un segundo contenedor en el mismo pod; en máquinas virtuales es un segundo proceso o daemon en el mismo host. Los contenedores comparten un espacio de nombres de red, así que la aplicación llega al embajador en `127.0.0.1` y nunca ve la topología real.
 
 Los participantes son:
 
-- **Aplicación cliente**: tu servicio. Hace llamadas simples y sin autenticar a una dirección local y maneja los resultados a nivel de negocio.
+- **Aplicación cliente**: tu servicio. Hace llamadas simples y sin autenticar a una dirección local y gestiona los resultados a nivel de negocio.
 - **Embajador**: un [servidor proxy](https://en.wikipedia.org/wiki/Proxy_server) local que es dueño de cómo se llega al servicio remoto. Aplica el enrutamiento, los reintentos, los tiempos de espera, la autenticación y la telemetría.
 - **Servicio remoto**: la dependencia, que puede ser una base de datos fragmentada, una API de terceros o el servicio de otro equipo.
 - **Fuente de configuración**: variables de entorno, archivos montados o un plano de control que le dice al embajador dónde viven los servicios de arriba y cómo tratarlos.
@@ -215,7 +215,7 @@ Del lado de la infraestructura, la especificación del pod lista dos contenedore
 - Solo un servicio en un lenguaje llama a la dependencia; una biblioteca cliente bien probada es más simple de construir, probar y depurar.
 - El cliente necesita una interacción rica y tipada con la dependencia (cursores de streaming, transacciones, funcionalidades específicas del driver) que un proxy genérico aplanaría.
 - Ya ejecutas una [Malla de servicios](../malla-de-servicios/) cuyos proxies del plano de datos proporcionan los mismos reintentos, TLS mutuo y telemetría para todo el tráfico. Un embajador escrito a mano la duplicaría.
-- La aplicación debe tomar decisiones finas con base en los detalles de la falla que un proxy ocultaría detrás de un `503` genérico.
+- La aplicación debe tomar decisiones finas con base en los detalles del fallo que un proxy ocultaría detrás de un `503` genérico.
 
 ## Ventajas y desventajas
 
@@ -223,27 +223,27 @@ Del lado de la infraestructura, la especificación del pod lista dos contenedore
 | --- | --- |
 | La lógica de conectividad se escribe una vez y se reutiliza entre lenguajes | Latencia extra y una copia extra de cada solicitud y respuesta |
 | Las aplicaciones heredadas ganan resiliencia y seguridad sin cambios de código | Otro proceso por instancia consume memoria y CPU |
-| Los dueños de las dependencias pueden publicar el comportamiento del cliente de forma independiente | Dos componentes que versionar, desplegar, monitorear y depurar juntos |
+| Los dueños de las dependencias pueden publicar el comportamiento del cliente de forma independiente | Dos componentes que versionar, desplegar, supervisar y depurar juntos |
 | El código de la aplicación se mantiene enfocado en los resultados de negocio | Los reintentos en el embajador pueden apilarse con los reintentos en la app o en el servicio de arriba |
 | Registros, métricas y trazado uniformes para las llamadas salientes | Es fácil perder el detalle de los errores en la frontera del proxy |
 
-La tensión central está entre la separación y la transparencia. Sacar la conectividad a un proceso separado la hace reutilizable y desplegable de forma independiente, y también la oculta: la aplicación ya no ve qué réplica respondió, cuántos intentos se hicieron ni por qué falló una llamada. Mantén esa tensión bajo control haciendo que el embajador emita una telemetría precisa, devuelva códigos de estatus y encabezados significativos, y documente su política de reintentos para que quienes desarrollan la aplicación no agreguen la suya encima.
+La tensión central está entre la separación y la transparencia. Sacar la conectividad a un proceso separado la hace reutilizable y desplegable de forma independiente, y también la oculta: la aplicación ya no ve qué réplica respondió, cuántos intentos se hicieron ni por qué falló una llamada. Mantén esa tensión bajo control haciendo que el embajador emita una telemetría precisa, devuelva códigos de estado y encabezados significativos, y documente su política de reintentos para que quienes desarrollan la aplicación no agreguen la suya encima.
 
 ## Notas de implementación
 
 - **Vincúlalo solo a loopback.** Un embajador que escucha en `0.0.0.0` permite que otras cargas de trabajo usen sus credenciales. Vincúlalo a `127.0.0.1` o a un socket de dominio Unix.
 - **Reintenta solo lo que es seguro.** Reintenta los métodos idempotentes y las solicitudes que llevan una clave de idempotencia. Cuenta el total de intentos entre capas para que los reintentos de la app, el embajador y la pasarela no se multipliquen en una [Tormenta de reintentos](../tormenta-de-reintentos/).
-- **Respeta los plazos.** Si quien llama envía un encabezado de plazo o de tiempo de espera, el embajador debería gastar a lo más ese presupuesto entre todos los intentos (consulta [Propagación de plazos](../propagación-de-plazos/)).
+- **Respeta los plazos.** Si quien llama envía un encabezado de plazo o de tiempo de espera, el embajador debería gastar como mucho ese presupuesto entre todos los intentos (consulta [Propagación de plazos](../propagación-de-plazos/)).
 - **Coordina el arranque y el apagado.** La aplicación puede empezar a enviar solicitudes antes de que el embajador escuche. Usa el orden nativo de sidecars donde la plataforma lo ofrezca, o haz que la app reintente brevemente su primera conexión. Al apagarse, el embajador debería vaciarse después de que la app se detenga.
 - **Prefiere los proxies existentes.** Envoy, HAProxy y NGINX pueden configurarse como embajadores y son más rápidos que cualquier cosa que escribas. Escribe el tuyo solo cuando la lógica sea específica, como un enrutamiento personalizado de fragmentos.
-- **Pruébalo como unidad.** Ejecuta el embajador contra un servicio de arriba simulado que falle a pedido y verifica los intentos, los tiempos de espera y los encabezados, de forma independiente de la aplicación.
+- **Pruébalo como unidad.** Ejecuta el embajador contra un servicio de arriba simulado que falle bajo demanda y verifica los intentos, los tiempos de espera y los encabezados, de forma independiente de la aplicación.
 
 ## Usos conocidos
 
 - Burns y Oppenheimer describen un embajador twemproxy: la aplicación le habla a lo que cree que es un solo memcache en `localhost`, mientras twemproxy fragmenta las solicitudes entre muchas instancias de memcache. El libro de Burns agrega embajadores para la intermediación de servicios y para dividir las solicitudes entre las versiones de producción y experimentales de un servicio.
 - Envoy se despliega con frecuencia como un proxy de salida por pod; las mallas de servicios como Istio automatizan ese despliegue para cada pod, generalizando el embajador en infraestructura de toda la malla.
 - Dapr ejecuta un sidecar al que las aplicaciones llaman en `localhost` para llegar a almacenes de estado, brokers de publicación/suscripción y otros servicios mediante una API uniforme.
-- Cloud SQL Auth Proxy se ejecuta junto a una aplicación y maneja la autenticación y las conexiones cifradas a las bases de datos administradas en Google Cloud.
+- Cloud SQL Auth Proxy se ejecuta junto a una aplicación y gestiona la autenticación y las conexiones cifradas a las bases de datos gestionadas en Google Cloud.
 
 ## Patrones relacionados
 
@@ -253,7 +253,7 @@ La tensión central está entre la separación y la transparencia. Sacar la cone
 - [Proxy](../proxy/): el ancestro a nivel de objetos, un sustituto que controla el acceso a otro objeto dentro de un proceso.
 - [Pasarela de API](../pasarela-de-api/): un punto de entrada compartido del lado del servidor para el tráfico entrante, mientras que un embajador es un auxiliar por cliente para el tráfico saliente.
 - [Reintento](../reintento/) e [Interruptor automático](../interruptor-automático/): políticas típicas que un embajador aplica en nombre de la aplicación.
-- [Capa anticorrupción](../capa-anticorrupción/): traduce un modelo ajeno a nivel semántico; un embajador maneja el transporte y la conectividad, y puede alojar una traducción delgada cuando hace falta.
+- [Capa anticorrupción](../capa-anticorrupción/): traduce un modelo ajeno a nivel semántico; un embajador gestiona el transporte y la conectividad, y puede alojar una traducción delgada cuando hace falta.
 
 ## Referencias y lecturas adicionales
 

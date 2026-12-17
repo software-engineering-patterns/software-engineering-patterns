@@ -40,19 +40,19 @@ Eliminar el dolor de las fusiones, los conflictos escondidos y la retroalimentac
 
 ## Problema
 
-Un equipo de pagos usa un flujo de ramas popular: cada funcionalidad tiene su propia rama, una rama `develop` junta las funcionalidades terminadas, y las ramas `release` las estabilizan antes de fusionarlas a `main`. Una persona desarrolladora empieza una rama para agregar un nuevo calendario de pagos a comercios. Entre comentarios de revisión, unas vacaciones y un cambio de alcance, la rama tiene cuatro semanas y va 180 commits detrás de `develop`.
+Un equipo de pagos usa un flujo de ramas popular: cada funcionalidad tiene su propia rama, una rama `develop` reúne las funcionalidades terminadas, y las ramas `release` las estabilizan antes de fusionarlas a `main`. Una persona desarrolladora empieza una rama para añadir un nuevo calendario de pagos a comercios. Entre comentarios de revisión, unas vacaciones y un cambio de alcance, la rama tiene cuatro semanas y va 180 commits detrás de `develop`.
 
-Mientras tanto, otra persona refactorizó el módulo del libro contable del que depende el código de pagos. La fusión produce 23 conflictos. Algunos son textuales y fáciles. Otros son semánticos: el código se fusiona limpio, compila y en silencio usa una regla de redondeo desactualizada. Nadie lo nota hasta que, una semana después de la entrega, un informe de conciliación sale desfasado por unos centavos por transacción.
+Mientras tanto, otra persona refactorizó el módulo del libro contable del que depende el código de pagos. La fusión produce 23 conflictos. Algunos son textuales y fáciles. Otros son semánticos: el código se fusiona limpio, compila y en silencio usa una regla de redondeo desactualizada. Nadie lo nota hasta que, una semana después de la entrega, un informe de conciliación sale descuadrado en unos céntimos por transacción.
 
-El equipo reacciona como suelen reaccionar los equipos: programa un «congelamiento de fusiones» antes de las entregas, evita refactorizar porque causa conflictos en las ramas de todos los demás y agrega más proceso alrededor de las fusiones. Cada una de esas reacciones hace que las ramas vivan más tiempo, lo que empeora la siguiente fusión. El artículo de Fowler sobre patrones de ramas llama a esto miedo a la integración, y la entrada [Rama de funcionalidad de larga vida](../rama-de-funcionalidad-de-larga-vida/) lo describe como un antipatrón.
+El equipo reacciona como suelen reaccionar los equipos: programa un «congelamiento de fusiones» antes de las entregas, evita refactorizar porque causa conflictos en las ramas de todos los demás y añade más proceso alrededor de las fusiones. Cada una de esas reacciones hace que las ramas vivan más tiempo, lo que empeora la siguiente fusión. El artículo de Fowler sobre patrones de ramas llama a esto miedo a la integración, y la entrada [Rama de funcionalidad de larga vida](../rama-de-funcionalidad-de-larga-vida/) lo describe como un antipatrón.
 
 ## Contexto y fuerzas
 
-- **La divergencia se acumula.** El costo de una [fusión](https://en.wikipedia.org/wiki/Merge_(version_control)) crece con el número de cambios en ambos lados y con el tiempo que pasan separados.
+- **La divergencia se acumula.** El coste de una [fusión](https://en.wikipedia.org/wiki/Merge_(version_control)) crece con el número de cambios en ambos lados y con el tiempo que pasan separados.
 - **Los conflictos semánticos son invisibles para Git.** Dos cambios pueden fusionarse sin un conflicto textual y aun así romper los supuestos del otro.
 - **Refactorizar necesita una base de código compartida.** Renombrar o reestructurar código es barato en una rama y caro a través de diez.
 - **Quienes desarrollan quieren hacer commit de trabajo sin terminar.** Los commits pequeños son una buena práctica, pero las funcionalidades a medio construir no se pueden exponer a las personas usuarias.
-- **La revisión de código toma tiempo.** Quienes revisan necesitan ver los cambios, y esperar la revisión es una razón común por la que las ramas envejecen.
+- **La revisión de código lleva tiempo.** Quienes revisan necesitan ver los cambios, y esperar la revisión es una razón común por la que las ramas envejecen.
 - **Las entregas necesitan estabilidad.** A veces debes entregar una corrección sin entregar todo lo demás que está en curso.
 
 ## Solución
@@ -61,10 +61,10 @@ Haz del tronco el único lugar donde ocurre la integración, y mantenlo listo pa
 
 - **Una sola rama compartida.** Todos integran en el tronco. No hay una rama `develop` de larga vida ni ramas de integración por equipo.
 - **Integra al menos una vez al día.** Haz commit directamente al tronco (común en equipos pequeños, a menudo con programación en pareja) o usa ramas de funcionalidad de vida corta que duren uno o dos días como máximo, revisadas y fusionadas rápido.
-- **Cambios pequeños.** Divide el trabajo en piezas que se puedan fusionar cada una de forma segura, aunque una funcionalidad tome semanas en total.
+- **Cambios pequeños.** Divide el trabajo en piezas que se puedan fusionar cada una de forma segura, aunque una funcionalidad lleve semanas en total.
 - **Esconde el trabajo sin terminar en el código, no en las ramas.** Usa un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) para mantener apagadas para las personas usuarias las funcionalidades incompletas, y [Rama por abstracción](../rama-por-abstracción/) para reemplazar de forma incremental un componente grande detrás de una interfaz.
-- **Mantén el tronco en verde.** Cada commit corre el build de [Integración continua](../integración-continua/), y un tronco roto se corrige o se revierte de inmediato.
-- **Entrega desde el tronco.** Despliega directamente los builds del tronco, o corta una rama de entrega en el último momento y aplícale solo correcciones seleccionadas con cherry-pick. Las correcciones llegan primero al tronco y luego se pasan con cherry-pick a la rama de entrega, nunca al revés.
+- **Mantén el tronco en verde.** Cada commit ejecuta el build de [Integración continua](../integración-continua/), y un tronco roto se corrige o se revierte de inmediato.
+- **Entrega desde el tronco.** Despliega directamente los builds del tronco, o corta una rama de entrega en el último momento y aplícale solo correcciones seleccionadas con cherry-pick. Las correcciones llegan primero al tronco y después se pasan con cherry-pick a la rama de entrega, nunca al revés.
 
 Los participantes son:
 
@@ -96,7 +96,7 @@ El tronco (`main`) recibe commits pequeños de todos. Una rama de vida corta com
 
 ## Ejemplo
 
-El desarrollo basado en el tronco es sobre todo un hábito, pero unas cuantas líneas de código ayudan a mantenerlo honesto. La primera pieza es una verificación que corre en la CI en cada pull request y rechaza las ramas que han vivido demasiado o que se alejaron demasiado del tronco. Usa comandos simples de Git, así que funciona con cualquier servicio de hospedaje.
+El desarrollo basado en el tronco es sobre todo un hábito, pero unas cuantas líneas de código ayudan a mantenerlo honesto. La primera pieza es una verificación que se ejecuta en la CI en cada pull request y rechaza las ramas que han vivido demasiado o que se alejaron demasiado del tronco. Usa comandos simples de Git, así que funciona con cualquier servicio de alojamiento.
 
 ```typescript
 // scripts/check-branch-freshness.ts
@@ -149,7 +149,7 @@ if (problems.length > 0) {
 }
 ```
 
-La segunda pieza muestra cómo el trabajo que toma semanas aun así llega al tronco a diario. La funcionalidad de calendario de pagos se construye de forma incremental. El nuevo camino de código sale en cada despliegue, pero solo corre para los comercios cuando su interruptor está encendido, y el camino viejo sigue siendo el predeterminado hasta que la funcionalidad está completa.
+La segunda pieza muestra cómo el trabajo que lleva semanas aun así llega al tronco a diario. La funcionalidad de calendario de pagos se construye de forma incremental. El nuevo camino de código sale en cada despliegue, pero solo se ejecuta para los comercios cuando su interruptor está encendido, y el camino antiguo sigue siendo el predeterminado hasta que la funcionalidad está completa.
 
 ```typescript
 // src/payouts/payout-planner.ts
@@ -207,7 +207,7 @@ Ambos caminos se compilan, se verifican con el sistema de tipos y se prueban en 
 - Un equipo (o varios equipos) trabaja en la misma base de código y quiere dejar de pagar por fusiones dolorosas y tardías.
 - Practicas, o quieres adoptar, la [Integración continua](../integración-continua/) y la [Entrega continua](../entrega-continua/). La integración diaria en una sola rama es lo que las hace posibles.
 - Hoy las refactorizaciones grandes están bloqueadas porque entrarían en conflicto con las ramas abiertas de todos.
-- Tienes, o puedes construir, una suite de pruebas automatizadas confiable que corra en cada commit.
+- Tienes, o puedes construir, una suite de pruebas automatizadas fiable que se ejecute en cada commit.
 - Servicios que se despliegan desde una sola versión a la vez, donde no hay razón para mantener líneas de desarrollo paralelas.
 
 ## Cuándo no usarlo
@@ -221,19 +221,19 @@ Ambos caminos se compilan, se verifican con el sistema de tipos y se prueban en 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los conflictos de fusión se mantienen pequeños y los resuelve quien los causó | Requiere un build de CI rápido y confiable; un tronco roto bloquea a todos |
-| Los conflictos semánticos salen a la luz en un día, no al momento de entregar | El trabajo sin terminar debe esconderse con interruptores o abstracciones, lo que agrega código y disciplina |
+| Los conflictos de fusión se mantienen pequeños y los resuelve quien los causó | Requiere un build de CI rápido y fiable; un tronco roto bloquea a todos |
+| Los conflictos semánticos salen a la luz en un día, no al momento de entregar | El trabajo sin terminar debe esconderse con interruptores o abstracciones, lo que añade código y disciplina |
 | Refactorizar en toda la base de código sigue siendo barato | Necesita revisión de código rápida, o programación en pareja, para mantener cortas las ramas |
 | Habilita la entrega continua y las entregas frecuentes | Quienes están acostumbrados a las ramas aisladas pueden sentirse incómodos al principio |
-| Una sola fuente clara de verdad sobre cómo es el código ahora | Los interruptores que se dejan demasiado tiempo se vuelven su propia deuda técnica |
+| Una sola fuente clara de verdad sobre cómo es el código ahora | Los interruptores que se dejan demasiado tiempo se convierten en su propia deuda técnica |
 
-La tensión central está entre el aislamiento individual y la integración del equipo. Las ramas se sienten seguras para quien trabaja en ellas, pero esa seguridad es prestada: alguien la paga con intereses al momento de fusionar. El desarrollo basado en el tronco se niega a pedir prestado. Le pide a cada persona desarrolladora que integre cambios pequeños de forma constante y que administre el trabajo sin terminar en el código, lo que cuesta un poco cada día y evita los costos grandes e impredecibles de las fusiones tardías. Además, según la investigación de DORA, es una de las capacidades que predicen un mayor desempeño en la entrega de software.
+La tensión central está entre el aislamiento individual y la integración del equipo. Las ramas se sienten seguras para quien trabaja en ellas, pero esa seguridad es prestada: alguien la paga con intereses al momento de fusionar. El desarrollo basado en el tronco se niega a pedir prestado. Le pide a cada persona desarrolladora que integre cambios pequeños de forma constante y que gestione el trabajo sin terminar en el código, lo que cuesta un poco cada día y evita los costes grandes e impredecibles de las fusiones tardías. Además, según la investigación de DORA, es una de las capacidades que predicen un mayor rendimiento en la entrega de software.
 
 ## Notas de implementación
 
 - **Distínguelo de la integración continua.** El desarrollo basado en el tronco es el modelo de ramas; la CI es la práctica de construir y probar cada integración. Necesitas ambas: un tronco sin CI es un caos, y la CI sobre ramas de larga vida no es continua.
-- **Haz rápida la revisión.** Los pull requests pequeños se revisan en minutos. Acuerden una meta de tiempo de respuesta para las revisiones, o programen en pareja o en grupo para que la revisión ocurra mientras se escribe el código.
-- **Usa filas de fusión en los repositorios con mucho movimiento.** Cuando se fusionan muchos cambios por hora, una fila de fusión prueba cada cambio contra el tronco más reciente y mantiene el tronco en verde.
+- **Haz rápida la revisión.** Los pull requests pequeños se revisan en minutos. Acordad un objetivo de tiempo de respuesta para las revisiones, o programad en pareja o en grupo para que la revisión ocurra mientras se escribe el código.
+- **Usa colas de fusión en los repositorios con mucho movimiento.** Cuando se fusionan muchos cambios por hora, una cola de fusión prueba cada cambio contra el tronco más reciente y mantiene el tronco en verde.
 - **Limpia los interruptores.** Cada interruptor de entrega necesita un dueño y una fecha de eliminación, o la base de código se llena de ramas muertas de otro tipo.
 - **Corta las ramas de entrega tarde, si es que las cortas.** Si las necesitas, córtalas cerca de la entrega y corrige los bugs primero en el tronco. Nunca fusiones una rama de entrega de vuelta.
 - **Combínalo con [Monorepositorio](../monorepositorio/)** cuando varios servicios o bibliotecas cambian juntos; un solo tronco para todo hace atómicos los cambios transversales.
@@ -244,7 +244,7 @@ La tensión central está entre el aislamiento individual y la integración del 
 - Google desarrolla casi todo su código en un solo tronco dentro de un repositorio enorme, como lo describen Potvin y Levenberg (2016) y *Software Engineering at Google*.
 - Facebook (ahora Meta) describió su desarrollo web en un solo tronco con envíos frecuentes en «Rapid release at massive scale» (2017).
 - El sitio trunkbaseddevelopment.com de Paul Hammant reúne descripciones del modelo y de su historia, incluido su uso en empresas grandes.
-- El programa de investigación DORA lista el desarrollo basado en el tronco como una capacidad que impulsa el desempeño en la entrega de software.
+- El programa de investigación DORA lista el desarrollo basado en el tronco como una capacidad que impulsa el rendimiento en la entrega de software.
 
 ## Patrones relacionados
 

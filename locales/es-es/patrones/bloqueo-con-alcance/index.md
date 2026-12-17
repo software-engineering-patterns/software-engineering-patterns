@@ -40,9 +40,9 @@ Asegurar que un candado se adquiera cuando el control entra a una sección crít
 
 ## Problema
 
-Un servicio de almacén en Node.js maneja las reservas de existencias de una tienda en línea. Una reserva lee la cantidad actual de un almacén clave-valor, la revisa, escribe la nueva cantidad y registra un movimiento de existencias. Cada uno de esos pasos es un `await`. Node.js ejecuta JavaScript en un solo hilo, pero cada `await` es un punto donde el código de otra solicitud puede ejecutarse. Dos personas que compran las últimas dos unidades de la misma lámpara pueden leer ambas «2 en existencia», restar ambas su cantidad y tener éxito ambas. Esa es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) tan real como cualquiera en el código multihilo, y la tienda ahora prometió una lámpara que no tiene.
+Un servicio de almacén en Node.js gestiona las reservas de existencias de una tienda en línea. Una reserva lee la cantidad actual de un almacén clave-valor, la revisa, escribe la nueva cantidad y registra un movimiento de existencias. Cada uno de esos pasos es un `await`. Node.js ejecuta JavaScript en un solo hilo, pero cada `await` es un punto donde el código de otra solicitud puede ejecutarse. Dos personas que compran las últimas dos unidades de la misma lámpara pueden leer ambas «2 en existencia», restar ambas su cantidad y tener éxito ambas. Esa es una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) tan real como cualquiera en el código multihilo, y la tienda ahora prometió una lámpara que no tiene.
 
-El equipo agrega un mutex. La primera versión se ve así:
+El equipo agrega un mutex. La primera versión queda así:
 
 ```typescript
 await mutex.acquire();
@@ -52,11 +52,11 @@ await store.setOnHand(sku, onHand - quantity);
 mutex.release();
 ```
 
-El camino de agotado lanza un error mientras se retiene el mutex, y cada reserva posterior para ese SKU espera para siempre. La corrección (`mutex.release()` antes del `throw`) funciona hasta que alguien agrega un `return` para un caso límite nuevo, o `setOnHand` se rechaza porque el almacén agotó su tiempo de espera. Cada camino de salida es una oportunidad de fugar el candado, y el número de caminos de salida solo crece. La revisión de código atrapa algunos. Producción encuentra el resto, normalmente como una acumulación lenta y silenciosa de solicitudes atoradas.
+El camino de agotado lanza un error mientras se retiene el mutex, y cada reserva posterior para ese SKU espera para siempre. La corrección (`mutex.release()` antes del `throw`) funciona hasta que alguien agrega un `return` para un caso límite nuevo, o `setOnHand` se rechaza porque el almacén agotó su tiempo de espera. Cada camino de salida es una oportunidad de fugar el candado, y el número de caminos de salida solo crece. La revisión de código atrapa algunos. Producción encuentra el resto, normalmente como una acumulación lenta y silenciosa de solicitudes atascadas.
 
 ## Contexto y fuerzas
 
-- **Las secciones críticas tienen muchas salidas.** Los `return` anticipados, las excepciones lanzadas, las promesas rechazadas y los `break` de ciclos salen todos de la sección.
+- **Las secciones críticas tienen muchas salidas.** Los `return` anticipados, las excepciones lanzadas, las promesas rechazadas y los `break` de bucles salen todos de la sección.
 - **Un candado fugado es una caída silenciosa.** Nada se cae; las solicitudes simplemente esperan hasta que algo agota su tiempo de espera, y la causa está lejos del síntoma.
 - **Liberar dos veces también es un error.** Con algunos candados corrompe el estado o libera un candado que ahora tiene otro.
 - **El emparejamiento manual no escala.** Emparejar a mano cada adquisición con una liberación es fácil de hacer mal durante el mantenimiento, no durante la primera escritura.
@@ -257,7 +257,7 @@ async function reserveManually(mutex: AsyncMutex, work: () => Promise<number>): 
 | El candado se libera en cada camino de salida, incluidas las excepciones y los `return` anticipados | El alcance del candado es igual al alcance del bloque, que puede ser más amplio que el estado que necesita protección |
 | El alcance del candado es visible en la sangría del código | Esconde la liberación, así que quienes leen pueden no notar cuánto tiempo se retiene un candado |
 | Elimina el código repetitivo de `try`/`finally` | No ayuda con los interbloqueos, el orden de los candados ni con retener un candado durante E/S lenta |
-| La liberación doble se vuelve inofensiva cuando el guardián rastrea el estado | Requiere soporte del lenguaje (`using`, destructores, `with`) y, en JavaScript, un entorno de ejecución con `Symbol.dispose` o un polyfill |
+| La liberación doble se vuelve inofensiva cuando el guardián registra el estado | Requiere soporte del lenguaje (`using`, destructores, `with`) y, en JavaScript, un entorno de ejecución con `Symbol.dispose` o un polyfill |
 | Funciona para cualquier recurso emparejado de adquirir y liberar | Liberar antes, antes de que termine el bloque, necesita un método explícito o un bloque anidado extra |
 
 La tensión central está entre la seguridad y la precisión. Atar el candado a un bloque hace la liberación automática y correcta, pero también hace del bloque la unidad de bloqueo, y los bloques tienden a crecer. Un guardián declarado al inicio de una función de 60 líneas retiene el candado durante las 60 líneas, incluida la llamada de registro y la actualización de métricas que nunca lo necesitaron. Mantén pequeñas las secciones críticas: calcula lo que puedas antes de tomar el guardián, e introduce un bloque anidado o una función auxiliar cuando solo una parte de una función necesite el candado.
@@ -268,7 +268,7 @@ La tensión central está entre la seguridad y la precisión. Atar el candado a 
 - **No dejes que el guardián escape.** Devolver un guardián, guardarlo en un campo o capturarlo en un callback rompe la garantía del alcance.
 - **Cuidado con el `await` dentro del candado.** Cada `await` bajo un guardián alarga el tiempo que esperan las otras tareas. Obtén los datos de solo lectura que necesitas antes de adquirir el candado cuando la corrección lo permita.
 - **Cuidado con el interbloqueo consigo mismo.** Un candado no reentrante tomado por un método que luego llama a otro método que toma el mismo candado espera para siempre. La [Interfaz segura para hilos](../interfaz-segura-para-hilos/) es la cura estándar.
-- **Prepara las herramientas.** TypeScript necesita la versión 5.2 o posterior y la biblioteca `esnext.disposable` (o una biblioteca de ECMAScript más nueva que la incluya). Cuando el entorno de ejecución no tiene `using` nativo, TypeScript lo compila a `try`/`finally`, pero `Symbol.dispose` todavía debe existir en tiempo de ejecución. Con `noUnusedLocals` activado, el compilador reporta un guardián que nunca se lee; ponle un guion bajo al inicio de su nombre (`_guard`) para indicar que la declaración existe solo por su alcance.
+- **Prepara las herramientas.** TypeScript necesita la versión 5.2 o posterior y la biblioteca `esnext.disposable` (o una biblioteca de ECMAScript más nueva que la incluya). Cuando el entorno de ejecución no tiene `using` nativo, TypeScript lo compila a `try`/`finally`, pero `Symbol.dispose` todavía debe existir en tiempo de ejecución. Con `noUnusedLocals` activado, el compilador señala un guardián que nunca se lee; ponle un guion bajo al inicio de su nombre (`_guard`) para indicar que la declaración existe solo por su alcance.
 - **Limpia los candados por clave.** Un `KeyedMutex` que nunca olvida las claves crece con el número de SKUs vistos. Quita el mutex de una clave cuando esté desbloqueado y no tenga a nadie esperando si el espacio de claves es grande.
 - **Prueba los caminos infelices.** Escribe pruebas que lancen errores, devuelvan antes y se rechacen dentro de la sección crítica, y luego afirma que quien llama después adquiere el candado pronto.
 

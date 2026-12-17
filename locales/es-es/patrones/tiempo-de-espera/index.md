@@ -3,7 +3,7 @@ title: Tiempo de espera
 slug: tiempo-de-espera
 category: resilience
 kind: pattern
-summary: Pon un límite superior a cuánto tiempo puede esperar cualquier llamada una respuesta, y trata quedarse sin tiempo como una falla ordinaria que se puede manejar.
+summary: Pon un límite superior a cuánto tiempo puede esperar cualquier llamada una respuesta, y trata quedarse sin tiempo como un fallo ordinario que se puede gestionar.
 aliases:
   - Límite de tiempo
   - Limitador de tiempo
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un tiempo de espera limita cuánto tiempo espera quien llama a que termine una operación. Cuando pasa el límite, quien llama deja de esperar, libera lo que estaba reteniendo y maneja el resultado como una falla. Los tiempos de espera son el mecanismo de estabilidad más básico de los sistemas distribuidos, porque sin ellos una sola dependencia colgada puede retener para siempre cada hilo, cada conexión y cada solicitud de quien llama.
+Un tiempo de espera limita cuánto tiempo espera quien llama a que termine una operación. Cuando pasa el límite, quien llama deja de esperar, libera lo que estaba reteniendo y gestiona el resultado como un fallo. Los tiempos de espera son el mecanismo de estabilidad más básico de los sistemas distribuidos, porque sin ellos una sola dependencia colgada puede retener para siempre cada hilo, cada conexión y cada solicitud de quien llama.
 
 ## También conocido como
 
@@ -36,33 +36,33 @@ Límite de tiempo (time limit), limitador de tiempo (time limiter, el nombre de 
 
 ## Intención
 
-Garantizar que ninguna llamada espere indefinidamente a un recurso remoto, para que las dependencias lentas o que no responden consuman recursos acotados y produzcan fallas explícitas a las que el resto del sistema pueda reaccionar.
+Garantizar que ninguna llamada espere indefinidamente a un recurso remoto, para que las dependencias lentas o que no responden consuman recursos acotados y produzcan fallos explícitos a los que el resto del sistema pueda reaccionar.
 
 ## Problema
 
-Tu servicio de inventario responde «¿cuántas unidades de este producto hay disponibles?» para la tienda en línea. Para hacerlo, consulta su propia base de datos y llama a un servicio de almacén. Una noche, un cambio de red deja al servicio de almacén alcanzable pero convertido en un agujero negro: la conexión TCP se abre, la solicitud se envía y nunca devuelve una respuesta. Ni error, ni reinicio, solo silencio.
+Tu servicio de inventario responde «¿cuántas unidades de este producto hay disponibles?» para la tienda en línea. Para hacerlo, consulta su propia base de datos y llama a un servicio de almacén. Una noche, un cambio de red deja al servicio de almacén alcanzable pero convertido en un agujero negro: la conexión TCP se abre, la solicitud se envía y nunca llega una respuesta. Ni error, ni reinicio, solo silencio.
 
-El cliente HTTP del servicio de inventario no tiene configurado un tiempo de espera de solicitud. Cada solicitud de la tienda ahora espera en un socket que nunca devolverá datos. La configuración TCP predeterminada del sistema operativo puede dejar que esa espera dure muchos minutos. En un minuto, cada conexión del pool del cliente está atorada. Las solicitudes nuevas hacen fila esperando una conexión. Las propias llamadas de la tienda al inventario se apilan detrás de ellas, los workers de la tienda se llenan y la página de inicio deja de cargar. El servicio de almacén es una funcionalidad menor de una página, y tumbó todo el sitio.
+El cliente HTTP del servicio de inventario no tiene configurado un tiempo de espera de solicitud. Cada solicitud de la tienda ahora espera en un socket que nunca devolverá datos. La configuración TCP predeterminada del sistema operativo puede dejar que esa espera dure muchos minutos. En un minuto, cada conexión del pool del cliente está atascada. Las solicitudes nuevas hacen fila esperando una conexión. Las propias llamadas de la tienda al inventario se apilan detrás de ellas, los workers de la tienda se llenan y la página de inicio deja de cargar. El servicio de almacén es una funcionalidad menor de una página, y tumbó todo el sitio.
 
 La causa raíz no es el cambio de red. Es que nada en la cadena estaba dispuesto a dejar de esperar. *Release It!* de Michael Nygard señala los puntos de integración como la principal causa de muerte de los sistemas, y una llamada sin tiempo de espera es un punto de integración sin defensas.
 
 ## Contexto y fuerzas
 
-- **Las llamadas remotas pueden colgarse.** Los paquetes perdidos, los hosts muertos que no envían reinicios, la recolección de basura atascada, los servidores interbloqueados y las colas llenas se ven como silencio para quien llama.
+- **Las llamadas remotas pueden colgarse.** Los paquetes perdidos, los hosts muertos que no envían reinicios, la recolección de basura atascada, los servidores interbloqueados y las colas llenas parecen silencio para quien llama.
 - **Esperar retiene recursos.** Cada llamada pendiente retiene un socket, un espacio del pool, memoria y a menudo a una persona usuaria del otro lado.
 - **Los valores predeterminados son peligrosos.** Muchos clientes vienen sin tiempo de espera o con tiempos muy largos, y las distintas capas (conexión, lectura, solicitud total) tienen valores predeterminados distintos.
-- **Demasiado corto también es una falla.** Un tiempo de espera por debajo de la latencia de cola normal de la dependencia convierte las respuestas sanas pero lentas en errores, e invita a reintentos que agregan carga.
+- **Demasiado corto también es un fallo.** Un tiempo de espera por debajo de la latencia de cola normal de la dependencia convierte las respuestas sanas pero lentas en errores, e invita a reintentos que agregan carga.
 - **Agotar el tiempo de espera no deshace el trabajo.** El servidor puede terminar la operación después de que quien llama se rindió, así que una escritura que agotó su tiempo de espera tiene un resultado desconocido.
 - **Las llamadas anidadas comparten un reloj.** Una solicitud de una persona usuaria con un presupuesto de 2 segundos que se reparte a tres servicios no puede darle 2 segundos a cada uno.
 
 ## Solución
 
-Dale a cada llamada que cruza una frontera de proceso un límite de tiempo explícito, y haz que la expiración sea un error que quien llama maneje de forma deliberada.
+Dale a cada llamada que cruza una frontera de proceso un límite de tiempo explícito, y haz que la expiración sea un error que quien llama gestione de forma deliberada.
 
-1. **Fija el límite a partir de datos.** Básalo en la distribución de latencia observada de la dependencia, normalmente un poco por encima de un percentil alto (por ejemplo, el 99 o el 99.9) de las llamadas exitosas, y por debajo del propio presupuesto de quien llama.
+1. **Fija el límite a partir de datos.** Básalo en la distribución de latencia observada de la dependencia, normalmente un poco por encima de un percentil alto (por ejemplo, el 99 o el 99,9) de las llamadas exitosas, y por debajo del propio presupuesto de quien llama.
 2. **Cubre cada fase.** Acota el establecimiento de la conexión, la solicitud completa (incluida la lectura del cuerpo) y la obtención de un lugar en el pool. Un tiempo de espera de lectura por sí solo no detiene a un servidor que suelta un byte cada pocos segundos.
 3. **Cancela, no solo abandones.** Cuando pase el límite, aborta la E/S subyacente para que se liberen el socket y la memoria, y propaga la cancelación al trabajo que se inició en nombre de quien llama.
-4. **Maneja el tiempo de espera de forma explícita.** Decide por llamada si reintentar (solo si es idempotente), recurrir a una alternativa o hacer fallar la solicitud con un error claro.
+4. **Gestiona el tiempo de espera de forma explícita.** Decide por llamada si reintentar (solo si es idempotente), recurrir a una alternativa o hacer fallar la solicitud con un error claro.
 5. **Presupuesta entre capas.** Los tiempos de espera internos deben ser más cortos que los externos, e idealmente derivarse del tiempo restante de la solicitud completa.
 
 Los participantes son:
@@ -71,7 +71,7 @@ Los participantes son:
 - **Temporizador**: se dispara cuando se gasta el presupuesto.
 - **Señal de cancelación**: lleva el «detente ya» a la capa de E/S y a cualquier trabajo anidado (en TypeScript, un `AbortSignal`).
 - **Operación**: la llamada remota, que debe respetar la señal.
-- **Manejador del tiempo de espera**: asigna la expiración a un reintento, a una [Alternativa de respaldo](../alternativa-de-respaldo/) o a un error.
+- **Gestor del tiempo de espera**: asigna la expiración a un reintento, a una [Alternativa de respaldo](../alternativa-de-respaldo/) o a un error.
 
 ## Estructura
 
@@ -211,7 +211,7 @@ Tres detalles importan. Los límites por llamada (300 ms y 600 ms) vienen del pe
 
 ## Cuándo no usarlo
 
-- Trabajo puramente de CPU dentro del proceso que no puede interrumpirse. Un temporizador no puede detener un ciclo cerrado en el mismo hilo; mueve el trabajo a un worker y termina ese worker en su lugar, o acota el tamaño de la entrada.
+- Trabajo puramente de CPU dentro del proceso que no puede interrumpirse. Un temporizador no puede detener un bucle cerrado en el mismo hilo; mueve el trabajo a un worker y termina ese worker en su lugar, o acota el tamaño de la entrada.
 - Operaciones cuya duración es legítimamente ilimitada y se expresa mejor como progreso, como la subida de un archivo grande. Usa un tiempo de espera de inactividad (ningún byte durante N segundos) en lugar de un límite total.
 - Como forma de cancelar escrituras no idempotentes y suponer que no ocurrieron. Un tiempo de espera no te dice nada sobre si el servidor terminó; reconcilia o usa una [Clave de idempotencia](../clave-de-idempotencia/).
 - Copiar la misma constante en todas partes. Un «30 segundos» global es una política que nadie eligió; fija los límites por dependencia.
@@ -233,7 +233,7 @@ La tensión central está entre darle suficiente tiempo a una dependencia lenta 
 - **Revisa los valores predeterminados.** Audita cada biblioteca cliente. Algunas no tienen ningún tiempo de espera total de solicitud; otras acotan solo el establecimiento de la conexión. La implementación de `fetch` de Node.js, por ejemplo, solo acota la inactividad mientras espera los encabezados y el cuerpo (varios minutos de forma predeterminada) y no tiene un límite total de solicitud a menos que le pases una señal.
 - **Acota también el cuerpo.** Un tiempo de espera que cubre los encabezados pero no la transmisión del cuerpo deja que un servidor lento suelte datos indefinidamente.
 - **Los tiempos de espera más los reintentos necesitan un presupuesto.** Tres intentos con un tiempo de espera de 2 segundos cada uno son 6 segundos en el peor caso antes del retroceso. Asegúrate de que eso quepa en el límite de quien llama, o deja que la [Propagación de plazos](../propagación-de-plazos/) reduzca los intentos posteriores.
-- **Pon el tiempo de espera dentro del interruptor.** Un [Interruptor automático](../interruptor-automático/) solo ve las llamadas lentas como fallas si un tiempo de espera las convierte.
+- **Pon el tiempo de espera dentro del interruptor.** Un [Interruptor automático](../interruptor-automático/) solo ve las llamadas lentas como fallos si un tiempo de espera las convierte.
 - **Combínalo con un mamparo.** Los tiempos de espera limitan cuánto tiempo retiene un recurso cada llamada; un [Mamparo](../mamparo/) limita cuántas llamadas retienen uno a la vez. Necesitas ambos, porque una tasa de solicitudes alta por un tiempo de espera modesto todavía puede llenar un pool (esta es la [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law): la concurrencia es igual a la tasa de llegada por el tiempo en el sistema).
 - **Fija también los límites del lado del servidor.** Los tiempos de espera de sentencias de la base de datos y los tiempos de espera de solicitud del servidor evitan que el trabajo abandonado siga ejecutándose después de que el cliente se rindió.
 - **Considera la cobertura para la latencia de cola.** Si una fracción pequeña de las solicitudes es muy lenta, las [Solicitudes de cobertura](../solicitudes-de-cobertura/) pueden ganarle a un tiempo de espera seguido de un reintento.
@@ -251,11 +251,11 @@ La tensión central está entre darle suficiente tiempo a una dependencia lenta 
 
 - [Propagación de plazos](../propagación-de-plazos/): pasa el presupuesto de tiempo restante a los servicios posteriores para que los tiempos de espera anidados coincidan.
 - [Reintento](../reintento/): a menudo el siguiente paso después de un tiempo de espera agotado en una llamada idempotente.
-- [Interruptor automático](../interruptor-automático/): cuenta los tiempos de espera agotados como fallas y deja de llamar a una dependencia que sigue agotándolos.
+- [Interruptor automático](../interruptor-automático/): cuenta los tiempos de espera agotados como fallos y deja de llamar a una dependencia que sigue agotándolos.
 - [Mamparo](../mamparo/): limita la concurrencia donde el tiempo de espera limita la duración.
 - [Alternativa de respaldo](../alternativa-de-respaldo/): qué devolver cuando se acaba el tiempo.
 - [Solicitudes de cobertura](../solicitudes-de-cobertura/): reducen la latencia de cola sin esperar a que se agote un tiempo de espera.
-- [Falla rápido](../falla-rápido/): el principio más amplio de reportar la falla pronto en lugar de quedarse colgado.
+- [Falla rápido](../falla-rápido/): el principio más amplio de notificar el fallo pronto en lugar de quedarse colgado.
 
 ## Referencias y lecturas adicionales
 

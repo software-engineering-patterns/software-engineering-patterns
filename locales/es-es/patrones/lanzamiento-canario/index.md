@@ -3,7 +3,7 @@ title: Lanzamiento canario
 slug: lanzamiento-canario
 category: devops
 kind: pattern
-summary: Despliega primero una versión nueva a una rebanada pequeña y monitoreada del tráfico de producción, compárala con la versión actual y amplía la exposición solo mientras las métricas sigan sanas.
+summary: Despliega primero una versión nueva a una rebanada pequeña y monitorizada del tráfico de producción, compárala con la versión actual y amplía la exposición solo mientras las métricas sigan sanas.
 aliases:
   - Despliegue canario
   - Canarización
@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un lanzamiento canario envía una parte pequeña del tráfico real de producción, a menudo de 1 a 5 por ciento, a una versión nueva mientras todo lo demás se queda en la actual. Comparas las dos versiones en las métricas que importan, y aumentas la parte paso a paso solo mientras la versión nueva se vea al menos tan sana como la vieja. Si no es así, devuelves la rebanada, y solo una fracción pequeña de las personas usuarias llegó a ver el problema.
+Un lanzamiento canario envía una parte pequeña del tráfico real de producción, a menudo de 1 a $1 %, a una versión nueva mientras todo lo demás se queda en la actual. Comparas las dos versiones en las métricas que importan, y aumentas la parte paso a paso solo mientras la versión nueva parezca al menos tan sana como la antigua. Si no es así, retiras la rebanada, y solo una fracción pequeña de las personas usuarias llegó a ver el problema.
 
 ## También conocido como
 
@@ -43,28 +43,28 @@ Limitar el radio de impacto de un mal lanzamiento exponiéndolo primero a una mu
 
 ## Problema
 
-Una plataforma de pagos lanza una versión nueva de su servicio de autorización. Pasa cada prueba del [Pipeline de despliegue](../pipeline-de-despliegue/), y el ambiente de staging se ve bien. En producción, una red de tarjetas envía un campo de respuesta en un formato ligeramente distinto al de los datos de prueba, y el nuevo analizador rechaza el 4 por ciento de las autorizaciones de esa red. Como el lanzamiento fue a todos los servidores a la vez, cada comercio que usa esa red empieza a ver rechazos en menos de un minuto. Las líneas de soporte se encienden antes de que la persona de guardia termine de leer la alerta.
+Una plataforma de pagos lanza una versión nueva de su servicio de autorización. Pasa cada prueba del [Pipeline de despliegue](../pipeline-de-despliegue/), y el entorno de staging parece correcto. En producción, una red de tarjetas envía un campo de respuesta en un formato ligeramente distinto al de los datos de prueba, y el nuevo analizador rechaza el $1 % de las autorizaciones de esa red. Como el lanzamiento fue a todos los servidores a la vez, cada comercio que usa esa red empieza a ver rechazos en menos de un minuto. Las líneas de soporte se saturan antes de que la persona de guardia termine de leer la alerta.
 
-Dos hechos guían la solución. Primero, algunos defectos solo aparecen con tráfico real: datos reales, versiones reales de los clientes, patrones de carga reales y terceros reales. Ninguna cantidad de pruebas antes de producción quita esa última rebanada de riesgo. Segundo, cuánto daño hace un defecto depende de a cuántas personas usuarias llega antes de que alguien lo note y reaccione. Si la versión nueva hubiera atendido el 2 por ciento del tráfico durante quince minutos, los rechazos habrían aparecido como una diferencia clara entre las dos versiones afectando a una fracción diminuta de las transacciones.
+Dos hechos guían la solución. Primero, algunos defectos solo aparecen con tráfico real: datos reales, versiones reales de los clientes, patrones de carga reales y terceros reales. Ninguna cantidad de pruebas antes de producción quita esa última rebanada de riesgo. Segundo, cuánto daño hace un defecto depende de a cuántas personas usuarias llega antes de que alguien lo note y reaccione. Si la versión nueva hubiera atendido el $1 % del tráfico durante quince minutos, los rechazos habrían aparecido como una diferencia clara entre las dos versiones afectando a una fracción diminuta de las transacciones.
 
 ## Contexto y fuerzas
 
-- **Producción difiere de cada ambiente de pruebas.** Las formas de los datos, la mezcla del tráfico y el comportamiento de las dependencias no se pueden reproducir por completo.
-- **El radio de impacto determina el costo.** El mismo defecto es un incidente con 100 por ciento de exposición y una nota al pie con 1 por ciento.
-- **Las muestras pequeñas son ruidosas.** Con 1 por ciento del tráfico, unas cuantas peticiones con mala suerte pueden parecer una regresión, y una regresión real se puede esconder en el ruido.
-- **La velocidad importa.** Cada hora extra que corre un canario retrasa el lanzamiento; cada paso que se salta aumenta el riesgo.
+- **Producción difiere de cada entorno de pruebas.** Las formas de los datos, la mezcla del tráfico y el comportamiento de las dependencias no se pueden reproducir por completo.
+- **El radio de impacto determina el coste.** El mismo defecto es un incidente con $1 % de exposición y una nota al pie con $1 %.
+- **Las muestras pequeñas son ruidosas.** Con $1 % del tráfico, unas cuantas peticiones con mala suerte pueden parecer una regresión, y una regresión real se puede esconder en el ruido.
+- **La velocidad importa.** Cada hora extra que dura un canario retrasa el lanzamiento; cada paso que se salta aumenta el riesgo.
 - **Las versiones deben coexistir.** Mientras dura el canario, ambas versiones atienden tráfico real contra las mismas bases de datos, cachés y colas.
 - **Las personas usuarias notan la inconsistencia.** Si una persona usuaria rebota entre versiones en cada petición, puede ver una funcionalidad aparecer y desaparecer.
 
 ## Solución
 
-Despliega la versión nueva junto a la vieja y luego mueve un porcentaje pequeño del tráfico hacia ella mediante un enrutador: un balanceador de carga con destinos ponderados, un API gateway o una [Malla de servicios](../malla-de-servicios/). Junta las mismas métricas de ambas versiones, compara el canario con una línea base y avanza por un calendario de pesos crecientes (por ejemplo 1, 5, 25, 50, 100 por ciento) solo cuando la comparación pasa. Si una comparación falla, fija en cero el peso del canario.
+Despliega la versión nueva junto a la antigua y después mueve un porcentaje pequeño del tráfico hacia ella mediante un enrutador: un balanceador de carga con destinos ponderados, un API gateway o una [Malla de servicios](../malla-de-servicios/). Reúne las mismas métricas de ambas versiones, compara el canario con una línea base y avanza por un calendario de pesos crecientes (por ejemplo 1, 5, 25, 50, $1 %) solo cuando la comparación pasa. Si una comparación falla, fija en cero el peso del canario.
 
 Los participantes son:
 
 - **Línea base**: la versión actual, que atiende la mayor parte del tráfico. La guía de SRE de Google recomienda comparar contra un grupo de línea base del mismo tamaño y la misma antigüedad que el canario, en lugar de contra toda la flota, para que las cachés calientes y los tiempos de actividad largos no sesguen la comparación.
 - **Canario**: la versión nueva, que atiende una rebanada controlada.
-- **Divisor de tráfico**: asigna las peticiones o las personas usuarias a la línea base o al canario según el peso, y de preferencia mantiene a cada persona usuaria en un solo lado.
+- **Divisor de tráfico**: asigna las peticiones o las personas usuarias a la línea base o al canario según el peso, y preferiblemente mantiene a cada persona usuaria en un solo lado.
 - **Análisis del canario**: compara métricas como la tasa de error, los [percentiles](https://en.wikipedia.org/wiki/Percentile) de latencia, la saturación y las señales de negocio (autorizaciones aprobadas, pedidos realizados) entre los dos grupos y devuelve pasa, falla o no concluyente.
 - **Controlador de promoción**: avanza, pausa o revierte el despliegue según ese veredicto.
 
@@ -85,7 +85,7 @@ flowchart LR
     Controller -- set weights --> Splitter
 ```
 
-El divisor dirige la mayor parte del tráfico a la línea base y una rebanada pequeña al canario. Ambos emiten las mismas métricas, etiquetadas por versión. El análisis compara los dos grupos durante un intervalo y le pasa un veredicto al controlador, que sube el peso del canario al siguiente paso o lo baja a cero. El ciclo se repite hasta que el canario llega al 100 por ciento y la línea base se retira.
+El divisor dirige la mayor parte del tráfico a la línea base y una rebanada pequeña al canario. Ambos emiten las mismas métricas, etiquetadas por versión. El análisis compara los dos grupos durante un intervalo y le pasa un veredicto al controlador, que sube el peso del canario al siguiente paso o lo baja a cero. El ciclo se repite hasta que el canario llega al $1 % y la línea base se retira.
 
 ## Ejemplo
 
@@ -190,14 +190,14 @@ const result = await runCanary(meshSplitter, prometheus, { baseline: "4.18.2", c
 if (result === "rolled-back") process.exitCode = 1;
 ```
 
-Los umbrales aquí son diferencias fijas simples, lo que es un comienzo razonable. Los sistemas de canario maduros como Kayenta, de Netflix y Google, usan pruebas estadísticas (por ejemplo la [prueba U de Mann-Whitney](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test)) sobre muchas métricas y combinan los resultados en una calificación. Fíjate en la verificación de `approvalRate`: un lanzamiento puede estar técnicamente sano, sin errores y con una latencia normal, mientras rechaza en silencio pagos válidos. Incluye al menos una métrica de negocio.
+Los umbrales aquí son diferencias fijas simples, lo que es un comienzo razonable. Los sistemas de canario maduros como Kayenta, de Netflix y Google, usan pruebas estadísticas (por ejemplo la [prueba U de Mann-Whitney](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test)) sobre muchas métricas y combinan los resultados en una puntuación. Fíjate en la verificación de `approvalRate`: un lanzamiento puede estar técnicamente sano, sin errores y con una latencia normal, mientras rechaza en silencio pagos válidos. Incluye al menos una métrica de negocio.
 
 ## Cuándo usarlo
 
-- Operas un servicio con suficiente tráfico como para que una rebanada de 1 a 5 por ciento produzca métricas con sentido en cuestión de minutos.
-- El costo de un defecto escala con el número de personas usuarias a las que llega, y quieres ponerle un tope a ese número.
-- Puedes correr dos versiones lado a lado contra los mismos datos, con esquemas y formatos de mensaje compatibles.
-- Tienes métricas por versión y puedes automatizar la comparación, o al menos leerla de forma confiable.
+- Operas un servicio con suficiente tráfico como para que una rebanada de 1 a $1 % produzca métricas con sentido en cuestión de minutos.
+- El coste de un defecto escala con el número de personas usuarias a las que llega, y quieres ponerle un tope a ese número.
+- Puedes ejecutar dos versiones lado a lado contra los mismos datos, con esquemas y formatos de mensaje compatibles.
+- Tienes métricas por versión y puedes automatizar la comparación, o al menos leerla de forma fiable.
 - Las pruebas antes de producción no pueden reproducir la mezcla real de clientes, datos y dependencias.
 
 ## Cuándo no usarlo
@@ -212,22 +212,22 @@ Los umbrales aquí son diferencias fijas simples, lo que es un comienzo razonabl
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Limita el daño de un mal lanzamiento a una parte pequeña de las personas usuarias | Dos versiones corren lado a lado, así que los datos y los protocolos deben ser compatibles |
-| Atrapa defectos que solo revela el tráfico real | Las muestras pequeñas son débiles estadísticamente; los umbrales necesitan ajuste |
-| La reversión es un cambio de peso, no un nuevo despliegue | Los lanzamientos toman más tiempo: de decenas de minutos a horas por despliegue |
+| Limita el daño de un mal lanzamiento a una parte pequeña de las personas usuarias | Dos versiones se ejecutan lado a lado, así que los datos y los protocolos deben ser compatibles |
+| Detecta defectos que solo revela el tráfico real | Las muestras pequeñas son débiles estadísticamente; los umbrales necesitan ajuste |
+| La reversión es un cambio de peso, no un nuevo despliegue | Los lanzamientos llevan más tiempo: de decenas de minutos a horas por despliegue |
 | Da una decisión de promoción basada en evidencia | Requiere métricas por versión, enrutamiento y herramientas de análisis |
 | Funciona bien con la automatización y el despliegue continuo | Las personas usuarias en la rebanada canaria sí sufren el defecto |
 
-La tensión central está entre la velocidad y la confianza. Cada paso y cada minuto de observación agregan confianza pero retrasan el lanzamiento, y los pasos más pequeños producen los datos más ruidosos. Resuélvelo dejando que decida el volumen de tráfico: espera un número mínimo de peticiones por paso en lugar de un tiempo fijo, empieza con un peso diminuto solo el tiempo suficiente para atrapar las caídas y pasa la mayor parte de la observación en un peso intermedio, donde la muestra es grande y la exposición sigue acotada.
+La tensión central está entre la velocidad y la confianza. Cada paso y cada minuto de observación añaden confianza pero retrasan el lanzamiento, y los pasos más pequeños producen los datos más ruidosos. Resuélvelo dejando que decida el volumen de tráfico: espera un número mínimo de peticiones por paso en lugar de un tiempo fijo, empieza con un peso diminuto solo el tiempo suficiente para detectar las caídas y pasa la mayor parte de la observación en un peso intermedio, donde la muestra es grande y la exposición sigue acotada.
 
 ## Notas de implementación
 
 - **Usa una asignación persistente.** Haz hash de un identificador de persona usuaria o de sesión para decidir la pertenencia al canario, para que una persona usuaria no cambie de versión en cada petición. El enrutamiento aleatorio por petición está bien para las APIs sin estado que consumen máquinas.
-- **Compara contra una línea base fresca.** Despliega una instancia nueva de la versión vieja junto al canario y compara esas dos, para que las cachés frías y el calentamiento del JIT no cuenten en contra del canario.
+- **Compara contra una línea base fresca.** Despliega una instancia nueva de la versión antigua junto al canario y compara esas dos, para que las cachés frías y el calentamiento del JIT no cuenten en contra del canario.
 - **Vigila más que los errores.** Percentiles de latencia, saturación, ciclos de caídas y al menos una métrica de negocio. Ata los umbrales a tu [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/) donde puedas.
 - **Gasta el presupuesto de errores de forma consciente.** Un canario que falla consume un poco del [Presupuesto de errores](../presupuesto-de-errores/); una política de canarios que nunca falla probablemente es demasiado indulgente o no está vigilando las señales correctas.
 - **Empieza con personas usuarias internas.** Muchas organizaciones dirigen primero a sus empleados al canario («dogfooding») antes de cualquier tráfico externo.
-- **Cuidado con los efectos secundarios compartidos.** El canario escribe datos reales. Un bug que corrompe registros no se deshace moviendo el tráfico a otro lado; combina los canarios con respaldos y escrituras idempotentes.
+- **Cuidado con los efectos secundarios compartidos.** El canario escribe datos reales. Un bug que corrompe registros no se deshace moviendo el tráfico a otro sitio; combina los canarios con copias de seguridad y escrituras idempotentes.
 - **Haz canarios también de la configuración.** Los cambios de configuración causan una gran parte de las caídas. Pásalos por el mismo despliegue por etapas que el código.
 
 ## Usos conocidos
@@ -235,12 +235,12 @@ La tensión central está entre la velocidad y la confianza. Cada paso y cada mi
 - El SRE workbook de Google le dedica un capítulo a los lanzamientos canarios, incluida la comparación con la línea base y la selección de métricas.
 - Netflix y Google crearon Kayenta, un servicio de código abierto de análisis automatizado de canarios integrado con Spinnaker.
 - Argo Rollouts y Flagger implementan canarios por pasos con análisis de métricas en Kubernetes.
-- Istio y otras mallas de servicios soportan el enrutamiento ponderado entre versiones para mover el tráfico de los canarios.
+- Istio y otras mallas de servicios admiten el enrutamiento ponderado entre versiones para mover el tráfico de los canarios.
 - AWS CodeDeploy ofrece configuraciones de despliegue canario para las funciones Lambda y los servicios de Amazon ECS.
 
 ## Patrones relacionados
 
-- [Despliegue azul-verde](../despliegue-azul-verde/): cambio de una sola vez con reversión instantánea; a menudo primero corre una fase canaria en el ambiente verde.
+- [Despliegue azul-verde](../despliegue-azul-verde/): cambio de una sola vez con reversión instantánea; a menudo primero ejecuta una fase canaria en el entorno verde.
 - [Despliegue gradual](../despliegue-gradual/): incremental por número de instancias y no por una parte del tráfico medida.
 - [Pruebas A/B](../pruebas-a-b/): divide el tráfico para comparar el comportamiento de las personas usuarias con rigor estadístico, no para juzgar la salud operativa.
 - [Réplica de tráfico](../réplica-de-tráfico/): copia el tráfico a la versión nueva sin exponer en absoluto a las personas usuarias; un paso natural antes de un canario.

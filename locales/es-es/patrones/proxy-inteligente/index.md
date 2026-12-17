@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-Un proxy inteligente se ubica frente a un servicio de mensajería que responde las solicitudes en el canal que nombre quien solicita. Registra la [Dirección de retorno](../dirección-de-retorno/) de cada solicitud, la reemplaza con un canal de respuestas que es del proxy y, cuando devuelve la respuesta, la reenvía a la dirección original. Como el proxy ve las dos mitades de cada intercambio, puede medir los tiempos de respuesta, contar las fallas, registrar los pares o enriquecer las respuestas, todo sin cambiar a quien solicita ni al servicio.
+Un proxy inteligente se ubica frente a un servicio de mensajería que responde las solicitudes en el canal que nombre quien solicita. Registra la [Dirección de retorno](../dirección-de-retorno/) de cada solicitud, la reemplaza con un canal de respuestas que es del proxy y, cuando vuelve la respuesta, la reenvía a la dirección original. Como el proxy ve las dos mitades de cada intercambio, puede medir los tiempos de respuesta, contar los fallos, registrar los pares o enriquecer las respuestas, todo sin cambiar a quien solicita ni al servicio.
 
 ## Intención
 
@@ -44,8 +44,8 @@ La misma estructura bloquea otras cosas útiles: registrar pares completos de so
 - **Las respuestas están dispersas.** El patrón [Dirección de retorno](../dirección-de-retorno/) permite que cada solicitante elija su canal de respuestas, lo cual es bueno para quienes solicitan y malo para quien quiera una vista central.
 - **El servicio y sus clientes no deberían cambiar.** La instrumentación es una necesidad operativa; no debería requerir cambios de código en cada parte.
 - **Se requiere correlación.** Para emparejar una respuesta con su solicitud, necesitas un [Identificador de correlación](../identificador-de-correlación/) estable que pase por el servicio.
-- **El proxy agrega un salto.** Cada solicitud y cada respuesta ahora cruzan un componente más, lo que cuesta latencia y agrega un punto de falla.
-- **El estado tiene que vivir en algún lado.** Entre la solicitud y la respuesta, el proxy debe recordar la dirección de retorno original. Esa memoria puede perderse, puede crecer sin límite y complica el escalamiento.
+- **El proxy agrega un salto.** Cada solicitud y cada respuesta ahora cruzan un componente más, lo que cuesta latencia y agrega un punto de fallo.
+- **El estado tiene que vivir en algún sitio.** Entre la solicitud y la respuesta, el proxy debe recordar la dirección de retorno original. Esa memoria puede perderse, puede crecer sin límite y complica el escalado.
 
 ## Solución
 
@@ -65,7 +65,7 @@ Los participantes son:
 - **Tabla de intercambios pendientes.** Mapea el identificador de correlación a la dirección de retorno original y a los metadatos, con un límite de tiempo.
 - **Destino de las mediciones.** Donde sea que informe el proxy: métricas, un [Almacén de mensajes](../almacén-de-mensajes/) o el [Bus de control](../bus-de-control/).
 
-No lo confundas con el [Proxy](../proxy/) orientado a objetos de la Banda de los Cuatro. Ambos sustituyen a algo y reenvían llamadas, y la variante «referencia inteligente» del Proxy de GoF agrega contabilidad con el mismo espíritu. La diferencia es que un proxy inteligente trabaja con mensajes asíncronos y tiene que resolver el problema de devolver las respuestas a un destino que reescribió. Un [Embajador](../embajador/) es un proxy fuera del proceso, a nivel de despliegue, para las llamadas de red salientes; cumple un papel similar para los protocolos síncronos, donde la respuesta devuelve por la misma conexión y el problema de la dirección no existe.
+No lo confundas con el [Proxy](../proxy/) orientado a objetos de la Banda de los Cuatro. Ambos sustituyen a algo y reenvían llamadas, y la variante «referencia inteligente» del Proxy de GoF agrega contabilidad con el mismo espíritu. La diferencia es que un proxy inteligente trabaja con mensajes asíncronos y tiene que resolver el problema de devolver las respuestas a un destino que reescribió. Un [Embajador](../embajador/) es un proxy fuera del proceso, a nivel de despliegue, para las llamadas de red salientes; cumple un papel similar para los protocolos síncronos, donde la respuesta vuelve por la misma conexión y el problema de la dirección no existe.
 
 ## Estructura
 
@@ -86,7 +86,7 @@ Quien solicita se dirige al mismo canal de siempre; operaciones simplemente apun
 
 ## Ejemplo
 
-El cliente del broker se abstrae como una interfaz mínima. El proxy guarda los intercambios pendientes en memoria con una fecha límite, reporta la latencia y los tiempos de espera agotados, y reenvía las respuestas.
+El cliente del broker se abstrae como una interfaz mínima. El proxy guarda los intercambios pendientes en memoria con una fecha límite, informa de la latencia y los tiempos de espera agotados, y reenvía las respuestas.
 
 ```typescript
 export interface Message<T = unknown> {
@@ -239,7 +239,7 @@ setInterval(() => {
 }, 60_000);
 ```
 
-Dos detalles merecen atención. La entrada pendiente se crea antes de reenviar la solicitud, así que una respuesta muy rápida no puede llegar antes de que el proxy sepa que debe esperarla. Y las respuestas sin entrada pendiente se cuentan, no se descartan en silencio: un conteo creciente de huérfanas suele ser la primera señal de que el tiempo de espera es demasiado corto o de que el proxy se reinició.
+Dos detalles merecen atención. La entrada pendiente se crea antes de reenviar la solicitud, así que una respuesta muy rápida no puede llegar antes de que el proxy sepa que debe esperarla. Y las respuestas sin entrada pendiente se cuentan, no se descartan en silencio: un recuento creciente de huérfanas suele ser la primera señal de que el tiempo de espera es demasiado corto o de que el proxy se reinició.
 
 ## Cuándo usarlo
 
@@ -252,7 +252,7 @@ Dos detalles merecen atención. La entrada pendiente se crea antes de reenviar l
 ## Cuándo no usarlo
 
 - El servicio publica todas las respuestas en un solo canal fijo. Una [Escucha de línea](../escucha-de-línea/) en los canales de solicitudes y de respuestas es más simple.
-- El intercambio es HTTP síncrono o RPC (llamada a procedimiento remoto). Usa middleware, una malla de servicios o un [Embajador](../embajador/); la respuesta ya devuelve por la misma conexión.
+- El intercambio es HTTP síncrono o RPC (llamada a procedimiento remoto). Usa middleware, una malla de servicios o un [Embajador](../embajador/); la respuesta ya vuelve por la misma conexión.
 - El servicio no propaga los identificadores de correlación. Arregla eso primero, o el proxy no podrá emparejar los mensajes.
 - El rastreo distribuido ya cubre el camino y te da la latencia que necesitas.
 - Los presupuestos de latencia son tan estrechos que un salto extra por el broker en cada sentido es inaceptable.
@@ -262,7 +262,7 @@ Dos detalles merecen atención. La entrada pendiente se crea antes de reenviar l
 | Ventajas | Desventajas |
 | --- | --- |
 | Ve las dos mitades de cada intercambio sin cambiar a quienes solicitan ni al servicio | Agrega dos saltos por el broker y su latencia |
-| Centraliza la medición y el manejo transversal de las respuestas | Un nuevo componente con estado que puede fallar y perder las entradas pendientes |
+| Centraliza la medición y el tratamiento transversal de las respuestas | Un nuevo componente con estado que puede fallar y perder las entradas pendientes |
 | Funciona con solicitantes que usan colas de respuestas temporales o privadas | Escalar horizontalmente necesita estado compartido o afinidad con el canal de respuestas |
 | Detecta las respuestas lentas y perdidas mediante tiempos de espera | Las respuestas tardías después de un tiempo de espera necesitan una política: reenviar, descartar o mandar a mensajes muertos |
 | Puede insertarse y quitarse mediante configuración | Depende de identificadores de correlación correctos de punta a punta |
@@ -271,9 +271,9 @@ La tensión central está entre la visibilidad y la simplicidad. El proxy inteli
 
 ## Notas de implementación
 
-- **Decide qué pasa cuando el proxy se reinicia.** El estado pendiente en memoria se pierde. O aceptas una ráfaga de respuestas huérfanas (y decides si reenviarlas de todos modos llevando la dirección de retorno original en un encabezado), o guardas las entradas pendientes en un almacén compartido.
+- **Decide qué pasa cuando el proxy se reinicia.** El estado pendiente en memoria se pierde. O aceptas una ráfaga de respuestas huérfanas (y decides si reenviarlas igualmente llevando la dirección de retorno original en un encabezado), o guardas las entradas pendientes en un almacén compartido.
 - **Llevar la dirección en el mensaje.** Una variante sin estado pone la dirección de retorno original en un encabezado personalizado de la solicitud reenviada. Solo funciona si el servicio copia los encabezados a las respuestas, y muchos no lo hacen.
-- **Escalamiento.** Con varias instancias del proxy, usa una tabla de pendientes compartida o dale a cada instancia su propio canal de respuestas para que las respuestas vuelvan a la instancia que tiene el estado.
+- **Escalado.** Con varias instancias del proxy, usa una tabla de pendientes compartida o dale a cada instancia su propio canal de respuestas para que las respuestas vuelvan a la instancia que tiene el estado.
 - **Respuestas tardías.** Reenviar una respuesta después de que quien solicita se rindió puede causar confusión, así que muchos equipos envían las respuestas tardías a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) en su lugar.
 - **Úsalo con un desvío.** Combina el proxy con un [Desvío](../desvío/) para que operaciones pueda activar y desactivar la instrumentación mediante el [Bus de control](../bus-de-control/).
 - **Pruebas.** Inyecta el reloj, simula una respuesta que llega antes de que `send` se resuelva, una respuesta después del tiempo de espera y una solicitud reentregada con el mismo identificador de correlación.
@@ -281,7 +281,7 @@ La tensión central está entre la visibilidad y la simplicidad. El proxy inteli
 ## Usos conocidos
 
 - En *Enterprise Integration Patterns*, el caso de estudio de gestión de sistemas instrumenta el loan broker con un proxy inteligente que guarda la dirección de retorno de cada cliente, envía las respuestas a un canal fijo y las correlaciona para medir los tiempos de respuesta.
-- Apache Camel, Spring Integration y frameworks de integración similares ofrecen los bloques de construcción (intercambios de solicitud-respuesta, encabezados reply-to, correlación) con los que los equipos arman proxies inteligentes; ninguno es una funcionalidad de producto dedicada, así que trátalos como bloques de construcción y no como implementaciones listas para usar.
+- Apache Camel, Spring Integration y frameworks de integración similares ofrecen los bloques de construcción (intercambios de solicitud-respuesta, encabezados reply-to, correlación) con los que los equipos montan proxies inteligentes; ninguno es una funcionalidad de producto dedicada, así que trátalos como bloques de construcción y no como implementaciones listas para usar.
 
 ## Patrones relacionados
 

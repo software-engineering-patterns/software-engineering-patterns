@@ -3,7 +3,7 @@ title: Operación de larga duración
 slug: operación-de-larga-duración
 category: api-design
 kind: pattern
-summary: Cuando una petición inicia un trabajo que toma más de lo razonable para una llamada HTTP, devuelve de inmediato un recurso de operación y deja que el cliente lo consulte, lo espere o lo cancele hasta que informe un resultado o un error.
+summary: Cuando una petición inicia un trabajo que tarda más de lo razonable para una llamada HTTP, devuelve de inmediato un recurso de operación y deja que el cliente lo consulte, lo espere o lo cancele hasta que informe de un resultado o un error.
 aliases:
   - Recurso de operación
   - Recurso de trabajo asíncrono
@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una operación de larga duración (LRO, por sus siglas en inglés) convierte el trabajo lento en un recurso. El método que inicia el trabajo devuelve de inmediato con un objeto de operación que tiene un nombre, una bandera `done`, metadatos de progreso y, al final, un resultado o un error. Los clientes consultan la operación, la esperan, la listan o la cancelan, usando los mismos métodos estándar que usan para cualquier otro recurso.
+Una operación de larga duración (LRO, por sus siglas en inglés) convierte el trabajo lento en un recurso. El método que inicia el trabajo devuelve de inmediato con un objeto de operación que tiene un nombre, un indicador `done`, metadatos de progreso y, al final, un resultado o un error. Los clientes consultan la operación, la esperan, la listan o la cancelan, usando los mismos métodos estándar que usan para cualquier otro recurso.
 
 ## También conocido como
 
@@ -42,20 +42,20 @@ Darles a los clientes un asidero uniforme y duradero sobre el trabajo que dura m
 
 ## Problema
 
-Un producto de inteligencia de negocios permite que sus clientes exporten un año de datos de ventas como un archivo Parquet. La exportación de un tenant pequeño toma cuatro segundos. La de un tenant grande toma once minutos. La primera versión atendía `POST /v1/exports` de forma síncrona: la petición mantenía una conexión hasta que el archivo estaba listo, y luego devolvía la URL de descarga.
+Un producto de inteligencia de negocios permite que sus clientes exporten un año de datos de ventas como un archivo Parquet. La exportación de un tenant pequeño tarda cuatro segundos. La de un tenant grande tarda once minutos. La primera versión atendía `POST /v1/exports` de forma síncrona: la petición mantenía una conexión hasta que el archivo estaba listo, y después devolvía la URL de descarga.
 
-Los tenants grandes nunca podían obtener sus exportaciones. El balanceador de carga cierra las conexiones inactivas después de 60 segundos, el cliente móvil se rinde después de 30, y los proxies corporativos tienen sus propios límites. Cuando se caía una conexión, el servidor seguía trabajando en una exportación que nadie iba a recibir, y el cliente reintentaba, iniciando una segunda exportación de once minutos. Los despliegues mataban las peticiones en curso, así que cada entrega descartaba exportaciones en silencio. Soporte no podía decirle a un cliente si su exportación estaba corriendo, había fallado o había terminado, porque el trabajo no tenía identidad fuera de la petición que lo inició.
+Los tenants grandes nunca podían obtener sus exportaciones. El balanceador de carga cierra las conexiones inactivas después de 60 segundos, el cliente móvil se rinde después de 30, y los proxies corporativos tienen sus propios límites. Cuando se caía una conexión, el servidor seguía trabajando en una exportación que nadie iba a recibir, y el cliente reintentaba, iniciando una segunda exportación de once minutos. Los despliegues mataban las peticiones en curso, así que cada entrega descartaba exportaciones en silencio. Soporte no podía decirle a un cliente si su exportación estaba en ejecución, había fallado o había terminado, porque el trabajo no tenía identidad fuera de la petición que lo inició.
 
-Luego el equipo agregó una funcionalidad de «aprovisionar una base de datos dedicada», luego «importar contactos en bloque», luego «reconstruir el índice de búsqueda». Cada una tuvo su propio endpoint de estado inventado con sus propios nombres de campo: `state`, `status`, `phase`, `isComplete`. Los equipos cliente escribieron cuatro ciclos de consulta distintos.
+Después el equipo añadió una funcionalidad de «aprovisionar una base de datos dedicada», después «importar contactos en bloque», después «reconstruir el índice de búsqueda». Cada una tuvo su propio endpoint de estado inventado con sus propios nombres de campo: `state`, `status`, `phase`, `isComplete`. Los equipos cliente escribieron cuatro bucles de consulta distintos.
 
 ## Contexto y fuerzas
 
 - **Las peticiones HTTP deben ser cortas.** Los balanceadores de carga, los proxies y los clientes imponen todos timeouts, y las peticiones largas acaparan conexiones e hilos.
-- **Algún trabajo es lento por naturaleza.** Las exportaciones, el aprovisionamiento, la transcodificación de medios y el entrenamiento de aprendizaje automático toman minutos u horas.
+- **Algún trabajo es lento por naturaleza.** Las exportaciones, el aprovisionamiento, la transcodificación de medios y el entrenamiento de aprendizaje automático tardan minutos u horas.
 - **Los clientes necesitan una respuesta tarde o temprano.** «Aceptado» no basta; necesitan el resultado o un error preciso.
-- **El trabajo debe sobrevivir a las fallas.** Los despliegues, las caídas y las conexiones perdidas no deberían perder ni duplicar trabajo.
+- **El trabajo debe sobrevivir a los fallos.** Los despliegues, las caídas y las conexiones perdidas no deberían perder ni duplicar trabajo.
 - **Las personas usuarias quieren progreso y control.** Una barra de progreso y un botón de cancelar son lo mínimo indispensable para las operaciones lentas.
-- **La consistencia en toda la API importa.** Una sola forma de operación y un solo ciclo de consulta para cada método lento es mucho más barato para los clientes que uno por funcionalidad.
+- **La consistencia en toda la API importa.** Una sola forma de operación y un solo bucle de consulta para cada método lento es mucho más barato para los clientes que uno por funcionalidad.
 
 ## Solución
 
@@ -64,7 +64,7 @@ Divide el trabajo en dos fases. El método que inicia valida la petición, regis
 El recurso de operación (según la AIP-151 de Google) tiene estos campos:
 
 - `name`: un nombre de recurso único como `operations/exp-5f2a`, que se usa para obtenerla, esperarla o cancelarla.
-- `done`: `false` mientras el trabajo corre, `true` una vez que terminó, con éxito o no.
+- `done`: `false` mientras el trabajo se ejecuta, `true` una vez que terminó, con éxito o no.
 - `metadata`: información de progreso específica del método, como el porcentaje completado, las filas procesadas o la fase actual.
 - `response` o `error`: exactamente uno de los dos está presente cuando `done` es `true`. La respuesta tiene el mismo tipo que el método habría devuelto de forma síncrona.
 
@@ -309,11 +309,11 @@ try {
 }
 ```
 
-Fíjate en que la fecha límite del cliente solo hace que el cliente deje de esperar. La operación sigue corriendo, y su nombre es todo lo que cualquiera necesita para retomarla después, desde otro proceso u otro día.
+Fíjate en que la fecha límite del cliente solo hace que el cliente deje de esperar. La operación sigue ejecutándose, y su nombre es todo lo que cualquiera necesita para retomarla después, desde otro proceso u otro día.
 
 ## Cuándo usarlo
 
-- El trabajo de un método toma con regularidad más de unos cuantos segundos, o su duración varía mucho según el tamaño de la entrada.
+- El trabajo de un método tarda con regularidad más de unos cuantos segundos, o su duración varía mucho según el tamaño de la entrada.
 - El trabajo debe sobrevivir a los despliegues, a las caídas y a las conexiones de cliente perdidas.
 - Las personas usuarias necesitan un informe de progreso o la posibilidad de cancelar.
 - Muchos métodos de una API son lentos, y quieres una sola forma consistente y una sola función auxiliar de cliente para todos ellos.
@@ -321,9 +321,9 @@ Fíjate en que la fecha límite del cliente solo hace que el cliente deje de esp
 
 ## Cuándo no usarlo
 
-- El trabajo termina de forma confiable en mucho menos de uno o dos segundos. Una respuesta síncrona es más simple para todos.
+- El trabajo termina de forma fiable en mucho menos de uno o dos segundos. Una respuesta síncrona es más simple para todos.
 - Al cliente hay que avisarle cuando se completa sin que consulte, y puede recibir llamadas HTTP entrantes; un [Webhook](../webhook/) al completarse es más eficiente, aunque muchas APIs ofrecen ambos.
-- La «operación» en realidad es un objeto de dominio de larga vida con su propio ciclo de vida, como una suscripción o una corrida de entrenamiento que las personas usuarias administran directamente. Modélala como un recurso normal con un campo `state`.
+- La «operación» en realidad es un objeto de dominio de larga vida con su propio ciclo de vida, como una suscripción o una ejecución de entrenamiento que las personas usuarias gestionan directamente. Modélala como un recurso normal con un campo `state`.
 - El cliente es un navegador que necesita un flujo continuo de resultados conforme se producen. Las respuestas por flujo o los server-sent events encajan mejor.
 - Trabajo de disparar y olvidar cuyo resultado nadie necesita, como precalentar una caché. Encólalo y devuelve `202 Accepted` sin una operación.
 
@@ -331,22 +331,22 @@ Fíjate en que la fecha límite del cliente solo hace que el cliente deje de esp
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Sin conexiones abiertas por mucho tiempo; funciona a través de cualquier proxy o balanceador de carga | Los clientes deben consultar, lo que agrega latencia y peticiones |
+| Sin conexiones abiertas por mucho tiempo; funciona a través de cualquier proxy o balanceador de carga | Los clientes deben consultar, lo que añade latencia y peticiones |
 | El trabajo sobrevive a los despliegues y a las desconexiones de los clientes | Requiere almacenamiento duradero de operaciones, una cola y trabajadores |
 | Progreso, resultado y cancelación uniformes en todos los métodos lentos | Los registros de operaciones se acumulan y necesitan políticas de retención |
 | Los reintentos son seguros cuando los inicios son idempotentes | Los intervalos de consulta intercambian capacidad de respuesta por carga |
-| Los nombres de las operaciones permiten recuperarlas después desde cualquier lado | La cancelación es cooperativa y puede llegar demasiado tarde para importar |
+| Los nombres de las operaciones permiten recuperarlas después desde cualquier sitio | La cancelación es cooperativa y puede llegar demasiado tarde para importar |
 
-La tensión central está entre la capacidad de respuesta y el costo. Los intervalos de consulta cortos les dicen rápido a los clientes cuando termina el trabajo, pero multiplican la carga de lecturas; los intervalos largos son baratos pero hacen que una exportación de cuatro segundos se sienta como una de treinta. Empieza consultando rápido y ve espaciando las consultas (como hace el ejemplo), deja que el servidor guíe a los clientes con `Retry-After`, y ofrece un método Wait del lado del servidor o un [Webhook](../webhook/) al completarse para los clientes que quieren menos latencia sin martillar la API. Para los métodos que por lo general son rápidos y solo a veces lentos, considera devolver el resultado final directamente cuando el trabajo termina dentro de una ventana corta y una operación en otro caso; el `Prefer: respond-async` del RFC 7240 permite que los clientes expresen qué comportamiento quieren.
+La tensión central está entre la capacidad de respuesta y el coste. Los intervalos de consulta cortos les dicen rápido a los clientes cuando termina el trabajo, pero multiplican la carga de lecturas; los intervalos largos son baratos pero hacen que una exportación de cuatro segundos se sienta como una de treinta. Empieza consultando rápido y ve espaciando las consultas (como hace el ejemplo), deja que el servidor guíe a los clientes con `Retry-After`, y ofrece un método Wait del lado del servidor o un [Webhook](../webhook/) al completarse para los clientes que quieren menos latencia sin martillar la API. Para los métodos que por lo general son rápidos y solo a veces lentos, considera devolver el resultado final directamente cuando el trabajo termina dentro de una ventana corta y una operación en otro caso; el `Prefer: respond-async` del RFC 7240 permite que los clientes expresen qué comportamiento quieren.
 
 ## Notas de implementación
 
 - **Haz idempotentes los inicios.** Acepta una clave de idempotencia o un ID de operación elegido por el cliente; un cliente al que se le acaba el tiempo en la llamada de inicio la va a reintentar.
 - **Mantén el tipo de respuesta idéntico al síncrono.** Si un método pudo haber devuelto un `ExportResponse` directamente, el `response` de la operación debe ser exactamente ese tipo.
-- **Tipa los metadatos.** Documenta qué campos de progreso reporta cada método. Un «porcentaje completado» genérico a menudo es menos útil que un progreso del dominio, como las filas exportadas.
-- **Trata la cancelación como un mejor esfuerzo.** La llamada de cancelación registra una solicitud; el trabajador la revisa en puntos seguros. Reporta una operación cancelada como terminada con un error de cancelación, para que los clientes puedan distinguirla de un éxito.
+- **Tipa los metadatos.** Documenta de qué campos de progreso informa cada método. Un «porcentaje completado» genérico a menudo es menos útil que un progreso del dominio, como las filas exportadas.
+- **Trata la cancelación como un mejor esfuerzo.** La llamada de cancelación registra una solicitud; el trabajador la comprueba en puntos seguros. Informa de una operación cancelada como terminada con un error de cancelación, para que los clientes puedan distinguirla de un éxito.
 - **Fija la retención.** Conserva las operaciones terminadas durante un periodo documentado (días, no para siempre) y después devuelve `404`. Las URLs de descarga que caducan pertenecen a la respuesta, como hace `expireTime` en el ejemplo.
-- **Usa latidos para el trabajo atorado.** Si un trabajador muere sin terminar, nada marca la operación como terminada. Registra una hora de latido y ten un barrido que haga fallar o vuelva a encolar las operaciones cuyo latido esté viejo.
+- **Usa latidos para el trabajo atascado.** Si un trabajador muere sin terminar, nada marca la operación como terminada. Registra una hora de latido y ten un barrido que haga fallar o vuelva a encolar las operaciones cuyo latido esté obsoleto.
 - **Expón List con filtros.** «Muéstrame mis exportaciones en curso» es una necesidad común de soporte y de la interfaz; lista las operaciones con un filtro sobre `done` y pagínalas.
 - **Enlaza desde el resultado.** Un enlace [HATEOAS](../hateoas/) desde la respuesta de inicio hacia la operación, o un encabezado HTTP `Operation-Location` al estilo de Azure, les ahorra a los clientes construir la URL.
 - **Prueba con un reloj falso y un almacén en memoria.** Mueve al trabajador paso a paso y verifica la secuencia de estados de la operación que observaría el cliente.
@@ -360,7 +360,7 @@ La tensión central está entre la capacidad de respuesta y el costo. Los interv
 
 ## Patrones relacionados
 
-- [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/): el mecanismo HTTP general (aceptar y luego consultar un endpoint de estado) que este patrón estandariza en un recurso de operación tipado con métodos estándar.
+- [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/): el mecanismo HTTP general (aceptar y después consultar un endpoint de estado) que este patrón estandariza en un recurso de operación tipado con métodos estándar.
 - [Webhook](../webhook/): empuja la terminación al cliente en lugar de hacerlo consultar; a menudo se ofrece junto con las operaciones.
 - [Diseño orientado a recursos](../diseño-orientado-a-recursos/): las operaciones son recursos con los métodos estándar Get, List y Delete más un método personalizado Cancel.
 - [Clave de idempotencia](../clave-de-idempotencia/): hace seguro reintentar la llamada de inicio.

@@ -43,7 +43,7 @@ Minimizar las dependencias entre aplicaciones integradas que usan formatos de da
 
 ## Problema
 
-Un minorista mediano opera una tienda en línea, un sistema de punto de venta en sus tiendas, un sistema de gestión de almacenes, un sistema de [planificación de recursos empresariales](https://en.wikipedia.org/wiki/Enterprise_resource_planning) (ERP) para finanzas y una herramienta de gestión de relaciones con clientes (CRM). Cada uno tiene su propia noción de un pedido. La tienda guarda los precios como cadenas decimales con un campo de moneda. El sistema de punto de venta usa centavos enteros y supone euros. El ERP tiene una estructura de encabezado y líneas con sus propios números de cliente. Al almacén le importan los SKUs y las cantidades, y nada de los precios.
+Un minorista mediano opera una tienda en línea, un sistema de punto de venta en sus tiendas, un sistema de gestión de almacenes, un sistema de [planificación de recursos empresariales](https://en.wikipedia.org/wiki/Enterprise_resource_planning) (ERP) para finanzas y una herramienta de gestión de relaciones con clientes (CRM). Cada uno tiene su propia noción de un pedido. La tienda guarda los precios como cadenas decimales con un campo de moneda. El sistema de punto de venta usa céntimos enteros y supone euros. El ERP tiene una estructura de encabezado y líneas con sus propios números de cliente. Al almacén le importan los SKUs y las cantidades, y nada de los precios.
 
 Las primeras integraciones se construyeron punto a punto. La tienda envía los pedidos al ERP en el formato del ERP y al almacén en el formato del almacén. El sistema de punto de venta hace lo mismo, con su propio par de traductores. Luego el CRM quiere los pedidos de ambos canales, así que aparecen dos traductores más. Cinco sistemas que intercambian pedidos entre todos podrían necesitar hasta 20 traducciones dirigidas, y cada cambio de formato en un sistema se propaga a cada traductor que lo toca. Cuando se reemplaza el ERP, el equipo descubre once piezas de código que producen mensajes en formato del ERP, de las que son dueños cuatro equipos.
 
@@ -221,7 +221,7 @@ Dos detalles aportan la mayor parte del valor. El esquema canónico declara de f
 - Solo dos o tres sistemas intercambian datos. Los traductores directos son más simples y la capa canónica agrega saltos sin ganancia.
 - Te tienta hacer del modelo canónico el modelo interno de cada servicio. Eso convierte un formato de transmisión en un monolito distribuido; mantén separados los modelos internos.
 - Los dominios participantes de verdad quieren decir cosas distintas con la misma palabra, y forzar una definición borraría distinciones que importan. Modela un [Contexto delimitado](../contexto-delimitado/) por dominio, con traducción explícita entre ellos.
-- No puedes asignar personal a su gobierno. Un modelo canónico sin dueño se degrada hasta volverse un basurero de campos opcionales.
+- No puedes asignar personal a su gobierno. Un modelo canónico sin dueño se degrada hasta volverse un cajón de sastre de campos opcionales.
 - Los equipos necesitan evolucionar sus contratos de forma independiente y rápida. Los contratos estrechos y específicos de cada consumidor, revisados con [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/), pueden servirte mejor.
 
 ## Ventajas y desventajas
@@ -231,7 +231,7 @@ Dos detalles aportan la mayor parte del valor. El esquema canónico declara de f
 | Los traductores crecen de forma lineal con el número de aplicaciones, no cuadrática | Cada mensaje se traduce dos veces, lo que agrega latencia y código |
 | Reemplazar o agregar una aplicación es un cambio local | El modelo se vuelve una dependencia compartida que cambia lentamente |
 | Una definición autorizada de las unidades, los identificadores y la semántica | Los modelos de toda la empresa tienden a inflarse hasta volverse estructuras vagas y mayormente opcionales |
-| La infraestructura compartida maneja un solo formato | Requiere gobierno, versionado y un dueño |
+| La infraestructura compartida gestiona un solo formato | Requiere gobierno, versionado y un dueño |
 | Base natural para los contratos con socios externos | Puede ocultar diferencias semánticas genuinas entre dominios |
 
 La tensión central es el alcance. Un modelo canónico para un tipo de mensaje bien entendido que comparten un puñado de sistemas es barato y se paga solo rápidamente. Un modelo canónico de toda la empresa que intenta describir cada concepto para cada departamento tiende a volverse el artefacto que más lento se mueve en la empresa, y cada cambio requiere la aprobación de equipos a los que no les importa. La crítica del diseño guiado por el dominio al «modelo de datos empresarial» aplica aquí: el significado varía según el contexto. La respuesta práctica es mantener los modelos canónicos pequeños, con un alcance limitado a un dominio o a un [Bus de mensajes](../bus-de-mensajes/), versionados y limitados a lo que de verdad cruza fronteras.

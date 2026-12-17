@@ -64,7 +64,7 @@ Pirámide de la perdición, por la forma triangular que hace la sangría (Wikipe
 
 ## Ejemplo
 
-Un manejador de preparación de pedidos de pedidos en Node.js, escrito contra clientes de acceso a datos, de pagos y de correo al estilo de los callbacks.
+Un manejador de preparación de pedidos en Node.js, escrito contra clientes de acceso a datos, de pagos y de correo al estilo de los callbacks.
 
 ```typescript
 type Callback<T> = (err: Error | null, result?: T) => void;

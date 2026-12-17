@@ -62,7 +62,7 @@ Haz al objeto mismo responsable de la sincronización. Sus participantes son:
 - **Candado del monitor**: un candado de [exclusión mutua](https://en.wikipedia.org/wiki/Mutual_exclusion), uno por objeto, que serializa los métodos sincronizados.
 - **Condiciones del monitor**: [variables de condición](https://en.wikipedia.org/wiki/Condition_variable) atadas al candado. `wait()` libera de forma atómica el candado y suspende a quien llama; `signal()` despierta a uno de los que esperan y `broadcast()` los despierta a todos. Quien despierta vuelve a adquirir el candado antes de continuar.
 
-Siempre espera en un ciclo que vuelva a revisar la condición. La mayoría de los monitores reales siguen la semántica «Mesa»: una señal es una pista de que el estado pudo haber cambiado, y para cuando quien espera recupera el candado, otro pudo haberlo cambiado de nuevo. Los monitores originales de Hoare le pasaban el candado directamente a quien despertaba, lo que garantizaba que la condición todavía se cumplía, pero eso rara vez es lo que obtienes hoy.
+Siempre espera en un bucle que vuelva a revisar la condición. La mayoría de los monitores reales siguen la semántica «Mesa»: una señal es una pista de que el estado pudo haber cambiado, y para cuando quien espera recupera el candado, otro pudo haberlo cambiado de nuevo. Los monitores originales de Hoare le pasaban el candado directamente a quien despertaba, lo que garantizaba que la condición todavía se cumplía, pero eso rara vez es lo que obtienes hoy.
 
 ## Estructura
 
@@ -81,11 +81,11 @@ sequenceDiagram
     M-->>T1: dock 3 (unlock)
 ```
 
-El camión A entra al monitor, no encuentra un andén libre y espera en la condición `dockFreed`, lo que libera el candado. El camión B puede entonces entrar, liberar el andén 3 y señalar. Cuando el camión B sale, el camión A vuelve a adquirir el candado, vuelve a revisar la condición en su ciclo, encuentra el andén 3 y lo devuelve. En ningún momento hay dos de quienes llaman dentro del monitor a la vez.
+El camión A entra al monitor, no encuentra un andén libre y espera en la condición `dockFreed`, lo que libera el candado. El camión B puede entonces entrar, liberar el andén 3 y señalar. Cuando el camión B sale, el camión A vuelve a adquirir el candado, vuelve a revisar la condición en su bucle, encuentra el andén 3 y lo devuelve. En ningún momento hay dos de quienes llaman dentro del monitor a la vez.
 
 ## Ejemplo
 
-JavaScript tiene un solo hilo por ciclo de eventos, así que podrías esperar que los monitores sean innecesarios. Se necesitan en el momento en que un método espera algo a la mitad de un cambio de estado, porque cualquier `await` deja que se ejecuten otros de quienes llaman. Este ejemplo construye un candado de monitor asíncrono y una condición, y luego los usa para implementar los andenes de carga.
+JavaScript tiene un solo hilo por bucle de eventos, así que podrías esperar que los monitores sean innecesarios. Se necesitan en el momento en que un método espera algo en mitad de un cambio de estado, porque cualquier `await` deja que se ejecuten otros de quienes llaman. Este ejemplo construye un candado de monitor asíncrono y una condición, y luego los usa para implementar los andenes de carga.
 
 ```typescript
 class MonitorLock {
@@ -237,7 +237,7 @@ await docks.closeAndDrain();
 console.log(await docks.snapshot()); // { free: 2, occupied: 0 }
 ```
 
-Dos detalles importan. Primero, los ciclos `while` alrededor de `wait()`: cuando alguien que espera despierta, otro pudo haber tomado ya el andén, así que debe volver a mirar. Segundo, `closeAndDrain` usa `broadcast` porque cada camión que espera necesita ver la bandera de cerrado, mientras que `releaseDock` usa `signal` porque un andén libre puede satisfacer a lo sumo a uno de los que esperan.
+Dos detalles importan. Primero, los bucles `while` alrededor de `wait()`: cuando alguien que espera despierta, otro pudo haber tomado ya el andén, así que debe volver a mirar. Segundo, `closeAndDrain` usa `broadcast` porque cada camión que espera necesita ver la bandera de cerrado, mientras que `releaseDock` usa `signal` porque un andén libre puede satisfacer a lo sumo a uno de los que esperan.
 
 ## Cuándo usarlo
 
@@ -262,17 +262,17 @@ Dos detalles importan. Primero, los ciclos `while` alrededor de `wait()`: cuando
 | Las variables de condición permiten que quienes llaman esperen sin sondear | Fácil de usar mal: esperar con `if` en lugar de `while`, señalar la condición equivocada, olvidar señalar |
 | Estilo de llamada síncrono; sin futuros ni callbacks | Retener el candado durante trabajo lento serializa a todos |
 | Simple de razonar: los invariantes se cumplen siempre que el candado esté libre | Las llamadas anidadas a monitores pueden causar interbloqueos |
-| Bajo costo extra comparado con entregarle el trabajo a otro hilo | La equidad depende del candado y del planificador; los que esperan pueden quedarse sin turno |
+| Bajo coste extra comparado con entregarle el trabajo a otro hilo | La equidad depende del candado y del planificador; los que esperan pueden quedarse sin turno |
 
 La tensión central está entre la seguridad de grano grueso y la concurrencia. Un candado alrededor de todo el objeto hace fácil argumentar la corrección, porque cada método ve un estado consistente, pero significa que dos de quienes llaman que hacen cosas no relacionadas todavía se hacen fila entre sí. Empieza con un candado por objeto; divídelo solo cuando la medición muestre contención, y cuando lo hagas, escribe qué candado protege qué campo.
 
 ## Notas de implementación
 
-- **Siempre vuelve a revisar en un ciclo.** Los despertares espurios (consulta [despertar espurio](https://en.wikipedia.org/wiki/Spurious_wakeup)) y las carreras perdidas hacen de `if (!ready) wait()` un error en la mayoría de los entornos de ejecución.
-- **Señala después de cambiar el estado, mientras retienes el candado.** Señalar antes del cambio, o fuera del candado, abre ventanas donde quien espera despierta, ve el estado viejo y vuelve a dormir para siempre.
+- **Siempre vuelve a revisar en un bucle.** Los despertares espurios (consulta [despertar espurio](https://en.wikipedia.org/wiki/Spurious_wakeup)) y las carreras perdidas hacen de `if (!ready) wait()` un error en la mayoría de los entornos de ejecución.
+- **Señala después de cambiar el estado, mientras retienes el candado.** Señalar antes del cambio, o fuera del candado, abre ventanas donde quien espera despierta, ve el estado antiguo y vuelve a dormir para siempre.
 - **Prefiere `signal` cuando exactamente uno de los que esperan puede avanzar,** y `broadcast` cuando el cambio podría dejar avanzar a varios o cuando distintos de los que esperan aguardan predicados distintos sobre la misma condición.
 - **No llames a código desconocido mientras retienes el candado.** Un callback de un listener que vuelve a llamar al monitor se interbloqueará con un candado no reentrante y corromperá los invariantes con uno reentrante. El patrón [Interfaz segura para hilos](../interfaz-segura-para-hilos/) separa los métodos públicos con candado de los internos sin candado para evitar el interbloqueo consigo mismo.
-- **En JavaScript,** el candado importa solo a través de `await`. Si un método no tiene ningún `await` entre leer y escribir el estado, ya es atómico en el ciclo de eventos.
+- **En JavaScript,** el candado importa solo a través de `await`. Si un método no tiene ningún `await` entre leer y escribir el estado, ya es atómico en el bucle de eventos.
 - **Prueba con intercalados deliberados.** Inyecta un `AuditLog` lento para ensanchar las ventanas de carrera, y afirma los invariantes (ningún andén asignado dos veces) después de miles de ejecuciones aleatorias.
 
 ## Usos conocidos
@@ -289,7 +289,7 @@ La tensión central está entre la seguridad de grano grueso y la concurrencia. 
 - [Bloqueo con alcance](../bloqueo-con-alcance/): asegura que el candado del monitor se libere en cada camino de salida.
 - [Interfaz segura para hilos](../interfaz-segura-para-hilos/): evita el interbloqueo consigo mismo cuando los métodos del monitor se llaman entre sí.
 - [Suspensión con guarda](../suspensión-con-guarda/): la parte de «esperar hasta que se cumpla una condición» de un monitor, como patrón propio.
-- [Desistimiento](../desistimiento/): devuelve de inmediato cuando el estado es el equivocado, en lugar de esperar.
+- [Desistimiento](../desistimiento/): retorna de inmediato cuando el estado es el equivocado, en lugar de esperar.
 - [Productor-consumidor](../productor-consumidor/): un búfer acotado es el objeto monitor de libro de texto.
 - [Candado de lectura-escritura](../candado-de-lectura-escritura/): relaja la regla de uno a la vez para los lectores.
 

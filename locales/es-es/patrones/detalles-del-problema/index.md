@@ -3,7 +3,7 @@ title: Detalles del problema
 slug: detalles-del-problema
 category: api-design
 kind: pattern
-summary: Reporta los errores de una API HTTP en una sola forma JSON estándar y legible por máquinas, con una URI de tipo, un título, un estado, un detalle y campos de extensión opcionales.
+summary: Informa de los errores de una API HTTP en una sola forma JSON estándar y legible por máquinas, con una URI de tipo, un título, un estado, un detalle y campos de extensión opcionales.
 aliases:
   - JSON de problema
   - Errores RFC 9457
@@ -43,7 +43,7 @@ Darles a las APIs HTTP una sola forma de error documentada y legible por máquin
 
 ## Problema
 
-Una plataforma de pagos creció hasta tener una docena de servicios. Un equipo móvil que integra el checkout junta los cuerpos de error que ve:
+Una plataforma de pagos creció hasta tener una docena de servicios. Un equipo móvil que integra el checkout recopila los cuerpos de error que ve:
 
 ```text
 {"error": "card_declined"}
@@ -53,7 +53,7 @@ Una plataforma de pagos creció hasta tener una docena de servicios. Un equipo m
 "Something went wrong"
 ```
 
-Cada servicio eligió su propia forma. El cliente contiene cinco analizadores de errores, y dos de ellos comparan con el texto de mensajes en inglés, lo que se rompió el mes pasado cuando alguien corrigió un error de dedo. Los errores de validación no se pueden asignar a los campos del formulario porque solo un servicio dice qué campo falló. Soporte no puede correlacionar la captura de pantalla de un error de una persona usuaria con una línea del log porque nada en el cuerpo identifica la ocurrencia. Cuando un gateway que está delante de todo devuelve su propia página de error en HTML, la aplicación truena al intentar analizarla como JSON.
+Cada servicio eligió su propia forma. El cliente contiene cinco analizadores de errores, y dos de ellos comparan con el texto de mensajes en inglés, lo que se rompió el mes pasado cuando alguien corrigió una errata. Los errores de validación no se pueden asignar a los campos del formulario porque solo un servicio dice qué campo falló. Soporte no puede correlacionar la captura de pantalla de un error de una persona usuaria con una línea del log porque nada en el cuerpo identifica la ocurrencia. Cuando un gateway que está delante de todo devuelve su propia página de error en HTML, la aplicación falla al intentar analizarla como JSON.
 
 El código de estado por sí solo no basta. «403 Forbidden» puede significar «tu plan no incluye esta funcionalidad», «tu cuenta está suspendida» o «esta tarjeta pertenece a otro cliente», y el cliente debería hacer algo distinto en cada caso.
 
@@ -62,7 +62,7 @@ El código de estado por sí solo no basta. «403 Forbidden» puede significar �
 - **Los códigos de estado son gruesos.** Hay unas cuantas docenas de ellos y miles de problemas distintos.
 - **Los clientes necesitan identificadores estables.** Comparar con texto legible por personas se rompe cada vez que cambia la redacción o el idioma.
 - **Las personas necesitan explicaciones.** Quienes depuran una integración quieren una oración legible y un enlace a la documentación.
-- **Algunos problemas llevan datos.** Una falla de validación debe decir qué campos fallaron; un error por falta de crédito puede incluir el saldo.
+- **Algunos problemas llevan datos.** Un fallo de validación debe decir qué campos fallaron; un error por falta de crédito puede incluir el saldo.
 - **Los errores no deben filtrar detalles internos.** Los stack traces, el SQL y los nombres de host en los cuerpos de error son un riesgo de seguridad.
 - **Muchos equipos, una plataforma.** Sin un estándar compartido, cada equipo inventa un sobre ligeramente distinto.
 - **Los intermediarios también generan errores.** Los gateways, los balanceadores de carga y los frameworks producen sus propias respuestas de error.
@@ -77,14 +77,14 @@ Devuelve cada error con el tipo de medio `application/problem+json` y un cuerpo 
 - **`detail`**: una explicación legible por personas de esta ocurrencia específica. Los clientes no deberían analizarla.
 - **`instance`**: una referencia URI que identifica esta ocurrencia, útil para soporte y para correlacionar con los logs.
 
-Un **tipo de problema** puede definir **miembros de extensión**: campos extra con un significado documentado, como `balance` y `accounts` para un problema de falta de crédito, o un arreglo `errors` de fallas de validación a nivel de campo. Los clientes deben ignorar las extensiones que no reconocen, así que puedes agregarlas sin romperle nada a nadie.
+Un **tipo de problema** puede definir **miembros de extensión**: campos extra con un significado documentado, como `balance` y `accounts` para un problema de falta de crédito, o un array `errors` de fallos de validación a nivel de campo. Los clientes deben ignorar las extensiones que no reconocen, así que puedes añadirlas sin romperle nada a nadie.
 
 Los participantes son:
 
 - **Registro de tipos de problema**: la lista documentada de URIs `type` que tu API puede devolver, con sus títulos, códigos de estado y extensiones. La IANA también mantiene un registro de tipos de problema comunes según el RFC 9457.
 - **Errores de dominio**: excepciones o valores de resultado en el servicio que llevan un tipo de problema y los detalles de la ocurrencia.
 - **Mapeador de errores**: un solo lugar, típicamente un middleware, que convierte los errores de dominio y las excepciones inesperadas en respuestas de problema, y nada más.
-- **Manejador de errores del cliente**: analiza cualquier cuerpo `application/problem+json` y despacha según `type`.
+- **Gestor de errores del cliente**: analiza cualquier cuerpo `application/problem+json` y despacha según `type`.
 
 ## Estructura
 
@@ -100,7 +100,7 @@ flowchart LR
     P3 --> C
 ```
 
-Los manejadores de rutas nunca escriben ellos mismos los cuerpos de error. Lanzan (o devuelven) un problema tipado, y el mapeador de errores lo serializa. Los problemas conocidos conservan su tipo específico y sus extensiones. Las excepciones inesperadas se vuelven un `500` genérico sin detalles internos en el cuerpo, mientras que el stack trace completo va al log bajo el mismo identificador `instance` que ve el cliente. El cliente tiene un solo analizador y un `switch` sobre `type`.
+Los gestores de rutas nunca escriben ellos mismos los cuerpos de error. Lanzan (o devuelven) un problema tipado, y el mapeador de errores lo serializa. Los problemas conocidos conservan su tipo específico y sus extensiones. Las excepciones inesperadas se convierten en un `500` genérico sin detalles internos en el cuerpo, mientras que el stack trace completo va al log bajo el mismo identificador `instance` que ve el cliente. El cliente tiene un solo analizador y un `switch` sobre `type`.
 
 ## Ejemplo
 
@@ -181,7 +181,7 @@ export function toProblemResponse(error: unknown, log: (entry: object) => void):
 }
 ```
 
-Un manejador de ruta lanza problemas de dominio y deja que el mapeador haga el resto.
+Un gestor de ruta lanza problemas de dominio y deja que el mapeador haga el resto.
 
 ```typescript
 interface PaymentRequest { amountCents: number; currency: string; accountId: string }
@@ -216,7 +216,7 @@ export async function createPayment(request: Request, ledger: Ledger): Promise<R
 }
 ```
 
-El cliente tiene exactamente un camino de error. Revisa el tipo de medio, así que una página HTML de un proxy que se porta mal se maneja como una falla genérica en lugar de tronar un analizador de JSON.
+El cliente tiene exactamente un camino de error. Comprueba el tipo de medio, así que una página HTML de un proxy que se comporta mal se trata como un fallo genérico en lugar de romper un analizador de JSON.
 
 ```typescript
 async function readProblem(response: Response): Promise<ProblemDocument> {
@@ -248,14 +248,14 @@ async function pay(payment: PaymentRequest, showFieldErrors: (errors: FieldError
 }
 ```
 
-El valor `instance` que se le muestra a la persona usuaria permite que soporte encuentre la línea exacta del log. La extensión de validación `errors` usa JSON Pointers, el enfoque que el propio RFC 9457 ilustra para reportar varios problemas de validación en una sola respuesta.
+El valor `instance` que se le muestra a la persona usuaria permite que soporte encuentre la línea exacta del log. La extensión de validación `errors` usa JSON Pointers, el enfoque que el propio RFC 9457 ilustra para informar de varios problemas de validación en una sola respuesta.
 
 ## Cuándo usarlo
 
 - Estás construyendo una API HTTP, sobre todo una que consumen equipos o empresas que no controlas.
 - Varios servicios o equipos exponen APIs y quieres una sola forma de error en todas ellas.
 - Los clientes necesitan reaccionar de forma distinta a errores distintos que comparten un código de estado.
-- Las fallas de validación deben asignarse a campos de entrada específicos en una interfaz.
+- Los fallos de validación deben asignarse a campos de entrada específicos en una interfaz.
 - Soporte y operaciones necesitan correlacionar un error visible para el cliente con los logs del servidor.
 
 ## Cuándo no usarlo
@@ -271,22 +271,22 @@ El valor `instance` que se le muestra a la persona usuaria permite que soporte e
 | --- | --- |
 | Un solo analizador para cada error de cada servicio | Requiere disciplina: cada servicio y cada gateway deben cumplir |
 | Las URIs `type` estables reemplazan la comparación frágil de cadenas | Los tipos de problema son contrato de la API y necesitan documentación y versionado |
-| Las extensiones llevan datos estructurados sin romper a los clientes | Es fácil abusar de `detail` para datos que los clientes luego van a analizar |
-| Tipo de medio estándar que soportan muchos frameworks | Los equipos discuten sobre la granularidad: demasiados tipos o muy pocos |
+| Las extensiones llevan datos estructurados sin romper a los clientes | Es fácil abusar de `detail` para datos que los clientes después van a analizar |
+| Tipo de medio estándar que admiten muchos frameworks | Los equipos discuten sobre la granularidad: demasiados tipos o muy pocos |
 | `instance` enlaza los errores del cliente con los logs del servidor | Los gateways y los proxies todavía pueden devolver errores que no cumplen |
 
-La tensión central está entre la expresividad y la estabilidad. Cada tipo de problema que defines es una promesa: los clientes van a ramificar con él, así que no puedes renombrarlo ni quitarlo a la ligera. Define muy pocos tipos y los clientes vuelven a analizar `detail`; define demasiados y el registro se vuelve ruido. Busca un tipo por cada cosa distinta que un cliente puede hacer ante el problema. Si dos errores llevan a la misma reacción del cliente, pueden compartir un tipo y diferir en `detail`.
+La tensión central está entre la expresividad y la estabilidad. Cada tipo de problema que defines es una promesa: los clientes van a ramificar con él, así que no puedes renombrarlo ni quitarlo a la ligera. Define muy pocos tipos y los clientes vuelven a analizar `detail`; define demasiados y el registro se convierte en ruido. Busca un tipo por cada cosa distinta que un cliente puede hacer ante el problema. Si dos errores llevan a la misma reacción del cliente, pueden compartir un tipo y diferir en `detail`.
 
 ## Notas de implementación
 
-- **Mapea los errores en un solo lugar.** Un middleware o un filtro de excepciones convierte los errores de dominio en problemas. Los manejadores no deberían armar a mano el JSON de error.
+- **Mapea los errores en un solo lugar.** Un middleware o un filtro de excepciones convierte los errores de dominio en problemas. Los gestores no deberían construir a mano el JSON de error.
 - **No filtres.** Nunca pongas stack traces, SQL, nombres de host internos ni secretos en `detail` o en las extensiones. Regístralos en el log bajo el identificador `instance`; esto es lo opuesto al [Ocultamiento de errores](../ocultamiento-de-errores/), que se traga la información por completo.
 - **Haz resolubles las URIs `type`.** Una página en la URI del tipo que describa el problema, sus extensiones y qué hacer ayuda a cada integrador. El RFC 9457 permite URIs que no se resuelven, pero la documentación es mejor.
-- **Usa `about:blank` con moderación.** Es lo correcto para las fallas genéricas que no necesitan más que el código de estado, como un `500` inesperado.
-- **Mantén `status` consistente con la línea de estado HTTP.** Una discrepancia confunde a los clientes y al monitoreo.
+- **Usa `about:blank` con moderación.** Es lo correcto para los fallos genéricos que no necesitan más que el código de estado, como un `500` inesperado.
+- **Mantén `status` consistente con la línea de estado HTTP.** Una discrepancia confunde a los clientes y a la monitorización.
 - **Úsalo también para los errores por elemento.** En una respuesta de [Solicitud por lotes](../solicitud-por-lotes/), cada elemento fallido puede llevar un objeto de problema.
 - **Configura los bordes.** Los gateways de API, los balanceadores de carga y los frameworks deberían configurarse para emitir detalles del problema en los errores que generan, como `404`, `413` y `429`.
-- **Valida temprano.** La [Validación de entradas](../validación-de-entradas/) y [Falla rápido](../falla-rápido/) en la frontera producen problemas de validación claros antes de que el código más profundo falle de forma oscura.
+- **Valida pronto.** La [Validación de entradas](../validación-de-entradas/) y [Falla rápido](../falla-rápido/) en la frontera producen problemas de validación claros antes de que el código más profundo falle de forma oscura.
 - **Prueba el contrato.** Incluye las respuestas de error en las pruebas de contrato y en tu descripción OpenAPI, no solo el camino feliz.
 
 ## Usos conocidos
@@ -298,12 +298,12 @@ La tensión central está entre la expresividad y la estabilidad. Cada tipo de p
 
 ## Patrones relacionados
 
-- [Tipo resultado](../tipo-resultado/): la forma dentro del proceso de modelar las fallas; conviértelas en detalles del problema en la frontera HTTP.
+- [Tipo resultado](../tipo-resultado/): la forma dentro del proceso de modelar los fallos; conviértelos en detalles del problema en la frontera HTTP.
 - [Ocultamiento de errores](../ocultamiento-de-errores/): el antipatrón de tragarse la información de los errores; los detalles del problema exponen la información correcta al público correcto.
 - [Validación de entradas](../validación-de-entradas/): la fuente principal de los problemas de validación `422`.
-- [Falla rápido](../falla-rápido/): rechaza temprano las peticiones malas con un problema preciso.
+- [Falla rápido](../falla-rápido/): rechaza pronto las peticiones malas con un problema preciso.
 - [Negociación de contenido](../negociación-de-contenido/): permite que los clientes pidan `application/problem+json` o `application/problem+xml`.
-- [Solicitud por lotes](../solicitud-por-lotes/): usa objetos de problema para las fallas por elemento.
+- [Solicitud por lotes](../solicitud-por-lotes/): usa objetos de problema para los fallos por elemento.
 - [Solicitud condicional](../solicitud-condicional/): las respuestas `412` y `428` se benefician de un cuerpo de problema que explique cómo recuperarse.
 - [Versionado de API](../versionado-de-api/): adoptar los detalles del problema en una API existente es un cambio de contrato que hay que desplegar de forma deliberada.
 

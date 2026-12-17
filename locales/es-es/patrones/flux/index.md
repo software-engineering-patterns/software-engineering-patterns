@@ -41,22 +41,22 @@ Hacer que la forma en que cambia el estado del lado del cliente sea predecible y
 
 ## Problema
 
-Imagina el cliente web de una tienda en línea. Una insignia del carrito en el encabezado muestra el número de artículos. La página de producto muestra «Quedan 3 en existencia». Un cajón con el minicarrito enumera las líneas con sus precios. Un aviso de promociones dice «Envío gratis desbloqueado» cuando el subtotal pasa de $75.
+Imagina el cliente web de una tienda en línea. Una insignia del carrito en el encabezado muestra el número de artículos. La página de producto muestra «Quedan 3 en existencia». Un cajón con el minicarrito enumera las líneas con sus precios. Un aviso de promociones dice «Envío gratis desbloqueado» cuando el subtotal pasa de 75 $.
 
-En la primera versión, cada widget es dueño de un pequeño objeto de modelo, y los modelos hablan entre sí. Cuando haces clic en «Agregar al carrito», la vista de producto llama a `cartModel.add(item)`. El modelo del carrito se actualiza y notifica al encabezado. También llama a `inventoryModel.reserve(sku)`, que notifica a la página de producto. El modelo de promociones escucha al modelo del carrito y recalcula el aviso, lo que a veces vuelve a llamar al carrito para aplicar una línea de descuento, lo que notifica otra vez al encabezado.
+En la primera versión, cada widget es dueño de un pequeño objeto de modelo, y los modelos hablan entre sí. Cuando haces clic en «Añadir al carrito», la vista de producto llama a `cartModel.add(item)`. El modelo del carrito se actualiza y notifica al encabezado. También llama a `inventoryModel.reserve(sku)`, que notifica a la página de producto. El modelo de promociones escucha al modelo del carrito y recalcula el aviso, lo que a veces vuelve a llamar al carrito para aplicar una línea de descuento, lo que notifica otra vez al encabezado.
 
-Esto es el cableado clásico en ambos sentidos de [Modelo-vista-controlador](../modelo-vista-controlador/) a escala, y se rompe de formas conocidas. Un informe de bug dice que la insignia a veces muestra 2 mientras el cajón muestra 3. Para averiguar por qué, tienes que rastrear una red de callbacks de [observadores](https://en.wikipedia.org/wiki/Observer_pattern) a través de cuatro modelos, y el orden de esos callbacks depende de quién se suscribió primero. Una promoción que dispara una actualización del carrito que dispara otra verificación de promociones puede ciclarse. Nadie puede responder la pregunta simple «¿qué cambió, y por qué?», porque los cambios no tienen nombre: son solo llamadas a métodos dispersas por el código.
+Esto es el cableado clásico en ambos sentidos de [Modelo-vista-controlador](../modelo-vista-controlador/) a escala, y se rompe de formas conocidas. Un informe de bug dice que la insignia a veces muestra 2 mientras el cajón muestra 3. Para averiguar por qué, tienes que rastrear una red de callbacks de [observadores](https://en.wikipedia.org/wiki/Observer_pattern) a través de cuatro modelos, y el orden de esos callbacks depende de quién se suscribió primero. Una promoción que dispara una actualización del carrito que dispara otra verificación de promociones puede entrar en un bucle. Nadie puede responder la pregunta simple «¿qué cambió, y por qué?», porque los cambios no tienen nombre: son solo llamadas a métodos dispersas por el código.
 
 Facebook describió exactamente este tipo de problema con su contador de mensajes no leídos, que seguía reapareciendo después de que las personas usuarias ya habían leído sus mensajes. La corrección no fue un modelo más ingenioso. Fue una regla sobre cómo pueden fluir los cambios.
 
 ## Contexto y fuerzas
 
-- **Muchas vistas dependen de datos que se traslapan.** El número de artículos del carrito, el subtotal y el nivel de existencias aparecen en varios lugares a la vez y deben coincidir.
+- **Muchas vistas dependen de datos que se solapan.** El número de artículos del carrito, el subtotal y el nivel de existencias aparecen en varios lugares a la vez y deben coincidir.
 - **Los cambios vienen de varias fuentes.** Los clics de la persona usuaria, las respuestas del servidor, los envíos por WebSocket y los temporizadores mutan el estado.
 - **Las actualizaciones en cascada son difíciles de razonar.** Cuando los modelos actualizan otros modelos, el estado final depende del orden de los callbacks.
 - **Depurar necesita una narrativa.** Quieres un registro de eventos con nombre que explique cómo llegó la pantalla a su estado actual.
-- **Parte del estado depende de otro estado.** El costo de envío depende del subtotal del carrito, así que su almacén debe actualizarse después del almacén del carrito.
-- **La ceremonia tiene un costo.** Cada cambio ahora necesita un tipo de acción, un despacho y un manejador. Para un formulario pequeño, eso es sobrecarga con poca recompensa.
+- **Parte del estado depende de otro estado.** El coste de envío depende del subtotal del carrito, así que su almacén debe actualizarse después del almacén del carrito.
+- **La ceremonia tiene un coste.** Cada cambio ahora necesita un tipo de acción, un despacho y un gestor. Para un formulario pequeño, eso es sobrecarga con poca recompensa.
 
 ## Solución
 
@@ -69,7 +69,7 @@ Los participantes son:
 - **Almacén**: contiene el estado y la lógica de un dominio (carrito, inventario, envíos). Registra un callback con el despachador, actualiza su propio estado en respuesta a las acciones que le importan y emite un evento de cambio. Los almacenes solo exponen getters; no hay setters públicos.
 - **Vista**: dibuja a partir del estado de los almacenes y se suscribe a los eventos de cambio. En términos de Flux, una «vista controladora» (controller-view) de nivel superior lee de los almacenes y pasa los datos hacia abajo a los componentes hijos. Las vistas crean acciones en respuesta a la entrada de la persona usuaria pero nunca tocan directamente los almacenes.
 
-La regla que los une: los datos fluyen de la acción al despachador, al almacén, a la vista y de vuelta a la acción. Nada fluye hacia atrás. Un almacén no puede despachar desde dentro de su manejador, y una vista no puede mutar un almacén. El despachador es un [Mediador](../mediador/) con un contrato estrecho, y cada acción se parece mucho a un objeto [Comando](../comando/), excepto que lleva un hecho en lugar de una instrucción.
+La regla que los une: los datos fluyen de la acción al despachador, al almacén, a la vista y de vuelta a la acción. Nada fluye hacia atrás. Un almacén no puede despachar desde dentro de su gestor, y una vista no puede mutar un almacén. El despachador es un [Mediador](../mediador/) con un contrato estrecho, y cada acción se parece mucho a un objeto [Comando](../comando/), excepto que lleva un hecho en lugar de una instrucción.
 
 ## Estructura
 
@@ -263,11 +263,11 @@ export function MiniCart() {
 }
 ```
 
-Fíjate en lo que obtienes a cambio de la ceremonia. Cada cambio tiene un nombre que puedes registrar. La tarifa de envío nunca se puede calcular a partir de un subtotal viejo, porque `waitFor` ordena los almacenes de forma explícita en lugar de depender del orden de suscripción. Y si un almacén intentara despachar desde dentro de su manejador, el despachador lanzaría un error de inmediato en lugar de dejar que empiece una cascada.
+Fíjate en lo que obtienes a cambio de la ceremonia. Cada cambio tiene un nombre que puedes registrar. La tarifa de envío nunca se puede calcular a partir de un subtotal obsoleto, porque `waitFor` ordena los almacenes de forma explícita en lugar de depender del orden de suscripción. Y si un almacén intentara despachar desde dentro de su gestor, el despachador lanzaría un error de inmediato en lugar de dejar que empiece una cascada.
 
 ## Cuándo usarlo
 
-- Varias vistas muestran datos que se traslapan y que deben mantenerse consistentes, como conteos, totales y banderas de estado.
+- Varias vistas muestran datos que se solapan y que deben mantenerse consistentes, como recuentos, totales e indicadores de estado.
 - Los cambios de estado vienen de muchas fuentes (entrada de la persona usuaria, envíos del servidor, consultas periódicas) y quieres que todos sigan un solo camino.
 - Necesitas responder «¿cómo llegó la pantalla a este estado?» a partir de un registro de eventos con nombre.
 - El estado derivado en un dominio depende de otro, y quieres que ese orden sea explícito y no accidental.
@@ -285,20 +285,20 @@ Fíjate en lo que obtienes a cambio de la ceremonia. Cada cambio tiene un nombre
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Cada cambio es una acción con nombre que se puede registrar | Código repetitivo: tipos de acción, creadores y manejadores de almacén para cada cambio |
+| Cada cambio es una acción con nombre que se puede registrar | Código repetitivo: tipos de acción, creadores y gestores de almacén para cada cambio |
 | Una sola dirección de flujo elimina las cascadas de actualizaciones y los bugs de orden | La indirección hace que seguir los cambios simples requiera varios archivos |
 | `waitFor` hace explícitas las dependencias entre almacenes | Varios almacenes siguen necesitando coordinación manual; las cadenas de `waitFor` pueden enredarse |
-| Las vistas se vuelven funciones simples del estado de los almacenes | Los almacenes son singletons mutables, lo que complica las pruebas y el dibujado en el servidor |
+| Las vistas pasan a ser funciones simples del estado de los almacenes | Los almacenes son singletons mutables, lo que complica las pruebas y el dibujado en el servidor |
 | Las respuestas del servidor y la entrada de la persona usuaria siguen el mismo camino | Los flujos asíncronos no tienen un lugar estándar; los equipos inventan sus propias convenciones |
 
-La tensión central está entre la trazabilidad y lo directo. Flux hace que cada cambio pase por la misma puerta para que puedas verlo y ordenarlo, y el precio es que hasta los cambios triviales dan la vuelta larga. El patrón se paga una vez que el costo de «no sé por qué este número está mal» supera el costo de escribir una acción para cada cambio. Redux ajustó el intercambio colapsando muchos almacenes en uno y reemplazando la mutación de los almacenes con un reductor que es una [Función pura](../función-pura/), lo que eliminó la necesidad de `waitFor` e hizo práctica la depuración que viaja en el tiempo.
+La tensión central está entre la trazabilidad y lo directo. Flux hace que cada cambio pase por la misma puerta para que puedas verlo y ordenarlo, y el precio es que hasta los cambios triviales dan la vuelta larga. El patrón compensa una vez que el coste de «no sé por qué este número está mal» supera el coste de escribir una acción para cada cambio. Redux ajustó el intercambio colapsando muchos almacenes en uno y reemplazando la mutación de los almacenes con un reductor que es una [Función pura](../función-pura/), lo que eliminó la necesidad de `waitFor` e hizo práctica la depuración que viaja en el tiempo.
 
 ## Notas de implementación
 
-- **Mantén las acciones como hechos.** Nómbralas en pasado (`item-added`, `checkout-completed`) para que describan lo que ocurrió. Varios almacenes pueden reaccionar a un hecho; una acción imperativa de «fija el conteo del carrito» acopla la vista a los detalles internos de un almacén.
-- **Haz el trabajo asíncrono en los creadores de acciones, no en los almacenes.** Pide los datos en el creador y luego despacha acciones de éxito o de falla. Los almacenes se mantienen síncronos y fáciles de probar.
-- **Nunca despaches desde el manejador de un almacén.** La protección del despachador existe por una razón. Si un almacén necesita disparar trabajo posterior, hazlo en el creador de acciones después de que devuelva el primer despacho.
-- **Devuelve instantáneas inmutables desde los getters.** `useSyncExternalStore` compara por referencia, así que un almacén que muta su arreglo en su lugar no volverá a dibujar la vista.
+- **Mantén las acciones como hechos.** Nómbralas en pasado (`item-added`, `checkout-completed`) para que describan lo que ocurrió. Varios almacenes pueden reaccionar a un hecho; una acción imperativa de «fija el recuento del carrito» acopla la vista a los detalles internos de un almacén.
+- **Haz el trabajo asíncrono en los creadores de acciones, no en los almacenes.** Pide los datos en el creador y después despacha acciones de éxito o de fallo. Los almacenes se mantienen síncronos y fáciles de probar.
+- **Nunca despaches desde el gestor de un almacén.** La protección del despachador existe por una razón. Si un almacén necesita disparar trabajo posterior, hazlo en el creador de acciones después de que devuelva el primer despacho.
+- **Devuelve instantáneas inmutables desde los getters.** `useSyncExternalStore` compara por referencia, así que un almacén que muta su array en su lugar no volverá a dibujar la vista.
 - **Prueba los almacenes despachando.** Crea un despachador nuevo por prueba, registra el almacén, despacha una secuencia de acciones y afirma sobre los getters.
 - **Registra en el despachador.** Una línea en `dispatch` te da un registro completo de acciones, que es la mayor parte de lo que después convirtió en producto Redux DevTools.
 - **Considera tener menos almacenes.** Muchas bases de código de Flux derivaron hacia un almacén por pantalla o un solo almacén en total, que es como se llegó a Redux.

@@ -41,20 +41,20 @@ Obtener la mejor respuesta, o la más completa, de un conjunto de respondedores 
 
 ## Problema
 
-Tu página de pago muestra opciones de envío. Las tarifas vienen de cuatro paqueterías, cada una con su propia API: una es rápida y confiable, una es lenta los lunes, una agota su tiempo de espera de vez en cuando y una paquetería regional solo atiende algunos códigos postales. El cliente debería ver las opciones más baratas y más rápidas en menos de un segundo, sin esperar a la paquetería que está teniendo un mal día.
+Tu página de pago muestra opciones de envío. Las tarifas vienen de cuatro paqueterías, cada una con su propia API: una es rápida y fiable, una es lenta los lunes, una agota su tiempo de espera de vez en cuando y una paquetería regional solo atiende algunos códigos postales. El cliente debería ver las opciones más baratas y más rápidas en menos de un segundo, sin esperar a la paquetería que está teniendo un mal día.
 
-Llamar a las paqueterías una tras otra suma sus latencias: 300 + 450 + 900 + 200 milisegundos son casi dos segundos, y un solo tiempo de espera agotado lo empeora. Llamar solo a tu paquetería favorita deja dinero sobre la mesa. Necesitas preguntarles a todas al mismo tiempo, decidir cuánto esperar y elegir o fusionar las respuestas que regresaron, tratando las respuestas tardías o faltantes como un resultado normal y no como un error.
+Llamar a las paqueterías una tras otra suma sus latencias: 300 + 450 + 900 + 200 milisegundos son casi dos segundos, y un solo tiempo de espera agotado lo empeora. Llamar solo a tu paquetería favorita deja dinero sobre la mesa. Necesitas preguntarles a todas al mismo tiempo, decidir cuánto esperar y elegir o fusionar las respuestas que volvieron, tratando las respuestas tardías o faltantes como un resultado normal y no como un error.
 
 La misma forma aparece en los intermediarios de préstamos que consultan bancos, en la búsqueda de vuelos que consulta aerolíneas, en un motor de búsqueda que consulta los shards del índice y en un motor de precios que reúne ofertas de proveedores. En cada caso la solicitud es la misma, los respondedores son independientes y la respuesta depende de varias de sus respuestas.
 
 ## Contexto y fuerzas
 
 - **Los respondedores son independientes y se ejecutan en paralelo.** La latencia total debería estar cerca de la respuesta esperada más lenta, no de la suma.
-- **Los respondedores difieren en velocidad y confiabilidad.** Esperar al más lento significa que tu [latencia de cola](https://en.wikipedia.org/wiki/Tail_latency) es la peor de las suyas.
+- **Los respondedores difieren en velocidad y fiabilidad.** Esperar al más lento significa que tu [latencia de cola](https://en.wikipedia.org/wiki/Tail_latency) es la peor de las suyas.
 - **No se necesita cada respuesta.** A menudo tres de cuatro cotizaciones bastan para elegir un buen precio.
 - **El conjunto de destinatarios puede ser conocido o abierto.** A veces tú eliges las paqueterías; a veces cualquier proveedor interesado puede ofertar.
 - **Las respuestas deben correlacionarse.** En un sistema basado en mensajes, las respuestas de muchas solicitudes comparten un canal y deben relacionarse con la solicitud correcta.
-- **El costo escala con el reparto.** Cada solicitud se multiplica en N llamadas, N cobros y N veces la carga sobre la infraestructura compartida.
+- **El coste escala con el reparto.** Cada solicitud se multiplica en N llamadas, N cobros y N veces la carga sobre la infraestructura compartida.
 
 ## Solución
 
@@ -69,7 +69,7 @@ Divide el trabajo en una fase de dispersión y una fase de recolección, unidas 
 
 Los participantes son el solicitante, el mecanismo de dispersión, los destinatarios, el canal de respuestas, el agregador con su política de terminación y su función de combinación, y la respuesta final.
 
-Es fácil confundir la dispersión-recolección con tres vecinos. Un [Procesador de mensajes compuesto](../procesador-de-mensajes-compuesto/) envía *partes distintas* de un mensaje a procesadores distintos, mientras que la dispersión-recolección envía *la misma solicitud* a varios. Las [Solicitudes de cobertura](../solicitudes-de-cobertura/) envían la misma solicitud a réplicas del mismo servicio y toman la primera respuesta, solo para reducir la latencia, mientras que la dispersión-recolección les pregunta a respondedores que dan respuestas distintas y las compara. La [Composición de API](../composición-de-api/) llama a varios servicios con consultas distintas para armar una respuesta, lo que se parece más a un procesador de mensajes compuesto que a una subasta de cotizaciones.
+Es fácil confundir la dispersión-recolección con tres vecinos. Un [Procesador de mensajes compuesto](../procesador-de-mensajes-compuesto/) envía *partes distintas* de un mensaje a procesadores distintos, mientras que la dispersión-recolección envía *la misma solicitud* a varios. Las [Solicitudes de cobertura](../solicitudes-de-cobertura/) envían la misma solicitud a réplicas del mismo servicio y toman la primera respuesta, solo para reducir la latencia, mientras que la dispersión-recolección les pregunta a respondedores que dan respuestas distintas y las compara. La [Composición de API](../composición-de-api/) llama a varios servicios con consultas distintas para montar una respuesta, lo que se parece más a un procesador de mensajes compuesto que a una subasta de cotizaciones.
 
 ## Estructura
 
@@ -223,7 +223,7 @@ export async function shippingOptions(request: RateRequest): Promise<RateQuote[]
 }
 ```
 
-Los detalles que importan: la señal de cancelación aborta las llamadas a paqueterías en curso una vez decidida la respuesta, para que no sigas pagando por trabajo que nadie leerá; las paqueterías que agotaron su tiempo de espera se reportan por separado de las que fallaron, porque «lenta» y «rota» piden arreglos distintos; y quien llama tiene una [Alternativa de respaldo](../alternativa-de-respaldo/) cuando nadie responde a tiempo.
+Los detalles que importan: la señal de cancelación aborta las llamadas a paqueterías en curso una vez decidida la respuesta, para que no sigas pagando por trabajo que nadie leerá; las paqueterías que agotaron su tiempo de espera se notifican por separado de las que fallaron, porque «lenta» y «rota» piden arreglos distintos; y quien llama tiene una [Alternativa de respaldo](../alternativa-de-respaldo/) cuando nadie responde a tiempo.
 
 En una versión asíncrona basada en mensajes, los mismos pasos se vuelven infraestructura: el solicitante publica la solicitud con un ID de correlación y un canal de respuestas, una lista de destinatarios o un tópico la reparte, y un agregador durable (consulta el ejemplo de [Agregador](../agregador/)) reúne las respuestas y aplica la fecha límite con un temporizador en lugar de `setTimeout`.
 
@@ -233,36 +233,36 @@ En una versión asíncrona basada en mensajes, los mismos pasos se vuelven infra
 - Quieres cotizaciones, ofertas o pujas en competencia: tarifas de envío, tasas de préstamo, precios de proveedores, pujas publicitarias.
 - Los datos están particionados entre shards o regiones, y una consulta debe preguntarle a cada uno y fusionar los resultados.
 - Quieres que la latencia total siga al respondedor esperado más lento, no a la suma de todos los respondedores.
-- Puedes definir qué significa «suficientes respuestas»: todas, un conteo mínimo, una fecha límite o una respuesta lo bastante buena.
+- Puedes definir qué significa «suficientes respuestas»: todas, un recuento mínimo, una fecha límite o una respuesta lo bastante buena.
 
 ## Cuándo no usarlo
 
 - Solo necesitas una respuesta y cualquier réplica puede darla. Envía a una, o usa [Solicitudes de cobertura](../solicitudes-de-cobertura/) si el problema es la latencia de cola.
 - Cada respondedor necesita una parte distinta del mensaje. Eso es un [Procesador de mensajes compuesto](../procesador-de-mensajes-compuesto/).
 - Los pasos dependen de los resultados de los otros, así que no pueden ejecutarse en paralelo. Usa una secuencia, una [Hoja de ruta](../hoja-de-ruta/) o un [Gestor de procesos](../gestor-de-procesos/).
-- Los respondedores son caros o tienen límite de tasa y el reparto multiplicaría el costo más allá de lo que vale la mejor respuesta. Pregúntale a un subconjunto más pequeño y más inteligente.
+- Los respondedores son caros o tienen límite de tasa y el reparto multiplicaría el coste más allá de lo que vale la mejor respuesta. Pregúntale a un subconjunto más pequeño y más inteligente.
 - Necesitas resultados atómicos, de todo o nada, entre los respondedores. La dispersión-recolección reúne respuestas; no coordina confirmaciones. Ese es el trabajo de una [Saga](../saga/) o de un protocolo de transacciones.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| La latencia se acerca al respondedor esperado más lento, no a la suma | El reparto multiplica la carga y el costo por el número de destinatarios |
+| La latencia se acerca al respondedor esperado más lento, no a la suma | El reparto multiplica la carga y el coste por el número de destinatarios |
 | Mejores respuestas al comparar varias fuentes | La latencia de cola del conjunto es al menos la del peor respondedor esperado |
-| Tolera respondedores lentos o fallidos con fechas límite y mínimos | Los resultados parciales son normales y cada quien llama debe manejarlos |
+| Tolera respondedores lentos o fallidos con fechas límite y mínimos | Los resultados parciales son normales y cada quien llama debe gestionarlos |
 | La variante de distribución da control; la variante de subasta da apertura | La variante de subasta no puede saber cuántas respuestas esperar |
 | El solicitante ve una solicitud y una respuesta | La correlación, la cancelación y el estado de agregación agregan complejidad |
 
-La tensión central está entre la completitud y la latencia, agudizada por el reparto. Si cada uno de diez respondedores es lento el uno por ciento de las veces, esperar a los diez significa que aproximadamente una solicitud de cada diez es lenta, un punto que Dean y Barroso plantean con fuerza en «The Tail at Scale». Entre más respondedores preguntes, más probable es que estés esperando a alguien. Así que decide de antemano cuánto vale la respuesta: fija una fecha límite según la paciencia de la persona usuaria, un mínimo según la definición del negocio de una respuesta útil, y acepta que la mejor cotización a veces llega demasiado tarde para contar.
+La tensión central está entre la completitud y la latencia, agudizada por el reparto. Si cada uno de diez respondedores es lento el uno por ciento de las veces, esperar a los diez significa que aproximadamente una solicitud de cada diez es lenta, un punto que Dean y Barroso plantean con fuerza en «The Tail at Scale». Cuantos más respondedores preguntes, más probable es que estés esperando a alguien. Así que decide de antemano cuánto vale la respuesta: fija una fecha límite según la paciencia de la persona usuaria, un mínimo según la definición del negocio de una respuesta útil, y acepta que la mejor cotización a veces llega demasiado tarde para contar.
 
 ## Notas de implementación
 
 - **Fija siempre una fecha límite.** Una dispersión-recolección sin una hereda la peor latencia de cada respondedor, para siempre. Combínala con un [Tiempo de espera](../tiempo-de-espera/) por llamada y con cancelación, para que las llamadas abandonadas dejen de consumir recursos.
-- **Reporta de forma explícita los resultados parciales.** Devuelve, junto con la respuesta, qué respondedores agotaron su tiempo de espera o fallaron. Monitorea esas tasas por respondedor; una paquetería que agota su tiempo de espera el 30 por ciento de las veces es una conversación con el proveedor, no un problema de ajuste.
+- **Informa de forma explícita los resultados parciales.** Devuelve, junto con la respuesta, qué respondedores agotaron su tiempo de espera o fallaron. Supervisa esas tasas por respondedor; una paquetería que agota su tiempo de espera el 30 por ciento de las veces es una conversación con el proveedor, no un problema de ajuste.
 - **Acota el reparto.** Filtra los destinatarios antes de dispersar (solo las paqueterías que atienden el destino) y limita la concurrencia cuando la lista de destinatarios puede ser grande.
 - **Protege a los respondedores.** Una página popular que dispersa a cinco servicios convierte una solicitud de la persona usuaria en cinco solicitudes al backend. Agrega caché para las solicitudes repetibles y un [Interruptor automático](../interruptor-automático/) por respondedor, para que uno muerto se salte en lugar de esperarse.
 - **Correlaciona en las versiones asíncronas.** Las respuestas en un canal compartido deben llevar el ID de correlación, y el agregador debe ignorar las respuestas de solicitudes que ya terminaron.
-- **Variante de subasta: planea para conteos desconocidos.** Con la dispersión por publicación-suscripción no puedes esperar a «todas», así que usa una fecha límite o una regla de «la primera lo bastante buena».
+- **Variante de subasta: planifica para recuentos desconocidos.** Con la dispersión por publicación-suscripción no puedes esperar a «todas», así que usa una fecha límite o una regla de «la primera lo bastante buena».
 - **Prueba con falsos controlables.** Los respondedores que responden después de un retraso configurable, fallan o nunca responden hacen que cada rama de la lógica de terminación pueda probarse.
 
 ## Usos conocidos
@@ -270,7 +270,7 @@ La tensión central está entre la completitud y la latencia, agudizada por el r
 - El `ScatterGatherHandler` de Spring Integration combina un canal de publicación-suscripción (subasta) o un enrutador de lista de destinatarios (distribución) con un manejador de agregación.
 - Apache Camel documenta la dispersión-recolección como una combinación de su lista de destinatarios o su multicast con una estrategia de agregación.
 - El enrutador Scatter-Gather de MuleSoft envía un mensaje a varias rutas de forma concurrente y reúne sus resultados en un solo mensaje.
-- El estado Parallel de AWS Step Functions ejecuta ramas fijas de forma concurrente y produce un arreglo con sus resultados; Azure Durable Functions documenta la misma idea como el patrón fan-out/fan-in.
+- El estado Parallel de AWS Step Functions ejecuta ramas fijas de forma concurrente y produce un array con sus resultados; Azure Durable Functions documenta la misma idea como el patrón fan-out/fan-in.
 - Los motores de búsqueda distribuidos envían una consulta a cada shard y fusionan los mejores resultados de cada shard, la forma que analizan Dean y Barroso en «The Tail at Scale».
 
 ## Patrones relacionados

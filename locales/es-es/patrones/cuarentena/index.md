@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-El patrón Cuarentena trata cada artefacto que viene de fuera de tu equipo como no confiable hasta que se demuestre lo contrario. Los paquetes nuevos, las imágenes de contenedores, los módulos de infraestructura y las imágenes de proveedores caen en un almacén aislado, pasan un conjunto definido de revisiones automatizadas y solo entonces se publican en un almacén de confianza que las compilaciones y los despliegues tienen permitido usar. Todo lo que falla se queda bajo clave.
+El patrón Cuarentena trata cada artefacto que viene de fuera de tu equipo como no fiable hasta que se demuestre lo contrario. Los paquetes nuevos, las imágenes de contenedores, los módulos de infraestructura y las imágenes de proveedores caen en un almacén aislado, pasan un conjunto definido de revisiones automatizadas y solo entonces se publican en un almacén de confianza que las compilaciones y los despliegues tienen permitido usar. Todo lo que falla se queda bajo clave.
 
 ## También conocido como
 
@@ -61,12 +61,12 @@ Nada en el código propio del equipo estaba mal. La debilidad era el camino por 
 Divide el almacenamiento de artefactos en dos zonas y pon un proceso de verificación automatizado entre ellas.
 
 1. **Solicitar.** Un consumidor (una persona desarrolladora, un pipeline o un bot de dependencias) pide un artefacto por fuente y por versión o digest exactos. Todavía nada es utilizable.
-2. **Ingerir.** El proceso de cuarentena revisa que la solicitud esté autorizada, obtiene el artefacto de la fuente externa y lo guarda en un almacén no confiable que las compilaciones no pueden leer.
+2. **Ingerir.** El proceso de cuarentena revisa que la solicitud esté autorizada, obtiene el artefacto de la fuente externa y lo guarda en un almacén no fiable que las compilaciones no pueden leer.
 3. **Verificar.** Una serie de revisiones se ejecuta contra el artefacto. Las revisiones típicas incluyen integridad (el hash coincide con lo que publicó la fuente), procedencia (una firma o atestación válida del publicador esperado), vulnerabilidades conocidas, detección de malware, compatibilidad de licencias y reglas específicas del tipo, como «sin scripts de instalación» o «la imagen se ejecuta sin ser root».
 4. **Decidir y publicar.** Si cada revisión requerida pasa, el artefacto se copia sin cambios al almacén de confianza, anotado con un informe de verificación. El informe registra qué se revisó, los resultados y una fecha de expiración después de la cual el veredicto deja de ser válido. Si cualquier revisión falla, el artefacto se queda en cuarentena y a quien lo pidió se le dice por qué.
-5. **Señalar.** El proceso emite un evento para que los consumidores y los tableros sepan que el artefacto está disponible o fue rechazado.
+5. **Señalar.** El proceso emite un evento para que los consumidores y los paneles sepan que el artefacto está disponible o fue rechazado.
 
-Los consumidores se configuran para resolver dependencias solo desde el almacén de confianza. Los controles de red y de identidad hacen que el almacén no confiable e internet pública sean inalcanzables desde los agentes de compilación.
+Los consumidores se configuran para resolver dependencias solo desde el almacén de confianza. Los controles de red y de identidad hacen que el almacén no fiable e internet pública sean inalcanzables desde los agentes de compilación.
 
 La cuarentena nunca modifica el artefacto. Decide, no repara. Arreglar una dependencia vulnerable significa pedir una versión más nueva y pasarla también por la cuarentena.
 
@@ -74,7 +74,7 @@ Los participantes son:
 
 - **Consumidor**: pide artefactos y usa solo los de confianza.
 - **Fuente externa**: un registro público, un sitio de descargas de un proveedor o un repositorio comunitario.
-- **Almacén no confiable**: un área de retención aislada para los artefactos obtenidos pero no verificados.
+- **Almacén no fiable**: un área de retención aislada para los artefactos obtenidos pero no verificados.
 - **Pipeline de verificación**: el conjunto configurable de revisiones, a menudo definido con [Políticas como código](../políticas-como-código/).
 - **Almacén de confianza**: el registro o feed interno del que consumen las compilaciones y los despliegues.
 - **Informe de verificación**: la evidencia firmada o guardada de cada decisión, con una expiración.
@@ -94,11 +94,11 @@ flowchart LR
     Build -.-x|blocked by network policy| Public
 ```
 
-El consumidor pide un artefacto específico. La ingesta lo obtiene al almacén no confiable. Las revisiones se ejecutan ahí, donde nada puede ejecutarlo como parte de una compilación. Los artefactos que pasan se copian, byte por byte, al registro de confianza con su informe; los que fallan se registran con la razón. Los agentes de compilación solo pueden alcanzar el registro de confianza, que es la pieza que convierte una política en un control aplicado.
+El consumidor pide un artefacto específico. La ingesta lo obtiene al almacén no fiable. Las revisiones se ejecutan ahí, donde nada puede ejecutarlo como parte de una compilación. Los artefactos que pasan se copian, byte por byte, al registro de confianza con su informe; los que fallan se registran con la razón. Los agentes de compilación solo pueden alcanzar el registro de confianza, que es la pieza que convierte una política en un control aplicado.
 
 ## Ejemplo
 
-Este servicio en TypeScript maneja las solicitudes de cuarentena para paquetes de npm. Cada revisión es una pequeña función que devuelve un veredicto, así que distintos tipos de artefactos pueden conectar distintas listas de revisiones. El registro y los escáneres son interfaces, ya que en la práctica son productos externos.
+Este servicio en TypeScript gestiona las solicitudes de cuarentena para paquetes de npm. Cada revisión es una pequeña función que devuelve un veredicto, así que distintos tipos de artefactos pueden conectar distintas listas de revisiones. El registro y los escáneres son interfaces, ya que en la práctica son productos externos.
 
 ```typescript
 type Verdict = { check: string; passed: boolean; severity: "blocking" | "advisory"; detail: string };
@@ -227,7 +227,7 @@ Del lado del consumo, el gestor de paquetes de la compilación apunta solo al re
 ## Cuándo no usarlo
 
 - Para los artefactos que tu propio pipeline construye a partir de tu propio código fuente. Esos necesitan firma y promoción a través de un [Pipeline de despliegue](../pipeline-de-despliegue/), donde [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/) mantiene idénticos los bytes probados, no cuarentena.
-- Para validar solicitudes o datos no confiables en tiempo de ejecución. Ese es el trabajo de un [Guardián](../guardián/) o de la validación de entradas, no de un proceso de artefactos.
+- Para validar solicitudes o datos no fiables en tiempo de ejecución. Ese es el trabajo de un [Guardián](../guardián/) o de la validación de entradas, no de un proceso de artefactos.
 - Cuando el equipo no tiene reglas de validación acordadas. Una cuarentena con criterios vagos o lo aprueba todo o lo bloquea todo.
 - Para prototipos desechables sin secretos ni camino a producción, donde la sobrecarga pesa más que el riesgo.
 - Como reemplazo del escaneo continuo. Pasar la cuarentena es un veredicto en un momento dado, no una garantía permanente.
@@ -236,7 +236,7 @@ Del lado del consumo, el gestor de paquetes de la compilación apunta solo al re
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El código no confiable nunca llega sin revisión a las compilaciones ni a producción | Agrega latencia entre «existe una versión nueva» y «podemos usarla» |
+| El código no fiable nunca llega sin revisión a las compilaciones ni a producción | Agrega latencia entre «existe una versión nueva» y «podemos usarla» |
 | Crea un registro auditable de cada artefacto de terceros | Requiere operar y asegurar dos almacenes y un pipeline de verificación |
 | Centraliza las revisiones de la cadena de suministro en lugar de repetirlas por equipo | Los falsos positivos bloquean a las personas desarrolladoras e invitan a buscar atajos |
 | Se impone con controles de red y de identidad, no con buena voluntad | Los parches de seguridad urgentes también deben esperar la cuarentena a menos que haya un camino rápido |
@@ -248,11 +248,11 @@ La tensión central está entre la seguridad y el flujo de las personas desarrol
 
 - **Pide versiones o digests exactos.** Poner en cuarentena «latest» no tiene sentido; el artefacto al que apunta una etiqueta puede cambiar después de la aprobación.
 - **Nunca ejecutes durante la verificación a menos que sea en un entorno aislado.** Algunas revisiones, como el análisis dinámico de malware, necesitan ejecutar el artefacto. Hazlo en una [Caja de arena](../caja-de-arena/) desechable y con red restringida, nunca en agentes de compilación compartidos.
-- **Falla cerrado.** Una revisión que se cae o agota su tiempo de espera es una falla. Un artefacto con un informe incompleto no es de confianza.
+- **Falla cerrado.** Una revisión que se cae o agota su tiempo de espera es un fallo. Un artefacto con un informe incompleto no es de confianza.
 - **Haz difícil la evasión.** Bloquea el acceso directo a internet de los agentes de compilación, y usa controles de identidad para que solo el proceso de cuarentena pueda escribir en el almacén de confianza. Aquí es donde la [Defensa en profundidad](../defensa-en-profundidad/) y la [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/) se encuentran con el patrón.
 - **Vuelve a escanear los artefactos de confianza.** Se revelan vulnerabilidades nuevas a diario. Vuelve a ejecutar las revisiones sobre los artefactos guardados y revoca la confianza cuando aparezca un hallazgo bloqueante.
-- **Sepáralo de la cuarentena de pruebas inestables.** Los equipos también ponen «en cuarentena» las pruebas poco confiables sacándolas de la suite principal. Esa práctica comparte el nombre, no el propósito.
-- **Considera comprarlo.** Los productos de firewall de repositorio y los catálogos curados de código abierto implementan mucho de esto. Compara su costo con el de operar tu propio proceso.
+- **Sepáralo de la cuarentena de pruebas inestables.** Los equipos también ponen «en cuarentena» las pruebas poco fiables sacándolas de la suite principal. Esa práctica comparte el nombre, no el propósito.
+- **Considera comprarlo.** Los productos de firewall de repositorio y los catálogos curados de código abierto implementan mucho de esto. Compara su coste con el de operar tu propio proceso.
 - **Prueba con muestras malas conocidas.** Conserva un pequeño conjunto de artefactos que fallan a propósito (hash equivocado, scripts de instalación, vulnerabilidad crítica conocida) y pásalos por la cuarentena con regularidad para comprobar que las revisiones todavía bloquean.
 
 ## Usos conocidos

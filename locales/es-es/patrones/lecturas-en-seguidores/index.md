@@ -3,7 +3,7 @@ title: Lecturas en seguidores
 slug: lecturas-en-seguidores
 category: distributed-systems
 kind: pattern
-summary: Atiende las solicitudes de lectura desde las réplicas seguidoras en lugar del líder para repartir la carga y reducir la latencia, mientras controlas qué tan desactualizadas pueden estar las respuestas.
+summary: Atiende las solicitudes de lectura desde las réplicas seguidoras en lugar del líder para repartir la carga y reducir la latencia, mientras controlas lo desactualizadas que pueden estar las respuestas.
 aliases:
   - Lecturas en réplicas
   - Lectura desde seguidores
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Las lecturas en seguidores permiten que los clientes lean de las réplicas seguidoras en lugar de ir siempre al líder. Los seguidores ya tienen copias de los datos, así que usarlos para las lecturas reparte la carga por el clúster y permite que los clientes en regiones lejanas lean de una copia cercana. El precio es que un seguidor puede ir atrasado respecto del líder, así que el patrón siempre viene con una regla sobre qué tan desactualizada puede estar una lectura, y a menudo con un mecanismo que permite que un cliente lea sus propias escrituras.
+Las lecturas en seguidores permiten que los clientes lean de las réplicas seguidoras en lugar de ir siempre al líder. Los seguidores ya tienen copias de los datos, así que usarlos para las lecturas reparte la carga por el clúster y permite que los clientes en regiones lejanas lean de una copia cercana. El precio es que un seguidor puede ir atrasado respecto del líder, así que el patrón siempre viene con una regla sobre lo desactualizada que puede estar una lectura, y a menudo con un mecanismo que permite que un cliente lea sus propias escrituras.
 
 ## También conocido como
 
@@ -43,9 +43,9 @@ Usar la capacidad de lectura y la dispersión geográfica de las réplicas segui
 
 Un catálogo de productos se ejecuta en un clúster que usa replicación de [Líder y seguidores](../líder-y-seguidores/): un líder en Virginia y seguidores en Fráncfort y Singapur. Cada lectura y cada escritura van al líder, porque el líder siempre tiene los datos más recientes.
 
-Dos cosas duelen. Primero, el líder está saturado. El catálogo atiende unas cien lecturas por cada escritura, y todas pegan en un nodo mientras los seguidores están casi inactivos, con los mismos datos. Segundo, las personas compradoras en Singapur esperan más de 200 milisegundos por cada búsqueda de producto, porque cada una cruza el Pacífico hasta Virginia y de vuelta, aunque haya una copia completa del catálogo en la misma región que la persona compradora.
+Dos cosas duelen. Primero, el líder está saturado. El catálogo atiende unas cien lecturas por cada escritura, y todas van a parar a un nodo mientras los seguidores están casi inactivos, con los mismos datos. Segundo, las personas compradoras en Singapur esperan más de 200 milisegundos por cada búsqueda de producto, porque cada una cruza el Pacífico hasta Virginia y de vuelta, aunque haya una copia completa del catálogo en la misma región que la persona compradora.
 
-Enviar las lecturas al seguidor más cercano resuelve ambos problemas e introduce un tercero. Un comerciante en Singapur actualiza un precio, la escritura va al líder, la página se recarga desde el seguidor de Singapur antes de que la replicación se ponga al día, y el comerciante ve el precio viejo. Lo actualiza de nuevo, suponiendo que el primer intento falló. Ahora hay dos cambios de precio en el registro. Nadie perdió datos, pero el sistema violó una garantía que las personas usuarias dan por sentada: que puedes ver lo que acabas de escribir.
+Enviar las lecturas al seguidor más cercano resuelve ambos problemas e introduce un tercero. Un comerciante en Singapur actualiza un precio, la escritura va al líder, la página se recarga desde el seguidor de Singapur antes de que la replicación se ponga al día, y el comerciante ve el precio antiguo. Lo actualiza de nuevo, suponiendo que el primer intento falló. Ahora hay dos cambios de precio en el registro. Nadie perdió datos, pero el sistema violó una garantía que las personas usuarias dan por sentada: que puedes ver lo que acabas de escribir.
 
 ## Contexto y fuerzas
 
@@ -63,7 +63,7 @@ Deja que los seguidores respondan las solicitudes de lectura, y adjunta a cada l
 Los participantes son:
 
 - **Líder**: acepta todas las escrituras, le asigna a cada una una posición en el registro (un índice o una marca de tiempo) y las replica hacia los seguidores.
-- **Seguidores**: aplican el registro en orden y rastrean hasta dónde lo han aplicado, su índice aplicado, y qué tan recientemente supieron del líder.
+- **Seguidores**: aplican el registro en orden y registran hasta dónde lo han aplicado, su índice aplicado, y cuándo supieron por última vez del líder.
 - **Enrutador de lecturas**: del lado del cliente o en un proxy, elige una réplica para cada lectura, normalmente el seguidor sano más cercano.
 - **Token de consistencia**: lo que el cliente sabe sobre su propia historia, normalmente el índice del registro o el [Valor versionado](../valor-versionado/) de su última escritura.
 - **Regla de desactualización**: decide si un seguidor puede atender una lectura. Las reglas comunes son:
@@ -190,14 +190,14 @@ En el seguidor, `read` compara `minIndex` con su índice aplicado. Si va atrasad
 
 - Las lecturas superan por mucho a las escrituras y el líder es el cuello de botella de lectura.
 - Los clientes están repartidos entre regiones y un seguidor está cerca de muchos de ellos.
-- Muchas lecturas pueden tolerar datos de unos segundos de antigüedad: catálogos, feeds, resultados de búsqueda, tableros, informes.
+- Muchas lecturas pueden tolerar datos de unos segundos de antigüedad: catálogos, feeds, resultados de búsqueda, paneles, informes.
 - Puedes identificar las lecturas que necesitan datos más frescos y darles una regla más fuerte (leer tus propias escrituras o lecturas en el líder).
 - Quieres que los seguidores sigan atendiendo lecturas durante una elección de líder breve, aceptando la desactualización en lugar de una interrupción.
 
 ## Cuándo no usarlo
 
 - Las lecturas deben ser linealizables, como revisar un saldo antes de autorizar un pago o adquirir un candado, y no tienes un mecanismo de ReadIndex ni de arrendamiento. Lee del líder.
-- El volumen de escrituras es alto en relación con las lecturas, así que los seguidores rara vez están al día y la mayoría de las lecturas terminan redirigidas de todos modos.
+- El volumen de escrituras es alto en relación con las lecturas, así que los seguidores rara vez están al día y la mayoría de las lecturas terminan redirigidas igualmente.
 - La aplicación no puede llevar un token de sesión, y aun así las personas usuarias esperan ver sus propios cambios de inmediato.
 - Necesitas una forma de datos distinta para las lecturas, no solo más copias. Eso pide la [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/) con un modelo de lectura separado o una [Vista materializada](../vista-materializada/).
 - Un pequeño conjunto de claves calientes que rara vez cambian sobrecarga al líder. Una caché de [Caché lateral](../caché-lateral/) frente a él puede aliviar la carga con menos maquinaria.
@@ -209,19 +209,19 @@ En el seguidor, `read` compara `minIndex` con su índice aplicado. Si va atrasad
 | Reparte la carga de lectura entre todas las réplicas | Las lecturas pueden devolver datos desactualizados |
 | Menor latencia para los clientes cercanos a un seguidor | Leer tus propias escrituras y las lecturas monotónicas necesitan tokens o adherencia de sesión |
 | Las lecturas pueden continuar durante una elección de líder | Las cotas de desactualización dependen de los latidos o de la precisión de los relojes |
-| Usa réplicas que de todos modos existen por durabilidad | Las redirecciones al líder ante el rezago agregan picos de latencia |
+| Usa réplicas que existen igualmente por durabilidad | Las redirecciones al líder ante el rezago agregan picos de latencia |
 | Elección del nivel de consistencia por solicitud | Las personas desarrolladoras de aplicaciones deben entender y elegir correctamente los niveles de consistencia |
 
-La tensión central es la frescura contra el costo. Cada garantía más fuerte que «eventual» requiere que el seguidor sepa algo sobre el progreso del líder, esperando, revisando o confiando en los relojes, y cada una de esas opciones cuesta latencia o agrega suposiciones. Haz que el camino barato sea el predeterminado solo para las lecturas que de verdad toleran la desactualización, y haz que los niveles más fuertes sean fáciles de pedir. Monitorea el rezago de replicación, porque un seguidor rezagado convierte en silencio las lecturas de desactualización acotada en lecturas en el líder y devuelve la carga a donde empezó.
+La tensión central es la frescura contra el coste. Cada garantía más fuerte que «eventual» requiere que el seguidor sepa algo sobre el progreso del líder, esperando, revisando o confiando en los relojes, y cada una de esas opciones cuesta latencia o agrega suposiciones. Haz que el camino barato sea el predeterminado solo para las lecturas que de verdad toleran la desactualización, y haz que los niveles más fuertes sean fáciles de pedir. Supervisa el rezago de replicación, porque un seguidor rezagado convierte en silencio las lecturas de desactualización acotada en lecturas en el líder y devuelve la carga a donde empezó.
 
 ## Notas de implementación
 
 - **Lecturas en seguidores contra replicación primario-réplica.** La [Replicación primario-réplica](../replicación-primario-réplica/) describe cómo se copian los datos. Las lecturas en seguidores son la decisión de atender lecturas desde esas copias y las reglas de consistencia que lo hacen seguro.
-- **Rastrea el índice aplicado, no el recibido.** Un seguidor debería comparar los tokens contra el índice que aplicó a su estado, no solo el que escribió en su registro. Con los sistemas de quórum, también debería exponer solo las entradas en la [Marca de agua alta](../marca-de-agua-alta/) o por debajo, para que una lectura nunca devuelva datos que todavía podrían revertirse.
+- **Sigue el índice aplicado, no el recibido.** Un seguidor debería comparar los tokens contra el índice que aplicó a su estado, no solo el que escribió en su registro. Con los sistemas de quórum, también debería exponer solo las entradas en la [Marca de agua alta](../marca-de-agua-alta/) o por debajo, para que una lectura nunca devuelva datos que todavía podrían revertirse.
 - **Desactualización acotada con relojes.** CockroachDB y Spanner atienden lecturas a una marca de tiempo un poco en el pasado que los seguidores tienen garantizada, usando closed timestamps o safe time. Las marcas de tiempo del [Reloj lógico híbrido](../reloj-lógico-híbrido/) hacen esto práctico sin relojes atómicos.
 - **Lecturas linealizables desde los seguidores.** En Raft, un seguidor puede pedirle al líder su índice de confirmación (ReadIndex), esperar a aplicar hasta él y luego responder. Un líder que tiene un [Arrendamiento](../arrendamiento/) puede responder lecturas de forma local sin un viaje de ida y vuelta.
 - **Tokens de versión.** Si los valores llevan versiones, como en el [Valor versionado](../valor-versionado/), el cliente puede pasar la versión que vio por última vez y el seguidor puede atender una lectura en esa versión o en una más nueva.
-- **Pruebas.** Simula el rezago pausando la replicación hacia un seguidor. Comprueba que las lecturas de leer tus propias escrituras esperen, redirijan o devuelvan el valor nuevo, y nunca devuelvan uno más viejo.
+- **Pruebas.** Simula el rezago pausando la replicación hacia un seguidor. Comprueba que las lecturas de leer tus propias escrituras esperen, redirijan o devuelvan el valor nuevo, y nunca devuelvan uno más antiguo.
 
 ## Usos conocidos
 

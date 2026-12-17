@@ -43,7 +43,7 @@ Permitir que los servicios usen datos de los que es dueño otro servicio sin con
 
 ## Problema
 
-Un servicio de pedidos necesita el nombre, la dirección de envío y el nivel de lealtad del cliente cada vez que crea un pedido, imprime una hoja de empaque o calcula un descuento. El servicio de clientes es dueño de esos datos. El diseño directo es una llamada HTTP síncrona: en cada pedido, pregúntale al servicio de clientes por el cliente `cus-311`.
+Un servicio de pedidos necesita el nombre, la dirección de envío y el nivel de fidelización del cliente cada vez que crea un pedido, imprime una hoja de embalaje o calcula un descuento. El servicio de clientes es dueño de esos datos. El diseño directo es una llamada HTTP síncrona: en cada pedido, pregúntale al servicio de clientes por el cliente `cus-311`.
 
 Esto funciona hasta que deja de funcionar. La disponibilidad del servicio de pedidos ahora está limitada por la disponibilidad del servicio de clientes: si clientes está caído por un despliegue, nadie puede hacer checkout. La latencia se acumula, porque cada pedido paga un viaje de ida y vuelta extra por la red. La carga también se acopla: un pico de ventas en pedidos se vuelve un pico de búsquedas de clientes, y el equipo de clientes tiene que escalar para un tráfico que no genera. Agrega una docena más de consumidores (envíos, facturación, marketing, soporte) y el servicio de clientes se vuelve un punto caliente del que todos los demás equipos dependen en tiempo de ejecución.
 
@@ -52,9 +52,9 @@ Un primer paso hacia el desacoplamiento es publicar un evento delgado, `Customer
 ## Contexto y fuerzas
 
 - **Cada servicio es dueño de sus datos.** Otros servicios no pueden leer su base de datos directamente (consulta [Base de datos por servicio](../base-de-datos-por-servicio/)).
-- **El acoplamiento en tiempo de ejecución daña la disponibilidad.** Cada dependencia síncrona multiplica las probabilidades de falla y agrega latencia.
+- **El acoplamiento en tiempo de ejecución daña la disponibilidad.** Cada dependencia síncrona multiplica las probabilidades de fallo y agrega latencia.
 - **Muchos consumidores necesitan los mismos datos de referencia.** Los clientes, los productos y los precios se leen mucho con más frecuencia de lo que cambian.
-- **La desactualización a menudo es tolerable.** Una dirección de envío con dos segundos de antigüedad está bien para una hoja de empaque; un saldo de cuenta con dos segundos de antigüedad quizá no esté bien para un retiro.
+- **La desactualización a menudo es tolerable.** Una dirección de envío con dos segundos de antigüedad está bien para una hoja de embalaje; un saldo de cuenta con dos segundos de antigüedad quizá no esté bien para un retiro.
 - **Los esquemas de los eventos son contratos.** Poner más datos en un evento lo hace más útil y también más caro de cambiar.
 - **Los consumidores se unen tarde.** Un servicio nuevo necesita el estado actual de todos los clientes existentes, no solo los cambios de ahora en adelante.
 
@@ -62,7 +62,7 @@ Un primer paso hacia el desacoplamiento es publicar un evento delgado, `Customer
 
 Haz que el servicio de origen publique eventos que lleven el estado que necesitan los consumidores. Cuando un cliente cambia, publica un evento `CustomerUpdated` que incluya el ID del cliente, una versión que crece de forma monotónica y la instantánea actual completa de los campos que usan otros servicios: nombre, direcciones, nivel, y así sucesivamente. Usa la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o la [Captura de datos de cambios](../captura-de-datos-de-cambios/) para que cada cambio confirmado produzca un evento.
 
-Cada consumidor se suscribe, mantiene una tabla local con la forma que necesita (una [Vista materializada](../vista-materializada/) de los datos de alguien más) y actualiza esa tabla a partir de cada evento. Como el evento lleva una instantánea completa en lugar de un delta, un consumidor puede aplicarlo con un upsert simple y puede saltarse cualquier evento más viejo que la versión que ya tiene. Las lecturas pegan en la tabla local, nunca en el origen.
+Cada consumidor se suscribe, mantiene una tabla local con la forma que necesita (una [Vista materializada](../vista-materializada/) de los datos de otro servicio) y actualiza esa tabla a partir de cada evento. Como el evento lleva una instantánea completa en lugar de un delta, un consumidor puede aplicarlo con un upsert simple y puede saltarse cualquier evento más antiguo que la versión que ya tiene. Las lecturas van a la tabla local, nunca en el origen.
 
 Para quienes se unen tarde, dales a los consumidores una forma de obtener el estado actual completo: un tópico con compactación de registro que retenga el evento más reciente por clave (Apache Kafka lo admite), un extremo de exportación masiva o una reproducción del almacén de eventos.
 
@@ -72,7 +72,7 @@ Los participantes son:
 - **Evento de estado**: el ID de la entidad, la versión y una instantánea de los campos compartidos.
 - **Canal de eventos**: un tópico de [publicación-suscripción](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern), idealmente indexado y compactado por ID de entidad.
 - **Réplica del consumidor**: un almacén local, propiedad del consumidor, que contiene solo los campos que ese consumidor necesita.
-- **Lógica del consumidor**: lee la réplica durante el manejo normal de las solicitudes.
+- **Lógica del consumidor**: lee la réplica durante el procesamiento normal de las solicitudes.
 
 ## Estructura
 
@@ -88,7 +88,7 @@ flowchart LR
     OS -->|local read| OR
 ```
 
-El servicio de clientes confirma un cambio y publica un evento con la instantánea. Cada consumidor aplica la instantánea a su propia réplica, ignorando cualquier cosa más vieja que lo que ya tiene. Una solicitud de checkout se atiende por completo con el servicio de pedidos y su base de datos, sin tocar el servicio de clientes.
+El servicio de clientes confirma un cambio y publica un evento con la instantánea. Cada consumidor aplica la instantánea a su propia réplica, ignorando cualquier cosa más antigua que lo que ya tiene. Una solicitud de checkout se atiende por completo con el servicio de pedidos y su base de datos, sin tocar el servicio de clientes.
 
 ## Ejemplo
 
@@ -190,7 +190,7 @@ export async function priceCheckout(customerId: string, subtotalCents: number) {
 }
 ```
 
-La protección por versión hace dos trabajos a la vez. Hace idempotente la actualización, así que un evento reentregado es inofensivo, y hace segura la entrega fuera de orden, porque una instantánea más vieja nunca puede sobrescribir una más nueva. Eso solo funciona porque cada evento lleva la instantánea completa; con deltas como «el nivel cambió a oro», un evento perdido o reordenado corrompería la réplica.
+La protección por versión hace dos trabajos a la vez. Hace idempotente la actualización, así que un evento reentregado es inofensivo, y hace segura la entrega fuera de orden, porque una instantánea más antigua nunca puede sobrescribir una más nueva. Eso solo funciona porque cada evento lleva la instantánea completa; con deltas como «el nivel cambió a oro», un evento perdido o reordenado corrompería la réplica.
 
 ## Cuándo usarlo
 
@@ -198,7 +198,7 @@ La protección por versión hace dos trabajos a la vez. Hace idempotente la actu
 - Quieres que los consumidores sigan disponibles y rápidos cuando el servicio dueño está lento, desplegando o caído.
 - Los consumidores pueden tolerar leer datos con segundos o minutos de desactualización.
 - Los consumidores necesitan los datos con una forma distinta, o unidos con sus propios datos, algo que una réplica local hace fácil.
-- Ya publicas eventos de forma confiable, por ejemplo, mediante una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/), y quieres sacarles más valor.
+- Ya publicas eventos de forma fiable, por ejemplo, mediante una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/), y quieres sacarles más valor.
 
 ## Cuándo no usarlo
 
@@ -223,9 +223,9 @@ La tensión central está entre la autonomía y la frescura. Cada réplica permi
 ## Notas de implementación
 
 - **Prefiere instantáneas completas en lugar de deltas.** Las instantáneas hacen idempotentes y tolerantes al orden las actualizaciones, y permiten que un consumidor se recupere de un evento perdido con el siguiente.
-- **Lleva una versión por entidad.** Un contador por entidad o la secuencia de confirmación del origen permite que los consumidores descarten los eventos desactualizados. Las marcas de tiempo de distintas máquinas no son confiables para esto.
+- **Lleva una versión por entidad.** Un contador por entidad o la secuencia de confirmación del origen permite que los consumidores descarten los eventos desactualizados. Las marcas de tiempo de distintas máquinas no son fiables para esto.
 - **Particiona por ID de entidad.** Las particiones indexadas mantienen en orden los eventos de una entidad, lo que reduce las actualizaciones desactualizadas a casos raros.
-- **Planea el arranque y la reconstrucción.** Un tópico con compactación de registro indexado por ID de entidad retiene el estado más reciente de cada entidad, así que un consumidor nuevo puede leerlo desde el principio. De otro modo, proporciona una exportación masiva.
+- **Planifica el arranque y la reconstrucción.** Un tópico con compactación de registro indexado por ID de entidad retiene el estado más reciente de cada entidad, así que un consumidor nuevo puede leerlo desde el principio. De otro modo, proporciona una exportación masiva.
 - **Publica los borrados.** Envía un evento lápida cuando se borra una entidad, para que las réplicas la olviden. Esto importa para las regulaciones de privacidad que exigen el borrado.
 - **Versiona el esquema.** Agrega campos de forma compatible, nunca les cambies el propósito, y usa un registro de esquemas o pruebas de contrato entre productores y consumidores.
 - **Expón la desactualización.** Registra cuándo se actualizó por última vez cada fila de la réplica y alerta cuando un consumidor se quede atrás del tópico.

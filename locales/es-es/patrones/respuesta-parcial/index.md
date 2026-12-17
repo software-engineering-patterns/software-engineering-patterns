@@ -32,7 +32,7 @@ related:
 
 ## Resumen
 
-Una respuesta parcial permite que el cliente nombre los campos que quiere, por ejemplo `?fields=id,status,total`, y el servidor devuelve una representación que contiene solo esos campos. Reduce las cargas, evita el trabajo caro para los datos que nadie lee y permite que un solo endpoint de propósito general sirva a clientes muy distintos. El costo es un contrato más complejo, más variantes en la caché y una capa de análisis y proyección en el servidor.
+Una respuesta parcial permite que el cliente nombre los campos que quiere, por ejemplo `?fields=id,status,total`, y el servidor devuelve una representación que contiene solo esos campos. Reduce las cargas, evita el trabajo caro para los datos que nadie lee y permite que un solo endpoint de propósito general sirva a clientes muy distintos. El coste es un contrato más complejo, más variantes en la caché y una capa de análisis y proyección en el servidor.
 
 ## También conocido como
 
@@ -44,11 +44,11 @@ Permitir que cada cliente reciba exactamente el subconjunto de la representació
 
 ## Problema
 
-Una API de gestión de pedidos devuelve un pedido completo desde `GET /v1/orders/{id}`: los campos del encabezado, el perfil del cliente, las direcciones de envío y de facturación, 40 líneas con detalles de producto, las autorizaciones de pago, el rastreo del envío obtenido en vivo de una paquetería y un historial de auditoría. El documento completo pesa unos 60 KB y toma 180 ms en construirse, la mayor parte en la consulta a la paquetería.
+Una API de gestión de pedidos devuelve un pedido completo desde `GET /v1/orders/{id}`: los campos del encabezado, el perfil del cliente, las direcciones de envío y de facturación, 40 líneas con detalles de producto, las autorizaciones de pago, el seguimiento del envío obtenido en vivo de una empresa de mensajería y un historial de auditoría. El documento completo pesa unos 60 KB y tarda 180 ms en construirse, la mayor parte en la consulta a la empresa de mensajería.
 
-Tres clientes lo usan. La aplicación de preparación de pedidos del almacén solo necesita los SKUs y las cantidades de las líneas. La aplicación móvil del cliente muestra una lista de pedidos con estado y total. Una herramienta de back office necesita todo. La lista móvil hace 20 llamadas por pantalla y tira más del 95 por ciento de cada respuesta. Las personas usuarias con redes lentas esperan datos que nunca ven, y la consulta a la paquetería corre miles de veces por hora para nadie.
+Tres clientes lo usan. La aplicación de preparación de pedidos del almacén solo necesita los SKUs y las cantidades de las líneas. La aplicación móvil del cliente muestra una lista de pedidos con estado y total. Una herramienta de back office necesita todo. La lista móvil hace 20 llamadas por pantalla y desecha más del 95 % de cada respuesta. Las personas usuarias con redes lentas esperan datos que nunca ven, y la consulta a la empresa de mensajería se ejecuta miles de veces por hora para nadie.
 
-Esto es [Obtención innecesaria](../obtención-innecesaria/) diseñada dentro de la interfaz. El equipo podría agregar `/v1/orders/{id}/summary` y `/v1/orders/{id}/picking`, pero entonces cada pantalla nueva necesitaría un endpoint nuevo, y los endpoints se irían separando.
+Esto es [Obtención innecesaria](../obtención-innecesaria/) diseñada dentro de la interfaz. El equipo podría añadir `/v1/orders/{id}/summary` y `/v1/orders/{id}/picking`, pero entonces cada pantalla nueva necesitaría un endpoint nuevo, y los endpoints se irían separando.
 
 ## Contexto y fuerzas
 
@@ -57,7 +57,7 @@ Esto es [Obtención innecesaria](../obtención-innecesaria/) diseñada dentro de
 - **La proliferación de endpoints perjudica la mantenibilidad.** Un endpoint por caso de uso multiplica la documentación, las pruebas y las inconsistencias.
 - **A las cachés les gustan pocas variantes.** Cada lista de campos distinta es una clave de caché distinta.
 - **Los contratos deben mantenerse estables.** Los clientes que dependen de que un campo esté presente necesitan una regla predecible sobre qué significa un campo omitido o desconocido.
-- **La autorización se aplica por campo.** Algunos campos (el precio de costo, los datos personales) pueden ser visibles solo para algunos llamadores, sin importar lo que pidan.
+- **La autorización se aplica por campo.** Algunos campos (el precio de coste, los datos personales) pueden ser visibles solo para algunos llamadores, sin importar lo que pidan.
 
 ## Solución
 
@@ -65,7 +65,7 @@ Acepta un parámetro de selección de campos y proyecta la representación sobre
 
 1. **Define la sintaxis.** Una lista de rutas de campos separadas por comas, con puntos o paréntesis para el anidamiento, es la opción común: `fields=id,status,total,customer.name`. Las APIs de Google aceptan una [FieldMask](https://protobuf.dev/reference/protobuf/google.protobuf/) mediante un parámetro de sistema o un encabezado; JSON:API usa `fields[orders]=status,total`; OData usa `$select`.
 2. **Define el predeterminado.** Cuando el cliente no envía una selección, devuelve el recurso completo o una vista predeterminada documentada. Cambiar ese predeterminado después es un cambio incompatible.
-3. **Valida la selección.** Rechaza las rutas desconocidas con un `400 Bad Request` en lugar de ignorarlas en silencio, para que los errores de dedo salgan a la luz durante el desarrollo. Algunas APIs ignoran los campos desconocidos por [compatibilidad hacia adelante](https://en.wikipedia.org/wiki/Forward_compatibility); de cualquier forma, documéntalo.
+3. **Valida la selección.** Rechaza las rutas desconocidas con un `400 Bad Request` en lugar de ignorarlas en silencio, para que los errores tipográficos salgan a la luz durante el desarrollo. Algunas APIs ignoran los campos desconocidos por [compatibilidad hacia adelante](https://en.wikipedia.org/wiki/Forward_compatibility); de cualquier forma, documéntalo.
 4. **Incluye siempre la identidad.** Devuelve el identificador del recurso (y por lo general su tipo y su versión) aunque no se pida, para que los clientes puedan correlacionar y actualizar las cachés.
 5. **Empuja la selección hacia abajo.** Usa la selección para saltarte el trabajo caro: no hagas joins de tablas, no llames a servicios remotos y no descifres campos que no se pidieron.
 6. **Aplica la autorización después de la selección.** Un campo pedido que el llamador no puede ver se omite o se rechaza; nunca se devuelve solo porque alguien lo pidió.
@@ -93,11 +93,11 @@ sequenceDiagram
     H-->>C: 200 {"id":42,"status":"packed","lines":[{"sku":"A-1"}]}
 ```
 
-El manejador analiza y valida primero la selección, así que una ruta mala falla rápido y barato. El ensamblador consulta el árbol de selección antes de cada paso caro. Luego el proyector quita cualquier cosa que el ensamblador haya producido como efecto secundario, garantizando que la respuesta coincida exactamente con la selección. Como la lista de campos está en la URL, las cachés compartidas la usan como clave de forma automática.
+El gestor analiza y valida primero la selección, así que una ruta mala falla rápido y barato. El ensamblador consulta el árbol de selección antes de cada paso caro. Después el proyector quita cualquier cosa que el ensamblador haya producido como efecto secundario, garantizando que la respuesta coincida exactamente con la selección. Como la lista de campos está en la URL, las cachés compartidas la usan como clave de forma automática.
 
 ## Ejemplo
 
-El servicio de pedidos acepta `fields` con rutas separadas por puntos. Las selecciones se aplican a través de los arreglos, así que `lines.sku` significa «el `sku` de cada línea».
+El servicio de pedidos acepta `fields` con rutas separadas por puntos. Las selecciones se aplican a través de los arrays, así que `lines.sku` significa «el `sku` de cada línea».
 
 ```typescript
 type Selection = Map<string, Selection>; // empty map = take the whole subtree
@@ -150,7 +150,7 @@ const wants = (selection: Selection | undefined, field: string): boolean =>
   selection === undefined || selection.has(field);
 ```
 
-El manejador usa `wants` para saltarse las partes costosas y `project` para recortar el resultado. Siempre agrega `id`.
+El gestor usa `wants` para saltarse las partes costosas y `project` para recortar el resultado. Siempre añade `id`.
 
 ```typescript
 interface OrderRow { id: string; status: string; placedAt: string; totalCents: number; currency: string; customerId: string }
@@ -213,23 +213,23 @@ const summary = (await response.json()) as {
 };
 ```
 
-La respuesta pesa unos cuantos cientos de bytes en lugar de 60 KB, y nunca se llama al servicio de la paquetería. La herramienta de back office no envía `fields` y recibe el pedido completo como antes, así que los clientes existentes no se ven afectados.
+La respuesta pesa unos cuantos cientos de bytes en lugar de 60 KB, y nunca se llama al servicio de la empresa de mensajería. La herramienta de back office no envía `fields` y recibe el pedido completo como antes, así que los clientes existentes no se ven afectados.
 
 ## Cuándo usarlo
 
 - Los recursos son grandes o contienen partes caras de calcular, y muchos clientes usan solo una rebanada pequeña.
 - Los clientes son diversos (móviles, web, integraciones de socios) y no puedes predecir de antemano cada rebanada.
 - El ancho de banda o las restricciones de los dispositivos importan, como en las redes móviles o en los despliegues de IoT (Internet de las cosas).
-- Tienes la tentación de agregar endpoints casi duplicados como `/summary` y `/details` para el mismo recurso.
+- Tienes la tentación de añadir endpoints casi duplicados como `/summary` y `/details` para el mismo recurso.
 - Una API pública sirve a terceros cuyas necesidades no controlas.
 
 ## Cuándo no usarlo
 
-- Los recursos son pequeños. Proyectar un documento de 1 KB no ahorra nada y agrega un analizador, pruebas y fragmentación de la caché.
-- Controlas todos los clientes y puedes diseñar respuestas hechas a la medida, por ejemplo mediante una capa de [Backends para frontends](../backends-para-frontends/).
+- Los recursos son pequeños. Proyectar un documento de 1 KB no ahorra nada y añade un analizador, pruebas y fragmentación de la caché.
+- Controlas todos los clientes y puedes diseñar respuestas hechas a medida, por ejemplo mediante una capa de [Backends para frontends](../backends-para-frontends/).
 - La tasa de aciertos de la caché importa más que el tamaño de la carga. Las listas de campos arbitrarias producen muchas claves de caché; las vistas con nombre, o no tener selección, se guardan mejor en caché.
 - El problema son demasiadas filas y no demasiados campos. Eso pide [Paginación](../paginación/) y filtrado.
-- Los clientes necesitan datos de varios recursos en una sola llamada. La selección de campos sobre un recurso no va a ayudar; revisa la [Composición de API](../composición-de-api/) o un lenguaje de consulta como GraphQL.
+- Los clientes necesitan datos de varios recursos en una sola llamada. La selección de campos sobre un recurso no va a ayudar; considera la [Composición de API](../composición-de-api/) o un lenguaje de consulta como GraphQL.
 
 ## Ventajas y desventajas
 
@@ -241,21 +241,21 @@ La respuesta pesa unos cuantos cientos de bytes en lugar de 60 KB, y nunca se ll
 | Los clientes nuevos no necesitan endpoints nuevos | El servidor debe empujar la selección hasta el acceso a datos para lograr ahorros reales |
 | Los clientes declaran sus dependencias de forma explícita, lo que ayuda a la evolución | La autorización y la documentación a nivel de campo se complican |
 
-La tensión central es la flexibilidad frente a la previsibilidad. La selección arbitraria de campos le da a cada cliente un ajuste perfecto, pero el servidor debe manejar combinaciones que nadie probó, las cachés se llenan de variantes y los ahorros aparecen solo si la selección llega a la capa de datos. Las vistas con nombre ceden algo de precisión a cambio de una caché, una documentación y una optimización mucho más simples. Un punto medio pragmático es un conjunto pequeño de vistas para los casos comunes, con una lista de campos para la cola larga.
+La tensión central es la flexibilidad frente a la previsibilidad. La selección arbitraria de campos le da a cada cliente un ajuste perfecto, pero el servidor debe gestionar combinaciones que nadie probó, las cachés se llenan de variantes y los ahorros aparecen solo si la selección llega a la capa de datos. Las vistas con nombre ceden algo de precisión a cambio de una caché, una documentación y una optimización mucho más simples. Un punto medio pragmático es un conjunto pequeño de vistas para los casos comunes, con una lista de campos para la cola larga.
 
 ## Notas de implementación
 
-- **La proyección por sí sola solo ahorra bytes.** Si construyes el objeto completo y luego lo recortas, la base de datos y las llamadas remotas siguen corriendo. Empuja la selección hasta las consultas y las llamadas a servicios, donde está el costo.
+- **La proyección por sí sola solo ahorra bytes.** Si construyes el objeto completo y después lo recortas, la base de datos y las llamadas remotas siguen ejecutándose. Empuja la selección hasta las consultas y las llamadas a servicios, donde está el coste.
 - **Calcula los ETags sobre la representación proyectada.** Una [Solicitud condicional](../solicitud-condicional/) debe validar los bytes que el cliente de verdad recibió; dos selecciones del mismo pedido necesitan etiquetas de entidad distintas.
 - **Normaliza la selección para la caché.** Ordena y quita duplicados de las rutas antes de construir las claves de caché para que `status,id` e `id,status` compartan una entrada.
-- **Acota la selección.** Limita la profundidad del anidamiento y el número de rutas para que las selecciones no se vuelvan un vector de denegación de servicio.
+- **Acota la selección.** Limita la profundidad del anidamiento y el número de rutas para que las selecciones no se conviertan en un vector de denegación de servicio.
 - **Usa también la selección de campos en las escrituras.** Las APIs de Google usan una máscara de actualización en `PATCH` para que un cliente cambie solo los campos que nombra; ese es el primo del lado de escritura de este patrón.
-- **Registra las selecciones.** Saber qué campos piden de verdad los clientes te dice qué es seguro deprecar y qué vistas agregar.
+- **Registra las selecciones.** Saber qué campos piden de verdad los clientes te dice qué es seguro deprecar y qué vistas añadir.
 - **No lo confundas con el filtrado de mensajes.** El patrón [Filtro de contenido](../filtro-de-contenido/) de la integración empresarial quita datos de los mensajes que fluyen por un pipeline; la respuesta parcial pone la decisión en manos del cliente al momento de la petición.
 
 ## Usos conocidos
 
-- Las APIs de Google soportan respuestas parciales mediante máscaras de campos (por ejemplo el parámetro de sistema `fields`) y enumeraciones de vistas, como lo describe la AIP-157.
+- Las APIs de Google admiten respuestas parciales mediante máscaras de campos (por ejemplo el parámetro de sistema `fields`) y enumeraciones de vistas, como lo describe la AIP-157.
 - JSON:API define conjuntos de campos dispersos con el parámetro de consulta `fields[TYPE]`.
 - OData y Microsoft Graph usan la opción de consulta `$select`.
 - Stripe devuelve objetos compactos por omisión y permite que los clientes incluyan objetos relacionados con el parámetro `expand[]`, un enfoque complementario que hace crecer la respuesta a petición en lugar de encogerla.

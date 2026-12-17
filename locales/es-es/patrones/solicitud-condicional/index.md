@@ -3,7 +3,7 @@ title: Solicitud condicional
 slug: solicitud-condicional
 category: api-design
 kind: pattern
-summary: Adjunta a una petición HTTP una precondición sobre la versión actual del recurso para que el servidor se salte las transferencias sin cambios y rechace las escrituras basadas en datos viejos.
+summary: Adjunta a una petición HTTP una precondición sobre la versión actual del recurso para que el servidor se salte las transferencias sin cambios y rechace las escrituras basadas en datos obsoletos.
 aliases:
   - Validación con ETag
   - GET condicional
@@ -38,11 +38,11 @@ Validación con ETag (ETag Validation), GET condicional (Conditional GET, para e
 
 ## Intención
 
-Hacer que las peticiones HTTP dependan de la versión del recurso que el cliente vio por última vez, para que los datos sin cambios no se vuelvan a transferir y los cambios basados en datos viejos se rechacen en lugar de sobrescribir en silencio un trabajo más nuevo.
+Hacer que las peticiones HTTP dependan de la versión del recurso que el cliente vio por última vez, para que los datos sin cambios no se vuelvan a transferir y los cambios basados en datos obsoletos se rechacen en lugar de sobrescribir en silencio un trabajo más nuevo.
 
 ## Problema
 
-Un equipo de merchandising edita los precios de los productos en una consola web. Ana abre el producto `P-1001` a $49.00 para aplicar un descuento del 10 por ciento. Un minuto después Ben abre el mismo producto para corregir un error de dedo en su descripción. Ana guarda primero, con un precio de $44.10. Ben guarda después. Su consola envía el producto completo como se veía cuando lo abrió, incluido el precio viejo de $49.00. El descuento desaparece. Ningún error, ninguna entrada en el log, solo una [actualización perdida](https://en.wikipedia.org/wiki/Lost_update) que alguien notará días después cuando los informes de ventas no cuadren con la campaña.
+Un equipo de merchandising edita los precios de los productos en una consola web. Ana abre el producto `P-1001` a 49,00 $ para aplicar un descuento del 10 %. Un minuto después Ben abre el mismo producto para corregir una errata en su descripción. Ana guarda primero, con un precio de 44,10 $. Ben guarda después. Su consola envía el producto completo tal como estaba cuando lo abrió, incluido el precio antiguo de 49,00 $. El descuento desaparece. Ningún error, ninguna entrada en el log, solo una [actualización perdida](https://en.wikipedia.org/wiki/Lost_update) que alguien notará días después cuando los informes de ventas no cuadren con la campaña.
 
 Del lado de la lectura, la misma consola consulta la lista de productos cada 30 segundos para mostrar niveles de inventario frescos. La lista es de 400 KB de JSON y cambia unas cuantas veces por hora. Casi cada consulta descarga 400 KB de datos idénticos.
 
@@ -215,12 +215,12 @@ async function editProduct(
 await editProduct("P-1001", () => ({ description: "Organic cotton crew-neck tee" }));
 ```
 
-El callback `change` es donde el negocio decide qué significa un conflicto. Corregir una descripción se puede volver a aplicar a cualquier versión más nueva. Un cambio de precio calculado a partir del precio viejo («menos 10 por ciento») debe recalcularse a partir del fresco, o devolverse a la persona usuaria.
+El callback `change` es donde el negocio decide qué significa un conflicto. Corregir una descripción se puede volver a aplicar a cualquier versión más nueva. Un cambio de precio calculado a partir del precio antiguo («menos 10 %») debe recalcularse a partir del fresco, o devolverse a la persona usuaria.
 
 ## Cuándo usarlo
 
 - Varias personas usuarias, trabajos o sistemas pueden actualizar el mismo recurso, y perder una actualización en silencio sería dañino.
-- Los clientes consultan o refrescan recursos que cambian mucho menos seguido de lo que se leen.
+- Los clientes consultan o refrescan recursos que cambian con mucha menos frecuencia de lo que se leen.
 - Quieres que los navegadores, las CDNs (redes de distribución de contenido) o los proxies inversos revaliden de forma barata las respuestas en caché.
 - Las personas usuarias editan datos en sesiones de larga vida donde los bloqueos pesimistas no son prácticos.
 - Los clientes crean recursos con identificadores que eligen ellos y no deben sobrescribirse entre sí (`If-None-Match: *`).
@@ -231,26 +231,26 @@ El callback `change` es donde el negocio decide qué significa un conflicto. Cor
 - Los recursos son de solo anexar o, en la práctica, inmutables. Una URL versionada con una vida larga en caché funciona mejor que la revalidación.
 - Las escrituras son incrementos conmutativos, como «súmale 5 al contador». Una operación atómica del lado del servidor evita los conflictos por completo.
 - La contención es constante y alta, así que la mayoría de las escrituras fallarían y reintentarían. Serializa las escrituras mediante una cola o rediseña el recurso.
-- La representación es barata y diminuta y el camino de escritura ya usa verificaciones de conflicto a nivel de dominio. Los encabezados agregan ceremonia sin beneficio.
+- La representación es barata y diminuta y el camino de escritura ya usa verificaciones de conflicto a nivel de dominio. Los encabezados añaden ceremonia sin beneficio.
 - Necesitas hacer seguros los reintentos de la misma petición. Ese es el trabajo de una [Clave de idempotencia](../clave-de-idempotencia/); una precondición detecta los cambios concurrentes de otros, no los duplicados de tu propia petición.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Evita las actualizaciones perdidas sin bloqueos del lado del servidor | Los clientes deben guardar y enviar validadores, y manejar el `412` |
+| Evita las actualizaciones perdidas sin bloqueos del lado del servidor | Los clientes deben guardar y enviar validadores, y gestionar el `412` |
 | Las respuestas `304` ahorran ancho de banda y trabajo de serialización | El servidor sigue haciendo una búsqueda para calcular el ETag actual |
 | Funciona con las cachés HTTP estándar y con los navegadores | Los ETags calculados con un hash de las respuestas completas pueden ser caros |
 | Usa encabezados estándar que las herramientas y las bibliotecas entienden | La semántica débil frente a la fuerte es fácil de hacer mal |
 | Hace los conflictos explícitos y recuperables | Con mucha contención, los ciclos de reintento desperdician trabajo |
 
-La tensión central está entre la concurrencia y el esfuerzo. Las precondiciones optimistas permiten que todos trabajen en paralelo y solo pagan cuando ocurre un conflicto, pero empujan el manejo de conflictos al cliente, que debe volver a obtener el recurso y decidir cómo fusionar. Exigir `If-Match` con `428` hace universal la protección, a costa de rechazar a los clientes ingenuos. Para la mayoría de las APIs de negocio ese intercambio vale la pena: un `412` claro es mucho mejor que una sobrescritura silenciosa.
+La tensión central está entre la concurrencia y el esfuerzo. Las precondiciones optimistas permiten que todos trabajen en paralelo y solo pagan cuando ocurre un conflicto, pero empujan la gestión de conflictos al cliente, que debe volver a obtener el recurso y decidir cómo fusionar. Exigir `If-Match` con `428` hace universal la protección, a costa de rechazar a los clientes ingenuos. Para la mayoría de las APIs de negocio ese intercambio vale la pena: un `412` claro es mucho mejor que una sobrescritura silenciosa.
 
 ## Notas de implementación
 
 - **Deriva los ETags de las versiones, no de hashes, cuando puedas.** Una columna de versión o un contador de revisiones es gratis de leer y cambia exactamente cuando cambian los datos. Hacer hash del cuerpo serializado funciona para cualquier recurso pero cuesta CPU en cada petición.
-- **Haz atómicas la verificación y la escritura.** Verificar el ETag y luego actualizar en pasos separados deja una carrera. Usa un `UPDATE ... WHERE version = ?` condicional, un comparar e intercambiar o una transacción.
-- **Los ETags pertenecen a las representaciones.** Distintas codificaciones, idiomas o selecciones de campos de [Respuesta parcial](../respuesta-parcial/) del mismo recurso necesitan ETags distintos. Los ETags débiles o un sufijo por variante manejan esto.
+- **Haz atómicas la verificación y la escritura.** Verificar el ETag y después actualizar en pasos separados deja una carrera. Usa un `UPDATE ... WHERE version = ?` condicional, un comparar e intercambiar o una transacción.
+- **Los ETags pertenecen a las representaciones.** Distintas codificaciones, idiomas o selecciones de campos de [Respuesta parcial](../respuesta-parcial/) del mismo recurso necesitan ETags distintos. Los ETags débiles o un sufijo por variante resuelven esto.
 - **Devuelve el nuevo ETag en cada escritura exitosa,** para que el cliente pueda encadenar la siguiente edición sin una lectura.
 - **Usa Detalles del problema para el `412` y el `428`.** Incluye el ETag actual o un enlace al estado actual, para que el cliente pueda recuperarse. Consulta [Detalles del problema](../detalles-del-problema/).
 - **Ten en cuenta a los intermediarios.** Algunos proxies y capas de compresión alteran o debilitan los ETags. Prueba a través de tu CDN y tu gateway reales.
@@ -261,9 +261,9 @@ La tensión central está entre la concurrencia y el esfuerzo. Las precondicione
 
 - Todos los navegadores web principales y las cachés HTTP usan `If-None-Match` e `If-Modified-Since` para revalidar las respuestas en caché.
 - La API REST de GitHub devuelve ETags y no cuenta las respuestas `304` a las solicitudes condicionales contra el límite de tasa principal, como lo explica su guía de buenas prácticas.
-- Kubernetes usa `resourceVersion` para la concurrencia optimista en las actualizaciones, y devuelve un conflicto cuando la versión es vieja.
+- Kubernetes usa `resourceVersion` para la concurrencia optimista en las actualizaciones, y devuelve un conflicto cuando la versión está obsoleta.
 - Las APIs de Google Cloud exponen campos `etag` en los recursos y los aceptan en las mutaciones, según la AIP-154.
-- Los servidores WebDAV y los almacenes de objetos como Amazon S3 soportan lecturas y escrituras condicionales con ETags.
+- Los servidores WebDAV y los almacenes de objetos como Amazon S3 admiten lecturas y escrituras condicionales con ETags.
 
 ## Patrones relacionados
 

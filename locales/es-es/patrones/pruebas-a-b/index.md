@@ -7,7 +7,7 @@ summary: Asigna al azar a las personas usuarias a la experiencia actual o a una 
 aliases:
   - Experimento controlado en línea
   - Pruebas divididas
-  - Pruebas por cubetas
+  - Pruebas por cubos
   - A/B Testing
   - Online Controlled Experiment
   - Split Testing
@@ -34,15 +34,15 @@ Una prueba A/B, o experimento controlado en línea, divide al azar a las persona
 
 ## También conocido como
 
-Experimento controlado en línea (Online Controlled Experiment, el término que prefieren Kohavi, Tang y Xu), pruebas divididas (Split Testing), pruebas por cubetas (Bucket Testing). Una prueba con varios tratamientos es una prueba A/B/n; una que varía varios factores a la vez es una [prueba multivariante](https://en.wikipedia.org/wiki/Multivariate_testing_in_marketing).
+Experimento controlado en línea (Online Controlled Experiment, el término que prefieren Kohavi, Tang y Xu), pruebas divididas (Split Testing), pruebas por cubos (Bucket Testing). Una prueba con varios tratamientos es una prueba A/B/n; una que varía varios factores a la vez es una [prueba multivariante](https://en.wikipedia.org/wiki/Multivariate_testing_in_marketing).
 
 ## Intención
 
-Establecer si un cambio causa un mejor resultado para las personas usuarias o para el negocio, aplicando al software en vivo la lógica de un [ensayo controlado aleatorizado](https://en.wikipedia.org/wiki/Randomized_controlled_trial), y tomar las decisiones de entrega con base en esa evidencia.
+Establecer si un cambio causa un mejor resultado para las personas usuarias o para el negocio, aplicando al software en vivo la lógica de un [ensayo controlado aleatorizado](https://en.wikipedia.org/wiki/Randomized_controlled_trial), y tomar las decisiones de entrega a partir de esa evidencia.
 
 ## Problema
 
-Una agencia de viajes en línea rediseña su página de reservación de hoteles: fotos más grandes, un botón «Reservar» fijo y menos cajas de ventas adicionales. Quienes diseñaron están seguros. La semana después del lanzamiento, las reservaciones suben 3 por ciento, y el equipo lo celebra. Luego alguien señala que la semana después del lanzamiento también fue el inicio de las vacaciones escolares, que un competidor tuvo una caída el miércoles y que marketing duplicó su presupuesto de anuncios en buscadores. ¿El rediseño fue responsable del 3 por ciento? ¿Ayudó en algo? Quizá las reservaciones habrían subido 6 por ciento sin él.
+Una agencia de viajes en línea rediseña su página de reserva de hoteles: fotos más grandes, un botón «Reservar» fijo y menos cajas de ventas adicionales. Quienes diseñaron están seguros. La semana después del lanzamiento, las reservas suben un 3 %, y el equipo lo celebra. Después alguien señala que la semana después del lanzamiento también fue el inicio de las vacaciones escolares, que un competidor tuvo una caída el miércoles y que marketing duplicó su presupuesto de anuncios en buscadores. ¿El rediseño fue responsable del 3 %? ¿Ayudó en algo? Quizá las reservas habrían subido un 6 % sin él.
 
 Las comparaciones de antes y después no pueden responder estas preguntas, porque todo lo demás también cambia con el tiempo. La intuición no es mejor: la experiencia publicada de los grandes programas de experimentación en Microsoft, Google y otros es que la mayoría de las ideas no mejoran las métricas para las que se diseñaron, y algunas las empeoran. Sin una comparación controlada, los equipos entregan esas ideas y les atribuyen lo que sea que trajo el calendario.
 
@@ -50,9 +50,9 @@ Las comparaciones de antes y después no pueden responder estas preguntas, porqu
 
 - **Correlación no es causalidad.** La estacionalidad, el marketing, las caídas y las noticias mueven las métricas; solo la aleatorización separa el efecto de tu cambio.
 - **Los efectos son pequeños.** Las mejoras reales a menudo son una fracción de un por ciento, así que detectarlas necesita muchas personas usuarias y una estadística cuidadosa.
-- **El tiempo cuesta dinero.** Cada día que corre un experimento, la mitad de las personas usuarias puede estar recibiendo la peor experiencia, y el equipo espera una respuesta.
-- **Muchas métricas te tientan.** Revisa cincuenta métricas y unas cuantas se verán significativas por azar (el [problema de las comparaciones múltiples](https://en.wikipedia.org/wiki/Multiple_comparisons_problem)).
-- **Las personas usuarias deben tener una experiencia consistente.** Una persona usuaria que ve el checkout viejo en una visita y el nuevo en la siguiente se confunde, y sus datos quedan contaminados.
+- **El tiempo cuesta dinero.** Cada día que dura un experimento, la mitad de las personas usuarias puede estar recibiendo la peor experiencia, y el equipo espera una respuesta.
+- **Muchas métricas te tientan.** Examina cincuenta métricas y unas cuantas parecerán significativas por azar (el [problema de las comparaciones múltiples](https://en.wikipedia.org/wiki/Multiple_comparisons_problem)).
+- **Las personas usuarias deben tener una experiencia consistente.** Una persona usuaria que ve el checkout antiguo en una visita y el nuevo en la siguiente se confunde, y sus datos quedan contaminados.
 - **Los efectos a corto y a largo plazo difieren.** Un cambio puede ganar en clics esta semana y perder en retención este trimestre; la novedad se desgasta.
 
 ## Solución
@@ -61,17 +61,17 @@ Construye una capacidad de experimentación con cuatro partes, y pasa por ella c
 
 1. **Asignación.** Asigna de forma determinista a cada persona usuaria a una variante haciendo hash de un identificador estable con una sal específica del experimento, para que la asignación sea aleatoria entre personas usuarias, estable para cada una e independiente entre experimentos.
 2. **Exposición.** Sirve la variante mediante un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) (un «interruptor de experimento» en los términos de Pete Hodgson) y registra un evento de exposición en el momento en que la persona usuaria de verdad se topa con la diferencia, no solo cuando se le asigna.
-3. **Medición.** Une las exposiciones con los eventos de resultado y calcula, por variante, el Criterio de Evaluación General (OEC, por sus siglas en inglés): la métrica, elegida antes de que empiece el experimento, que define el éxito. Agrega métricas de protección (latencia, errores, ingresos, bajas de suscripción) que no deben empeorar.
-4. **Análisis.** Corre una [prueba de hipótesis estadística](https://en.wikipedia.org/wiki/Statistical_hypothesis_test) que compare el tratamiento con el control, después de verificar primero que la división misma esté sana, y luego decide: entregar, iterar o abandonar.
+3. **Medición.** Une las exposiciones con los eventos de resultado y calcula, por variante, el Criterio de Evaluación General (OEC, por sus siglas en inglés): la métrica, elegida antes de que empiece el experimento, que define el éxito. Añade métricas de protección (latencia, errores, ingresos, bajas de suscripción) que no deben empeorar.
+4. **Análisis.** Ejecuta una [prueba de hipótesis estadística](https://en.wikipedia.org/wiki/Statistical_hypothesis_test) que compare el tratamiento con el control, después de verificar primero que la división misma esté sana, y después decide: entregar, iterar o abandonar.
 
 Los participantes son la **definición del experimento** (variantes, asignación del tráfico, OEC, métricas de protección, tamaño de muestra), el **servicio de asignación**, la **implementación de la variante**, el **pipeline de eventos** y el **motor de análisis**.
 
 En qué se distingue de sus vecinos:
 
-- Un **[Lanzamiento canario](../lanzamiento-canario/)** también divide el tráfico, pero hace una pregunta operativa («¿el build nuevo está tan sano como el viejo?»), corre de minutos a horas y compara métricas técnicas con umbrales holgados. Una prueba A/B hace una pregunta de producto, corre días o semanas y necesita una prueba con la potencia adecuada.
-- Un **[Interruptor de funcionalidades](../interruptor-de-funcionalidades/)** es el mecanismo para servir variantes. Encender una funcionalidad para el 50 por ciento de las personas usuarias no es un experimento hasta que agregas una asignación aleatoria y estable, el registro de exposiciones y un análisis registrado de antemano.
+- Un **[Lanzamiento canario](../lanzamiento-canario/)** también divide el tráfico, pero hace una pregunta operativa («¿el build nuevo está tan sano como el antiguo?»), dura de minutos a horas y compara métricas técnicas con umbrales holgados. Una prueba A/B hace una pregunta de producto, dura días o semanas y necesita una prueba con la potencia adecuada.
+- Un **[Interruptor de funcionalidades](../interruptor-de-funcionalidades/)** es el mecanismo para servir variantes. Encender una funcionalidad para el 50 % de las personas usuarias no es un experimento hasta que añades una asignación aleatoria y estable, el registro de exposiciones y un análisis registrado de antemano.
 - Un **[Lanzamiento oscuro](../lanzamiento-oscuro/)** esconde por completo los resultados de las personas usuarias, así que puede medir el comportamiento del sistema pero nunca el de las personas usuarias.
-- Un **[bandido multibrazo](https://en.wikipedia.org/wiki/Multi-armed_bandit)** mueve el tráfico hacia la variante ganadora mientras corre la prueba. Eso reduce el costo de explorar pero hace más difícil una inferencia limpia; encaja mejor con decisiones de vida corta como los titulares que con las decisiones de producto.
+- Un **[bandido multibrazo](https://en.wikipedia.org/wiki/Multi-armed_bandit)** mueve el tráfico hacia la variante ganadora mientras dura la prueba. Eso reduce el coste de explorar pero hace más difícil una inferencia limpia; encaja mejor con decisiones de vida corta como los titulares que con las decisiones de producto.
 
 ## Estructura
 
@@ -89,11 +89,11 @@ flowchart LR
     Analysis --> Decision{Ship, iterate, or abandon}
 ```
 
-Llega una persona usuaria y se le asigna por hash a una cubeta, que corresponde al control o al tratamiento. La aplicación dibuja la experiencia correspondiente y registra una exposición. Los eventos de resultado (reservaciones, clics, ingresos) fluyen por el mismo pipeline. El análisis une ambas cosas, verifica que los grupos tengan los tamaños esperados, calcula el OEC y las métricas de protección de cada grupo y reporta los tamaños del efecto con intervalos de confianza y valores p.
+Llega una persona usuaria y se le asigna por hash a un cubo, que corresponde al control o al tratamiento. La aplicación dibuja la experiencia correspondiente y registra una exposición. Los eventos de resultado (reservas, clics, ingresos) fluyen por el mismo pipeline. El análisis une ambas cosas, verifica que los grupos tengan los tamaños esperados, calcula el OEC y las métricas de protección de cada grupo e informa de los tamaños del efecto con intervalos de confianza y valores p.
 
 ## Ejemplo
 
-La asignación usa el [hash FNV-1a](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function) del ID de la persona usuaria y de la sal del experimento para poner a cada persona en una de 10,000 cubetas. Usar cubetas en lugar de una división directa te permite correr un experimento sobre el 20 por ciento del tráfico y después ampliarlo sin reacomodar a nadie que ya esté asignado.
+La asignación usa el [hash FNV-1a](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function) del ID de la persona usuaria y de la sal del experimento para poner a cada persona en uno de 10 000 cubos. Usar cubos en lugar de una división directa te permite ejecutar un experimento sobre el 20 % del tráfico y después ampliarlo sin reacomodar a nadie que ya esté asignado.
 
 ```typescript
 export interface Experiment {
@@ -129,7 +129,7 @@ export function assign(experiment: Experiment, userId: string): string | null {
 }
 ```
 
-En la página de reservación, la variante se elige y la exposición se registra solo cuando de verdad se dibuja la página que difiere.
+En la página de reserva, la variante se elige y la exposición se registra solo cuando de verdad se dibuja la página que difiere.
 
 ```typescript
 declare function track(event: string, props: Record<string, string | number>): void;
@@ -152,7 +152,7 @@ export function renderHotelPage(userId: string, hotelId: string): string {
 }
 ```
 
-El análisis primero busca un [desajuste en la proporción de la muestra](https://en.wikipedia.org/wiki/Sample_ratio_mismatch) (SRM): si una división 50/50 produjo 50,000 y 48,500 personas usuarias, algo está roto (una redirección que pierde personas usuarias, un filtro de bots, una caída en una variante) y no se puede confiar en ningún otro resultado. Luego corre una [prueba z de dos proporciones](https://en.wikipedia.org/wiki/Two-proportion_Z-test) sobre la tasa de conversión.
+El análisis primero busca un [desajuste en la proporción de la muestra](https://en.wikipedia.org/wiki/Sample_ratio_mismatch) (SRM): si una división 50/50 produjo 50 000 y 48 500 personas usuarias, algo está roto (una redirección que pierde personas usuarias, un filtro de bots, una caída en una variante) y no se puede confiar en ningún otro resultado. Después ejecuta una [prueba z de dos proporciones](https://en.wikipedia.org/wiki/Two-proportion_Z-test) sobre la tasa de conversión.
 
 ```typescript
 interface GroupResult { users: number; conversions: number }
@@ -218,23 +218,23 @@ const result = analyzeConversion(
 console.log(result.verdict, (result.relativeLift * 100).toFixed(2) + "% lift", result.pValue.toFixed(4));
 ```
 
-Con estos números el aumento es de alrededor de 3.7 por ciento relativo y el valor p está muy por debajo de 0.05, así que muy probablemente el rediseño ayudó. Las plataformas reales agregan reducción de varianza (como CUPED, que usa datos previos al experimento), métricas de razón con el método delta y correcciones por correr muchas pruebas, pero la forma es la misma.
+Con estos números el aumento es de alrededor del 3,7 % relativo y el valor p está muy por debajo de 0,05, así que muy probablemente el rediseño ayudó. Las plataformas reales añaden reducción de varianza (como CUPED, que usa datos previos al experimento), métricas de razón con el método delta y correcciones por ejecutar muchas pruebas, pero la forma es la misma.
 
 ## Cuándo usarlo
 
 - Estás haciendo un cambio de producto cuyo valor es incierto y medible: un layout nuevo, un algoritmo de ordenamiento, la forma de mostrar los precios, un flujo de incorporación o un modelo de recomendaciones.
 - Tienes suficiente tráfico para detectar en un tiempo razonable el tamaño de efecto que te importa; haz primero un cálculo de [potencia estadística](https://en.wikipedia.org/wiki/Statistical_power).
-- El resultado se puede medir dentro de la duración del experimento, o mediante un indicador de corto plazo confiable.
+- El resultado se puede medir dentro de la duración del experimento, o mediante un indicador de corto plazo fiable.
 - La gente no se pone de acuerdo sobre si un cambio es bueno, y quieres que decidan los datos y no la opinión de la persona mejor pagada.
-- Quieres atrapar daños no intencionales, como una funcionalidad que mejora los clics pero hace más lenta la página o baja los ingresos.
+- Quieres detectar daños no intencionales, como una funcionalidad que mejora los clics pero hace más lenta la página o baja los ingresos.
 
 ## Cuándo no usarlo
 
-- Para la seguridad operativa de las entregas. Para revisar si un build nuevo está sano, usa un [Lanzamiento canario](../lanzamiento-canario/); sus umbrales y su escala de tiempo encajan con esa pregunta.
-- Cuando el tráfico es demasiado bajo para alcanzar significancia en semanas. Una herramienta B2B con 400 clientes no puede detectar un efecto del 2 por ciento; usa investigación cualitativa, o prueba solo cambios grandes.
+- Para la seguridad operativa de las entregas. Para comprobar si un build nuevo está sano, usa un [Lanzamiento canario](../lanzamiento-canario/); sus umbrales y su escala de tiempo encajan con esa pregunta.
+- Cuando el tráfico es demasiado bajo para alcanzar significancia en semanas. Una herramienta B2B con 400 clientes no puede detectar un efecto del 2 %; usa investigación cualitativa, o prueba solo cambios grandes.
 - Cuando las personas usuarias de distintos grupos se afectan entre sí: los marketplaces, las redes sociales y el inventario compartido violan el supuesto de independencia. Usa en su lugar diseños por clústeres o por alternancia (switchback).
 - Para los cambios legales, de seguridad o éticos que debes hacer de todos modos, o para las experiencias que sería injusto negar, como las correcciones de accesibilidad.
-- Cuando el efecto solo aparece a lo largo de meses (retención, marca) y no existe un indicador confiable de corto plazo.
+- Cuando el efecto solo aparece a lo largo de meses (retención, marca) y no existe un indicador fiable de corto plazo.
 - Cuando el cambio no se puede revertir para el grupo de tratamiento, como un correo de una sola vez o un compromiso de precio, a menos que lo aceptes.
 
 ## Ventajas y desventajas
@@ -242,28 +242,28 @@ Con estos números el aumento es de alrededor de 3.7 por ciento relativo y el va
 | Ventajas | Desventajas |
 | --- | --- |
 | Establece causalidad, no correlación | Necesita tráfico y tiempo considerables para detectar efectos pequeños |
-| Atrapa las ideas que perjudican, que son comunes | Es fácil hacerlo mal: espiar resultados, SRM, muchas métricas, mala aleatorización |
+| Detecta las ideas que perjudican, que son comunes | Es fácil hacerlo mal: espiar resultados, SRM, muchas métricas, mala aleatorización |
 | Cuantifica el tamaño del efecto, con su incertidumbre | Algunas personas usuarias reciben la peor experiencia durante la prueba |
 | Resuelve los debates con evidencia | Optimiza lo que mides; las métricas mal elegidas te desvían |
 | Las métricas de protección detectan los efectos secundarios en el rendimiento y los ingresos | La infraestructura, los pipelines y la experiencia son una inversión real |
 
-La tensión central está entre la velocidad y la confiabilidad. Los equipos quieren respuestas esta semana; los efectos pequeños necesitan semanas de datos, y cada atajo (detenerse cuando el valor p baja por primera vez de 0.05, agregar métricas a posteriori, ignorar un SRM) convierte en silencio la prueba en un volado que parece ciencia. Decide el OEC, el tamaño de muestra y la duración antes de empezar, automatiza las verificaciones de validez y trata con sospecha los resultados sorprendentes: la ley de Twyman, como la formulan Kohavi y sus colegas, dice que cualquier cifra que se ve interesante o distinta por lo general está mal.
+La tensión central está entre la velocidad y la fiabilidad. Los equipos quieren respuestas esta semana; los efectos pequeños necesitan semanas de datos, y cada atajo (detenerse cuando el valor p baja por primera vez de 0,05, añadir métricas a posteriori, ignorar un SRM) convierte en silencio la prueba en un cara o cruz que parece ciencia. Decide el OEC, el tamaño de muestra y la duración antes de empezar, automatiza las verificaciones de validez y trata con sospecha los resultados sorprendentes: la ley de Twyman, como la formulan Kohavi y sus colegas, dice que cualquier cifra que parece interesante o distinta por lo general está mal.
 
 ## Notas de implementación
 
-- **No espíes los resultados.** Revisar la significancia cada día y detenerse en el primer buen resultado infla de forma dramática los falsos positivos. Fija la duración por adelantado o usa métodos de pruebas secuenciales diseñados para el monitoreo continuo.
-- **Corre semanas completas.** El comportamiento difiere según el día de la semana; una prueba que corre de lunes a jueves está sesgada.
-- **Corre una prueba A/A.** Divide a las personas usuarias en dos grupos idénticos. Si tu pipeline encuentra ahí diferencias significativas más de alrededor del 5 por ciento de las veces, está roto.
+- **No espíes los resultados.** Revisar la significancia cada día y detenerse en el primer buen resultado infla de forma dramática los falsos positivos. Fija la duración por adelantado o usa métodos de pruebas secuenciales diseñados para la monitorización continua.
+- **Ejecuta semanas completas.** El comportamiento difiere según el día de la semana; una prueba que se ejecuta de lunes a jueves está sesgada.
+- **Ejecuta una prueba A/A.** Divide a las personas usuarias en dos grupos idénticos. Si tu pipeline encuentra ahí diferencias significativas más de alrededor del 5 % de las veces, está roto.
 - **Registra la exposición donde empieza la diferencia.** Contar a personas usuarias que nunca llegaron a la página cambiada diluye el efecto y lo esconde.
-- **Cuidado con los efectos de novedad y de primacía.** Las personas usuarias existentes pueden darle clic a un diseño nuevo porque es nuevo ([efecto de novedad](https://en.wikipedia.org/wiki/Novelty_effect)), o rechazarlo porque no les es familiar. Observa cómo cambia el efecto con el tiempo.
+- **Cuidado con los efectos de novedad y de primacía.** Las personas usuarias existentes pueden hacer clic en un diseño nuevo porque es nuevo ([efecto de novedad](https://en.wikipedia.org/wiki/Novelty_effect)), o rechazarlo porque no les es familiar. Observa cómo cambia el efecto con el tiempo.
 - **Cuidado con la [paradoja de Simpson](https://en.wikipedia.org/wiki/Simpson%27s_paradox)** al cambiar la asignación del tráfico a la mitad de un experimento; combina los periodos con cuidado, o no cambies la asignación.
 - **Limpia.** Cuando se tome la decisión, quita la variante perdedora y el interruptor del experimento; las ramas de experimentos de larga vida se pudren.
 - **Mantén las métricas de protección atadas a operaciones.** La latencia de la página y las tasas de error por variante deberían alimentar las mismas alertas que tu [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/).
 
 ## Usos conocidos
 
-- La Experimentation Platform de Microsoft corre una gran cantidad de experimentos controlados en Bing, Office y otros productos; el artículo de Kohavi y Thomke en Harvard Business Review describe un cambio pequeño en los titulares de los anuncios de Bing que resultó muy valioso.
-- Google describió su infraestructura de experimentos superpuestos, que permite que muchos experimentos corran sobre el mismo tráfico, en un artículo de KDD 2010 de Tang y sus colegas.
+- La Experimentation Platform de Microsoft ejecuta una gran cantidad de experimentos controlados en Bing, Office y otros productos; el artículo de Kohavi y Thomke en Harvard Business Review describe un cambio pequeño en los titulares de los anuncios de Bing que resultó muy valioso.
+- Google describió su infraestructura de experimentos superpuestos, que permite que muchos experimentos se ejecuten sobre el mismo tráfico, en un artículo de KDD 2010 de Tang y sus colegas.
 - Netflix, Booking.com, LinkedIn y Airbnb han escrito públicamente sobre la experimentación como parte central del desarrollo de producto.
 - Las plataformas comerciales y de código abierto incluyen Optimizely, GrowthBook, Statsig y Eppo.
 
@@ -275,7 +275,7 @@ La tensión central está entre la velocidad y la confiabilidad. Los equipos qui
 - [Métricas de aplicación](../métricas-de-aplicación/): la instrumentación de la que dependen los experimentos.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): da los umbrales de protección para la latencia y los errores.
 - [Entrega continua](../entrega-continua/): hace barato entregar variantes e iterar sobre los resultados.
-- [Despliegue azul-verde](../despliegue-azul-verde/): a veces se le llama, de forma confusa, «despliegue A/B»; cambia de ambientes y no es un experimento.
+- [Despliegue azul-verde](../despliegue-azul-verde/): a veces se le llama, de forma confusa, «despliegue A/B»; cambia de entorno y no es un experimento.
 
 ## Referencias y lecturas adicionales
 

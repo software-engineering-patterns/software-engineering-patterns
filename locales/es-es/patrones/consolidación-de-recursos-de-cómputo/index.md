@@ -3,7 +3,7 @@ title: Consolidación de recursos de cómputo
 slug: consolidación-de-recursos-de-cómputo
 category: cloud
 kind: pattern
-summary: Ejecuta varias tareas o componentes en una sola unidad de cómputo cuando sus perfiles de recursos, escalamiento y ciclo de vida encajan, para elevar la utilización y reducir el costo y la carga operativa.
+summary: Ejecuta varias tareas o componentes en una sola unidad de cómputo cuando sus perfiles de recursos, escalamiento y ciclo de vida encajan, para elevar la utilización y reducir el coste y la carga operativa.
 aliases:
   - Consolidación de cargas de trabajo
   - Consolidación de servidores
@@ -37,25 +37,25 @@ Consolidación de cargas de trabajo (workload consolidation). En la operación d
 
 ## Intención
 
-Elevar la utilización del cómputo aprovisionado, bajar el costo y reducir la carga de gestión de muchos despliegues pequeños, mientras se mantienen los componentes lo bastante separados en el código para poder volver a dividirlos si sus perfiles divergen.
+Elevar la utilización del cómputo aprovisionado, bajar el coste y reducir la carga de gestión de muchos despliegues pequeños, mientras se mantienen los componentes lo bastante separados en el código para poder volver a dividirlos si sus perfiles divergen.
 
 ## Problema
 
-Una empresa de logística opera su back office en una nube pública. A lo largo de tres años, cada nuevo proceso en segundo plano obtuvo su propia máquina virtual, porque era la opción por defecto fácil: un proceso que importa las tablas de tarifas de los transportistas cada noche, uno que concilia facturas cada hora, uno que envía correos de retraso de entregas, uno que reconstruye un índice de búsqueda, uno que purga cotizaciones expiradas y unos quince más. Cada uno se ejecuta en el tamaño de instancia más pequeño que admite la imagen base del equipo. El monitoreo muestra que la mayoría promedian entre 3 y 8 por ciento de CPU y unos cuantos cientos de megabytes de memoria.
+Una empresa de logística opera su back office en una nube pública. A lo largo de tres años, cada nuevo proceso en segundo plano obtuvo su propia máquina virtual, porque era la opción por defecto fácil: un proceso que importa las tablas de tarifas de los transportistas cada noche, uno que concilia facturas cada hora, uno que envía correos de retraso de entregas, uno que reconstruye un índice de búsqueda, uno que purga cotizaciones expiradas y unos quince más. Cada uno se ejecuta en el tamaño de instancia más pequeño que admite la imagen base del equipo. La supervisión muestra que la mayoría promedian entre 3 y 8 por ciento de CPU y unos cuantos cientos de megabytes de memoria.
 
-La factura mensual muestra veinte instancias, cada una con su propio disco, dirección IP pública, agente de monitoreo y política de respaldos. Cada una necesita parches del sistema operativo. Cada una tiene su propio pipeline de despliegue. Cuando el equipo de seguridad implanta un agente nuevo, son veinte solicitudes de cambio. El trabajo en sí cabría cómodamente en dos o tres máquinas.
+La factura mensual muestra veinte instancias, cada una con su propio disco, dirección IP pública, agente de supervisión y política de respaldos. Cada una necesita parches del sistema operativo. Cada una tiene su propio pipeline de despliegue. Cuando el equipo de seguridad implanta un agente nuevo, son veinte solicitudes de cambio. El trabajo en sí cabría cómodamente en dos o tres máquinas.
 
 El extremo opuesto es igual de malo: alguien sugiere poner todo, incluida la API de cara a los clientes, en esas máquinas. Entonces la reconstrucción nocturna del índice dejaría sin CPU a la API cada noche a las 2:00, justo cuando los clientes de Asia-Pacífico tienen más actividad.
 
 ## Contexto y fuerzas
 
-- **Costo de la capacidad ociosa.** El cómputo en la nube se cobra por lo que aprovisionas, no por lo que usas. Muchas unidades con poca carga desperdician dinero.
-- **Carga operativa.** Cada unidad necesita parches, monitoreo, despliegue, secretos y configuración de red.
-- **Aislamiento.** Los componentes que comparten una unidad comparten sus modos de falla: una fuga de memoria o un pico de CPU puede dañar a los vecinos (el problema del [vecino ruidoso](https://en.wikipedia.org/wiki/Noisy_neighbor)).
+- **Coste de la capacidad ociosa.** El cómputo en la nube se cobra por lo que aprovisionas, no por lo que usas. Muchas unidades con poca carga desperdician dinero.
+- **Carga operativa.** Cada unidad necesita parches, supervisión, despliegue, secretos y configuración de red.
+- **Aislamiento.** Los componentes que comparten una unidad comparten sus modos de fallo: una fuga de memoria o un pico de CPU puede dañar a los vecinos (el problema del [vecino ruidoso](https://en.wikipedia.org/wiki/Noisy_neighbor)).
 - **Granularidad del escalamiento.** Una unidad consolidada escala como un todo. Si un componente necesita diez instancias y sus vecinos necesitan una, todos obtendrán diez.
 - **Acoplamiento del ciclo de vida.** Desplegar o reiniciar la unidad afecta a cada componente que contiene.
 - **Fronteras de seguridad.** Los componentes con distintos niveles de confianza o clasificaciones de datos pueden no tener permitido compartir un host o un proceso.
-- **Granularidad de la plataforma.** Las plataformas serverless y de contenedores ya empacan las cargas de trabajo de forma densa, lo que cambia dónde vale la pena consolidar.
+- **Granularidad de la plataforma.** Las plataformas serverless y de contenedores ya empaquetan las cargas de trabajo de forma densa, lo que cambia dónde vale la pena consolidar.
 
 ## Solución
 
@@ -71,7 +71,7 @@ Los participantes son:
 
 - **Unidad de cómputo**: la frontera de hospedaje que pagas y escalas: una máquina virtual, un contenedor, un pod, una function app, un plan de App Service.
 - **Componentes consolidados**: tareas o servicios que ahora comparten la unidad. Siguen siendo módulos separados en el código, con puntos de entrada separados.
-- **Proceso host o entorno de ejecución**: arranca los componentes, le da a cada uno su parte de los recursos, aísla las fallas y los apaga limpiamente.
+- **Proceso host o entorno de ejecución**: arranca los componentes, le da a cada uno su parte de los recursos, aísla los fallos y los apaga limpiamente.
 - **Gobierno de recursos**: límites por componente (topes de concurrencia, solicitudes y límites de memoria o CPU) para que un componente no pueda dejar sin recursos a los demás.
 
 La consolidación ocurre en varios niveles. Puedes ejecutar varios procesos o contenedores en una máquina virtual, varios pods en un nodo (lo que Kubernetes hace mediante bin packing), varias funciones en una function app, varias apps web en un plan de App Service o varios tipos de procesos dentro de un proceso worker. Entre más fino el compartir, más alta la densidad y más débil el aislamiento.
@@ -194,7 +194,7 @@ for (const sig of ["SIGTERM", "SIGINT"] as const) {
 }
 ```
 
-Vale la pena escribir también como código la decisión de qué consolidar, porque así los criterios se revisan como cualquier otro cambio. Este planificador agrupa los componentes que comparten una zona de seguridad y una señal de escalamiento, luego los empaca en unidades con first-fit decreasing, una heurística clásica para el [problema de empaquetado](https://en.wikipedia.org/wiki/Bin_packing_problem).
+Vale la pena escribir también como código la decisión de qué consolidar, porque así los criterios se revisan como cualquier otro cambio. Este planificador agrupa los componentes que comparten una zona de seguridad y una señal de escalamiento, luego los empaqueta en unidades con first-fit decreasing, una heurística clásica para el [problema de empaquetado](https://en.wikipedia.org/wiki/Bin_packing_problem).
 
 ```typescript
 interface ComponentProfile {
@@ -250,7 +250,7 @@ console.log(
 ); // [["public-api"], ["carrier-rate-import", "invoice-reconciliation", "quote-purge"]]
 ```
 
-Del lado de la infraestructura, la misma idea aparece como solicitudes y límites de recursos en los contenedores, que permiten que un planificador como Kubernetes empaque pods en los nodos; como varias apps compartiendo un plan de App Service; o como varias funciones en una function app. El host de procesos de arriba debería ejecutarse con límites explícitos de memoria y CPU para que la plataforma, no solo tu código, haga cumplir las fronteras.
+Del lado de la infraestructura, la misma idea aparece como solicitudes y límites de recursos en los contenedores, que permiten que un planificador como Kubernetes empaquete pods en los nodos; como varias apps compartiendo un plan de App Service; o como varias funciones en una function app. El host de procesos de arriba debería ejecutarse con límites explícitos de memoria y CPU para que la plataforma, no solo tu código, haga cumplir las fronteras.
 
 ## Cuándo usarlo
 
@@ -264,20 +264,20 @@ Del lado de la infraestructura, la misma idea aparece como solicitudes y límite
 
 - Los componentes tienen necesidades de escalamiento distintas. Consolidarlos te obliga a escalarlos todos según las necesidades del más ocupado.
 - Un componente es sensible a la latencia o está de cara a los clientes y sus vecinos tienen ráfagas. Mantenlos separados, con un [Mamparo](../mamparo/).
-- Los componentes manejan datos de distintas clasificaciones o necesitan una exposición de red distinta. Las fronteras de cumplimiento normalmente pesan más que el costo.
+- Los componentes procesan datos de distintas clasificaciones o necesitan una exposición de red distinta. Las fronteras de cumplimiento normalmente pesan más que el coste.
 - Equipos separados publican los componentes en calendarios distintos. Las unidades de despliegue compartidas crean coordinación de publicaciones.
 - Ya estás en una plataforma por ejecución, como funciones cobradas por invocación. El proveedor está consolidando por ti; agregar tu propia capa rara vez ayuda.
-- Un componente es inestable (fugas de memoria, caídas nativas). Aíslalo hasta que se arregle en lugar de compartir sus fallas.
+- Un componente es inestable (fugas de memoria, caídas nativas). Aíslalo hasta que se arregle en lugar de compartir sus fallos.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Mayor utilización de lo que pagas | Los vecinos ruidosos compiten por CPU, memoria, disco y red |
-| Menos unidades que desplegar, parchar, monitorear y asegurar | Una caída o un reinicio afecta a cada componente de la unidad |
-| Menor costo, sobre todo con cobro por unidad | El escalamiento es más grueso; todos los componentes escalan juntos |
+| Menos unidades que desplegar, parchar, supervisar y asegurar | Una caída o un reinicio afecta a cada componente de la unidad |
+| Menor coste, sobre todo con cobro por unidad | El escalamiento es más grueso; todos los componentes escalan juntos |
 | Topología de red más simple y menos certificados e identidades | Mayor radio de impacto ante un compromiso de seguridad |
-| Los picos complementarios suavizan la carga general | Es más difícil atribuir el costo y el uso de recursos por componente |
+| Los picos complementarios suavizan la carga general | Es más difícil atribuir el coste y el uso de recursos por componente |
 | Se puede deshacer si los componentes se mantienen separados en el código | Acoplamiento de publicaciones entre los equipos que comparten una unidad |
 
 La tensión central es la eficiencia contra el aislamiento. Cada componente que agregas a una unidad eleva la utilización y baja la carga operativa, y cada uno también amplía el conjunto de cosas que pueden fallar juntas. Consolida siguiendo líneas de similitud real (perfil, tiempo de vida, dueño, confianza), conserva un margen generoso para los picos, haz cumplir límites por componente y mantén los componentes compilables por separado para que volver a dividirlos sea un cambio de configuración y no una reescritura.
@@ -289,7 +289,7 @@ La tensión central es la eficiencia contra el aislamiento. Cada componente que 
 - **Conserva las fronteras del código.** Consolida el despliegue, no el código. Cada componente debería conservar su propio módulo, su sección de configuración y su punto de entrada.
 - **Instrumenta por componente.** Etiqueta los registros, las métricas y las trazas con el nombre del componente, para que la unidad consolidada no se vuelva una masa opaca.
 - **Planea un apagado ordenado.** Un reinicio de la unidad debe detener limpiamente cada componente, como hace `WorkerHost.stop()` con su señal de aborto.
-- **Revisa el agrupamiento.** Los perfiles cambian. Un proceso que era diminuto el año pasado puede ser ahora lo bastante grande para merecer su propia unidad. Revisa las decisiones de consolidación como parte de las revisiones de costos.
+- **Revisa el agrupamiento.** Los perfiles cambian. Un proceso que era diminuto el año pasado puede ser ahora lo bastante grande para merecer su propia unidad. Revisa las decisiones de consolidación como parte de las revisiones de costes.
 - **Combina con el escalado automático con cuidado.** Si la unidad escala con la señal de un componente, asegúrate de que los demás puedan ejecutarse de forma segura como varias instancias (por ejemplo, los procesos programados necesitan un [Candado distribuido](../candado-distribuido/) o elección de líder para no ejecutarse dos veces).
 
 ## Usos conocidos
@@ -301,7 +301,7 @@ La tensión central es la eficiencia contra el aislamiento. Cada componente que 
 
 ## Patrones relacionados
 
-- [Mamparo](../mamparo/): la presión opuesta; separa los componentes para que las fallas queden contenidas. Usa ambos y traza la línea a propósito.
+- [Mamparo](../mamparo/): la presión opuesta; separa los componentes para que los fallos queden contenidas. Usa ambos y traza la línea a propósito.
 - [Escalado automático](../escalado-automático/): las unidades consolidadas escalan como un todo, lo que restringe qué componentes pueden compartir una.
 - [Un solo servicio por host](../un-solo-servicio-por-host/): el estilo de despliegue del que se aleja la consolidación.
 - [Servicio por contenedor](../servicio-por-contenedor/): empaqueta cada servicio por separado para que un planificador pueda consolidar contenedores en nodos compartidos.

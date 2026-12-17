@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-La federación de esquemas divide un solo esquema de [GraphQL](https://en.wikipedia.org/wiki/GraphQL) de cara a los clientes en subgrafos, cada uno propiedad del equipo dueño de los datos, que también lo despliega. Un paso de composición fusiona los esquemas de los subgrafos en un solo supergrafo, y un enrutador planea cada consulta de los clientes entre los subgrafos que pueden responderla. Los clientes ven un grafo coherente; los equipos conservan sus propios servicios, sus ciclos de entrega y sus definiciones de tipos.
+La federación de esquemas divide un solo esquema de [GraphQL](https://en.wikipedia.org/wiki/GraphQL) de cara a los clientes en subgrafos, cada uno propiedad del equipo dueño de los datos, que también lo despliega. Un paso de composición fusiona los esquemas de los subgrafos en un solo supergrafo, y un enrutador planifica cada consulta de los clientes entre los subgrafos que pueden responderla. Los clientes ven un grafo coherente; los equipos conservan sus propios servicios, sus ciclos de entrega y sus definiciones de tipos.
 
 ## También conocido como
 
@@ -43,9 +43,9 @@ Darles a los clientes una sola API unificada sobre muchos servicios con dueños 
 
 ## Problema
 
-Imagina una tienda en línea que se mudó a microservicios. El equipo de catálogo es dueño de los productos, el equipo de inventario es dueño de los niveles de inventario y de los almacenes, el equipo de reseñas es dueño de las calificaciones, y el equipo de pedidos es dueño de los carritos y los pedidos. La página de producto de la aplicación móvil necesita todo a la vez: nombre, precio, inventario en el almacén más cercano, calificación promedio y las tres reseñas más recientes.
+Imagina una tienda en línea que se mudó a microservicios. El equipo de catálogo es dueño de los productos, el equipo de inventario es dueño de los niveles de inventario y de los almacenes, el equipo de reseñas es dueño de las valoraciones, y el equipo de pedidos es dueño de los carritos y los pedidos. La página de producto de la aplicación móvil necesita todo a la vez: nombre, precio, inventario en el almacén más cercano, valoración media y las tres reseñas más recientes.
 
-La primera respuesta fue un servidor GraphQL delante de todo, propiedad de un equipo de «plataforma». Cada campo de ese servidor está cableado a mano a una llamada REST de un servicio de abajo. En un año se ha vuelto un cuello de botella. El equipo de reseñas quiere agregar un campo `helpfulVotes`; abre un ticket con el equipo de plataforma y espera dos sprints. El equipo de inventario renombra un concepto y los resolvers del gateway devuelven nulos en silencio. El archivo único del esquema tiene 4,000 líneas, seis equipos lo editan y sus pull requests juntan conflictos de fusión como pelusa. Nadie puede decir quién es dueño de `Product.shippingEstimate`, porque su resolver llama a tres servicios.
+La primera respuesta fue un servidor GraphQL delante de todo, propiedad de un equipo de «plataforma». Cada campo de ese servidor está cableado a mano a una llamada REST de un servicio de abajo. En un año se ha convertido en un cuello de botella. El equipo de reseñas quiere añadir un campo `helpfulVotes`; abre un ticket con el equipo de plataforma y espera dos sprints. El equipo de inventario renombra un concepto y los resolvers del gateway devuelven nulos en silencio. El archivo único del esquema tiene 4000 líneas, seis equipos lo editan y sus pull requests acumulan conflictos de fusión como polvo. Nadie puede decir quién es dueño de `Product.shippingEstimate`, porque su resolver llama a tres servicios.
 
 La alternativa obvia, dejar que cada equipo exponga su propio endpoint de GraphQL, empuja el problema a los clientes. La aplicación ahora hace cuatro peticiones, une los resultados por identificador de producto y se rompe cada vez que un equipo cambia un tipo al que hacen referencia los demás.
 
@@ -54,28 +54,28 @@ Lo que quieres es un solo grafo para los clientes y muchos dueños detrás de é
 ## Contexto y fuerzas
 
 - **Los clientes quieren un solo endpoint y un solo sistema de tipos.** Para la aplicación, un producto es una sola cosa, aunque cuatro servicios guarden partes de él.
-- **Los equipos quieren autonomía.** Cada equipo debería agregar campos, entregar y revertir sin pedirle permiso a un equipo central.
-- **La propiedad debe ser explícita.** Cuando un campo se porta mal a las 2 a.m., la persona de guardia necesita saber qué servicio lo resuelve.
+- **Los equipos quieren autonomía.** Cada equipo debería añadir campos, entregar y revertir sin pedirle permiso a un equipo central.
+- **La propiedad debe ser explícita.** Cuando un campo se comporta mal a las 2:00, la persona de guardia necesita saber qué servicio lo resuelve.
 - **Los tipos cruzan las fronteras entre servicios.** Las reseñas hacen referencia a los productos; los pedidos hacen referencia a los productos y a los clientes. Una división ingenua o duplica esos tipos o acopla fuertemente a los servicios.
 - **La composición puede fallar.** Dos equipos pueden definir el mismo campo de forma distinta. Quieres descubrir eso en la integración continua, no en producción.
-- **Planear las consultas cuesta algo.** Cada salto entre el enrutador y un subgrafo agrega latencia, y un esquema descuidado produce planes conversadores.
-- **La madurez operativa varía.** La federación agrega un enrutador, un registro de esquemas y verificaciones de composición. Las organizaciones pequeñas quizá no tengan a la gente para operarlos.
+- **Planificar las consultas cuesta algo.** Cada salto entre el enrutador y un subgrafo añade latencia, y un esquema descuidado produce planes conversadores.
+- **La madurez operativa varía.** La federación añade un enrutador, un registro de esquemas y verificaciones de composición. Las organizaciones pequeñas quizá no tengan a la gente para operarlos.
 
 ## Solución
 
 Trata el esquema como una composición de partes y no como un solo archivo. Cada equipo publica un **subgrafo**: un servicio GraphQL normal cuyo esquema está anotado con directivas de federación. La idea clave es la **entidad**, un tipo al que varios subgrafos pueden aportar campos, identificado por una clave.
 
-En Apollo Federation 2, un subgrafo marca una entidad con `@key(fields: "sku")`. El subgrafo de catálogo define `Product` con su nombre y su precio. El subgrafo de inventario también declara `Product @key(fields: "sku")` y agrega `inStock` y `shippingEstimate`. Ningún subgrafo importa el código del otro. Cada subgrafo implementa un **resolver de referencia** que, dada una clave como `{ sku: "SKU-123" }`, devuelve su propia representación de esa entidad.
+En Apollo Federation 2, un subgrafo marca una entidad con `@key(fields: "sku")`. El subgrafo de catálogo define `Product` con su nombre y su precio. El subgrafo de inventario también declara `Product @key(fields: "sku")` y añade `inStock` y `shippingEstimate`. Ningún subgrafo importa el código del otro. Cada subgrafo implementa un **resolver de referencia** que, dada una clave como `{ sku: "SKU-123" }`, devuelve su propia representación de esa entidad.
 
 Los participantes son:
 
 - **Subgrafo**: un servicio GraphQL propiedad de un equipo, que expone sus tipos y sus aportes a las entidades compartidas. Responde la consulta especial `_entities`, que recibe una lista de representaciones de claves y devuelve los objetos que coinciden.
 - **Entidad**: un tipo con una clave que los subgrafos usan para referirse a la misma cosa del mundo real y extenderla.
-- **Composición**: un paso en tiempo de build que fusiona los esquemas de los subgrafos en un **esquema de supergrafo**, verificando que estén de acuerdo (sin tipos de campo en conflicto, cada clave resoluble, los tipos de valor compartidos idénticos). Las fallas de composición bloquean la entrega, como un error de compilación.
-- **Registro de esquemas**: guarda cada esquema de subgrafo publicado y el supergrafo actual, corre la composición y las verificaciones de cambios incompatibles contra el tráfico real de los clientes, y le entrega al enrutador el supergrafo más reciente.
+- **Composición**: un paso en tiempo de build que fusiona los esquemas de los subgrafos en un **esquema de supergrafo**, verificando que estén de acuerdo (sin tipos de campo en conflicto, cada clave resoluble, los tipos de valor compartidos idénticos). Los fallos de composición bloquean la entrega, como un error de compilación.
+- **Registro de esquemas**: guarda cada esquema de subgrafo publicado y el supergrafo actual, ejecuta la composición y las verificaciones de cambios incompatibles contra el tráfico real de los clientes, y le entrega al enrutador el supergrafo más reciente.
 - **Enrutador**: el único endpoint al que llaman los clientes. Analiza una consulta, construye un **plan de consulta** que dice qué subgrafo resuelve qué campos y en qué orden, ejecuta el plan con obtenciones en paralelo y en secuencia, y fusiona los resultados.
 
-La composición es lo que distingue a la federación de simplemente hacer de proxy de las peticiones. Como el enrutador sabe, por el supergrafo, exactamente qué subgrafo es dueño de cada campo, puede planear las consultas sin ningún código de pegamento escrito a mano. Agregar un campo es un cambio en un solo subgrafo, publicado a través del registro; el enrutador lo toma sin necesitar un despliegue propio.
+La composición es lo que distingue a la federación de simplemente hacer de proxy de las peticiones. Como el enrutador sabe, por el supergrafo, exactamente qué subgrafo es dueño de cada campo, puede planificar las consultas sin ningún código de pegamento escrito a mano. Añadir un campo es un cambio en un solo subgrafo, publicado a través del registro; el enrutador lo toma sin necesitar un despliegue propio.
 
 ## Estructura
 
@@ -91,11 +91,11 @@ flowchart LR
     Reviews -.->|publish subgraph schema| Registry
 ```
 
-Cada subgrafo publica su esquema en el registro cuando se despliega (flechas punteadas). El registro compone el supergrafo y, si la composición tiene éxito, lo pone a disposición del enrutador. En tiempo de ejecución un cliente envía una sola consulta al enrutador. El enrutador obtiene el producto del subgrafo de catálogo, luego, en paralelo, envía las claves de los productos a los subgrafos de inventario y de reseñas a través de su campo `_entities`, y arma una sola respuesta. El cliente nunca se entera de que participaron tres servicios.
+Cada subgrafo publica su esquema en el registro cuando se despliega (flechas punteadas). El registro compone el supergrafo y, si la composición tiene éxito, lo pone a disposición del enrutador. En tiempo de ejecución un cliente envía una sola consulta al enrutador. El enrutador obtiene el producto del subgrafo de catálogo, después, en paralelo, envía las claves de los productos a los subgrafos de inventario y de reseñas a través de su campo `_entities`, y construye una sola respuesta. El cliente nunca se entera de que participaron tres servicios.
 
 ## Ejemplo
 
-Dos subgrafos comparten la entidad `Product`. El subgrafo de catálogo es dueño de los datos centrales del producto, incluido el peso. El subgrafo de inventario agrega la información de inventario y una estimación de envío, y declara que necesita el peso para calcularla.
+Dos subgrafos comparten la entidad `Product`. El subgrafo de catálogo es dueño de los datos centrales del producto, incluido el peso. El subgrafo de inventario añade la información de inventario y una estimación de envío, y declara que necesita el peso para calcularla.
 
 ```typescript
 // catalog-subgraph.ts
@@ -149,7 +149,7 @@ const { url } = await startStandaloneServer(server, { listen: { port: 4001 } });
 console.log(`catalog subgraph ready at ${url}`);
 ```
 
-El subgrafo de inventario nunca importa código del catálogo. Declara la misma entidad por clave, marca `weightGrams` como `@external` (con dueño en otro lado) y usa `@requires` para que el enrutador obtenga el peso del catálogo antes de pedirle a inventario la estimación. Un [DataLoader](https://github.com/graphql/dataloader) agrupa las búsquedas, así que una lista de 50 productos se vuelve una sola consulta al almacén, no 50.
+El subgrafo de inventario nunca importa código del catálogo. Declara la misma entidad por clave, marca `weightGrams` como `@external` (con dueño en otro sitio) y usa `@requires` para que el enrutador obtenga el peso del catálogo antes de pedirle a inventario la estimación. Un [DataLoader](https://github.com/graphql/dataloader) agrupa las búsquedas, así que una lista de 50 productos se convierte en una sola consulta al almacén, no 50.
 
 ```typescript
 // inventory-subgraph.ts
@@ -221,7 +221,7 @@ const { url } = await startStandaloneServer(server, {
 console.log(`inventory subgraph ready at ${url}`);
 ```
 
-En la CI, una herramienta como la CLI Rover de Apollo compone los dos esquemas en `supergraph.graphql` y hace fallar el build si no están de acuerdo. En producción normalmente correrías un binario de enrutador dedicado configurado con ese archivo. Para un despliegue pequeño en Node.js, la biblioteca del gateway hace el mismo trabajo:
+En la CI, una herramienta como la CLI Rover de Apollo compone los dos esquemas en `supergraph.graphql` y hace fallar el build si no están de acuerdo. En producción normalmente ejecutarías un binario de enrutador dedicado configurado con ese archivo. Para un despliegue pequeño en Node.js, la biblioteca del gateway hace el mismo trabajo:
 
 ```typescript
 // router.ts
@@ -252,11 +252,11 @@ query ProductPage {
 }
 ```
 
-El plan del enrutador tiene dos pasos. Primero le pide al subgrafo de catálogo `featuredProducts { sku name priceCents weightGrams }`, obteniendo `weightGrams` aunque el cliente no lo pidió, porque `@requires` dice que inventario lo necesita. Luego envía una sola petición `_entities` a inventario con representaciones como `{ __typename: "Product", sku: "SKU-100", weightGrams: 640 }`, y fusiona las respuestas por posición. Ninguno de los equipos escribió nada de esa orquestación.
+El plan del enrutador tiene dos pasos. Primero le pide al subgrafo de catálogo `featuredProducts { sku name priceCents weightGrams }`, obteniendo `weightGrams` aunque el cliente no lo pidió, porque `@requires` dice que inventario lo necesita. Después envía una sola petición `_entities` a inventario con representaciones como `{ __typename: "Product", sku: "SKU-100", weightGrams: 640 }`, y fusiona las respuestas por posición. Ninguno de los equipos escribió nada de esa orquestación.
 
 ## Cuándo usarlo
 
-- Varios equipos son dueños de distintas partes de los datos detrás de una sola experiencia de cliente, y un equipo central de GraphQL se ha vuelto una fila de espera.
+- Varios equipos son dueños de distintas partes de los datos detrás de una sola experiencia de cliente, y un equipo central de GraphQL se ha convertido en una cola de espera.
 - Tu dominio tiene entidades, como productos, clientes o pedidos, cuyos campos viven de forma natural en servicios distintos.
 - Los clientes se benefician de un solo grafo tipado: muchos front ends, integraciones de socios o páginas de producto que cambian rápido.
 - Ya usas GraphQL y necesitas escalar su propiedad, no su rendimiento.
@@ -266,19 +266,19 @@ El plan del enrutador tiene dos pasos. Primero le pide al subgrafo de catálogo 
 
 - Un solo equipo es dueño de toda la API. Un solo servidor GraphQL (o una API REST simple) es más simple, más rápido y más fácil de depurar.
 - Tus clientes son un puñado de servicios internos que se llaman entre sí directamente; la federación optimiza la agregación para los front ends, no las llamadas de servicio a servicio.
-- Cada cliente necesita una forma muy distinta y su propio ritmo de entregas. [Backends para frontends](../backends-para-frontends/) le da a cada cliente una API a la medida en lugar de un grafo compartido.
+- Cada cliente necesita una forma muy distinta y su propio ritmo de entregas. [Backends para frontends](../backends-para-frontends/) le da a cada cliente una API a medida en lugar de un grafo compartido.
 - Los servicios detrás del grafo no tienen entidades compartidas. Si nada cruza las fronteras, basta con una [Pasarela de API](../pasarela-de-api/) que enrute rutas hacia APIs separadas.
 - No puedes invertir en la gobernanza del esquema. Sin convenciones de nombres, revisión y verificaciones en el registro, un grafo federado deriva en un desorden inconsistente más rápido que un solo esquema.
-- Los presupuestos de latencia son ajustados y las consultas encadenan de forma rutinaria varios subgrafos. Cada salto dependiente agrega un viaje de ida y vuelta por la red.
+- Los presupuestos de latencia son ajustados y las consultas encadenan de forma rutinaria varios subgrafos. Cada salto dependiente añade un viaje de ida y vuelta por la red.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Un solo endpoint y un solo sistema de tipos para cada cliente | Agrega un enrutador, un registro y herramientas de composición que operar |
+| Un solo endpoint y un solo sistema de tipos para cada cliente | Añade un enrutador, un registro y herramientas de composición que operar |
 | Los equipos entregan cambios de esquema de forma independiente | El diseño de tipos entre equipos todavía necesita coordinación y gobernanza |
-| La propiedad de cada campo es explícita en el supergrafo | Los planes de consulta pueden encadenar obtenciones, agregando latencia por salto |
-| La composición detecta los conflictos en tiempo de build | La depuración abarca varios servicios; el rastreo distribuido se vuelve obligatorio |
+| La propiedad de cada campo es explícita en el supergrafo | Los planes de consulta pueden encadenar obtenciones, añadiendo latencia por salto |
+| La composición detecta los conflictos en tiempo de build | La depuración abarca varios servicios; el rastreo distribuido pasa a ser obligatorio |
 | Sin código de orquestación escrito a mano en el gateway | Los resolvers de entidades invitan a búsquedas N+1 a menos que cada subgrafo agrupe |
 | Los clientes quedan aislados de cómo se dividen los servicios | La autorización y los límites de tasa deben funcionar de forma consistente entre subgrafos |
 
@@ -290,10 +290,10 @@ La tensión central está entre la autonomía de los equipos y la coherencia del
 - **Agrupa cada resolver de referencia.** El enrutador envía muchas representaciones en una sola llamada `_entities`. Resuélvelas con una sola consulta al almacén de datos, como hace el DataLoader del ejemplo.
 - **Usa `@requires` poco.** Cada uso crea una dependencia entre subgrafos y un paso secuencial en el plan. Si un campo calculado necesita muchos datos de otro equipo, quizá el campo pertenezca al subgrafo de ese equipo.
 - **Verifica contra el tráfico real.** Un buen registro compara un esquema de subgrafo propuesto con las operaciones ejecutadas recientemente, así que quitar un campo que nadie consulta pasa y quitar uno que usa la aplicación de iOS falla. Este es el equivalente en GraphQL de los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/).
-- **Evoluciona sin versiones.** Las APIs de GraphQL por lo general evitan el [Versionado de API](../versionado-de-api/) a nivel de URL. Agrega campos, marca los viejos con `@deprecated`, observa cómo baja el uso y luego quítalos. El `@override` de Federation 2 te permite mover un campo de un subgrafo a otro sin un cambio visible para los clientes.
-- **Esconde los detalles internos.** Usa `@inaccessible` para los campos que los subgrafos necesitan para planear pero que los clientes no deberían ver.
-- **Propaga los encabezados y las trazas.** Reenvía el contexto de autenticación y los identificadores de traza del enrutador a cada subgrafo, y revisa los planes de consulta cuando la latencia brinca.
-- **Conoce la variante más antigua.** La unión de esquemas (schema stitching) fusiona esquemas remotos en un gateway que es dueño del código de pegamento. Funciona, pero el equipo del gateway se vuelve el cuello de botella que la federación buscaba eliminar.
+- **Evoluciona sin versiones.** Las APIs de GraphQL por lo general evitan el [Versionado de API](../versionado-de-api/) a nivel de URL. Añade campos, marca los antiguos con `@deprecated`, observa cómo baja el uso y después quítalos. El `@override` de Federation 2 te permite mover un campo de un subgrafo a otro sin un cambio visible para los clientes.
+- **Esconde los detalles internos.** Usa `@inaccessible` para los campos que los subgrafos necesitan para planificar pero que los clientes no deberían ver.
+- **Propaga los encabezados y las trazas.** Reenvía el contexto de autenticación y los identificadores de traza del enrutador a cada subgrafo, y revisa los planes de consulta cuando la latencia se dispara.
+- **Conoce la variante más antigua.** La unión de esquemas (schema stitching) fusiona esquemas remotos en un gateway que es dueño del código de pegamento. Funciona, pero el equipo del gateway se convierte en el cuello de botella que la federación buscaba eliminar.
 
 ## Usos conocidos
 
@@ -305,9 +305,9 @@ La tensión central está entre la autonomía de los equipos y la coherencia del
 ## Patrones relacionados
 
 - [Composición de API](../composición-de-api/): la versión escrita a mano, donde un servicio compositor llama a varios servicios y une los resultados; la federación deriva la composición de los esquemas en lugar del código.
-- [Pasarela de API](../pasarela-de-api/): un solo punto de entrada que enruta, autentica y limita; un enrutador de federación es un gateway especializado que además planea las consultas.
+- [Pasarela de API](../pasarela-de-api/): un solo punto de entrada que enruta, autentica y limita; un enrutador de federación es un gateway especializado que además planifica las consultas.
 - [Agregación en la pasarela](../agregación-en-la-pasarela/): combina varias llamadas a backends en una sola en el gateway, por lo general por endpoint y no por campo.
-- [Backends para frontends](../backends-para-frontends/): una API a la medida por tipo de cliente; a menudo encaja mejor cuando los clientes difieren más de lo que comparten.
+- [Backends para frontends](../backends-para-frontends/): una API a medida por tipo de cliente; a menudo encaja mejor cuando los clientes difieren más de lo que comparten.
 - [Diseño API primero](../diseño-api-primero/): la federación funciona mejor cuando los esquemas de los subgrafos se diseñan y se revisan antes de escribir los resolvers.
 - [Contexto delimitado](../contexto-delimitado/): las fronteras de los subgrafos deberían seguir a los contextos delimitados, para que cada equipo aporte los campos de los que es dueño su contexto.
 - [Modelo de datos canónico](../modelo-de-datos-canónico/): un solo modelo para toda la empresa con un dueño central; la federación comparte la identidad de las entidades pero deja que cada contexto sea dueño de sus propios campos.

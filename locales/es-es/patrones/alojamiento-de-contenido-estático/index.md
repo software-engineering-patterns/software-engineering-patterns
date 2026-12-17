@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El alojamiento de contenido estático saca de tus servidores de aplicaciones los archivos que son iguales para cada persona usuaria (bundles de JavaScript, CSS, fuentes, imágenes, vídeo, documentos o un sitio completo precompilado) y los lleva a un servicio de almacenamiento que los sirve directamente por HTTP, normalmente detrás de una red de distribución de contenido. Tu cómputo entonces maneja solo las solicitudes que necesitan que se ejecute código. Pagas menos, las páginas cargan más rápido, y un pico de tráfico sobre una imagen de marketing ya no compite por CPU con el checkout.
+El alojamiento de contenido estático saca de tus servidores de aplicaciones los archivos que son iguales para cada persona usuaria (bundles de JavaScript, CSS, fuentes, imágenes, vídeo, documentos o un sitio completo precompilado) y los lleva a un servicio de almacenamiento que los sirve directamente por HTTP, normalmente detrás de una red de distribución de contenido. Tu cómputo entonces atiende solo las solicitudes que necesitan que se ejecute código. Pagas menos, las páginas cargan más rápido, y un pico de tráfico sobre una imagen de marketing ya no compite por CPU con el checkout.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Entregar los recursos que no cambian desde una infraestructura construida para e
 
 Imagina una tienda en línea cuyos servidores Node.js generan las páginas de productos y también sirven `/assets/*`: un bundle de JavaScript de 900 KB, unos cientos de fotos de productos por categoría, fuentes web y una guía de tallas en PDF. Cada vista de página dispara entre 40 y 60 solicitudes de recursos. En un día normal los servidores aguantan, pero cada solicitud de un recurso todavía retiene una conexión, lee un archivo del disco o de la memoria y empuja bytes por la misma interfaz de red que lleva el tráfico de la API.
 
-Luego sale una campaña por correo a las 9:00 a.m. El tráfico se multiplica por diez en minutos. El [Escalado automático](../escalado-automático/) agrega instancias, pero la mayor parte de la carga nueva son imágenes y scripts, así que estás pagando cómputo de propósito general para copiar archivos. Las personas usuarias en Singapur esperan a que cada recurso cruce el Pacífico desde tu única región. Un despliegue que reemplaza `app.js` en la mitad de los servidores mientras la otra mitad todavía tiene el viejo produce unos minutos de páginas rotas, porque el HTML de un servidor hace referencia a un bundle que el siguiente servidor no tiene.
+Luego sale una campaña por correo a las 9:00 a.m. El tráfico se multiplica por diez en minutos. El [Escalado automático](../escalado-automático/) agrega instancias, pero la mayor parte de la carga nueva son imágenes y scripts, así que estás pagando cómputo de propósito general para copiar archivos. Las personas usuarias en Singapur esperan a que cada recurso cruce el Pacífico desde tu única región. Un despliegue que reemplaza `app.js` en la mitad de los servidores mientras la otra mitad todavía tiene el antiguo produce unos minutos de páginas rotas, porque el HTML de un servidor hace referencia a un bundle que el siguiente servidor no tiene.
 
 Nada de este trabajo necesita tu código. Necesita almacenamiento, ancho de banda y cachés colocadas cerca de las personas usuarias.
 
@@ -81,7 +81,7 @@ flowchart LR
     App -->|HTML with CDN URLs| User
 ```
 
-La compilación sube primero los recursos marcados al almacenamiento, luego publica el manifiesto que usa la aplicación para generar las URLs. El navegador le pide a la aplicación solo el HTML y los datos de la API; cada otra solicitud va al borde de la CDN más cercano, que obtiene del almacenamiento ante un fallo y luego sirve desde la caché. Como los nombres de los recursos cambian cada vez que cambia el contenido, las publicaciones vieja y nueva pueden coexistir en el almacenamiento, y una página nunca hace referencia a un archivo que no está ahí.
+La compilación sube primero los recursos marcados al almacenamiento, luego publica el manifiesto que usa la aplicación para generar las URLs. El navegador le pide a la aplicación solo el HTML y los datos de la API; cada otra solicitud va al borde de la CDN más cercano, que obtiene del almacenamiento ante un fallo y luego sirve desde la caché. Como los nombres de los recursos cambian cada vez que cambia el contenido, las publicaciones antigua y nueva pueden coexistir en el almacenamiento, y una página nunca hace referencia a un archivo que no está ahí.
 
 ## Ejemplo
 
@@ -194,7 +194,7 @@ export function renderProductPage(product: { name: string; imagePath: string }):
 - Tienes una aplicación de una sola página o un generador de sitios cuya salida son archivos simples más llamadas a la API.
 - Las personas usuarias están repartidas entre regiones y la latencia de los recursos aparece en las métricas de carga de las páginas.
 - El tráfico tiene picos, y quieres que una CDN absorba los picos en lugar de escalar el cómputo.
-- Quieres despliegues donde las versiones vieja y nueva de los recursos coexistan para que las páginas en vuelo sigan funcionando.
+- Quieres despliegues donde las versiones antigua y nueva de los recursos coexistan para que las páginas en vuelo sigan funcionando.
 
 ## Cuándo no usarlo
 
@@ -208,17 +208,17 @@ export function renderProductPage(product: { name: string; imagePath: string }):
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Gran reducción de costos: el almacenamiento y la salida de la CDN son mucho más baratos que el cómputo | Dos destinos de despliegue que deben publicarse en el orden correcto |
+| Gran reducción de costes: el almacenamiento y la salida de la CDN son mucho más baratos que el cómputo | Dos destinos de despliegue que deben publicarse en el orden correcto |
 | Menor latencia desde ubicaciones del borde cerca de las personas usuarias | La invalidación de la caché es lenta y a veces costosa cuando te equivocas con los nombres |
 | Los servidores de aplicaciones conservan capacidad para el trabajo dinámico | Asuntos de origen cruzado: CORS, alcance de las cookies, Content Security Policy |
 | La CDN absorbe los picos de tráfico y parte del tráfico de denegación de servicio | Menos control sobre los encabezados, los registros y las páginas de error que el que te da tu propio servidor |
-| Las versiones vieja y nueva de los recursos coexisten, así que los despliegues son más seguros | El contenido privado necesita un mecanismo separado, como las URLs firmadas |
+| Las versiones antigua y nueva de los recursos coexisten, así que los despliegues son más seguros | El contenido privado necesita un mecanismo separado, como las URLs firmadas |
 
 La tensión central está entre la capacidad de guardarse en caché y la frescura. El recurso más barato y rápido es uno guardado en caché durante un año en cada borde y en cada navegador, y ese es exactamente el recurso que no puedes arreglar rápido si está mal. Los nombres de archivo con hash del contenido resuelven la mayor parte de la tensión: la URL de un recurso cambia cada vez que cambian sus bytes, así que nunca necesitas invalidarlo, y solo el pequeño conjunto de documentos de entrada se queda con vidas cortas. Donde los equipos salen lastimados es en el terreno intermedio, con nombres sin versión como `/logo.png` guardados en caché durante un día, que se comportan de forma impredecible entre personas usuarias.
 
 ## Notas de implementación
 
-- **Sube antes de cambiar.** Sube los recursos, luego el manifiesto, luego despliega la aplicación o el HTML. Invierte el orden en una reversión solo para el manifiesto. Conserva los recursos viejos durante varias publicaciones; el HTML en caché en los navegadores todavía hace referencia a ellos.
+- **Sube antes de cambiar.** Sube los recursos, luego el manifiesto, luego despliega la aplicación o el HTML. Invierte el orden en una reversión solo para el manifiesto. Conserva los recursos antiguos durante varias publicaciones; el HTML en caché en los navegadores todavía hace referencia a ellos.
 - **Marca con hash todo lo que guardes en caché por mucho tiempo.** Los empaquetadores como Vite, webpack y esbuild emiten nombres de archivo con hash. Combínalos con `Cache-Control: public, max-age=31536000, immutable` (consulta [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111) para las reglas de caché).
 - **Fija los tipos de contenido de forma explícita.** Los almacenes de objetos a menudo adivinan mal, y una hoja de estilos servida como `application/octet-stream` con `X-Content-Type-Options: nosniff` no cargará.
 - **Cierra el origen.** Permite lecturas solo desde la CDN (identidades de acceso al origen, extremos privados o un encabezado con un secreto compartido) para que nadie se salte la caché ni tu factura de salida de datos.

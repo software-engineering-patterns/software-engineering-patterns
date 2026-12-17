@@ -3,7 +3,7 @@ title: Programación orientada a rieles
 slug: programación-orientada-a-rieles
 category: functional
 kind: pattern
-summary: Compone pasos que pueden fallar como un pipeline de dos vías, donde el éxito fluye por una vía y el primer error desvía el resto de la ejecución a una vía de falla.
+summary: Compone pasos que pueden fallar como un pipeline de dos vías, donde el éxito fluye por una vía y el primer error desvía el resto de la ejecución a una vía de fallo.
 aliases:
   - ROP
   - Manejo de errores de dos vías
@@ -27,50 +27,50 @@ related:
 
 ## Resumen
 
-La programación orientada a rieles (ROP, por sus siglas en inglés) es una forma de construir un flujo de trabajo a partir de funciones pequeñas que pueden fallar cada una, sin escribir un `if` después de cada llamada. Cada paso devuelve un éxito o una falla, y un puñado de funciones adaptadoras unen los pasos en un pipeline con dos vías: los valores viajan por la vía del éxito hasta que algo falla, y en ese punto el error viaja por la vía de la falla directo hasta el final. Scott Wlaschin le puso nombre a la metáfora y la popularizó en 2014.
+La programación orientada a rieles (ROP, por sus siglas en inglés) es una forma de construir un flujo de trabajo a partir de funciones pequeñas que pueden fallar cada una, sin escribir un `if` después de cada llamada. Cada paso devuelve un éxito o un fallo, y un puñado de funciones adaptadoras unen los pasos en un pipeline con dos vías: los valores viajan por la vía del éxito hasta que algo falla, y en ese punto el error viaja por la vía del fallo directo hasta el final. Scott Wlaschin le puso nombre a la metáfora y la popularizó en 2014.
 
 ## También conocido como
 
-ROP, manejo de errores de dos vías (two-track error handling). Por debajo es composición monádica sobre un [Tipo resultado](../tipo-resultado/), a menudo llamado `Either` en Haskell, Scala y fp-ts.
+ROP, gestión de errores de dos vías (two-track error handling). Por debajo es composición monádica sobre un [Tipo resultado](../tipo-resultado/), a menudo llamado `Either` en Haskell, Scala y fp-ts.
 
 ## Intención
 
-Permitirte escribir el camino feliz de una operación de varios pasos como una línea recta de pasos con nombre, mientras cada falla sigue siendo un valor con tipo que quien llama debe manejar, y ninguna es una [excepción](https://en.wikipedia.org/wiki/Exception_handling) oculta.
+Permitirte escribir el camino feliz de una operación de varios pasos como una línea recta de pasos con nombre, mientras cada fallo sigue siendo un valor con tipo que quien llama debe gestionar, y ninguno es una [excepción](https://en.wikipedia.org/wiki/Exception_handling) oculta.
 
 ## Problema
 
 Imagina un extremo de recepción de pedidos. Llega una solicitud con el correo de un cliente, las líneas del carrito y un token de pago. Antes de poder aceptar el pedido debes revisar el formato del correo, rechazar un carrito vacío, confirmar el inventario de cada línea, calcular el precio, cobrar la tarjeta mediante un SDK de terceros que lanza una excepción ante un rechazo y escribir un registro de auditoría.
 
-Escrito de forma ingenua, el manejador es una escalera de guardas: validar, `if (!valid) return 400`; revisar el inventario, `if (!available) return 409`; envolver el cobro en `try`/`catch`, mapear la excepción a un 402. Cada guarda es fácil. La escalera completa no. El flujo de negocio real (validar, reservar, poner precio, cobrar) queda enterrado bajo la plomería de errores, los casos de error se expresan de tres formas distintas (códigos de retorno, `null`, excepciones), y nada impide que la siguiente persona desarrolladora agregue un paso y olvide su guarda. Peor aún, la firma de la función no dice nada sobre cómo puede fallar, así que quien llama y mapea las fallas a códigos de estado HTTP tiene que leer el cuerpo para encontrarlas todas.
+Escrito de forma ingenua, el manejador es una escalera de guardas: validar, `if (!valid) return 400`; revisar el inventario, `if (!available) return 409`; envolver el cobro en `try`/`catch`, mapear la excepción a un 402. Cada guarda es fácil. La escalera completa no. El flujo de negocio real (validar, reservar, poner precio, cobrar) queda enterrado bajo la fontanería de errores, los casos de error se expresan de tres formas distintas (códigos de retorno, `null`, excepciones), y nada impide que la siguiente persona desarrolladora agregue un paso y olvide su guarda. Peor aún, la firma de la función no dice nada sobre cómo puede fallar, así que quien llama y mapea los fallos a códigos de estado HTTP tiene que leer el cuerpo para encontrarlos todos.
 
-Las excepciones parecen la cura porque se saltan las guardas, pero cambian un problema por otro: los caminos de falla se vuelven invisibles en los tipos, un error de dedo y una tarjeta rechazada viajan por el mismo `catch`, y pierdes la capacidad de ver, desde la firma, qué pasos pueden fallar y cómo.
+Las excepciones parecen la cura porque se saltan las guardas, pero cambian un problema por otro: los caminos de fallo se vuelven invisibles en los tipos, un error de dedo y una tarjeta rechazada viajan por el mismo `catch`, y pierdes la capacidad de ver, desde la firma, qué pasos pueden fallar y cómo.
 
 ## Contexto y fuerzas
 
-- **Las fallas esperadas son parte del dominio.** «Agotado» y «tarjeta rechazada» son resultados del negocio, no errores de programación. Merecen nombres y tipos.
+- **Los fallos esperados son parte del dominio.** «Agotado» y «tarjeta rechazada» son resultados del negocio, no errores de programación. Merecen nombres y tipos.
 - **El camino feliz debería leerse como el requisito.** Quienes revisan y las personas expertas del dominio deberían reconocer «validar, reservar, poner precio, cobrar» en el código.
 - **Cada paso debería ser pequeño y poder probarse solo.** Una función que valida un correo no debería saber de pagos.
-- **Quienes llaman necesitan información exhaustiva de los errores.** La capa HTTP debe mapear cada falla a una respuesta, y el compilador debería quejarse cuando aparece una falla nueva.
+- **Quienes llaman necesitan información exhaustiva de los errores.** La capa HTTP debe mapear cada fallo a una respuesta, y el compilador debería quejarse cuando aparece un fallo nuevo.
 - **El código real mezcla estilos.** Algunos pasos no pueden fallar, algunos solo causan efectos secundarios y algunos vienen de bibliotecas que lanzan excepciones.
-- **El cortocircuito suele ser lo correcto, pero no siempre.** Detenerse en la primera falla de inventario, sí; reportar solo el primero de cinco errores de campos de un formulario, probablemente no.
+- **El cortocircuito suele ser lo correcto, pero no siempre.** Detenerse en el primer fallo de inventario, sí; informar solo del primero de cinco errores de campos de un formulario, probablemente no.
 
 ## Solución
 
 Haz que cada paso que puede fallar sea una función «agujas»: recibe una entrada simple y devuelve un `Result`, que es `ok(value)` o `err(error)`. Luego usa unos cuantos adaptadores pequeños para acomodar cada tipo de paso en un riel de dos vías:
 
-- **`andThen`** (también llamado `bind` o `flatMap`) conecta una función agujas. En la vía del éxito llama a la función; en la vía de la falla deja pasar el error sin tocarlo.
+- **`andThen`** (también llamado `bind` o `flatMap`) conecta una función agujas. En la vía del éxito llama a la función; en la vía del fallo deja pasar el error sin tocarlo.
 - **`map`** eleva una función que no puede fallar a la vía del éxito.
 - **`tee`** ejecuta un efecto secundario (registro, métricas, una escritura de auditoría) en la vía del éxito y deja pasar la entrada sin cambios.
-- **`tryCatch`** envuelve una función que lanza excepciones, convirtiéndolas en valores de falla en la frontera.
-- **`mapError`** transforma los errores en la vía de la falla, normalmente para unificar los tipos de error de distintos subsistemas.
+- **`tryCatch`** envuelve una función que lanza excepciones, convirtiéndolas en valores de fallo en la frontera.
+- **`mapError`** transforma los errores en la vía del fallo, normalmente para unificar los tipos de error de distintos subsistemas.
 
 Los participantes son:
 
-- **Result**: una [unión etiquetada](https://en.wikipedia.org/wiki/Tagged_union) de éxito y falla.
+- **Result**: una [unión etiquetada](https://en.wikipedia.org/wiki/Tagged_union) de éxito y fallo.
 - **Funciones agujas**: pasos del dominio de la forma `input => Result<output, error>`.
 - **Adaptadores**: los combinadores de arriba que convierten las funciones de una vía y las de callejón sin salida en funciones de dos vías.
 - **Pipeline**: el flujo de trabajo compuesto, construido con [composición de funciones](https://en.wikipedia.org/wiki/Function_composition_(computer_science)) o un auxiliar `pipe`.
-- **Tipo de error**: una unión de cada falla del dominio que el flujo de trabajo puede producir.
+- **Tipo de error**: una unión de cada fallo del dominio que el flujo de trabajo puede producir.
 - **Manejador del borde**: el único lugar, normalmente en la capa imperativa, que hace coincidencia de patrones sobre el `Result` final y lo convierte en una respuesta.
 
 ## Estructura
@@ -89,7 +89,7 @@ flowchart LR
     CH -- err --> F
 ```
 
-La vía del éxito corre de izquierda a derecha a través de cada paso. Cada función agujas puede desviarse a la vía de la falla, y una vez ahí, cada adaptador posterior simplemente reenvía el error. `priceOrder` no tiene salida de falla porque no puede fallar; `map` la eleva al riel. El manejador del borde a la derecha inspecciona en qué vía terminó el valor.
+La vía del éxito corre de izquierda a derecha a través de cada paso. Cada función agujas puede desviarse a la vía del fallo, y una vez ahí, cada adaptador posterior simplemente reenvía el error. `priceOrder` no tiene salida de fallo porque no puede fallar; `map` la eleva al riel. El manejador del borde a la derecha inspecciona en qué vía terminó el valor.
 
 ## Ejemplo
 
@@ -206,7 +206,7 @@ const chargeCard = (gateway: PaymentGateway) =>
   );
 ```
 
-El flujo de trabajo ahora se lee como el requisito, y el manejador del borde es el único lugar que trata con la falla:
+El flujo de trabajo ahora se lee como el requisito, y el manejador del borde es el único lugar que trata con el fallo:
 
 ```typescript
 interface Deps { inventory: Inventory; prices: PriceList; gateway: PaymentGateway; audit: (msg: string) => void }
@@ -251,36 +251,36 @@ Fíjate en lo que el pipeline no contiene: ningún `if` después de cada paso y 
 ## Cuándo usarlo
 
 - Un flujo de trabajo encadena varios pasos, más de uno de los cuales puede fallar con un error de negocio esperado y con significado.
-- Quienes llaman necesitan distinguir los tipos de falla (para los códigos de estado HTTP, los mensajes a las personas usuarias o los reintentos) y quieres que el compilador haga cumplir que se maneje cada tipo.
+- Quienes llaman necesitan distinguir los tipos de fallo (para los códigos de estado HTTP, los mensajes a las personas usuarias o los reintentos) y quieres que el compilador haga cumplir que se gestione cada tipo.
 - Estás construyendo un diseño de [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/) y quieres que el núcleo devuelva valores en lugar de lanzar excepciones.
 - Integras bibliotecas que lanzan excepciones y quieres contenerlas en una frontera en lugar de dejar que se filtren por tu código de dominio.
 - Pipelines de validación y análisis, donde cada etapa refina los datos (consulta [Analiza, no valides](../analiza-no-valides/)).
 
 ## Cuándo no usarlo
 
-- Las únicas fallas son errores de programación o fallas de verdad irrecuperables (sin memoria, estado corrupto). Deja que lancen excepciones y fallen; envolverlas en `Result` agrega ceremonia sin beneficio.
+- Las únicas fallos son errores de programación o fallos de verdad irrecuperables (sin memoria, estado corrupto). Deja que lancen excepciones y fallen; envolverlas en `Result` agrega ceremonia sin beneficio.
 - Necesitas recolectar cada error en lugar de detenerte en el primero, como en un formulario con diez campos. Usa un estilo de validación acumuladora (un [Funtor aplicativo](../funtor-aplicativo/) sobre los errores) en lugar del cortocircuito.
 - El flujo es de uno o dos pasos. Un `if` simple es más claro que una biblioteca de combinadores.
 - Tu equipo o tu base de código se basan firmemente en excepciones, y una isla solitaria de `Result` forzaría conversiones constantes en cada frontera.
-- El flujo de control de verdad se ramifica (pasos distintos según los datos, ciclos, reintentos). Un riel es lineal; forzar la lógica ramificada en él produce lambdas anidadas ilegibles. Escríbelo como código ordinario que devuelve un `Result`.
+- El flujo de control de verdad se ramifica (pasos distintos según los datos, bucles, reintentos). Un riel es lineal; forzar la lógica ramificada en él produce lambdas anidadas ilegibles. Escríbelo como código ordinario que devuelve un `Result`.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | El camino feliz se lee como una lista de pasos del dominio con nombre. | Requiere un vocabulario pequeño (`andThen`, `map`, `tee`) que las personas nuevas deben aprender. |
-| Cada falla esperada es visible en el tipo de retorno. | Los tipos de error deben unificarse, lo que puede significar llamadas repetitivas a `mapError` entre subsistemas. |
-| Las revisiones de exhaustividad atrapan los tipos de falla sin manejar en tiempo de compilación. | Las trazas de la pila son menos útiles, porque las fallas son valores en lugar de errores lanzados. |
-| Los pasos son pequeños, puros y trivialmente probables de forma unitaria. | Los pasos asíncronos necesitan un conjunto paralelo de adaptadores, o una biblioteca que maneje las promesas. |
+| Cada fallo esperado es visible en el tipo de retorno. | Los tipos de error deben unificarse, lo que puede significar llamadas repetitivas a `mapError` entre subsistemas. |
+| Las revisiones de exhaustividad atrapan los tipos de fallo sin gestionar en tiempo de compilación. | Las trazas de la pila son menos útiles, porque los fallos son valores en lugar de errores lanzados. |
+| Los pasos son pequeños, puros y trivialmente probables de forma unitaria. | Los pasos asíncronos necesitan un conjunto paralelo de adaptadores, o una biblioteca que gestione las promesas. |
 | Las excepciones se contienen en fronteras explícitas. | El cortocircuito esconde los errores posteriores, lo que está mal para la validación de estilo formulario. |
 | Agregar un paso es un cambio de una línea. | El uso excesivo convierte el código simple en acertijos sin puntos. |
 
-La tensión central es visibilidad contra ceremonia. ROP hace explícitos y revisables los caminos de falla, lo que rinde mucho cuando hay muchos y le importan a quienes llaman. Cuando las fallas son raras, irrecuperables o poco interesantes, ese mismo carácter explícito se vuelve ruido. El propio Wlaschin escribió una continuación, «Against Railway-Oriented Programming», que advierte contra usar la técnica para todo: úsala para los errores del dominio, no para cada falla concebible.
+La tensión central es visibilidad contra ceremonia. ROP hace explícitos y revisables los caminos de fallo, lo que rinde mucho cuando hay muchos y le importan a quienes llaman. Cuando los fallos son raras, irrecuperables o poco interesantes, ese mismo carácter explícito se vuelve ruido. El propio Wlaschin escribió una continuación, «Against Railway-Oriented Programming», que advierte contra usar la técnica para todo: úsala para los errores del dominio, no para cada fallo concebible.
 
 ## Notas de implementación
 
 - **Prefiere una biblioteca en producción.** En TypeScript, neverthrow, fp-ts (`Either` y `TaskEither`) y Effect proporcionan tipos parecidos a `Result` con soporte asíncrono, buena inferencia y `pipe`. La versión hecha a mano de arriba está bien para aprender y para bases de código pequeñas.
-- **Rieles asíncronos.** Los pasos reales llegan a bases de datos. O haces que cada adaptador acepte `Promise<Result<T, E>>`, o usas un tipo de resultado asíncrono dedicado. No mezcles funciones `async` que lanzan excepciones con otras que devuelven fallas; elige una convención por capa.
+- **Rieles asíncronos.** Los pasos reales llegan a bases de datos. O haces que cada adaptador acepte `Promise<Result<T, E>>`, o usas un tipo de resultado asíncrono dedicado. No mezcles funciones `async` que lanzan excepciones con otras que devuelven fallos; elige una convención por capa.
 - **Los errores son datos.** Dale a cada error un discriminador `kind` y los campos que quien llama necesita para actuar. Evita envolver solo un mensaje de texto; pierdes la capacidad de hacer coincidencia.
 - **Errores del dominio contra pánicos.** Mantén estrecho `tryCatch`. Atrapar cada excepción y convertirla en `PaymentDeclined` también convierte un `TypeError` de un error de programación en un resultado del negocio. Inspecciona la causa y vuelve a lanzar lo que no reconozcas.
 - **Efectos secundarios y orden.** `tee` solo se ejecuta en la vía del éxito. Si necesitas un comportamiento de «ejecutar siempre» (liberar una reserva de inventario después de un cobro fallido), haz explícita esa compensación en el borde o en un paso dedicado; el riel no lo hace por ti.
@@ -309,7 +309,7 @@ La tensión central es visibilidad contra ceremonia. ROP hace explícitos y revi
 - Scott Wlaschin, «Railway Oriented Programming», fsharpforfunandprofit.com, 2014. La charla, las diapositivas y el artículo originales. <https://fsharpforfunandprofit.com/rop/>
 - Scott Wlaschin, «Against Railway-Oriented Programming», fsharpforfunandprofit.com, 2019. Cuándo no usar la técnica. <https://fsharpforfunandprofit.com/posts/against-railway-oriented-programming/>
 - Scott Wlaschin, *Domain Modeling Made Functional*, Pragmatic Bookshelf, 2018. <https://pragprog.com/titles/swdddf/domain-modeling-made-functional/>
-- Eugenio Moggi, «Notions of computation and monads», *Information and Computation* 93(1), 1991. La teoría detrás de componer cómputos con efectos como la falla.
+- Eugenio Moggi, «Notions of computation and monads», *Information and Computation* 93(1), 1991. La teoría detrás de componer cómputos con efectos como el fallo.
 - Philip Wadler, «Monads for functional programming», en *Advanced Functional Programming*, Lecture Notes in Computer Science 925, Springer, 1995.
 - Documentación de Rust, «Module std::result». <https://doc.rust-lang.org/std/result/>
 - neverthrow, errores con seguridad de tipos para JavaScript y TypeScript. <https://github.com/supermacro/neverthrow>

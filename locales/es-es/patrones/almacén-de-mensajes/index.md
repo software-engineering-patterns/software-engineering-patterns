@@ -41,7 +41,7 @@ Darles a quienes operan, auditan y analizan un lugar central para generar inform
 
 ## Problema
 
-Imagina una aseguradora que enruta los reclamos por una cadena de servicios: recepción, puntuación de fraude, dictamen y pago. Se comunican mediante colas en un [broker de mensajes](https://en.wikipedia.org/wiki/Message-oriented_middleware). Una clienta llama para decir que un reclamo que envió hace tres días nunca se pagó. La persona ingeniera de soporte abre la consola del broker y no encuentra nada, porque todas las colas están vacías. Así es como se supone que deben verse las colas: los mensajes se entregan, se confirman y desaparecen.
+Imagina una aseguradora que enruta los reclamos por una cadena de servicios: recepción, puntuación de fraude, dictamen y pago. Se comunican mediante colas en un [broker de mensajes](https://en.wikipedia.org/wiki/Message-oriented_middleware). Una clienta llama para decir que un reclamo que envió hace tres días nunca se pagó. La persona ingeniera de soporte abre la consola del broker y no encuentra nada, porque todas las colas están vacías. Así es como se supone que deben estar las colas: los mensajes se entregan, se confirman y desaparecen.
 
 Así que empieza a hacer grep. Los logs de recepción muestran que el reclamo llegó. Los logs de puntuación de fraude están en otro clúster y usan otro identificador. Los logs de dictamen rotaron ayer. Dos horas después, alguien descubre que el evaluador de fraude emitió el reclamo con un código de estatus que el dictaminador ignoró en silencio.
 
@@ -52,7 +52,7 @@ El mismo hueco aparece en otras partes. Finanzas quiere el número de reclamos p
 - **Los canales son transitorios por diseño.** Un broker que guardara cada mensaje para siempre sería una base de datos, y una lenta. Los mensajes consumidos deberían salir del canal.
 - **El acoplamiento débil oculta el panorama completo.** Cada componente conoce solo sus propias entradas y salidas. Nadie es dueño de la vista de punta a punta.
 - **Los informes no deben hacer más lento el flujo principal.** Escribir de forma síncrona en una tabla de auditoría dentro de cada manejador agrega latencia y una nueva forma de fallar.
-- **Los mensajes pueden ser grandes y sensibles.** Guardar las cargas completas multiplica el costo de almacenamiento y pone los [datos personales](https://en.wikipedia.org/wiki/Personal_data) en un lugar más que debes asegurar y, tarde o temprano, borrar.
+- **Los mensajes pueden ser grandes y sensibles.** Guardar las cargas completas multiplica el coste de almacenamiento y pone los [datos personales](https://en.wikipedia.org/wiki/Personal_data) en un lugar más que debes asegurar y, tarde o temprano, borrar.
 - **Preguntas distintas necesitan formas distintas.** Quien audita quiere los bytes exactos. Quien analiza quiere unos cuantos campos indexados. Quien opera quiere todo lo de un identificador de correlación.
 - **El almacén no debe volverse por accidente un segundo sistema de registro.** En cuanto la gente pueda consultarlo, empezará a construir funcionalidades encima.
 
@@ -66,7 +66,7 @@ Los participantes son:
 - **Canal del almacén.** Un canal dedicado que lleva las copias. Hohpe y Woolf lo tratan como parte del [Bus de control](../bus-de-control/), el lado de gestión del sistema.
 - **Consumidor del almacén de mensajes.** Lee el canal del almacén, extrae lo que decidiste conservar y lo escribe en un almacenamiento durable.
 - **Almacenamiento.** Una tabla relacional, una base de datos de documentos, un almacén de objetos o un log de solo anexado, elegido según cómo vayas a consultarlo.
-- **Interfaz de consultas y informes.** Tableros, consultas ad hoc o una herramienta de operación que busca un mensaje por su [Identificador de correlación](../identificador-de-correlación/).
+- **Interfaz de consultas y informes.** Paneles, consultas ad hoc o una herramienta de operación que busca un mensaje por su [Identificador de correlación](../identificador-de-correlación/).
 
 La decisión de diseño clave es qué guardar. Conservar el mensaje completo te da reproducción y detalle forense a costa del almacenamiento y la exposición de la privacidad. Conservar solo los encabezados y unas cuantas claves de negocio da informes baratos y rápidos, pero ninguna forma de reconstruir la carga. Muchos equipos guardan un sobre genérico (ID de mensaje, ID de correlación, canal, marca de tiempo, tipo de mensaje) más la carga como un blob opaco con una retención corta, y promueven un puñado de campos a columnas indexadas.
 
@@ -242,7 +242,7 @@ Observa que la copia se envía solo después de que la publicación real tiene �
 - Los mensajes son el sistema de registro. Entonces quieres la [Fuente de eventos](../fuente-de-eventos/) con sus propias reglas de diseño, no una copia observacional.
 - El rastreo distribuido y los logs estructurados ya responden tus preguntas sobre la latencia y los caminos, y nadie necesita las cargas.
 - El volumen de mensajes es enorme y las cargas son grandes, mientras que las preguntas que haces son estadísticas. Emite métricas en su lugar.
-- Las cargas contienen datos que no tienes permitido retener, y no puedes ocultarlos de forma confiable.
+- Las cargas contienen datos que no tienes permitido retener, y no puedes ocultarlos de forma fiable.
 
 ## Ventajas y desventajas
 
@@ -250,17 +250,17 @@ Observa que la copia se envía solo después de que la publicación real tiene �
 | --- | --- |
 | Visibilidad de punta a punta en un solo lugar, indexada por identificador de correlación | Duplica el tráfico de mensajes en los canales con escucha |
 | No hace más lento el flujo principal cuando las copias se envían de forma asíncrona | El almacén puede rezagarse o perder copias, así que no es un registro perfecto |
-| Permite auditorías, informes y reproducción sin tocar a los productores ni a los consumidores | El costo de almacenamiento crece con el volumen y la retención |
+| Permite auditorías, informes y reproducción sin tocar a los productores ni a los consumidores | El coste de almacenamiento crece con el volumen y la retención |
 | Desacopla los informes del sistema operativo | Concentra datos sensibles, lo que aumenta las obligaciones de seguridad y de [retención de datos](https://en.wikipedia.org/wiki/Data_retention) |
 | Funciona con componentes que no puedes modificar, mediante escuchas de línea | Tienta a los equipos a construir funcionalidades de negocio sobre una copia secundaria |
 
-La tensión central está entre la completitud y la independencia. Una copia de disparar y olvidar evita que el almacén dañe el sistema en vivo, pero significa que el almacén puede perder un mensaje de vez en cuando. Hacer la copia transaccional con el envío original garantiza la completitud, pero acopla el camino principal a la disponibilidad del almacén. La mayoría de los equipos eligen la independencia y aceptan un hueco pequeño y monitoreado; las pistas de auditoría reguladas a veces necesitan lo contrario, y entonces un patrón como la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) es la forma honesta de conseguirlo.
+La tensión central está entre la completitud y la independencia. Una copia de disparar y olvidar evita que el almacén dañe el sistema en vivo, pero significa que el almacén puede perder un mensaje de vez en cuando. Hacer la copia transaccional con el envío original garantiza la completitud, pero acopla el camino principal a la disponibilidad del almacén. La mayoría de los equipos eligen la independencia y aceptan un hueco pequeño y supervisado; las pistas de auditoría reguladas a veces necesitan lo contrario, y entonces un patrón como la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) es la forma honesta de conseguirlo.
 
 ## Notas de implementación
 
 - **Decide el esquema desde el principio.** Una tabla de sobres genérica más unas cuantas claves de negocio promovidas cubre la mayoría de las necesidades. No intentes modelar de forma relacional cada tipo de mensaje.
 - **Indexa por identificador de correlación y por tiempo.** Esas dos búsquedas cubren la mayoría de las preguntas de quienes operan.
-- **Planea la retención y el borrado.** Fija una expiración para las cargas, elimina o archiva las particiones viejas y asegúrate de que una solicitud de borrado de un titular de datos bajo reglas como el [Reglamento General de Protección de Datos](https://en.wikipedia.org/wiki/General_Data_Protection_Regulation) también llegue al almacén.
+- **Planifica la retención y el borrado.** Fija una expiración para las cargas, elimina o archiva las particiones antiguas y asegúrate de que una solicitud de borrado de un titular de datos bajo reglas como el [Reglamento General de Protección de Datos](https://en.wikipedia.org/wiki/General_Data_Protection_Regulation) también llegue al almacén.
 - **Haz idempotente al consumidor.** Las copias reentregadas son normales. Haz upsert por ID de mensaje.
 - **Vigila el hueco.** Cuenta los mensajes de los canales principales y las filas del almacén; alerta cuando diverjan.
 - **Cargas grandes.** Guarda una referencia en lugar del cuerpo, en el espíritu del [Comprobante de reclamo](../comprobante-de-reclamo/), y conserva el cuerpo en un almacenamiento de objetos más barato.

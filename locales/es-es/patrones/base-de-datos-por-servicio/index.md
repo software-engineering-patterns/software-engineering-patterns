@@ -53,8 +53,8 @@ Los servicios se despliegan por separado, pero no son independientes. La base de
 - **Las transacciones de negocio abarcan servicios.** Levantar un pedido toca los pedidos, el crédito del cliente y las existencias. Algo todavía tiene que mantenerlos consistentes.
 - **Las consultas abarcan servicios.** «Muéstrame los pedidos recientes de este cliente con los nombres de los productos» necesita datos de varios servicios.
 - **Datos distintos, almacenes distintos.** Los pedidos encajan en un modelo relacional, un catálogo de productos encaja en un almacén de documentos y un grafo de recomendaciones encaja en una base de datos de grafos.
-- **Aislamiento de la carga y de las fallas.** La consulta pesada o la migración desbocada de un servicio no debería frenar ni romper a los demás.
-- **Costo operativo.** Más bases de datos significan más respaldos, monitoreo, credenciales y actualizaciones.
+- **Aislamiento de la carga y de los fallos.** La consulta pesada o la migración desbocada de un servicio no debería frenar ni romper a los demás.
+- **Coste operativo.** Más bases de datos significan más respaldos, supervisión, credenciales y actualizaciones.
 - **Las transacciones distribuidas son poco atractivas.** La [Confirmación en dos fases](../confirmación-en-dos-fases/) entre servicios es lenta, acopla la disponibilidad y a menudo no la admiten los almacenes y brokers de mensajes modernos.
 
 ## Solución
@@ -65,13 +65,13 @@ Haz privados los datos de cada servicio. Solo el código del servicio dueño tie
 
 - **Tablas privadas por servicio**: los servicios comparten una base de datos y un esquema, y cada uno es dueño de tablas específicas. El más barato y el más débil; se hace cumplir por convención y permisos de la base de datos.
 - **Esquema por servicio**: cada servicio tiene su propio esquema en un servidor compartido, con un usuario de base de datos que solo puede ver ese esquema.
-- **Servidor de base de datos por servicio**: cada servicio tiene su propia instancia de base de datos, posiblemente de un tipo distinto. El aislamiento más fuerte, el costo operativo más alto.
+- **Servidor de base de datos por servicio**: cada servicio tiene su propia instancia de base de datos, posiblemente de un tipo distinto. El aislamiento más fuerte, el coste operativo más alto.
 
 Una vez que los datos son privados, lo que antes era una sola sentencia SQL se vuelve un diseño explícito:
 
-- Las actualizaciones entre servicios usan una [Saga](../saga/): una secuencia de transacciones locales coordinadas por eventos o por un orquestador, con acciones compensatorias para las fallas.
+- Las actualizaciones entre servicios usan una [Saga](../saga/): una secuencia de transacciones locales coordinadas por eventos o por un orquestador, con acciones compensatorias para los fallos.
 - Las consultas entre servicios usan la [Composición de API](../composición-de-api/) (llamar a varios servicios y unir en memoria) o la [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/) (mantener un modelo de lectura alimentado por eventos).
-- La publicación confiable de eventos usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/), para que la escritura en la base de datos local y el evento no puedan divergir.
+- La publicación fiable de eventos usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/), para que la escritura en la base de datos local y el evento no puedan divergir.
 
 Los participantes son:
 
@@ -105,7 +105,7 @@ Cada servicio tiene una línea sólida solo hacia su propio almacén. Las flecha
 
 ## Ejemplo
 
-El servicio de Pedidos es dueño de su base de datos y guarda una proyección local, de solo lectura, del estatus de crédito de los clientes que construye a partir de los eventos del servicio de Clientes. Nunca consulta las tablas de clientes. Las escrituras a sus propias tablas y a la bandeja de salida ocurren en una sola transacción local.
+El servicio de Pedidos es dueño de su base de datos y guarda una proyección local, de solo lectura, del estado de crédito de los clientes que construye a partir de los eventos del servicio de Clientes. Nunca consulta las tablas de clientes. Las escrituras a sus propias tablas y a la bandeja de salida ocurren en una sola transacción local.
 
 ```typescript
 // Minimal database abstraction for the Order service's own store.
@@ -208,7 +208,7 @@ const id = await orders.placeOrder("cust-42", [
 console.log(`Order ${id} is pending credit approval`);
 ```
 
-Tres detalles importan. El servicio de Pedidos solo toca sus propias tablas, incluida `customer_credit_view`, de la que es dueño aunque los datos se originaron en otro lado. La revisión de versión hace que el manejador de eventos sea seguro ante las nuevas entregas y los reordenamientos. Y el pedido empieza como `PENDING`: la decisión autoritativa sobre el crédito le pertenece al servicio de Clientes, así que el servicio de Pedidos espera la respuesta de la saga en lugar de fingir que tiene una transacción global.
+Tres detalles importan. El servicio de Pedidos solo toca sus propias tablas, incluida `customer_credit_view`, de la que es dueño aunque los datos se originaron en otro sitio. La revisión de versión hace que el manejador de eventos sea seguro ante las nuevas entregas y los reordenamientos. Y el pedido empieza como `PENDING`: la decisión autoritativa sobre el crédito le pertenece al servicio de Clientes, así que el servicio de Pedidos espera la respuesta de la saga en lugar de fingir que tiene una transacción global.
 
 ## Cuándo usarlo
 
@@ -220,10 +220,10 @@ Tres detalles importan. El servicio de Pedidos solo toca sus propias tablas, inc
 
 ## Cuándo no usarlo
 
-- Tienes un [Monolito modular](../monolito-modular/) o un sistema pequeño operado por un solo equipo; módulos separados con una propiedad clara de las tablas dentro de una base de datos obtienen la mayor parte del beneficio a un costo mucho menor.
+- Tienes un [Monolito modular](../monolito-modular/) o un sistema pequeño operado por un solo equipo; módulos separados con una propiedad clara de las tablas dentro de una base de datos obtienen la mayor parte del beneficio a un coste mucho menor.
 - Tus flujos de trabajo centrales necesitan consistencia fuerte e inmediata entre lo que serían varios servicios, como los asientos de un libro de partida doble. Vuelve a trazar primero las fronteras.
 - Las fronteras todavía están cambiando. Dividir los datos temprano fija una suposición; mover datos entre servicios después es caro.
-- Te falta la capacidad operativa para ejecutar, respaldar y monitorear muchos almacenes de datos, y ninguna oferta administrada te cubre.
+- Te falta la capacidad operativa para ejecutar, respaldar y supervisar muchos almacenes de datos, y ninguna oferta gestionada te cubre.
 - La mayoría de tus pantallas son informes improvisados que unen todo; considera un almacén analítico separado alimentado por eventos en lugar de forzar esos joins a través de APIs.
 
 ## Ventajas y desventajas
@@ -232,17 +232,17 @@ Tres detalles importan. El servicio de Pedidos solo toca sus propias tablas, inc
 | --- | --- |
 | Los equipos cambian los esquemas y despliegan sin coordinación | Las transacciones de negocio necesitan sagas y compensaciones |
 | Cada servicio elige la tecnología de almacenamiento que le conviene | Las consultas entre servicios necesitan composición o modelos de lectura |
-| La carga y las fallas en un almacén quedan contenidas | Los datos se duplican y tienen [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) |
+| La carga y los fallos en un almacén quedan contenidas | Los datos se duplican y tienen [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) |
 | Propiedad y control de acceso claros para los datos sensibles | Más bases de datos que operar, asegurar, respaldar y actualizar |
 | Los servicios pueden escalar su almacenamiento de forma independiente | Los informes de todo el negocio necesitan un pipeline separado |
 
-La tensión central está entre la autonomía y la consistencia. Una base de datos compartida te da gratis las transacciones [ACID](https://en.wikipedia.org/wiki/ACID) y los joins arbitrarios, al costo de acoplar a cada equipo con cada esquema. La base de datos por servicio les devuelve a los equipos su independencia, y a cambio debes diseñar de forma explícita para la consistencia eventual: decidir qué datos copia cada servicio, qué tan desactualizados pueden estar y qué pasa cuando una operación de negocio de varios pasos falla a la mitad. Si ese trabajo de diseño se siente abrumador para tu dominio, las fronteras probablemente están mal.
+La tensión central está entre la autonomía y la consistencia. Una base de datos compartida te da gratis las transacciones [ACID](https://en.wikipedia.org/wiki/ACID) y los joins arbitrarios, al coste de acoplar a cada equipo con cada esquema. La base de datos por servicio les devuelve a los equipos su independencia, y a cambio debes diseñar de forma explícita para la consistencia eventual: decidir qué datos copia cada servicio, lo desactualizados que pueden estar y qué pasa cuando una operación de negocio de varios pasos falla a medias. Si ese trabajo de diseño resulta abrumador para tu dominio, las fronteras probablemente están mal.
 
 ## Notas de implementación
 
 - **Haz cumplir la privacidad de forma técnica.** Dale a cada servicio sus propias credenciales de base de datos y no le concedas nada sobre los esquemas de otros servicios. La convención por sí sola se erosiona bajo la presión de las fechas de entrega.
 - **Empieza con esquema por servicio** si estás migrando desde un monolito. Hace cumplir la propiedad sin multiplicar los servidores, y puedes mover un esquema a su propia instancia después.
-- **Publica los eventos de forma confiable.** Escribir en la base de datos y luego en un broker en dos pasos pierde eventos ante las caídas. Usa una bandeja de salida transaccional con un [Publicador por sondeo](../publicador-por-sondeo/) o con el [Seguimiento del registro de transacciones](../seguimiento-del-registro-de-transacciones/).
+- **Publica los eventos de forma fiable.** Escribir en la base de datos y luego en un broker en dos pasos pierde eventos ante las caídas. Usa una bandeja de salida transaccional con un [Publicador por sondeo](../publicador-por-sondeo/) o con el [Seguimiento del registro de transacciones](../seguimiento-del-registro-de-transacciones/).
 - **Haz idempotentes a los consumidores.** Los eventos llegan más de una vez y a veces fuera de orden. Los números de versión o un [Receptor idempotente](../receptor-idempotente/) mantienen correctas las copias locales.
 - **Copia solo lo que necesitas.** Una proyección local debería guardar los pocos campos que usa el servicio, no un espejo completo de las tablas de otro servicio.
 - **Planea los informes por separado.** Alimenta un data warehouse o un data lake a partir de los eventos de los servicios o de la captura de datos de cambios en lugar de darles a las personas analistas acceso directo a las bases de datos de los servicios.

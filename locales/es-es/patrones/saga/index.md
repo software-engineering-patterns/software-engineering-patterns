@@ -42,11 +42,11 @@ Mantener los datos consistentes entre varios servicios, cada uno dueño de su pr
 
 ## Problema
 
-Imagina una tienda en línea dividida en un servicio de pedidos, un servicio de inventario, un servicio de pagos y un servicio de envíos, cada uno con su propia base de datos (consulta [Base de datos por servicio](../base-de-datos-por-servicio/)). Hacer un pedido tiene que hacer cuatro cosas: crear el pedido, apartar existencias, cobrar a la tarjeta del cliente y reservar una paquetería. En un monolito con una base de datos relacional, envolverías las cuatro escrituras en una transacción [ACID](https://en.wikipedia.org/wiki/ACID) y dejarías que la base de datos revirtiera todo si fallaba la reserva de la paquetería.
+Imagina una tienda en línea dividida en un servicio de pedidos, un servicio de inventario, un servicio de pagos y un servicio de envíos, cada uno con su propia base de datos (consulta [Base de datos por servicio](../base-de-datos-por-servicio/)). Hacer un pedido tiene que hacer cuatro cosas: crear el pedido, reservar existencias, cobrar a la tarjeta del cliente y reservar una paquetería. En un monolito con una base de datos relacional, envolverías las cuatro escrituras en una transacción [ACID](https://en.wikipedia.org/wiki/ACID) y dejarías que la base de datos revirtiera todo si fallaba la reserva de la paquetería.
 
 Con cuatro bases de datos, no hay una sola transacción en la cual envolverlas. La respuesta de libro de texto es la [Confirmación en dos fases](../confirmación-en-dos-fases/) (2PC), pero aquí encaja mal. El proveedor de pagos es una API HTTP de terceros que nunca se unirá a tu coordinador de transacciones. Tu broker de mensajes y tu almacén de inventario NoSQL quizá no admitan el protocolo XA en absoluto. Y 2PC retiene candados en cada participante hasta que vota el más lento, así que un servicio lento bloquea las filas de existencias y de pagos para todos los demás.
 
-Sin algo de disciplina, las fallas dejan un desorden. La tarjeta se cobra, la reserva de la paquetería falla, y ahora un cliente pagó por existencias que siguen apartadas y un pedido que nunca se enviará. Alguien tiene que notarlo, reembolsar el cargo y liberar las existencias. Una saga convierte a ese «alguien» en una parte diseñada y probada del sistema en lugar de un ticket de soporte.
+Sin algo de disciplina, los fallos dejan un desorden. La tarjeta se cobra, la reserva de la paquetería falla, y ahora un cliente pagó por existencias que siguen reservadas y un pedido que nunca se enviará. Alguien tiene que notarlo, reembolsar el cargo y liberar las existencias. Una saga convierte a ese «alguien» en una parte diseñada y probada del sistema en lugar de un ticket de soporte.
 
 ## Contexto y fuerzas
 
@@ -54,7 +54,7 @@ Sin algo de disciplina, las fallas dejan un desorden. La tarjeta se cobra, la re
 - **Los candados globales no escalan.** Retener candados entre servicios durante una llamada remota daña la disponibilidad y el rendimiento, y algunos participantes (APIs externas) no pueden retener candados en absoluto.
 - **Algunos pasos no pueden revertirse.** Un correo enviado o una tarjeta cobrada quedan hechos. Lo mejor que puedes hacer es deshacerlos semánticamente: un correo de seguimiento, un reembolso.
 - **Las operaciones de negocio a menudo tardan mucho.** Esperar una revisión antifraude, una aprobación humana o un almacén puede tardar minutos o días, mucho más de lo que cualquier transacción de base de datos debería permanecer abierta.
-- **Las fallas ocurren a medio camino.** El proceso que ejecuta el flujo de trabajo puede caerse entre pasos, así que el progreso debe registrarse de forma durable y el flujo de trabajo debe reanudarse.
+- **Los fallos ocurren a medio camino.** El proceso que ejecuta el flujo de trabajo puede caerse entre pasos, así que el progreso debe registrarse de forma durable y el flujo de trabajo debe reanudarse.
 - **Los estados intermedios son visibles.** Sin aislamiento, otras solicitudes pueden ver un pedido que está «pendiente de pago» y deben comportarse de forma sensata.
 
 ## Solución
@@ -63,15 +63,15 @@ Modela la transacción de negocio como una lista ordenada de pasos. Cada paso es
 
 La clasificación de los pasos de Chris Richardson es la herramienta más útil para diseñar una:
 
-- **Las transacciones compensables** pueden deshacerse con una compensación: apartar existencias (compensación: liberarlas), crear un pedido en estado pendiente (compensación: marcarlo como rechazado).
+- **Las transacciones compensables** pueden deshacerse con una compensación: reservar existencias (compensación: liberarlas), crear un pedido en estado pendiente (compensación: marcarlo como rechazado).
 - **La transacción pivote** es el punto de seguir o no seguir. Una vez que se confirma, la saga está comprometida a terminar. Autorizar el pago es un pivote típico.
 - **Las transacciones reintentables** siguen al pivote y tienen garantía de tener éxito con el tiempo, con suficientes reintentos: confirmar el pedido, reservar el envío con una paquetería alternativa.
 
-Ordena los pasos para que el trabajo riesgoso y fácil de deshacer vaya primero, el pivote quede a la mitad, y después de él solo vaya el trabajo que siempre puede reintentarse hasta tener éxito.
+Ordena los pasos para que el trabajo arriesgado y fácil de deshacer vaya primero, el pivote quede a la mitad, y después de él solo vaya el trabajo que siempre puede reintentarse hasta tener éxito.
 
 Hay dos formas de coordinar los pasos:
 
-- **[Orquestación](../orquestación/):** un orquestador de la saga le dice a cada participante qué hacer y reacciona a su respuesta. El flujo vive en un solo lugar, lo que lo hace fácil de leer, probar y monitorear.
+- **[Orquestación](../orquestación/):** un orquestador de la saga le dice a cada participante qué hacer y reacciona a su respuesta. El flujo vive en un solo lugar, lo que lo hace fácil de leer, probar y supervisar.
 - **[Coreografía](../coreografía/):** no hay coordinador. Cada servicio escucha los eventos del paso anterior y publica los suyos. Esto mantiene desacoplados a los servicios, pero dispersa el flujo entre muchas bases de código.
 
 Los participantes son:
@@ -99,11 +99,11 @@ sequenceDiagram
     Note over O: saga ends as "compensated", order rejected
 ```
 
-El orquestador persiste su progreso después de cada paso. Aquí el inventario confirma un apartado y luego el pago (el pivote) falla. El orquestador recorre hacia atrás los pasos confirmados y ejecuta sus compensaciones, así que las existencias devuelven al estante. Si el pago hubiera tenido éxito, la saga habría pasado el pivote y el paso de envío se reintentaría hasta tener éxito en lugar de disparar una reversión.
+El orquestador persiste su progreso después de cada paso. Aquí el inventario confirma una reserva y luego el pago (el pivote) falla. El orquestador recorre hacia atrás los pasos confirmados y ejecuta sus compensaciones, así que las existencias vuelven al estante. Si el pago hubiera tenido éxito, la saga habría pasado el pivote y el paso de envío se reintentaría hasta tener éxito en lugar de disparar una reversión.
 
 ## Ejemplo
 
-Este orquestador ejecuta los pasos en orden, persiste el progreso en un registro de la saga, compensa en orden inverso ante una falla antes del pivote y reintenta los pasos posteriores al pivote en lugar de compensar. El ID de la saga sirve también como [Clave de idempotencia](../clave-de-idempotencia/) para cada llamada a un participante, así que los reintentos y las reproducciones después de una caída son seguros.
+Este orquestador ejecuta los pasos en orden, persiste el progreso en un registro de la saga, compensa en orden inverso ante un fallo antes del pivote y reintenta los pasos posteriores al pivote en lugar de compensar. El ID de la saga sirve también como [Clave de idempotencia](../clave-de-idempotencia/) para cada llamada a un participante, así que los reintentos y las reproducciones después de una caída son seguros.
 
 ```typescript
 type StepKind = "compensatable" | "pivot" | "retriable";
@@ -210,7 +210,7 @@ export class SagaOrchestrator<C extends { sagaId: string }> {
 }
 ```
 
-Esta es la saga de colocación de pedidos. Crear el pedido en estado pendiente y apartar existencias son compensables, autorizar el pago es el pivote, y confirmar el pedido y reservar el envío son reintentables.
+Esta es la saga de colocación de pedidos. Crear el pedido en estado pendiente y reservar existencias son compensables, autorizar el pago es el pivote, y confirmar el pedido y reservar el envío son reintentables.
 
 ```typescript
 interface PlaceOrderContext {
@@ -272,7 +272,7 @@ const result = await placeOrder.run({
 console.log(`Saga ${result.sagaId} finished as ${result.status}`);
 ```
 
-Tres detalles cargan con la mayor parte del peso. El pedido se crea primero como «pendiente», así que los clientes y otros servicios ven un estado intermedio honesto en lugar de un pedido confirmado que podría desaparecer. Cada participante recibe el ID de la saga como clave de idempotencia, lo que hace inofensivas las llamadas repetidas. Y la saga nunca compensa después del pivote: una falla de la reserva ahí se reintenta, y si se agotan los reintentos, la saga se estaciona como «atascada» para una persona en lugar de reembolsarle a un cliente cuyo pago sí pasó.
+Tres detalles cargan con la mayor parte del peso. El pedido se crea primero como «pendiente», así que los clientes y otros servicios ven un estado intermedio honesto en lugar de un pedido confirmado que podría desaparecer. Cada participante recibe el ID de la saga como clave de idempotencia, lo que hace inofensivas las llamadas repetidas. Y la saga nunca compensa después del pivote: un fallo de la reserva ahí se reintenta, y si se agotan los reintentos, la saga se estaciona como «atascada» para una persona en lugar de reembolsarle a un cliente cuyo pago sí pasó.
 
 En producción no ejecutarías esto solo en memoria. Se llamaría a los participantes mediante mensajes escritos con una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/), y un proceso de recuperación recargaría los registros que quedaron en «running» o «compensating» después de una caída y los continuaría desde `completedSteps`.
 
@@ -300,20 +300,20 @@ En producción no ejecutarías esto solo en memoria. Se llamaría a los particip
 | Funciona con participantes que no pueden unirse a 2PC, como las APIs externas | Cada paso compensable necesita una compensación escrita a mano y probada |
 | Admite procesos de negocio de larga duración, de minutos o días | La compensación es semántica, no exacta: un reembolso no es un cargo que nunca se hizo |
 | El progreso es explícito y observable en el registro de la saga | Más piezas móviles: un coordinador o una cadena de eventos, un registro, procesos de recuperación |
-| El manejo de fallas se vuelve una parte diseñada del dominio | Depurar una saga coreografiada significa correlacionar eventos entre servicios |
+| La gestión de fallos se vuelve una parte diseñada del dominio | Depurar una saga coreografiada significa correlacionar eventos entre servicios |
 
-La tensión central está entre la autonomía y el aislamiento. Las sagas le compran a cada servicio la libertad de confirmar de forma local y seguir adelante, y la pagan con la «I» de ACID. Entre el primer paso y el último, el mundo puede ver un pedido apartado pero no pagado, y una saga concurrente puede actuar con base en ese estado. Trata esto como un problema de diseño, no como un error. Usa contramedidas como los candados semánticos (una bandera de «pendiente» que otras operaciones respetan), las actualizaciones conmutativas, volver a leer los valores antes del pivote y ordenar los pasos para que el trabajo más riesgoso ocurra antes de que se confirme cualquier cosa visible.
+La tensión central está entre la autonomía y el aislamiento. Las sagas le compran a cada servicio la libertad de confirmar de forma local y seguir adelante, y la pagan con la «I» de ACID. Entre el primer paso y el último, el mundo puede ver un pedido reservado pero no pagado, y una saga concurrente puede actuar con base en ese estado. Trata esto como un problema de diseño, no como un error. Usa contramedidas como los candados semánticos (una bandera de «pendiente» que otras operaciones respetan), las actualizaciones conmutativas, volver a leer los valores antes del pivote y ordenar los pasos para que el trabajo más arriesgado ocurra antes de que se confirme cualquier cosa visible.
 
 ## Notas de implementación
 
 - **Haz idempotentes cada paso y cada compensación.** Los mensajes se entregan al menos una vez y el coordinador puede reproducir un paso después de una caída. Los participantes deberían deduplicar, por ejemplo, con una [Bandeja de entrada transaccional](../bandeja-de-entrada-transaccional/) o un [Receptor idempotente](../receptor-idempotente/).
 - **Las compensaciones no deben fallar de forma permanente.** Reinténtalas con retroceso, alerta cuando sigan fallando y dales a las personas operadoras una forma de terminarlas a mano.
-- **Maneja la condición de carrera de «compensar antes de ejecutar».** Con mensajería asíncrona, una solicitud de cancelación puede llegar antes que la solicitud original de apartado. Los participantes deberían registrar una lápida para que el apartado tardío se vuelva una operación nula.
-- **Publica de forma confiable.** Un paso que actualiza su base de datos y luego envía un mensaje no debe perder el mensaje si se cae entre medio. Combina las sagas con la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/).
-- **Correlaciona todo.** Pon el ID de la saga en cada mensaje y en cada línea de log (consulta [Identificador de correlación](../identificador-de-correlación/)); es la única forma de rastrear una saga entre servicios.
+- **Gestiona la condición de carrera de «compensar antes de ejecutar».** Con mensajería asíncrona, una solicitud de cancelación puede llegar antes que la solicitud original de reserva. Los participantes deberían registrar una lápida para que la reserva tardía se vuelva una operación nula.
+- **Publica de forma fiable.** Un paso que actualiza su base de datos y luego envía un mensaje no debe perder el mensaje si se cae entre medio. Combina las sagas con la [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/).
+- **Correlaciona todo.** Pon el ID de la saga en cada mensaje y en cada línea de log (consulta [Identificador de correlación](../identificador-de-correlación/)); es la única forma de seguir una saga entre servicios.
 - **Elige el estilo según la complejidad.** La coreografía está bien para tres o cuatro pasos de los que es dueño un equipo. Más allá de eso, un orquestador mantiene el flujo comprensible. Una saga orquestada es un uso específico del patrón [Gestor de procesos](../gestor-de-procesos/) de la integración empresarial.
 - **Distínguela de sus vecinos.** La [Transacción compensatoria](../transacción-compensatoria/) describe cómo deshacer una pieza de trabajo; una saga es la secuencia completa que decide cuándo invocar esas deshechas. Una [Hoja de ruta](../hoja-de-ruta/) pasa una lista de pasos junto con el mensaje, lo que encaja con flujos lineales sin estado central, pero hace más difícil la compensación.
-- **Prueba la falla en cada paso.** Parametriza una prueba que haga fallar el paso 1, luego el paso 2, y así sucesivamente, y comprueba el estado final de cada participante.
+- **Prueba el fallo en cada paso.** Parametriza una prueba que haga fallar el paso 1, luego el paso 2, y así sucesivamente, y comprueba el estado final de cada participante.
 
 ## Usos conocidos
 
@@ -332,7 +332,7 @@ La tensión central está entre la autonomía y el aislamiento. Las sagas le com
 - [Orquestación](../orquestación/): estilo de coordinación central para las sagas.
 - [Coreografía](../coreografía/): estilo de coordinación dirigido por eventos para las sagas.
 - [Gestor de procesos](../gestor-de-procesos/): el patrón de mensajería sobre el que se construye una saga orquestada.
-- [Hoja de ruta](../hoja-de-ruta/): una forma más ligera de secuenciar pasos, con un manejo de fallas más débil.
+- [Hoja de ruta](../hoja-de-ruta/): una forma más ligera de secuenciar pasos, con una gestión de fallos más débil.
 
 ## Referencias y lecturas adicionales
 

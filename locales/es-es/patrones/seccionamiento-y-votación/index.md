@@ -3,7 +3,7 @@ title: Seccionamiento y votación
 slug: seccionamiento-y-votación
 category: ai-and-ml
 kind: pattern
-summary: Corre varias llamadas a un LLM en paralelo, ya sea sobre distintas partes de una tarea (seccionamiento) o sobre la misma tarea varias veces (votación), y combina sus salidas en código.
+summary: Ejecuta varias llamadas a un LLM en paralelo, ya sea sobre distintas partes de una tarea (seccionamiento) o sobre la misma tarea varias veces (votación), y combina sus salidas en código.
 aliases:
   - Flujo de trabajo de paralelización
   - Abanico de LLM
@@ -32,7 +32,7 @@ related:
 
 ## Resumen
 
-El seccionamiento y la votación son dos formas de correr llamadas a modelos de lenguaje en paralelo y agregar los resultados de forma programática. El seccionamiento divide una tarea en subtareas independientes con prompts distintos y las corre al mismo tiempo. La votación corre la misma tarea varias veces, con prompts o muestreo variados, y combina las respuestas por mayoría, umbral o unión. Ambos cambian llamadas extra por menor latencia (seccionamiento) o mayor confianza (votación).
+El seccionamiento y la votación son dos formas de ejecutar llamadas a modelos de lenguaje en paralelo y agregar los resultados de forma programática. El seccionamiento divide una tarea en subtareas independientes con prompts distintos y las ejecuta al mismo tiempo. La votación ejecuta la misma tarea varias veces, con prompts o muestreo variados, y combina las respuestas por mayoría, umbral o unión. Ambos cambian llamadas extra por menor latencia (seccionamiento) o mayor confianza (votación).
 
 ## También conocido como
 
@@ -40,48 +40,48 @@ Flujo de trabajo de paralelización (Parallelization Workflow, el nombre general
 
 ## Intención
 
-Obtener resultados más rápidos o más confiables de los modelos de lenguaje repartiendo el trabajo en llamadas concurrentes: darle a cada llamada un aspecto enfocado del problema, o hacer la misma pregunta de varias formas y confiar más en el consenso que en cualquier respuesta individual.
+Obtener resultados más rápidos o más fiables de los modelos de lenguaje repartiendo el trabajo en llamadas concurrentes: darle a cada llamada un aspecto concreto del problema, o hacer la misma pregunta de varias formas y confiar más en el consenso que en cualquier respuesta individual.
 
 ## Problema
 
-Tu equipo quiere una revisión automatizada de cada pull request antes de que lo vea una persona. El revisor debería atrapar problemas de seguridad (inyección, secretos en el código, deserialización insegura), migraciones de base de datos riesgosas y pruebas faltantes.
+Tu equipo quiere una revisión automatizada de cada pull request antes de que lo vea una persona. El revisor debería detectar problemas de seguridad (inyección, secretos en el código, deserialización insegura), migraciones de base de datos arriesgadas y pruebas que faltan.
 
-Un solo prompt que pida las tres cosas produce resultados disparejos. Gasta la mayoría de sus palabras en detalles de estilo, menciona las migraciones solo cuando son obvias y es inconsistente con la seguridad: córrelo dos veces sobre el mismo diff y una corrida señala una inyección SQL mientras la otra no. Como la revisión corre en cada push, también necesita terminar en menos de un minuto.
+Un solo prompt que pida las tres cosas produce resultados irregulares. Gasta la mayoría de sus palabras en detalles de estilo, menciona las migraciones solo cuando son obvias y es inconsistente con la seguridad: ejecútalo dos veces sobre el mismo diff y una ejecución señala una inyección SQL mientras la otra no. Como la revisión se ejecuta en cada push, también necesita terminar en menos de un minuto.
 
-Aquí se ven dos debilidades separadas. La tarea tiene aspectos distintos que compiten por la atención de una sola llamada, y el aspecto más importante, la seguridad, tiene una varianza alta entre corridas. Una sola llamada secuencial no puede corregir ninguna de las dos.
+Aquí se ven dos debilidades separadas. La tarea tiene aspectos distintos que compiten por la atención de una sola llamada, y el aspecto más importante, la seguridad, tiene una varianza alta entre ejecuciones. Una sola llamada secuencial no puede corregir ninguna de las dos.
 
 ## Contexto y fuerzas
 
 - **Los aspectos independientes compiten por la atención.** Un modelo al que se le pide verificar cinco cosas a la vez verifica cada una con menos cuidado.
-- **La salida del modelo varía entre corridas.** Con muestreo, el mismo prompt puede dar veredictos distintos, y una sola corrida es una extracción de esa distribución.
+- **La salida del modelo varía entre ejecuciones.** Con muestreo, el mismo prompt puede dar veredictos distintos, y una sola ejecución es una extracción de esa distribución.
 - **La latencia está acotada.** Las llamadas secuenciales reventarían el presupuesto de tiempo; las llamadas paralelas cuestan los mismos tokens pero terminan juntas.
-- **El costo escala con las llamadas.** Cinco secciones con tres votos cada una son quince llamadas por solicitud.
+- **El coste escala con las llamadas.** Cinco secciones con tres votos cada una son quince llamadas por solicitud.
 - **Los errores son asimétricos.** No ver una vulnerabilidad es peor que una falsa alarma, así que la regla de agregación debería inclinarse hacia la cautela donde importa.
-- **La agregación necesita salidas comparables.** Solo puedes contar votos si las respuestas devuelven en una forma estructurada y comparable.
+- **La agregación necesita salidas comparables.** Solo puedes contar votos si las respuestas vuelven en una forma estructurada y comparable.
 
 ## Solución
 
-Reparte en abanico y luego agrega en código. El abanico es el [modelo de bifurcación-unión](https://en.wikipedia.org/wiki/Fork%E2%80%93join_model) paralelo aplicado a las llamadas al modelo; la agregación es lógica ordinaria y determinista.
+Reparte en abanico y después agrega en código. El abanico es el [modelo de bifurcación-unión](https://en.wikipedia.org/wiki/Fork%E2%80%93join_model) paralelo aplicado a las llamadas al modelo; la agregación es lógica ordinaria y determinista.
 
 El **seccionamiento** divide la tarea en subtareas independientes, cada una con su propio prompt y a menudo su propio contexto. Usos típicos:
 
 - Revisar distintos aspectos del mismo artefacto (seguridad, rendimiento, accesibilidad).
-- Correr una verificación de barandilla en paralelo con la respuesta principal, para que el filtrado no agregue latencia. Anthropic señala que esto tiende a funcionar mejor que pedirle a una sola llamada que responda y se vigile a sí misma.
+- Ejecutar una verificación de barandilla en paralelo con la respuesta principal, para que el filtrado no añada latencia. Anthropic señala que esto tiende a funcionar mejor que pedirle a una sola llamada que responda y se vigile a sí misma.
 - Procesar fragmentos independientes de un documento largo.
 
-La **votación** corre la misma subtarea varias veces y combina las respuestas. La diversidad viene de prompts distintos, modelos distintos o la temperatura de muestreo. Las reglas de agregación incluyen:
+La **votación** ejecuta la misma subtarea varias veces y combina las respuestas. La diversidad viene de prompts distintos, modelos distintos o la temperatura de muestreo. Las reglas de agregación incluyen:
 
 - **Mayoría**: gana la respuesta más común, como en la autoconsistencia para problemas de razonamiento.
-- **Umbral**: actúa si al menos k de n votos coinciden. Baja k para los errores de omisión de alto costo (señala si cualquier revisor encuentra una vulnerabilidad); sube k para reducir los falsos positivos (bloquea contenido solo si la mayoría de los revisores coincide).
+- **Umbral**: actúa si al menos k de n votos coinciden. Baja k para los errores de omisión de alto coste (señala si cualquier revisor encuentra una vulnerabilidad); sube k para reducir los falsos positivos (bloquea contenido solo si la mayoría de los revisores coincide).
 - **Unión**: reúne cada hallazgo distinto, sin duplicados.
 
 Los participantes son:
 
 - **Divisor**: define las secciones o los votantes y construye cada prompt.
 - **Trabajadores**: llamadas al modelo independientes y concurrentes con salidas estructuradas.
-- **Agregador**: código que fusiona las secciones o cuenta los votos, manejando los resultados faltantes o fallidos.
+- **Agregador**: código que fusiona las secciones o cuenta los votos, gestionando los resultados que faltan o fallidos.
 
-Esta es la versión con LLM del patrón de mensajería [Dispersión-recolección](../dispersión-recolección/), y la variante de votación hace eco del clásico [aprendizaje por ensambles](https://en.wikipedia.org/wiki/Ensemble_learning) y de la [programación de N versiones](https://en.wikipedia.org/wiki/N-version_programming). Lo que lo distingue de [Orquestador-trabajadores](../orquestador-trabajadores/) es que la división se fija en código antes de que llegue la solicitud; un orquestador decide las subtareas en tiempo de ejecución. Difiere del [Encadenamiento de prompts](../encadenamiento-de-prompts/) en que las secciones no dependen unas de otras, así que pueden correr a la vez.
+Esta es la versión con LLM del patrón de mensajería [Dispersión-recolección](../dispersión-recolección/), y la variante de votación hace eco del clásico [aprendizaje por ensambles](https://en.wikipedia.org/wiki/Ensemble_learning) y de la [programación de N versiones](https://en.wikipedia.org/wiki/N-version_programming). Lo que lo distingue de [Orquestador-trabajadores](../orquestador-trabajadores/) es que la división se fija en código antes de que llegue la solicitud; un orquestador decide las subtareas en tiempo de ejecución. Difiere del [Encadenamiento de prompts](../encadenamiento-de-prompts/) en que las secciones no dependen unas de otras, así que pueden ejecutarse a la vez.
 
 ## Estructura
 
@@ -103,11 +103,11 @@ flowchart LR
     Agg --> Rev[Review comment]
 ```
 
-El divisor arranca tres secciones de forma concurrente. La sección de seguridad es en sí una votación: tres revisores redactados de forma distinta examinan el mismo diff, y una sola señal basta para sacar a la luz un hallazgo. Las secciones de migraciones y de pruebas corren una vez cada una. El agregador espera a todas (con un tiempo de espera), fusiona los hallazgos y publica una sola revisión.
+El divisor arranca tres secciones de forma concurrente. La sección de seguridad es en sí una votación: tres revisores redactados de forma distinta examinan el mismo diff, y una sola señal basta para sacar a la luz un hallazgo. Las secciones de migraciones y de pruebas se ejecutan una vez cada una. El agregador espera a todas (con un tiempo de espera), fusiona los hallazgos y publica una sola revisión.
 
 ## Ejemplo
 
-Los helpers de abajo son genéricos: `runSections` corre subtareas con nombre de forma concurrente y tolera las fallas, y `vote` corre una tarea de varias formas y aplica un umbral. El código de revisión usa ambos.
+Los helpers de abajo son genéricos: `runSections` ejecuta subtareas con nombre de forma concurrente y tolera los fallos, y `vote` ejecuta una tarea de varias formas y aplica un umbral. El código de revisión usa ambos.
 
 ```typescript
 interface ModelClient {
@@ -192,7 +192,7 @@ export async function reviewPullRequest(model: ModelClient, diff: string) {
 }
 ```
 
-Uso en un trabajo de CI. Una sección fallida se reporta, nunca se trata en silencio como «sin hallazgos».
+Uso en un trabajo de CI. Una sección fallida se notifica, nunca se trata en silencio como «sin hallazgos».
 
 ```typescript
 declare const model: ModelClient;
@@ -212,10 +212,10 @@ El umbral de seguridad es 1 de 3 porque una vulnerabilidad que se escapa cuesta 
 ## Cuándo usarlo
 
 - Una tarea tiene aspectos independientes que merecen cada uno la atención completa de un modelo (seguridad, accesibilidad, tono, exactitud de los hechos).
-- Necesitas una verificación de barandilla o de moderación y no te puedes permitir agregar su latencia de forma secuencial.
-- Las respuestas de una sola corrida varían y una respuesta equivocada es cara, así que el consenso entre varios intentos vale las llamadas extra.
+- Necesitas una verificación de barandilla o de moderación y no te puedes permitir añadir su latencia de forma secuencial.
+- Las respuestas de una sola ejecución varían y una respuesta equivocada es cara, así que el consenso entre varios intentos vale las llamadas extra.
 - Las entradas se dividen de forma natural en fragmentos que se pueden procesar de forma independiente (páginas de un contrato, archivos de un diff).
-- Quieres una perilla ajustable de precisión y exhaustividad: el umbral de votación.
+- Quieres un mando ajustable de precisión y exhaustividad: el umbral de votación.
 
 ## Cuándo no usarlo
 
@@ -229,13 +229,13 @@ El umbral de seguridad es 1 de 3 porque una vulnerabilidad que se escapa cuesta 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El seccionamiento recorta el tiempo real comparado con las llamadas secuenciales | El costo en tokens crece con el número de secciones y votantes |
-| Los prompts enfocados mejoran la precisión en cada aspecto | Las secciones pierden el contexto entre aspectos (un hallazgo que abarca seguridad y rendimiento) |
+| El seccionamiento recorta el tiempo real comparado con las llamadas secuenciales | El coste en tokens crece con el número de secciones y votantes |
+| Los prompts centrados mejoran la precisión en cada aspecto | Las secciones pierden el contexto entre aspectos (un hallazgo que abarca seguridad y rendimiento) |
 | La votación reduce la varianza y da una señal de confianza | Los errores correlacionados sobreviven a la votación sin cambios |
-| El umbral da una perilla explícita de precisión y exhaustividad | La agregación necesita salidas estructuradas y comparables y lógica para quitar duplicados |
-| Las fallas parciales degradan de forma elegante | Las ráfagas de llamadas concurrentes chocan con los límites de tasa |
+| El umbral da un mando explícito de precisión y exhaustividad | La agregación necesita salidas estructuradas y comparables y lógica para quitar duplicados |
+| Los fallos parciales degradan de forma elegante | Las ráfagas de llamadas concurrentes chocan con los límites de tasa |
 
-La tensión central está entre la diversidad y la independencia por un lado y el costo y la correlación por el otro. La votación solo ayuda cuando los votantes se equivocan de forma distinta; tres prompts idénticos con temperatura cero son un voto pagado tres veces. Compra la diversidad de forma deliberada (distintos enfoques, distintos modelos, distintas porciones del contexto) y mide si el ensamble de verdad le gana al mejor votante individual en tu conjunto de evaluación. Si no, estás pagando por la ilusión del consenso.
+La tensión central está entre la diversidad y la independencia por un lado y el coste y la correlación por el otro. La votación solo ayuda cuando los votantes se equivocan de forma distinta; tres prompts idénticos con temperatura cero son un voto pagado tres veces. Compra la diversidad de forma deliberada (distintos enfoques, distintos modelos, distintas porciones del contexto) y mide si el ensamble de verdad le gana al mejor votante individual en tu conjunto de evaluación. Si no, estás pagando por la ilusión del consenso.
 
 ## Notas de implementación
 
@@ -243,15 +243,15 @@ La tensión central está entre la diversidad y la independencia por un lado y e
 - **Pon un límite de tiempo al abanico.** Dale a todo el abanico un [Tiempo de espera](../tiempo-de-espera/) y decide qué significa una sección faltante. Nunca trates «no terminó» como «no encontró nada».
 - **Estructura las salidas.** Los votos necesitan respuestas comparables: etiquetas, puntajes o hallazgos con claves estables. El texto libre necesita un paso de normalización antes de contar.
 - **Quita los duplicados con cuidado.** Dos revisores pueden describir el mismo bug de forma distinta. Usa la ubicación como clave o un umbral de similitud de embeddings.
-- **Corre las barandillas al lado, no adentro.** Una llamada de filtrado separada en paralelo con la respuesta principal es más fácil de evaluar y más difícil de convencer de abandonar su trabajo; ver [Barandillas](../barandillas/).
+- **Ejecuta las barandillas al lado, no dentro.** Una llamada de filtrado separada en paralelo con la respuesta principal es más fácil de evaluar y más difícil de convencer de abandonar su trabajo; ver [Barandillas](../barandillas/).
 - **Distínguelo de la cobertura.** Las [Solicitudes de cobertura](../solicitudes-de-cobertura/) también envían llamadas duplicadas, pero toman la primera respuesta para recortar la latencia de cola. La votación espera a todas para mejorar la calidad.
-- **Evalúa el agregado.** Da seguimiento a las tasas de acuerdo. Un acuerdo unánime persistente sugiere que puedes quitar votantes; una división persistente sugiere un prompt ambiguo.
+- **Evalúa el agregado.** Haz un seguimiento de las tasas de acuerdo. Un acuerdo unánime persistente sugiere que puedes quitar votantes; una división persistente sugiere un prompt ambiguo.
 
 ## Usos conocidos
 
 - «Building effective agents» de Anthropic describe el seccionamiento para barandillas y para evaluaciones automatizadas que prueban distintos aspectos del desempeño del modelo, y la votación para la revisión de vulnerabilidades en el código y la detección de contenido inapropiado con umbrales.
 - La decodificación por autoconsistencia (Wang et al., 2022) muestrea varias respuestas de cadena de pensamiento y toma la mayoría, lo que mejora la precisión en benchmarks de razonamiento aritmético y de sentido común.
-- Mixture-of-Agents (Wang et al., 2024) corre varios modelos en paralelo y hace que otro modelo agregue sus respuestas.
+- Mixture-of-Agents (Wang et al., 2024) ejecuta varios modelos en paralelo y hace que otro modelo agregue sus respuestas.
 - La guía de orquestación de agentes de Microsoft documenta la orquestación concurrente, y frameworks como LangGraph y el Vercel AI SDK documentan flujos de trabajo paralelos con LLM.
 
 ## Patrones relacionados

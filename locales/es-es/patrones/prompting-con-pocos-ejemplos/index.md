@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El prompting con pocos ejemplos pone en el prompt un número pequeño de entradas de ejemplo con sus salidas deseadas, antes de la entrada real. El modelo capta el patrón (las etiquetas, el formato, el nivel de detalle, el manejo de los casos límite) a partir de los ejemplos y lo aplica al caso nuevo. Es la forma más rápida de dirigir un modelo hacia un comportamiento específico, y a menudo la más efectiva, sin llegar a entrenarlo.
+El prompting con pocos ejemplos pone en el prompt un número pequeño de entradas de ejemplo con sus salidas deseadas, antes de la entrada real. El modelo capta el patrón (las etiquetas, el formato, el nivel de detalle, la gestión de los casos límite) a partir de los ejemplos y lo aplica al caso nuevo. Es la forma más rápida de dirigir un modelo hacia un comportamiento específico, y a menudo la más efectiva, sin llegar a entrenarlo.
 
 ## También conocido como
 
@@ -44,24 +44,24 @@ Comunicar una tarea mediante demostración y no solo mediante descripción, para
 
 Operas una tienda en línea y quieres que un modelo dirija los correos de soporte entrantes a una de cinco colas: `shipping`, `returns`, `billing`, `product-question` y `account`. Escribes una instrucción cuidadosa que lista las colas y lo que pertenece a cada una. Funciona para los casos obvios y se tambalea con el resto.
 
-«Mi paquete dice entregado pero nunca me llegó, ¿me pueden devolver mi dinero?» va a `billing` en lugar de `shipping`, porque tu equipo maneja los paquetes perdidos en envíos aunque el cliente mencione dinero. «¿Puedo cambiar el correo de mi pedido?» va a `account`, aunque tu equipo dirige los cambios de pedido a `shipping`. A veces el modelo responde «Shipping» con mayúscula, o agrega una oración de explicación, y tu intérprete se atraganta.
+«Mi paquete dice entregado pero nunca me llegó, ¿me podéis devolver el dinero?» va a `billing` en lugar de `shipping`, porque tu equipo gestiona los paquetes perdidos en envíos aunque el cliente mencione dinero. «¿Puedo cambiar el correo de mi pedido?» va a `account`, aunque tu equipo dirige los cambios de pedido a `shipping`. A veces el modelo responde «Shipping» con mayúscula, o añade una frase de explicación, y tu intérprete se atraganta.
 
-Puedes seguir agregando reglas a la instrucción, pero cada regla engendra nuevas ambigüedades, y el prompt se vuelve un manual de políticas que nadie puede mantener. Estas decisiones son fáciles de mostrar y difíciles de describir. Tus líderes de soporte podrían etiquetar veinte correos limítrofes en diez minutos, y esos veinte ejemplos llevan más información sobre tus convenciones que dos páginas de reglas.
+Puedes seguir añadiendo reglas a la instrucción, pero cada regla engendra nuevas ambigüedades, y el prompt se convierte en un manual de políticas que nadie puede mantener. Estas decisiones son fáciles de mostrar y difíciles de describir. Tus líderes de soporte podrían etiquetar veinte correos limítrofes en diez minutos, y esos veinte ejemplos llevan más información sobre tus convenciones que dos páginas de reglas.
 
 ## Contexto y fuerzas
 
 - **Algunas convenciones son más fáciles de mostrar que de enunciar.** El tono, el nivel de detalle y dónde trazar las fronteras difusas entre categorías se resisten a una descripción precisa.
 - **El entrenamiento es lento y costoso.** El ajuste fino, una forma de [Aprendizaje por transferencia](../aprendizaje-por-transferencia/), necesita cientos o miles de ejemplos etiquetados, un pipeline de entrenamiento y decisiones sobre el alojamiento del modelo. Puede que todavía no tengas esos datos.
-- **El contexto es finito y no es gratis.** Cada ejemplo usa tokens en cada solicitud, agrega costo y latencia y compite con otro contenido por la [ventana de contexto](../gestión-de-la-ventana-de-contexto/).
+- **El contexto es finito y no es gratis.** Cada ejemplo usa tokens en cada solicitud, añade coste y latencia y compite con otro contenido por la [ventana de contexto](../gestión-de-la-ventana-de-contexto/).
 - **Los modelos copian los ejemplos con demasiada fidelidad.** Imitan rasgos superficiales (longitud, redacción, distribución de etiquetas), no solo la regla que se pretende.
 - **La selección y el orden importan.** La investigación ha mostrado que la elección y el orden de los ejemplos pueden mover la precisión de forma sustancial.
-- **Los ejemplos se pudren.** Los cambios de producto hacen que los ejemplos viejos queden mal, y nadie lo nota hasta que las salidas se degradan.
+- **Los ejemplos se pudren.** Los cambios de producto hacen que los ejemplos antiguos queden mal, y nadie lo nota hasta que las salidas se degradan.
 
 ## Solución
 
-Reúne un conjunto de pares de entrada y salida de alta calidad y representativos, e incluye algunos en el prompt, con el formato exacto que quieres que tenga la salida del modelo. Pon primero la instrucción, luego los ejemplos, luego la entrada real, y deja que el modelo complete el patrón.
+Reúne un conjunto de pares de entrada y salida de alta calidad y representativos, e incluye algunos en el prompt, con el formato exacto que quieres que tenga la salida del modelo. Pon primero la instrucción, después los ejemplos, después la entrada real, y deja que el modelo complete el patrón.
 
-Brown y sus colegas (2020) mostraron con GPT-3 que los modelos lo bastante grandes realizan este tipo de [aprendizaje en contexto](https://en.wikipedia.org/wiki/In-context_learning): dadas unas cuantas demostraciones, realizan tareas para las que nunca se entrenaron explícitamente, a veces de forma competitiva con sistemas ajustados. Trabajos posteriores encontraron que gran parte del beneficio viene de mostrar el espacio de etiquetas, la distribución de las entradas y el formato, no solo de la corrección de cada par individual (Min y sus colegas, 2022). En otras palabras, los ejemplos sobre todo le enseñan al modelo *qué tipo de tarea es esta y cómo se ve la respuesta*, que es justo con lo que batallan las descripciones.
+Brown y sus colegas (2020) mostraron con GPT-3 que los modelos lo bastante grandes realizan este tipo de [aprendizaje en contexto](https://en.wikipedia.org/wiki/In-context_learning): dadas unas cuantas demostraciones, realizan tareas para las que nunca se entrenaron explícitamente, a veces de forma competitiva con sistemas ajustados. Trabajos posteriores encontraron que gran parte del beneficio viene de mostrar el espacio de etiquetas, la distribución de las entradas y el formato, no solo de la corrección de cada par individual (Min y sus colegas, 2022). En otras palabras, los ejemplos sobre todo le enseñan al modelo *qué tipo de tarea es esta y qué aspecto tiene la respuesta*, que es justo con lo que tienen dificultades las descripciones.
 
 Los participantes son:
 
@@ -87,7 +87,7 @@ flowchart LR
     M --> O[Output in the demonstrated format]
 ```
 
-El selector elige ejemplos del banco, ya sea fijos o con base en la entrada nueva. El formateador arma la instrucción, los ejemplos y la entrada nueva en un solo prompt, presentando cada ejemplo exactamente en el formato de salida que esperas. El modelo ve un patrón con un hueco al final y lo llena.
+El selector elige ejemplos del banco, ya sea fijos o en función de la entrada nueva. El formateador monta la instrucción, los ejemplos y la entrada nueva en un solo prompt, presentando cada ejemplo exactamente en el formato de salida que esperas. El modelo ve un patrón con un hueco al final y lo rellena.
 
 ## Ejemplo
 
@@ -195,14 +195,14 @@ La instrucción todavía enuncia las dos políticas que causaban problemas, y lo
 - La tarea depende de convenciones que son más fáciles de demostrar que de describir: fronteras entre categorías, estilo de la casa, tono, nivel de detalle.
 - Necesitas un formato de salida específico y el modelo se sigue desviando de él.
 - Tienes unas cuantas decenas de buenos ejemplos pero no los miles que quiere el ajuste fino.
-- Quieres iterar rápido: editar ejemplos toma minutos, reentrenar toma días.
+- Quieres iterar rápido: editar ejemplos lleva minutos, reentrenar lleva días.
 - Las entradas varían mucho, y recuperar casos pasados parecidos le da al modelo precedentes directamente relevantes.
 
 ## Cuándo no usarlo
 
 - Una instrucción clara ya obtiene el comportamiento que quieres. Los prompts sin ejemplos son más cortos, más baratos y no sesgan las salidas hacia los rasgos superficiales de los ejemplos.
 - Tienes miles de ejemplos etiquetados y un volumen alto. Ajustar un modelo más pequeño puede ser más barato y más preciso que pagar por prompts largos en cada solicitud.
-- La tarea necesita variedad creativa. Los ejemplos extraen las salidas hacia su propia redacción y longitud.
+- La tarea necesita variedad creativa. Los ejemplos arrastran las salidas hacia su propia redacción y longitud.
 - El contexto ya está apretado con documentos recuperados o historial de la conversación; los ejemplos compiten por el mismo presupuesto.
 - Necesitas razonamiento paso a paso más que formato. Considera el [Prompting de cadena de pensamiento](../prompting-de-cadena-de-pensamiento/), posiblemente con unos cuantos ejemplos de razonamiento.
 
@@ -214,15 +214,15 @@ La instrucción todavía enuncia las dos políticas que causaban problemas, y lo
 | Comunica convenciones difusas que las instrucciones no pueden | El modelo copia rasgos superficiales: longitud, redacción, frecuencias de etiquetas |
 | Requisito de datos pequeño: de un puñado a unas cuantas decenas de ejemplos | Sensible a qué ejemplos se eligen y en qué orden |
 | Los ejemplos sirven además como documentación y casos de prueba | El banco de ejemplos necesita curación y versionado a medida que cambia el producto |
-| La selección dinámica se adapta a cada entrada | La selección dinámica agrega una llamada de embeddings y un índice de recuperación |
+| La selección dinámica se adapta a cada entrada | La selección dinámica añade una llamada de embeddings y un índice de recuperación |
 
 La tensión central está entre la guía y el sesgo. Cada ejemplo le dice al modelo más sobre lo que quieres y también lo empuja hacia los rasgos particulares de ese ejemplo. Tres ejemplos que por casualidad son todos cortos y etiquetados `shipping` van a empujar las salidas hacia respuestas cortas y hacia `shipping`. Elige los ejemplos por diversidad de etiquetas, longitudes y dificultad; incluye los casos difíciles que te importan; y mide el efecto de cada cambio en un conjunto de evaluación reservado en lugar de en los casos que estabas mirando.
 
 ## Notas de implementación
 
 - **Da a los ejemplos exactamente el formato de la salida esperada.** Si quieres etiquetas solas, muestra etiquetas solas. Si quieres JSON, muestra JSON con las mismas claves en el mismo orden.
-- **Equilibra las etiquetas.** Zhao y sus colegas (2021) documentaron los sesgos de etiqueta mayoritaria y de recencia: los modelos favorecen las etiquetas que aparecen seguido o que aparecen al final del prompt.
-- **Prueba la sensibilidad al orden.** Lu y sus colegas (2022) mostraron que permutar los mismos ejemplos puede mover la precisión de forma sustancial. Evalúa algunos ordenamientos, o pon al final los ejemplos más parecidos y mantén fija esa regla.
+- **Equilibra las etiquetas.** Zhao y sus colegas (2021) documentaron los sesgos de etiqueta mayoritaria y de recencia: los modelos favorecen las etiquetas que aparecen a menudo o que aparecen al final del prompt.
+- **Prueba la sensibilidad al orden.** Lu y sus colegas (2022) mostraron que permutar los mismos ejemplos puede mover la precisión de forma sustancial. Evalúa algunas ordenaciones, o pon al final los ejemplos más parecidos y mantén fija esa regla.
 - **Delimita con claridad.** Envuelve los ejemplos en etiquetas o usa turnos de conversación separados para que el modelo pueda distinguir los ejemplos de la entrada real.
 - **Mantén separado el conjunto de prueba.** No evalúes con correos que también están en el banco de ejemplos.
 - **Versiona el banco.** Guarda los ejemplos con IDs y una versión, registra qué ejemplos usó cada solicitud y revisa el banco cuando cambien las políticas.

@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Cuando un cliente lanza muchas solicitudes asíncronas, los resultados devuelven después, en cualquier orden, a menudo mediante un solo callback o canal compartido. Un token de finalización asíncrona (ACT, por sus siglas en inglés) es un valor pequeño que el cliente adjunta a cada solicitud y que el servicio devuelve sin tocar con el resultado. El cliente eligió el token para que lleve directo al estado y al manejador de esa solicitud, lo que hace que procesar cada finalización sea barato y sin ambigüedades.
+Cuando un cliente lanza muchas solicitudes asíncronas, los resultados vuelven después, en cualquier orden, a menudo mediante un solo callback o canal compartido. Un token de finalización asíncrona (ACT, por sus siglas en inglés) es un valor pequeño que el cliente adjunta a cada solicitud y que el servicio devuelve sin tocar con el resultado. El cliente eligió el token para que lleve directo al estado y al manejador de esa solicitud, lo que hace que procesar cada finalización sea barato y sin ambigüedades.
 
 ## También conocido como
 
@@ -39,7 +39,7 @@ Permitir que un cliente asocie la finalización de una operación asíncrona con
 
 ## Problema
 
-Una tienda en línea revisa cada pedido con un servicio externo de puntuación de fraude antes de cobrar la tarjeta. Para mantener rápido el checkout, el servicio de pedidos mantiene una conexión multiplexada de vida larga con el servicio de puntuación y envía las solicitudes a medida que llegan los pedidos, sin esperar las respuestas anteriores. El servicio de puntuación ejecuta sus modelos en paralelo, así que los veredictos devuelven fuera de orden: un pedido simple puede puntuarse en 40 ms, mientras que uno que dispara una consulta de huella del dispositivo tarda 900 ms.
+Una tienda en línea revisa cada pedido con un servicio externo de puntuación de fraude antes de cobrar la tarjeta. Para mantener rápido el checkout, el servicio de pedidos mantiene una conexión multiplexada de vida larga con el servicio de puntuación y envía las solicitudes a medida que llegan los pedidos, sin esperar las respuestas anteriores. El servicio de puntuación ejecuta sus modelos en paralelo, así que los veredictos vuelven fuera de orden: un pedido simple puede puntuarse en 40 ms, mientras que uno que dispara una consulta de huella del dispositivo tarda 900 ms.
 
 Todos los veredictos llegan mediante un solo callback de «mensaje recibido». El callback tiene que responder rápido una pregunta: *¿para qué pedido es este veredicto, y qué debe pasar después?* El primer intento emparejaba usando el eco que la respuesta hacía del total del pedido y la huella de la tarjeta, lo que se rompió el día en que dos pedidos del mismo cliente tuvieron el mismo total. El segundo intento enviaba el ID del pedido y lo buscaba en un mapa de pedidos pendientes, lo que funciona pero le filtra un identificador interno a un tercero, no distingue dos intentos de revisión del mismo pedido (un reintento después de un tiempo de espera agotado) y falla en silencio cuando un veredicto tardío del primer intento llega después de que el segundo ya se respondió.
 
@@ -48,9 +48,9 @@ Lo que el cliente necesita es un valor que controle por completo, que identifiqu
 ## Contexto y fuerzas
 
 - **Las finalizaciones están desacopladas de las iniciaciones.** Los resultados llegan en otra pila de llamadas, a menudo mediante un solo manejador compartido, y posiblemente en otro orden.
-- **Cada solicitud tiene su propia continuación.** El cliente debe reanudar la pieza de trabajo correcta con el estado local correcto: el pedido, la sesión del cliente, el conteo de reintentos.
+- **Cada solicitud tiene su propia continuación.** El cliente debe reanudar la pieza de trabajo correcta con el estado local correcto: el pedido, la sesión del cliente, el recuento de reintentos.
 - **El servicio no debería conocer los detalles internos del cliente.** Exponer identificadores o estructuras de datos internas acopla el servicio al cliente y puede filtrar información.
-- **La demultiplexación debe ser rápida.** Un cliente ocupado maneja miles de finalizaciones por segundo; buscar en una lista o analizar la respuesta para identificarla es demasiado lento y frágil.
+- **La demultiplexación debe ser rápida.** Un cliente ocupado procesa miles de finalizaciones por segundo; buscar en una lista o analizar la respuesta para identificarla es demasiado lento y frágil.
 - **Las finalizaciones desactualizadas ocurren.** Los tiempos de espera, las cancelaciones y los reintentos significan que un resultado puede llegar para una solicitud a la que el cliente ya renunció.
 - **El token viaja a través de una frontera.** Lo que sea que envíe el cliente, el servicio, o una persona atacante, puede devolver otra cosa.
 
@@ -65,7 +65,7 @@ Los participantes son:
 - **Token de finalización asíncrona**: un valor que es opaco para el servicio. Puede ser un puntero, un índice en una tabla, una cadena corta o un valor estructurado con una revisión de integridad.
 - **Manejador de finalización**: el estado y la acción del lado del cliente a los que lleva el token.
 
-El token es la mitad [opaca](https://en.wikipedia.org/wiki/Opaque_data_type) de un contrato: el cliente puede poner cualquier cosa en él, y el servicio no puede hacer nada con él excepto devolverlo. Contrasta esto con una [Clave de idempotencia](../clave-de-idempotencia/), que el servicio *sí* interpreta para detectar duplicados, y con la URL de estatus de la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/), que el *servicio* emite para que el cliente la sondee. Un ACT fluye en el otro sentido: el cliente lo emite para su propio beneficio.
+El token es la mitad [opaca](https://en.wikipedia.org/wiki/Opaque_data_type) de un contrato: el cliente puede poner cualquier cosa en él, y el servicio no puede hacer nada con él excepto devolverlo. Contrasta esto con una [Clave de idempotencia](../clave-de-idempotencia/), que el servicio *sí* interpreta para detectar duplicados, y con la URL de estado de la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/), que el *servicio* emite para que el cliente la sondee. Un ACT fluye en el otro sentido: el cliente lo emite para su propio beneficio.
 
 ## Estructura
 
@@ -207,7 +207,7 @@ export class FraudScreeningClient {
 }
 ```
 
-Para verlo funcionar sin red, aquí hay un canal en memoria que responde después de un retraso aleatorio, así que las respuestas devuelven fuera de orden:
+Para verlo funcionar sin red, aquí hay un canal en memoria que responde después de un retraso aleatorio, así que las respuestas vuelven fuera de orden:
 
 ```typescript
 class SimulatedScoringService implements ScoringChannel {
@@ -251,7 +251,7 @@ El método público `screen` devuelve una promesa, que es como la mayoría de qu
 ## Cuándo no usarlo
 
 - Cada solicitud ya tiene su propio camino de finalización dedicado, como una promesa por solicitud HTTP en su propia conexión. El entorno de ejecución está demultiplexando por ti.
-- Las operaciones terminan de forma síncrona o estrictamente en orden, así que la siguiente finalización siempre le pertenece a la solicitud pendiente más vieja.
+- Las operaciones terminan de forma síncrona o estrictamente en orden, así que la siguiente finalización siempre le pertenece a la solicitud pendiente más antigua.
 - El identificador debe tener significado entre muchos sistemas, para el trazado, la auditoría o el enrutamiento de mensajes. Eso es un [Identificador de correlación](../identificador-de-correlación/), que leen varias partes, en lugar de un token privado que solo interpreta el iniciador.
 - El servicio necesita interpretar el valor, por ejemplo, para eliminar reintentos duplicados. Usa una [Clave de idempotencia](../clave-de-idempotencia/), con un contrato que el servicio entienda.
 - El servicio no es de confianza y el token apuntaría a memoria. Nunca dejes que un puntero en bruto o un índice sin revisar cruce una frontera de confianza.
@@ -273,10 +273,10 @@ La tensión central está entre la eficiencia y la seguridad. El token más ráp
 - **Elige una representación según la frontera de confianza.** Dentro de un proceso o con el kernel, un puntero o un índice está bien. A través de una red, usa un índice más generación, una cadena aleatoria o un valor firmado, y valídalo antes de usarlo.
 - **Haz los tokens de un solo uso.** Quita o invalida la entrada cuando se procese la finalización, para que los duplicados y las respuestas tardías se detecten en lugar de enrutarse mal.
 - **Ponle tiempo de espera a cada entrada.** Un servicio que nunca responde fuga entradas de la tabla para siempre. Combina cada registro con un tiempo de espera, y trata el tiempo de espera agotado como una finalización.
-- **Captura el estado en el manejador, no en el token.** Mantén pequeño el token y deja que lleve a un closure o a un objeto que guarde el pedido, la sesión y el conteo de reintentos.
+- **Captura el estado en el manejador, no en el token.** Mantén pequeño el token y deja que lleve a un closure o a un objeto que guarde el pedido, la sesión y el recuento de reintentos.
 - **Libera los recursos en cada camino.** El éxito, el error, el tiempo de espera agotado y la cancelación deben liberar la casilla y los búferes asociados con la operación.
 - **Registra los tokens en ambos lados.** Aunque el servicio no interprete el token, registrarlo en ambos lados hace posible la depuración entre sistemas.
-- **Prueba el reordenamiento y la pérdida.** Un servicio falso que responde fuera de orden, dos veces, tarde o nunca atrapa rápido la mayoría de los errores de manejo de tokens.
+- **Prueba el reordenamiento y la pérdida.** Un servicio falso que responde fuera de orden, dos veces, tarde o nunca atrapa rápido la mayoría de los errores de gestión de tokens.
 
 ## Usos conocidos
 
@@ -284,7 +284,7 @@ La tensión central está entre la eficiencia y la seguridad. El token más ráp
 - io_uring de Linux lleva un campo `user_data` de 64 bits de cada entrada de la cola de envío a su entrada de la cola de finalización, y `epoll` devuelve el valor `epoll_data` registrado con cada descriptor de archivo.
 - JSON-RPC 2.0 exige que el servidor devuelva en su respuesta el `id` de la solicitud elegido por el cliente, lo que permite que los clientes emparejen las respuestas sobre una conexión.
 - El ORB CORBA TAO usa números de secuencia de las solicitudes como ACTs para enrutar las respuestas de una conexión multiplexada al hilo del cliente que espera.
-- Las empresas de paquetería permiten que quienes envían llenen un campo de referencia de texto libre que devuelve en la factura; los autores del patrón lo citan como un ACT en papel.
+- Las empresas de paquetería permiten que quienes envían llenen un campo de referencia de texto libre que vuelve en la factura; los autores del patrón lo citan como un ACT en papel.
 
 ## Patrones relacionados
 
@@ -292,7 +292,7 @@ La tensión central está entre la eficiencia y la seguridad. El token más ráp
 - [Identificador de correlación](../identificador-de-correlación/): la contraparte de mensajería; también empareja respuestas con solicitudes, pero normalmente es compartido y tiene significado para varios sistemas, mientras que un ACT es privado del iniciador.
 - [Futuro y promesa](../futuro-y-promesa/): la abstracción del lado del cliente que con más frecuencia se construye sobre una tabla de ACTs.
 - [Dirección de retorno](../dirección-de-retorno/): le dice al servicio *a dónde* enviar la respuesta; el ACT le dice al cliente *para qué* es la respuesta.
-- [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/): el servicio emite un token de estatus para que el cliente lo sondee, el sentido inverso de un ACT.
+- [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/): el servicio emite un token de estado para que el cliente lo sondee, el sentido inverso de un ACT.
 - [Reactor](../reactor/): los despachadores basados en disponibilidad también llevan datos de usuario con cada registro, una forma simple de ACT.
 - [Solicitud-respuesta](../solicitud-respuesta/): el intercambio de mensajería en el que se necesitan ACTs o identificadores de correlación.
 

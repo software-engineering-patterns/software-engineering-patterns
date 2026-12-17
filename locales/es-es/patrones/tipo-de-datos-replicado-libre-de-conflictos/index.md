@@ -38,11 +38,11 @@ CRDT. Shapiro y sus colegas distinguen dos estilos: los tipos de datos replicado
 
 ## Intención
 
-Permitir que cualquier réplica acepte escrituras en cualquier momento, incluso sin conexión, y garantizar que todas las réplicas converjan al mismo valor correcto sin candados, consenso ni manejadores de conflictos específicos de la aplicación.
+Permitir que cualquier réplica acepte escrituras en cualquier momento, incluso sin conexión, y garantizar que todas las réplicas converjan al mismo valor correcto sin candados, consenso ni gestores de conflictos específicos de la aplicación.
 
 ## Problema
 
-Una cadena minorista opera terminales de punto de venta en cada tienda. La red hacia el corporativo se cae varias veces por semana, y la regla de negocio es clara: las cajas deben seguir vendiendo. Cada terminal necesita una copia local y escribible de dos cosas: el conteo de unidades vendidas por producto (para el reabastecimiento) y el conjunto de códigos promocionales activos, que los gerentes agregan y quitan en cualquier tienda.
+Una cadena minorista opera terminales de punto de venta en cada tienda. La red hacia el corporativo se cae varias veces por semana, y la regla de negocio es clara: las cajas deben seguir vendiendo. Cada terminal necesita una copia local y escribible de dos cosas: el recuento de unidades vendidas por producto (para el reabastecimiento) y el conjunto de códigos promocionales activos, que los gerentes agregan y quitan en cualquier tienda.
 
 Con la [Replicación multilíder](../replicación-multilíder/) y gana el último escritor, ambas cosas salen mal. La tienda A vende 3 unidades de un producto y la tienda B vende 5 mientras están desconectadas; ambas escriben sus nuevos totales, gana la marca de tiempo posterior, y el corporativo cree que se vendieron 5 unidades en lugar de 8. Una gerente de la tienda A quita el código SPRING10 mientras un gerente de la tienda B, sin saberlo, agrega SUMMER15; gana el último escritor sobre el conjunto completo conserva el conjunto de una tienda y borra el cambio de la otra.
 
@@ -54,7 +54,7 @@ Podrías escribir una función de fusión personalizada para cada tipo de regist
 - **Las actualizaciones llegan en cualquier orden, posiblemente duplicadas.** Los chismes, los reintentos y los dispositivos que se reconectan reordenan y repiten los mensajes.
 - **Las fusiones deben converger.** Cada réplica que haya visto las mismas actualizaciones debe llegar al mismo estado, o el sistema se separa para siempre.
 - **La intención debe sobrevivir.** Converger no basta; «8 unidades vendidas» es correcto y «5 unidades vendidas» es convergente pero incorrecto.
-- **Los metadatos cuestan espacio.** Rastrear quién hizo qué para llegar a una fusión correcta agrega una sobrecarga por réplica o por elemento.
+- **Los metadatos cuestan espacio.** Registrar quién hizo qué para llegar a una fusión correcta agrega una sobrecarga por réplica o por elemento.
 - **No toda invariante puede fusionarse.** «Las existencias nunca bajan de cero» necesita coordinación; ningún tipo de datos puede hacerla cumplir de forma local.
 
 ## Solución
@@ -219,21 +219,21 @@ console.log(PNCounter.value(atA.unitsSold["SKU-1001"]), ORSet.values(atA.promoCo
 console.log(PNCounter.value(atB.unitsSold["SKU-1001"]), ORSet.values(atB.promoCodes)); // 7 [ 'SUMMER15' ]
 ```
 
-Ambas terminales reportan 7 unidades netas y el mismo conjunto de códigos. Si la tienda B hubiera vuelto a agregar SPRING10 de forma concurrente, el código habría devuelto, porque el quitado de la tienda A nunca observó su nueva etiqueta. Ese comportamiento de «gana la adición» es una elección semántica del OR-Set, y deberías elegir tipos cuya semántica coincida con lo que esperan las personas usuarias.
+Ambas terminales indican 7 unidades netas y el mismo conjunto de códigos. Si la tienda B hubiera vuelto a agregar SPRING10 de forma concurrente, el código habría vuelto, porque el quitado de la tienda A nunca observó su nueva etiqueta. Ese comportamiento de «gana la adición» es una elección semántica del OR-Set, y deberías elegir tipos cuya semántica coincida con lo que esperan las personas usuarias.
 
 ## Cuándo usarlo
 
 - Los clientes deben escribir sin conexión y sincronizar después, como en aplicaciones móviles, sistemas de punto de venta y dispositivos de campo.
 - Despliegues multirregión o con [Replicación multilíder](../replicación-multilíder/) donde quieres que los conflictos se resuelvan correctamente por construcción.
-- La edición colaborativa de documentos, pizarrones o listas de pendientes, donde cada persona usuaria es una réplica.
-- Contadores, conjuntos, banderas y mapas que muchas réplicas actualizan de forma concurrente: likes, presencia, conteos de vistas, interruptores de funcionalidades.
+- La edición colaborativa de documentos, pizarras o listas de tareas, donde cada persona usuaria es una réplica.
+- Contadores, conjuntos, banderas y mapas que muchas réplicas actualizan de forma concurrente: likes, presencia, recuentos de vistas, interruptores de funcionalidades.
 - Almacenes con [Replicación sin líder](../replicación-sin-líder/) donde, de otro modo, los hermanos necesitarían fusiones escritas a mano.
 
 ## Cuándo no usarlo
 
-- Necesitas invariantes entre réplicas: unicidad, saldos no negativos, «vender a lo más 100 entradas». Un CRDT puede contar las ventas, pero no puede detener la número 101. Usa coordinación, como un solo líder, consenso o reservas al estilo de escrow.
+- Necesitas invariantes entre réplicas: unicidad, saldos no negativos, «vender como mucho 100 entradas». Un CRDT puede contar las ventas, pero no puede detener la número 101. Usa coordinación, como un solo líder, consenso o reservas al estilo de escrow.
 - Los datos se actualizan en un solo lugar por un solo escritor. La [Replicación primario-réplica](../replicación-primario-réplica/) simple es más sencilla.
-- La semántica de fusión que deseas no coincide con ningún tipo probado, e inventar un CRDT nuevo es más riesgoso que coordinar.
+- La semántica de fusión que deseas no coincide con ningún tipo probado, e inventar un CRDT nuevo es más arriesgado que coordinar.
 - La sobrecarga de metadatos es inaceptable, por ejemplo, un conjunto con millones de elementos y lápidas en un dispositivo pequeño.
 - Las personas usuarias se confundirían con las fusiones automáticas y esperan que se les avise de los conflictos; considera conservar hermanos o usar en su lugar el [Control de concurrencia optimista](../control-de-concurrencia-optimista/).
 
@@ -254,7 +254,7 @@ La tensión central está entre la libertad y la expresividad. Los CRDTs te dan 
 - **Usa una biblioteca.** Automerge, Yjs, los tipos de datos de Riak y Akka Distributed Data tienen implementaciones probadas en producción. Los CRDTs de secuencia en particular son difíciles de escribir de forma correcta y eficiente.
 - **Prueba las leyes de la fusión en las pruebas.** Las pruebas basadas en propiedades que revisan la conmutatividad, la asociatividad y la idempotencia sobre estados aleatorios atrapan la mayoría de los errores en los tipos personalizados.
 - **Usa CRDTs de estado delta para los estados grandes.** Enviar estados completos cada vez es un desperdicio; los CRDTs delta envían solo los cambios recientes mientras conservan la fusión basada en estado.
-- **Planea para las lápidas.** Los quitados del OR-Set y los caracteres de texto borrados dejan metadatos. Compáctalos solo cuando cada réplica haya visto el quitado, lo que necesita una revisión de estabilidad causal, normalmente usando un [Vector de versiones](../vector-de-versiones/).
+- **Planifica las lápidas.** Los quitados del OR-Set y los caracteres de texto borrados dejan metadatos. Compáctalos solo cuando cada réplica haya visto el quitado, lo que necesita una revisión de estabilidad causal, normalmente usando un [Vector de versiones](../vector-de-versiones/).
 - **Los IDs de réplica deben ser únicos y estables.** Reutilizar un ID después de reiniciar un dispositivo puede hacer que un G-Counter cuente de menos.
 - **Las marcas de tiempo en los tipos LWW necesitan cuidado.** Prefiere un [Reloj lógico híbrido](../reloj-lógico-híbrido/) o un [Reloj de Lamport](../reloj-de-lamport/) en lugar del reloj de pared.
 
@@ -264,7 +264,7 @@ La tensión central está entre la libertad y la expresividad. Los CRDTs te dan 
 - Las bases de datos Active-Active de Redis Enterprise usan CRDTs para replicar entre regiones.
 - Automerge y Yjs proporcionan CRDTs para aplicaciones colaborativas y local-first.
 - Akka Distributed Data replica CRDTs en un clúster.
-- Phoenix Presence, del framework Phoenix de Elixir, rastrea a las personas usuarias en línea con un CRDT.
+- Phoenix Presence, del framework Phoenix de Elixir, sigue a las personas usuarias en línea con un CRDT.
 
 ## Patrones relacionados
 

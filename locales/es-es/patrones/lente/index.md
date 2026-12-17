@@ -40,7 +40,7 @@ Separar la pregunta «¿en qué parte de esta estructura?» de la pregunta «¿q
 
 ## Problema
 
-El front end de tu proceso de pago guarda su estado como datos inmutables, como lo fomentan Redux y bibliotecas parecidas. El estado se ve así: un checkout guarda un pedido; el pedido guarda un cliente, un bloque de envío y las líneas de artículos; el bloque de envío guarda una dirección; la dirección guarda un código postal.
+El front end de tu proceso de pago guarda su estado como datos inmutables, como lo fomentan Redux y bibliotecas parecidas. El estado tiene esta forma: un checkout guarda un pedido; el pedido guarda un cliente, un bloque de envío y las líneas de artículos; el bloque de envío guarda una dirección; la dirección guarda un código postal.
 
 La persona usuaria corrige el código postal. En un mundo mutable esto es una línea, `state.order.shipping.address.postalCode = "94107"`. En un mundo inmutable debes reconstruir cada objeto del camino:
 
@@ -49,7 +49,7 @@ La persona usuaria corrige el código postal. En un mundo mutable esto es una l�
   address: { ...state.order.shipping.address, postalCode: "94107" } } } }
 ```
 
-Son cuatro niveles de spread para un campo, y la forma del camino se repite dos veces: una para leer y otra para escribir. Ahora multiplícalo por cada campo que la persona usuaria puede editar, cada reductor que toca el envío y cada refactorización que mueve `address` un nivel arriba o abajo. Cada copia es una oportunidad de esparcir el padre equivocado, tirar un hermano o mutar por accidente. El conocimiento de que «el código postal vive en order, shipping, address» está embarrado en docenas de reductores en lugar de vivir en un solo lugar.
+Son cuatro niveles de spread para un campo, y la forma del camino se repite dos veces: una para leer y otra para escribir. Ahora multiplícalo por cada campo que la persona usuaria puede editar, cada reductor que toca el envío y cada refactorización que mueve `address` un nivel arriba o abajo. Cada copia es una oportunidad de esparcir el padre equivocado, perder un hermano o mutar por accidente. El conocimiento de que «el código postal vive en order, shipping, address» está embarrado en docenas de reductores en lugar de vivir en un solo lugar.
 
 ## Contexto y fuerzas
 
@@ -222,10 +222,10 @@ function checkLensLaws<S, A>(l: Lens<S, A>, s: S, a: A, b: A, eq: (x: unknown, y
 ## Cuándo no usarlo
 
 - La estructura es plana o poco profunda. El spread de objetos para un nivel es más claro que una lente.
-- De todos modos mutas en el lugar, o usas un auxiliar de copia en escritura como Immer que te permite escribir «mutaciones» contra un borrador. Mezclarlos con lentes da dos formas de hacer lo mismo.
+- Igualmente mutas en el lugar, o usas un auxiliar de copia en escritura como Immer que te permite escribir «mutaciones» contra un borrador. Mezclarlos con lentes da dos formas de hacer lo mismo.
 - El enfoque no siempre está presente (un campo opcional, una rama de una unión). Una lente simple debe lanzar una excepción o mentir; usa un opcional o un prisma, o código simple.
-- El equipo no está familiarizado con las ópticas y la base de código tiene solo unas cuantas actualizaciones profundas. El costo de la abstracción supera el ahorro.
-- El rendimiento es crítico en un ciclo caliente. Las lentes compuestas asignan clausuras y objetos intermedios; mide el rendimiento antes de recurrir a ellas ahí.
+- El equipo no está familiarizado con las ópticas y la base de código tiene solo unas cuantas actualizaciones profundas. El coste de la abstracción supera el ahorro.
+- El rendimiento es crítico en un bucle caliente. Las lentes compuestas asignan clausuras y objetos intermedios; mide el rendimiento antes de recurrir a ellas ahí.
 
 ## Ventajas y desventajas
 
@@ -234,7 +234,7 @@ function checkLensLaws<S, A>(l: Lens<S, A>, s: S, a: A, b: A, eq: (x: unknown, y
 | Las actualizaciones inmutables profundas se vuelven una expresión. | Otra abstracción que aprender, sobre todo una vez que aparecen los prismas y los recorridos. |
 | Los caminos hacia el modelo de datos tienen nombre y se reutilizan. | Los mensajes de error de las bibliotecas de ópticas muy genéricas pueden ser difíciles de leer. |
 | La composición es mecánica y se revisa con tipos. | Los enfoques parciales (campos ausentes, casos de unión) necesitan otras ópticas, o la lente rompe sus leyes. |
-| Las lentes que cumplen las leyes son fáciles de probar con propiedades. | Pequeño costo en tiempo de ejecución por las clausuras y las copias. |
+| Las lentes que cumplen las leyes son fáciles de probar con propiedades. | Pequeño coste en tiempo de ejecución por las clausuras y las copias. |
 | Las ramas sin cambios se comparten estructuralmente. | Las funciones `set` escritas a mano pueden violar las leyes en silencio. |
 
 La tensión central está entre una herramienta pequeña y afilada y una teoría profunda y general. Un puñado de lentes escritas a mano sobre un modelo conocido es fácil de explicar y elimina casi todo el dolor de las actualizaciones anidadas. La jerarquía completa de ópticas (lentes, prismas, recorridos, isos y sus codificaciones de profuntores o de van Laarhoven) es mucho más poderosa, pero también es un vocabulario que todo el equipo debe compartir. Empieza en pequeño y crece solo cuando la versión simple se note forzada.

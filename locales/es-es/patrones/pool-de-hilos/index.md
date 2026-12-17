@@ -41,17 +41,17 @@ Pool de workers (Worker Pool), hilo worker (Worker Thread), workers replicados (
 
 ## Intención
 
-Desacoplar el envío de una tarea del hilo que la ejecuta, reutilizar los hilos en muchas tareas para evitar los costos de creación y acotar el número de tareas que se ejecutan de forma concurrente para que el sistema se degrade de forma predecible bajo carga.
+Desacoplar el envío de una tarea del hilo que la ejecuta, reutilizar los hilos en muchas tareas para evitar los costes de creación y acotar el número de tareas que se ejecutan de forma concurrente para que el sistema se degrade de forma predecible bajo carga.
 
 ## Problema
 
-A fin de mes, un servicio de facturación genera facturas en PDF para 20,000 clientes, y los clientes también pueden descargar cualquier factura cuando quieran. Renderizar un PDF (acomodar tablas, incrustar fuentes, comprimir imágenes) toma unos 150 milisegundos de tiempo de CPU puro.
+A fin de mes, un servicio de facturación genera facturas en PDF para 20 000 clientes, y los clientes también pueden descargar cualquier factura cuando quieran. Renderizar un PDF (acomodar tablas, incrustar fuentes, comprimir imágenes) toma unos 150 milisegundos de tiempo de CPU puro.
 
 El servicio corre en Node.js. En la primera versión, el renderizado ocurre en el hilo principal. Durante la corrida de fin de mes, cada otra solicitud (inicios de sesión, el extremo de descarga, las revisiones de salud) espera detrás de la factura que se esté renderizando. El [Bucle de eventos](../bucle-de-eventos/) está bloqueado, la latencia salta de 20 milisegundos a varios segundos, y el orquestador reinicia la instancia «no saludable» a la mitad del lote.
 
-La segunda versión arranca un hilo worker nuevo por cada factura. Cada hilo cuesta una instancia nueva del motor de JavaScript, varios megabytes de memoria y decenas de milisegundos para arrancar. Arrancar 20,000 de ellos a la vez agota la memoria mucho antes de que el CPU esté ocupado. Incluso unos cuantos cientos a la vez dejan a la máquina cambiando de contexto entre hilos en lugar de renderizar.
+La segunda versión arranca un hilo worker nuevo por cada factura. Cada hilo cuesta una instancia nueva del motor de JavaScript, varios megabytes de memoria y decenas de milisegundos para arrancar. Arrancar 20 000 de ellos a la vez agota la memoria mucho antes de que la CPU esté ocupado. Incluso unos cuantos cientos a la vez dejan a la máquina cambiando de contexto entre hilos en lugar de renderizar.
 
-Quieres el trabajo pesado de CPU fuera del hilo principal, ejecutándose en tantos núcleos como tengas, con un tope firme sobre cuántos hilos existen y una respuesta definida para lo que pasa cuando el trabajo llega más rápido de lo que los núcleos pueden manejar.
+Quieres el trabajo pesado de CPU fuera del hilo principal, ejecutándose en tantos núcleos como tengas, con un tope firme sobre cuántos hilos existen y una respuesta definida para lo que pasa cuando el trabajo llega más rápido de lo que los núcleos pueden procesar.
 
 ## Contexto y fuerzas
 
@@ -59,7 +59,7 @@ Quieres el trabajo pesado de CPU fuera del hilo principal, ejecutándose en tant
 - **Más hilos que núcleos no significa más rendimiento** para el trabajo limitado por CPU; pasado cierto punto significa más cambios de contexto y fallos de caché.
 - **El trabajo limitado por E/S necesita más hilos que núcleos**, porque los hilos pasan gran parte de su tiempo esperando.
 - **La carga llega en ráfagas.** Una cola absorbe una ráfaga; una cola sin límite convierte una ráfaga larga en una caída por falta de memoria o en una latencia sin límite.
-- **Quienes llaman quieren resultados**, no solo disparar y olvidar, y las fallas deben llegarle a quien llama.
+- **Quienes llaman quieren resultados**, no solo disparar y olvidar, y los fallos deben llegarle a quien llama.
 - **Las tareas fallan.** Un worker caído no debe tumbar el pool ni perder la pista de la tarea que estaba ejecutando.
 
 ## Solución
@@ -67,7 +67,7 @@ Quieres el trabajo pesado de CPU fuera del hilo principal, ejecutándose en tant
 Crea los workers de antemano y aliméntalos desde una cola:
 
 1. **Enviar**: quien llama le entrega una tarea al pool y recibe un [Futuro y promesa](../futuro-y-promesa/) para su resultado.
-2. **Encolar**: si todos los workers están ocupados, la tarea espera en una cola acotada. Cuando la cola está llena, una **política de rechazo** decide qué pasa: rechazar con un error, ejecutar la tarea en el hilo de quien llama, tirar la más vieja o bloquear a quien llama.
+2. **Encolar**: si todos los workers están ocupados, la tarea espera en una cola acotada. Cuando la cola está llena, una **política de rechazo** decide qué pasa: rechazar con un error, ejecutar la tarea en el hilo de quien llama, descartar la más antigua o bloquear a quien llama.
 3. **Ejecutar**: un worker inactivo toma la siguiente tarea, la ejecuta y completa el futuro de quien llamó con el resultado o el error.
 4. **Reutilizar**: el worker vuelve a tomar tareas. Si se cae, el pool lo reemplaza.
 5. **Apagar**: deja de aceptar tareas, deja que las tareas encoladas y en ejecución terminen (o cancélalas), y luego detén a los workers.
@@ -77,8 +77,8 @@ Los participantes son:
 - **Cliente**: envía tareas y espera los resultados.
 - **Tarea**: una unidad de trabajo autocontenida con su entrada.
 - **Cola de tareas**: un búfer acotado de [Productor-consumidor](../productor-consumidor/) entre los clientes y los workers.
-- **Workers**: hilos de vida larga que repiten en ciclo «toma una tarea, ejecútala».
-- **Gestor del pool**: crea y reemplaza a los workers, aplica la política de rechazo y maneja el apagado.
+- **Workers**: hilos de vida larga que repiten en bucle «toma una tarea, ejecútala».
+- **Gestor del pool**: crea y reemplaza a los workers, aplica la política de rechazo y gestiona el apagado.
 
 Dimensiona el pool según el trabajo. Para las tareas limitadas por CPU, empieza con un worker por núcleo (menos uno si el hilo principal también necesita un núcleo). Para el trabajo mixto, *Java Concurrency in Practice* da una regla práctica muy conocida: hilos = núcleos × utilización objetivo de CPU × (1 + tiempo de espera / tiempo de cómputo). Luego mide.
 
@@ -192,7 +192,7 @@ export class WorkerPool<I, O> {
 }
 ```
 
-El script del worker se ejecuta dentro de cada hilo. Atrapa él mismo los errores de las tareas y los reporta como datos, así que una falla ordinaria de renderizado no cuesta un hilo.
+El script del worker se ejecuta dentro de cada hilo. Atrapa él mismo los errores de las tareas y los devuelve como datos, así que un fallo ordinario de renderizado no cuesta un hilo.
 
 ```typescript
 // invoice-worker.ts
@@ -266,13 +266,13 @@ El hilo principal ahora solo coordina. En una máquina de ocho núcleos, siete w
 
 - Tienes muchas tareas independientes, de cortas a medianas, y crear un hilo por tarea es demasiado lento o usa demasiada memoria.
 - El trabajo pesado de CPU de otro modo bloquearía un bucle de eventos o un hilo de solicitudes.
-- Necesitas un tope duro sobre la concurrencia para proteger el CPU, la memoria o un recurso posterior.
+- Necesitas un tope duro sobre la concurrencia para proteger la CPU, la memoria o un recurso posterior.
 - Un servidor acepta solicitudes más rápido de lo que puede procesarlas y necesita un comportamiento definido ante la sobrecarga.
-- Quieres un solo lugar para observar y ajustar la concurrencia: profundidad de la cola, workers ocupados, conteos de rechazos.
+- Quieres un solo lugar para observar y ajustar la concurrencia: profundidad de la cola, workers ocupados, recuentos de rechazos.
 
 ## Cuándo no usarlo
 
-- El trabajo está limitado por E/S y tu entorno de ejecución ya es asíncrono. En Node.js, las llamadas de red y de base de datos no necesitan hilos worker; el bucle de eventos maneja miles de ellas.
+- El trabajo está limitado por E/S y tu entorno de ejecución ya es asíncrono. En Node.js, las llamadas de red y de base de datos no necesitan hilos worker; el bucle de eventos gestiona miles de ellas.
 - Las tareas son de vida larga (horas, o en la práctica para siempre, como un listener de conexiones). Dales hilos dedicados en lugar de ocupar permanentemente a los workers del pool.
 - Las tareas se bloquean esperando otras tareas del mismo pool. Con un pool acotado, esto produce un interbloqueo por inanición de hilos; usa pools separados o la [Bifurcación-unión](../bifurcación-unión/), cuyo planificador de [Robo de trabajo](../robo-de-trabajo/) está diseñado para las subtareas recursivas.
 - Quieres reutilizar objetos caros (conexiones, analizadores) en lugar de ejecutar tareas. Eso es un [Pool de objetos](../pool-de-objetos/); un pool de hilos ejecuta trabajo, un pool de objetos presta recursos.
@@ -282,11 +282,11 @@ El hilo principal ahora solo coordina. En una máquina de ocho núcleos, siete w
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Reutiliza los hilos, lo que elimina el costo de creación por tarea | El tamaño del pool y el de la cola necesitan ajuste, y los valores correctos cambian con la carga de trabajo |
+| Reutiliza los hilos, lo que elimina el coste de creación por tarea | El tamaño del pool y el de la cola necesitan ajuste, y los valores correctos cambian con la carga de trabajo |
 | Pone un tope a la concurrencia, lo que da un uso de recursos predecible | Las tareas que se bloquean entre sí pueden interbloquear un pool acotado |
 | La cola absorbe las ráfagas; el rechazo hace explícita la sobrecarga | Las tareas encoladas agregan latencia que quienes llaman no ven hasta que es grande |
 | Separa el envío de tareas de la política de ejecución | El estado local del hilo se fuga entre las tareas que comparten un worker |
-| Lugar central para métricas, nombres y manejo de errores | Un pool compartido permite que una carga de trabajo ruidosa mate de inanición a otra |
+| Lugar central para métricas, nombres y gestión de errores | Un pool compartido permite que una carga de trabajo ruidosa mate de inanición a otra |
 
 La tensión central está entre el rendimiento y el aislamiento. Un solo pool grande y compartido usa el hardware de forma eficiente, pero una carga de trabajo lenta o desbordada puede ocupar a cada worker y matar de inanición a todo lo demás. Pools separados por carga de trabajo (el patrón [Mamparo](../mamparo/)) contienen el daño a costa de capacidad ociosa en cada uno. La cola tiene su propia versión de la tensión: una cola larga evita rechazar trabajo pero convierte la sobrecarga en latencia, a menudo peor que un rechazo honesto. Mantén las colas lo bastante cortas para que una tarea encolada todavía termine dentro de la paciencia de quien llama.
 
@@ -294,18 +294,18 @@ La tensión central está entre el rendimiento y el aislamiento. Un solo pool gr
 
 - **Acota la cola y elige una política de rechazo.** `Executors.newFixedThreadPool` de Java usa una cola sin límite; bajo una sobrecarga sostenida crece hasta que se acaba la memoria. Construye un `ThreadPoolExecutor` con una cola acotada y un `RejectedExecutionHandler` explícito.
 - **Dimensiona a partir de mediciones.** Limitado por CPU: alrededor de un worker por núcleo. Limitado por E/S en un entorno de ejecución bloqueante: usa la fórmula de núcleos, utilización y espera, y verifícala con pruebas de carga. La [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law) relaciona la longitud de la cola, el rendimiento y la latencia.
-- **Aísla las cargas de trabajo.** Dale pools separados al trabajo crítico y al trabajo masivo, o una cola de prioridad, para que un proceso por lotes no pueda matar de inanición a las solicitudes interactivas. El lote del ejemplo limita su propio conteo en curso por la misma razón.
-- **Maneja la muerte de los workers.** Reemplaza a los workers caídos y haz fallar la tarea que estaban ejecutando, como hace el manejador de `exit` del ejemplo.
+- **Aísla las cargas de trabajo.** Dale pools separados al trabajo crítico y al trabajo masivo, o una cola de prioridad, para que un proceso por lotes no pueda matar de inanición a las solicitudes interactivas. El lote del ejemplo limita su propio recuento en curso por la misma razón.
+- **Gestiona la muerte de los workers.** Reemplaza a los workers caídos y haz fallar la tarea que estaban ejecutando, como hace el manejador de `exit` del ejemplo.
 - **Evita las esperas anidadas.** Una tarea que envía una subtarea al mismo pool y la espera puede interbloquearse cuando todos los workers lo hacen a la vez.
 - **Limpia el estado local del hilo.** Cualquier cosa que una tarea guarde en el almacenamiento local del hilo sobrevive en la siguiente tarea de ese worker.
 - **Transfiere, no copies, los búferes grandes** entre hilos en Node.js pasando una lista de transferencia a `postMessage`, cuando el búfer no está compartido con nada más.
 - **Apaga de forma ordenada** ante las señales de terminación: deja de aceptar, vacía y luego termina.
-- **Nombra los hilos y exporta métricas**: tamaño del pool, conteo de ocupados, profundidad de la cola, rechazos y latencia de las tareas dividida en tiempo de espera y de ejecución.
+- **Nombra los hilos y exporta métricas**: tamaño del pool, recuento de ocupados, profundidad de la cola, rechazos y latencia de las tareas dividida en tiempo de espera y de ejecución.
 
 ## Usos conocidos
 
 - `ExecutorService` y `ThreadPoolExecutor` de Java, y el `ForkJoinPool` detrás de los streams paralelos.
-- El pool de hilos administrado de .NET, que usan `Task.Run` y gran parte de la infraestructura asíncrona.
+- El pool de hilos gestionado de .NET, que usan `Task.Run` y gran parte de la infraestructura asíncrona.
 - libuv, la biblioteca debajo de Node.js, ejecuta las operaciones del sistema de archivos, las consultas DNS y parte de la criptografía en un pool de hilos cuyo tamaño es 4 por defecto y puede cambiarse con `UV_THREADPOOL_SIZE`.
 - `concurrent.futures.ThreadPoolExecutor` y `ProcessPoolExecutor` de Python.
 - Los contenedores de servlets como Apache Tomcat ejecutan cada solicitud en un worker de un pool acotado configurado por `maxThreads`.
@@ -315,7 +315,7 @@ La tensión central está entre el rendimiento y el aislamiento. Un solo pool gr
 
 - [Productor-consumidor](../productor-consumidor/): la cola de tareas en el corazón de cada pool de hilos.
 - [Pool de objetos](../pool-de-objetos/): agrupa objetos reutilizables que quienes llaman toman prestados; un pool de hilos ejecuta tareas por ti.
-- [Mamparo](../mamparo/): pools separados por dependencia o carga de trabajo para contener las fallas y la sobrecarga.
+- [Mamparo](../mamparo/): pools separados por dependencia o carga de trabajo para contener los fallos y la sobrecarga.
 - [Bifurcación-unión](../bifurcación-unión/): divide una tarea grande en subtareas sobre un pool diseñado para la recursión.
 - [Robo de trabajo](../robo-de-trabajo/): una estrategia de planificación donde los workers inactivos toman tareas de las colas de los workers ocupados.
 - [Líder/seguidores](../líder-seguidores/): una variante del pool donde los hilos se turnan para esperar eventos, evitando una cola de entrega.

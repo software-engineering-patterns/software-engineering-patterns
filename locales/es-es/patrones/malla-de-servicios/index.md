@@ -3,7 +3,7 @@ title: Malla de servicios
 slug: malla-de-servicios
 category: cloud
 kind: pattern
-summary: Una capa de infraestructura dedicada de proxies, gestionada por un plano de control central, que maneja el tráfico entre servicios (cifrado, identidad, reintentos, tiempos de espera, enrutamiento y telemetría) fuera del código de tu aplicación.
+summary: Una capa de infraestructura dedicada de proxies, gestionada por un plano de control central, que gestiona el tráfico entre servicios (cifrado, identidad, reintentos, tiempos de espera, enrutamiento y telemetría) fuera del código de tu aplicación.
 aliases:
   - Malla
   - Service Mesh
@@ -49,7 +49,7 @@ La lógica de comunicación es la misma en todos lados. Solo vive en el lugar eq
 ## Contexto y fuerzas
 
 - **Muchos servicios, muchos lenguajes.** Una biblioteca compartida funciona solo para los lenguajes que admite, y solo cuando cada equipo la actualiza.
-- **Política uniforme.** Las reglas de seguridad y confiabilidad deberían ser las mismas en todos lados, y de forma demostrable.
+- **Política uniforme.** Las reglas de seguridad y fiabilidad deberían ser las mismas en todas partes, y de forma demostrable.
 - **Velocidad de cambio.** Los equipos de plataforma quieren ajustar tiempos de espera, enrutamiento y certificados sin esperar a 70 trenes de publicación.
 - **Redes de confianza cero.** Dentro del clúster, la ubicación en la red no es una credencial; cada llamada debería llevar una identidad de carga de trabajo verificable.
 - **Observabilidad.** Se necesitan métricas consistentes de las señales doradas (latencia, tráfico, errores, saturación) para cada salto.
@@ -71,7 +71,7 @@ Lo que una malla típicamente proporciona:
 
 - **Seguridad**: TLS mutuo automático, rotación de certificados y autorización basada en identidad entre servicios.
 - **Confiabilidad**: tiempos de espera, reintentos con presupuestos, detección de atípicos que expulsa a los extremos que no están sanos (un comportamiento parecido a un interruptor) y balanceo de carga consciente de la latencia.
-- **Gestión del tráfico**: divisiones ponderadas, enrutamiento por encabezados, espejeo e inyección de fallas.
+- **Gestión del tráfico**: divisiones ponderadas, enrutamiento por encabezados, espejeo e inyección de fallos.
 - **Observabilidad**: métricas de solicitudes por ruta, registros de acceso y spans de trazas para cada salto.
 
 ## Estructura
@@ -97,7 +97,7 @@ flowchart LR
     PB -.->|metrics and spans| OBS
 ```
 
-El servicio de pedidos envía una solicitud ordinaria a `http://inventory`. Su proxy local elige un extremo de inventario sano, abre una conexión TLS mutua con el proxy de ese extremo usando certificados del plano de control, aplica la política configurada de tiempo de espera y reintentos, y registra la llamada. El proxy receptor revisa la identidad de quien llama contra la política de autorización antes de reenviar al servicio de inventario en localhost. Ninguno de los servicios maneja certificados, reintentos ni métricas para el salto. El plano de control no está en el camino de la solicitud; si se cae, los proxies siguen funcionando con su última configuración conocida.
+El servicio de pedidos envía una solicitud ordinaria a `http://inventory`. Su proxy local elige un extremo de inventario sano, abre una conexión TLS mutua con el proxy de ese extremo usando certificados del plano de control, aplica la política configurada de tiempo de espera y reintentos, y registra la llamada. El proxy receptor revisa la identidad de quien llama contra la política de autorización antes de reenviar al servicio de inventario en localhost. Ninguno de los servicios gestiona certificados, reintentos ni métricas para el salto. El plano de control no está en el camino de la solicitud; si se cae, los proxies siguen funcionando con su última configuración conocida.
 
 ## Ejemplo
 
@@ -179,19 +179,19 @@ const server = createServer((req, res) => {
 server.listen(8080);
 ```
 
-Mientras tanto, el equipo de plataforma declara el resto. En términos de Istio, un `VirtualService` para `inventory` fija un tiempo de espera de 1.5 segundos y hasta dos reintentos ante fallas de conexión y respuestas `503`, y divide el tráfico 95 a 5 entre las versiones `v1` y `v2`. Un `DestinationRule` activa la detección de atípicos, y una política `PeerAuthentication` en modo `STRICT` exige TLS mutuo para el espacio de nombres. Linkerd expresa una intención parecida con sus propios recursos. Nada de esto toca el TypeScript.
+Mientras tanto, el equipo de plataforma declara el resto. En términos de Istio, un `VirtualService` para `inventory` fija un tiempo de espera de 1,5 segundos y hasta dos reintentos ante fallos de conexión y respuestas `503`, y divide el tráfico 95 a 5 entre las versiones `v1` y `v2`. Un `DestinationRule` activa la detección de atípicos, y una política `PeerAuthentication` en modo `STRICT` exige TLS mutuo para el espacio de nombres. Linkerd expresa una intención parecida con sus propios recursos. Nada de esto toca el TypeScript.
 
 ## Cuándo usarlo
 
-- Operas muchos servicios, en varios lenguajes, y necesitas seguridad, confiabilidad y telemetría consistentes entre ellos.
+- Operas muchos servicios, en varios lenguajes, y necesitas seguridad, fiabilidad y telemetría consistentes entre ellos.
 - Seguridad exige tráfico entre servicios cifrado y con autenticación mutua, y gestionar certificados por servicio no es realista.
 - Necesitas un control fino del tráfico (canarios, enrutamiento por encabezados, espejeo) entre muchos servicios sin cambios de código.
-- Existe, o está planeado, un equipo de plataforma con las habilidades y el tiempo para operar la malla como un producto para otros equipos.
+- Existe, o está planificado, un equipo de plataforma con las habilidades y el tiempo para operar la malla como un producto para otros equipos.
 - Ya operas sobre un orquestador de contenedores como Kubernetes, que la mayoría de las mallas suponen.
 
 ## Cuándo no usarlo
 
-- Tienes un puñado de servicios en un lenguaje; una biblioteca compartida bien mantenida o un [Chasis de microservicios](../chasis-de-microservicios/) da la mayor parte del beneficio a una fracción del costo.
+- Tienes un puñado de servicios en un lenguaje; una biblioteca compartida bien mantenida o un [Chasis de microservicios](../chasis-de-microservicios/) da la mayor parte del beneficio a una fracción del coste.
 - Los presupuestos de latencia son tan apretados que dos saltos extra por proxy en cada llamada importan, como en algunos sistemas de trading o de tiempo real.
 - Nadie puede hacerse cargo de la malla. Las actualizaciones, la salud de la autoridad certificadora y la depuración de la configuración de los proxies son trabajo continuo, y una malla sin dueño se vuelve la caída.
 - Tu necesidad principal es gestionar el tráfico de los clientes externos hacia el sistema; ese es el trabajo de una [Pasarela de API](../pasarela-de-api/).
@@ -203,11 +203,11 @@ Mientras tanto, el equipo de plataforma declara el resto. En términos de Istio,
 | --- | --- |
 | TLS mutuo e identidad de carga de trabajo uniformes sin cambios en las aplicaciones | Latencia y uso de recursos agregados por los proxies en cada salto |
 | Métricas, registros y spans de trazas consistentes para cada llamada | Un sistema distribuido complejo que instalar, actualizar y depurar |
-| Cambios de política (tiempos de espera, enrutamiento, autorización) sin volver a desplegar servicios | Las fallas pueden ser más difíciles de diagnosticar: ¿fue la app, el proxy o la configuración? |
+| Cambios de política (tiempos de espera, enrutamiento, autorización) sin volver a desplegar servicios | Los fallos pueden ser más difíciles de diagnosticar: ¿fue la app, el proxy o la configuración? |
 | Agnóstica del lenguaje: funciona igual para cada entorno de ejecución | Los reintentos genéricos pueden estar mal para las llamadas no idempotentes o con plazos |
-| Habilita canarios, espejeo e inyección de fallas a nivel de plataforma | Los equipos pueden perder el entendimiento de cómo se comportan sus propias llamadas de red |
+| Habilita canarios, espejeo e inyección de fallos a nivel de plataforma | Los equipos pueden perder el entendimiento de cómo se comportan sus propias llamadas de red |
 
-La tensión central está entre la uniformidad y el contexto. La malla aplica las mismas reglas a cada llamada, de forma barata y confiable, porque no sabe nada sobre lo que significan las llamadas. Esa es exactamente la razón por la que no puede decidir si un `POST /payments` es seguro de reintentar, cuál es una alternativa aceptable o cuánto queda del plazo de la persona usuaria. Usa la malla para el mecanismo (cifrado, identidad, reintentos a nivel de conexión, enrutamiento, telemetría) y conserva el significado (idempotencia, plazos, alternativas) en la aplicación. Los equipos que empujan todo a la malla obtienen tormentas de reintentos con mejores tableros.
+La tensión central está entre la uniformidad y el contexto. La malla aplica las mismas reglas a cada llamada, de forma barata y fiable, porque no sabe nada sobre lo que significan las llamadas. Esa es exactamente la razón por la que no puede decidir si un `POST /payments` es seguro de reintentar, cuál es una alternativa aceptable o cuánto queda del plazo de la persona usuaria. Usa la malla para el mecanismo (cifrado, identidad, reintentos a nivel de conexión, enrutamiento, telemetría) y conserva el significado (idempotencia, plazos, alternativas) en la aplicación. Los equipos que empujan todo a la malla obtienen tormentas de reintentos con mejores paneles.
 
 ## Notas de implementación
 
@@ -215,10 +215,10 @@ La tensión central está entre la uniformidad y el contexto. La malla aplica la
 - **Reintenta con cuidado, una sola vez.** Si tanto la aplicación como la malla reintentan, los intentos se multiplican en cada capa. Elige un solo dueño por camino de llamada, reintenta solo las operaciones idempotentes y usa presupuestos de reintentos.
 - **Mantén los plazos en la app.** Un tiempo de espera de la malla es por salto; el plazo de la persona usuaria abarca varios saltos. Consulta [Propagación de plazos](../propagación-de-plazos/).
 - **Implántala gradualmente.** Empieza con TLS mutuo permisivo y solo observabilidad, luego impón el modo estricto espacio de nombres por espacio de nombres.
-- **Cuida el orden de arranque y apagado.** Una aplicación que empieza a hacer llamadas antes de que su sidecar esté listo, o un sidecar que sale antes de que la aplicación termine de drenar, causa fallas espurias. Las versiones recientes de Kubernetes admiten contenedores sidecar nativos que arrancan antes y se detienen después del contenedor principal.
+- **Cuida el orden de arranque y apagado.** Una aplicación que empieza a hacer llamadas antes de que su sidecar esté listo, o un sidecar que sale antes de que la aplicación termine de drenar, causa fallos espurios. Las versiones recientes de Kubernetes admiten contenedores sidecar nativos que arrancan antes y se detienen después del contenedor principal.
 - **Considera los modos sin sidecar.** El modo ambient de Istio y otros diseños por nodo reducen la sobrecarga por pod, con distintas disyuntivas de aislamiento.
 - **Presupuesta los recursos.** El CPU y la memoria de los proxies se suman entre cientos de pods; mide y fija límites.
-- **Prueba con inyección de fallas.** Usa la inyección de retrasos y abortos de la malla para verificar que las alternativas de la aplicación de verdad funcionan.
+- **Prueba con inyección de fallos.** Usa la inyección de retrasos y abortos de la malla para verificar que las alternativas de la aplicación de verdad funcionan.
 
 ## Usos conocidos
 
@@ -226,13 +226,13 @@ La tensión central está entre la uniformidad y el contexto. La malla aplica la
 - Linkerd, creado por Buoyant, con su propio proxy ligero en Rust; el proyecto que popularizó el término «service mesh».
 - Consul service mesh de HashiCorp, utilizable en Kubernetes y en máquinas virtuales.
 - Cilium service mesh, que usa eBPF en el kernel más un Envoy por nodo para las funcionalidades de capa 7.
-- Ofertas administradas como el complemento de malla de servicios basado en Istio para Azure Kubernetes Service y Google Cloud Service Mesh.
+- Ofertas gestionadas como el complemento de malla de servicios basado en Istio para Azure Kubernetes Service y Google Cloud Service Mesh.
 
 ## Patrones relacionados
 
 - [Sidecar](../sidecar/): el mecanismo de despliegue que usan la mayoría de las mallas; una malla es una flota de sidecars más un plano de control.
 - [Embajador](../embajador/): un proxy fuera del proceso para las llamadas salientes de un servicio; una malla lo generaliza a cada servicio con gestión central.
-- [Pasarela de API](../pasarela-de-api/): maneja el tráfico norte-sur de los clientes externos; la malla maneja el tráfico este-oeste entre servicios. Muchos sistemas ejecutan ambos.
+- [Pasarela de API](../pasarela-de-api/): gestiona el tráfico norte-sur de los clientes externos; la malla gestiona el tráfico este-oeste entre servicios. Muchos sistemas ejecutan ambos.
 - [Chasis de microservicios](../chasis-de-microservicios/): la alternativa dentro del proceso, que pone los mismos asuntos en una biblioteca compartida por lenguaje.
 - [Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/): el proxy de la malla funciona como el enrutador que resuelve los nombres lógicos a extremos.
 - [Interruptor automático](../interruptor-automático/): las mallas lo aproximan con la detección de atípicos y los límites de conexiones; los interruptores a nivel de aplicación todavía son dueños de las alternativas.

@@ -39,15 +39,15 @@ Mantener preciso el registro dejando que el único componente que mejor sabe cu�
 
 ## Problema
 
-Una empresa de logística opera su servicio de Rastreo en una flota de máquinas virtuales gestionadas por sus propios scripts, sin un orquestador de contenedores. Otros servicios encuentran las instancias de Rastreo mediante un registro Consul usando el [Descubrimiento del lado del cliente](../descubrimiento-del-lado-del-cliente/).
+Una empresa de logística opera su servicio de Seguimiento en una flota de máquinas virtuales gestionadas por sus propios scripts, sin un orquestador de contenedores. Otros servicios encuentran las instancias de Seguimiento mediante un registro Consul usando el [Descubrimiento del lado del cliente](../descubrimiento-del-lado-del-cliente/).
 
-Alguien tiene que poner cada nueva instancia de Rastreo en el registro. Los scripts de despliegue podrían hacerlo, pero solo saben que se arrancó un proceso, no que terminó de cargar su caché de rutas y de conectarse a su base de datos, lo que tarda unos cuarenta segundos. Registrar demasiado pronto envía tráfico a una instancia que devuelve errores. Los scripts tampoco tienen idea de cuándo una instancia se cae a las 3 a.m. Nada en la infraestructura conoce el ciclo de vida real de la instancia, y la plataforma no tiene ganchos para un registrador. La instancia en sí, en cambio, sabe exactamente cuándo está lista, cuándo está degradada y cuándo se le pidió que se detenga.
+Alguien tiene que poner cada nueva instancia de Seguimiento en el registro. Los scripts de despliegue podrían hacerlo, pero solo saben que se arrancó un proceso, no que terminó de cargar su caché de rutas y de conectarse a su base de datos, lo que tarda unos cuarenta segundos. Registrar demasiado pronto envía tráfico a una instancia que devuelve errores. Los scripts tampoco tienen idea de cuándo una instancia se cae a las 3 a.m. Nada en la infraestructura conoce el ciclo de vida real de la instancia, y la plataforma no tiene ganchos para un registrador. La instancia en sí, en cambio, sabe exactamente cuándo está lista, cuándo está degradada y cuándo se le pidió que se detenga.
 
 ## Contexto y fuerzas
 
 - **La instancia conoce mejor su propio estado**: cuándo está lista, cuándo se está apagando, qué versión y capacidades tiene.
 - **Las caídas no se anuncian.** Una instancia muerta no puede darse de baja, así que los registros deben expirar a menos que se renueven.
-- **La plataforma puede no ayudar.** Las máquinas virtuales simples, el bare metal o los planificadores más viejos pueden no ofrecer ningún gancho para el registro por terceros.
+- **La plataforma puede no ayudar.** Las máquinas virtuales simples, el bare metal o los planificadores más antiguos pueden no ofrecer ningún gancho para el registro por terceros.
 - **Acoplamiento al registro.** El código de registro ata a cada servicio con la API de un registro específico.
 - **Cada lenguaje lo necesita.** Si los servicios están escritos en varios lenguajes, cada uno necesita un cliente de registro correcto.
 - **El apagado ordenado importa.** Darse de baja antes de detenerse evita enviar tráfico a una instancia que se está yendo.
@@ -87,7 +87,7 @@ Una instancia es invisible mientras arranca, visible solo una vez que está list
 
 ## Ejemplo
 
-Este ejemplo registra una instancia del servicio de Rastreo con la API HTTP del agente de HashiCorp Consul, usando una revisión con [tiempo de vida](https://en.wikipedia.org/wiki/Time_to_live) (TTL) que la instancia pasa con un temporizador. Se registra solo después de terminar el trabajo de arranque, se vuelve a registrar si Consul la olvida y se da de baja antes de drenar ante `SIGTERM`.
+Este ejemplo registra una instancia del servicio de Seguimiento con la API HTTP del agente de HashiCorp Consul, usando una revisión con [tiempo de vida](https://en.wikipedia.org/wiki/Time_to_live) (TTL) que la instancia pasa con un temporizador. Se registra solo después de terminar el trabajo de arranque, se vuelve a registrar si Consul la olvida y se da de baja antes de drenar ante `SIGTERM`.
 
 ```typescript
 import { createServer } from "node:http";
@@ -189,14 +189,14 @@ process.once("SIGTERM", async () => {
 });
 ```
 
-El orden de las operaciones carga la mayor parte del valor. Registrar después de `loadRouteCache` significa que los consumidores nunca ven una instancia a medio arrancar. Darse de baja antes de `server.close` significa que los consumidores dejan de elegir esta instancia mientras todavía puede responder las solicitudes que ya van en camino. La revisión TTL más `DeregisterCriticalServiceAfter` cubre el caso que el código no puede manejar: una caída.
+El orden de las operaciones carga la mayor parte del valor. Registrar después de `loadRouteCache` significa que los consumidores nunca ven una instancia a medio arrancar. Darse de baja antes de `server.close` significa que los consumidores dejan de elegir esta instancia mientras todavía puede responder las solicitudes que ya van en camino. La revisión TTL más `DeregisterCriticalServiceAfter` cubre el caso que el código no puede gestionar: una caída.
 
 ## Cuándo usarlo
 
 - La plataforma de despliegue no ofrece ningún registrador ni gancho, como las máquinas virtuales simples, el bare metal o un planificador personalizado.
 - La disponibilidad de la instancia depende de un estado interno que un registrador externo no puede observar bien.
-- Tienes un [Chasis de microservicios](../chasis-de-microservicios/) o un framework que ya proporciona el registro, como Spring Cloud con Eureka o Consul, así que el costo por servicio son unas cuantas líneas de configuración.
-- Los servicios están escritos en uno o dos lenguajes, así que mantener la biblioteca de registro es manejable.
+- Tienes un [Chasis de microservicios](../chasis-de-microservicios/) o un framework que ya proporciona el registro, como Spring Cloud con Eureka o Consul, así que el coste por servicio son unas cuantas líneas de configuración.
+- Los servicios están escritos en uno o dos lenguajes, así que mantener la biblioteca de registro es asumible.
 - Las instancias quieren publicar metadatos ricos que se describan a sí mismos (versión de la API, funcionalidades admitidas, rangos de fragmentos).
 
 ## Cuándo no usarlo
@@ -215,17 +215,17 @@ El orden de las operaciones carga la mayor parte del valor. Registrar después d
 | Las instancias pueden publicar metadatos detallados sobre sí mismas | Una instancia con errores puede seguir enviando latidos sin poder atender solicitudes reales |
 | Funciona en plataformas sin soporte de descubrimiento | Las caídas dejan entradas desactualizadas hasta que el arrendamiento expira |
 
-La tensión central es el conocimiento contra el acoplamiento. La instancia conoce con precisión su propio ciclo de vida, lo que hace sus registros precisos en los momentos que importan: el arranque y el apagado ordenado. Pero ese conocimiento viene al precio de atar a cada servicio con la infraestructura del registro, que es exactamente el tipo de asunto que las plataformas ahora manejan fuera de la aplicación. En un orquestador moderno, el registro por terceros con sondas de disponibilidad te da la mayor parte de la precisión sin el acoplamiento.
+La tensión central es el conocimiento contra el acoplamiento. La instancia conoce con precisión su propio ciclo de vida, lo que hace sus registros precisos en los momentos que importan: el arranque y el apagado ordenado. Pero ese conocimiento viene al precio de atar a cada servicio con la infraestructura del registro, que es exactamente el tipo de asunto que las plataformas ahora gestionan fuera de la aplicación. En un orquestador moderno, el registro por terceros con sondas de disponibilidad te da la mayor parte de la precisión sin el acoplamiento.
 
 ## Notas de implementación
 
 - **Registra al estar lista, no al arrancar el proceso.** Engancha el registro al punto en que el servicio de verdad puede atender.
-- **Envía los latidos desde un camino que refleje la salud.** Un temporizador que se dispara mientras el pool de la base de datos está agotado reporta una instancia sana que está fallando cada solicitud; basa el latido en una revisión real de disponibilidad, o deja que el registro sondee un extremo de salud en su lugar (consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/)).
-- **Usa un ID de instancia estable y único** para que un nuevo registro después de un reinicio del registro reemplace la entrada vieja en lugar de duplicarla.
+- **Envía los latidos desde un camino que refleje la salud.** Un temporizador que se dispara mientras el pool de la base de datos está agotado informa de una instancia sana que está fallando cada solicitud; basa el latido en una revisión real de disponibilidad, o deja que el registro sondee un extremo de salud en su lugar (consulta [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/)).
+- **Usa un ID de instancia estable y único** para que un nuevo registro después de un reinicio del registro reemplace la entrada antigua en lugar de duplicarla.
 - **Vuelve a registrarte cuando se rechacen las renovaciones.** Los registros pierden estado después de los reinicios o las conmutaciones; trata «instancia desconocida» como una señal para registrarte otra vez.
 - **Maneja las señales de terminación.** Date de baja, espera más o menos un intervalo de refresco de la caché de los consumidores, drena y luego sal. Las plataformas de contenedores envían `SIGTERM` y esperan un periodo de gracia antes de `SIGKILL`.
 - **Registra la dirección correcta.** Detrás de NAT (Network Address Translation) o en contenedores, la dirección que ve el proceso puede no ser la que pueden alcanzar los consumidores; pásala desde el entorno.
-- **Pruebas.** Mata el proceso con `SIGKILL` en una prueba de integración y confirma que la entrada desaparece dentro del TTL; reinicia el registro y confirma que la instancia devuelve.
+- **Pruebas.** Mata el proceso con `SIGKILL` en una prueba de integración y confirma que la entrada desaparece dentro del TTL; reinicia el registro y confirma que la instancia vuelve.
 
 ## Usos conocidos
 

@@ -3,7 +3,7 @@ title: Suspensión con guarda
 slug: suspensión-con-guarda
 category: concurrency
 kind: pattern
-summary: Quien llama y necesita que se cumpla una precondición se suspende hasta que otra parte la vuelve verdadera, luego la revisa de nuevo y procede, en lugar de fallar o girar en un ciclo.
+summary: Quien llama y necesita que se cumpla una precondición se suspende hasta que otra parte la vuelve verdadera, luego la revisa de nuevo y procede, en lugar de fallar o girar en un bucle.
 aliases:
   - Espera con guarda
   - Método con guarda
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La suspensión con guarda hace que un método espere su precondición. El método revisa una condición de guarda; si la guarda es falsa, quien llama se suspende (sin girar en un ciclo, sin fallar) hasta que alguna otra actividad cambia el estado y envía una notificación. Quien despierta revisa la guarda de nuevo y procede solo cuando se cumple. Es el patrón detrás de cada cola bloqueante, cada variable de condición y cada llamada de «esperar hasta que esté listo» que hayas usado.
+La suspensión con guarda hace que un método espere su precondición. El método revisa una condición de guarda; si la guarda es falsa, quien llama se suspende (sin girar en un bucle, sin fallar) hasta que alguna otra actividad cambia el estado y envía una notificación. Quien despierta revisa la guarda de nuevo y procede solo cuando se cumple. Es el patrón detrás de cada cola bloqueante, cada variable de condición y cada llamada de «esperar hasta que esté listo» que hayas usado.
 
 ## También conocido como
 
@@ -41,37 +41,37 @@ Permitir que una operación que no puede proceder en el estado actual espere de 
 
 ## Problema
 
-Una página de checkout envía un pago con tarjeta. El proveedor de pagos confirma la mayoría de los pagos de forma asíncrona: tu servidor recibe un webhook de «authorized» o «declined» uno o dos segundos después de la solicitud de cobro. El equipo de producto quiere que la solicitud de checkout espere brevemente el estatus final, para que la mayoría de los clientes vean «Pago confirmado» en la siguiente pantalla en lugar de «Estamos procesando tu pago».
+Una página de checkout envía un pago con tarjeta. El proveedor de pagos confirma la mayoría de los pagos de forma asíncrona: tu servidor recibe un webhook de «authorized» o «declined» uno o dos segundos después de la solicitud de cobro. El equipo de producto quiere que la solicitud de checkout espere brevemente el estado final, para que la mayoría de los clientes vean «Pago confirmado» en la siguiente pantalla en lugar de «Estamos procesando tu pago».
 
-La primera implementación sondea: cada 200 milisegundos, lee el estatus de un mapa y devuelve si es final. Funciona, pero cada checkout en espera quema callbacks de temporizador y lecturas de la base de datos, la respuesta es hasta 200 milisegundos más lenta de lo necesario, y en un día ocupado miles de ciclos giran sobre datos que no cambian. Eso es [espera activa](https://en.wikipedia.org/wiki/Busy_waiting) con una pausa adentro.
+La primera implementación sondea: cada 200 milisegundos, lee el estado de un mapa y retorna si es final. Funciona, pero cada checkout en espera quema callbacks de temporizador y lecturas de la base de datos, la respuesta es hasta 200 milisegundos más lenta de lo necesario, y en un día ocupado miles de bucles giran sobre datos que no cambian. Eso es [espera activa](https://en.wikipedia.org/wiki/Busy_waiting) con una pausa dentro.
 
-La segunda implementación guarda un solo callback por pago y lo llama desde el webhook. Ahora dos pestañas del navegador que esperan el mismo pago se sobrescriben el callback entre sí, un webhook que llega antes de que la solicitud empiece a esperar se pierde, y nadie maneja el caso en que el webhook nunca llega.
+La segunda implementación guarda un solo callback por pago y lo llama desde el webhook. Ahora dos pestañas del navegador que esperan el mismo pago se sobrescriben el callback entre sí, un webhook que llega antes de que la solicitud empiece a esperar se pierde, y nadie gestiona el caso en que el webhook nunca llega.
 
-Lo que quieres es una forma limpia de decir «suspéndeme hasta que el estatus de este pago sea final, o hasta que pasen 10 segundos», con un manejador de webhooks capaz de decir «algo cambió, quienes esperan deben revisar de nuevo».
+Lo que quieres es una forma limpia de decir «suspéndeme hasta que el estado de este pago sea final, o hasta que pasen 10 segundos», con un manejador de webhooks capaz de decir «algo cambió, quienes esperan deben revisar de nuevo».
 
 ## Contexto y fuerzas
 
-- **La precondición depende de alguien más.** Otro hilo, solicitud o evento cambiará el estado en algún momento; quien espera no puede volverla verdadera por sí mismo.
+- **La precondición depende de otra parte.** Otro hilo, solicitud o evento cambiará el estado en algún momento; quien espera no puede volverla verdadera por sí mismo.
 - **Fallar de inmediato no ayuda.** Se espera que el estado cambie pronto, y quien llama necesita el resultado. (Si no lo necesita, consulta [Desistimiento](../desistimiento/).)
-- **Girar en un ciclo desperdicia recursos** y agrega una latencia igual al intervalo de sondeo.
+- **Girar en un bucle desperdicia recursos** y agrega una latencia igual al intervalo de sondeo.
 - **Despertar no es una garantía.** Una notificación significa «el estado cambió», no «tu condición ahora es verdadera». Otro que espera pudo haber consumido el cambio primero, y algunas plataformas producen [despertares espurios](https://en.wikipedia.org/wiki/Spurious_wakeup).
 - **Esperar para siempre es un error.** Cada espera necesita un límite: un tiempo de espera, una señal de cancelación o ambos.
 - **Revisar y actuar debe ser atómico.** Si pasa tiempo entre «la guarda es verdadera» y «actúo según ella», la guarda puede volver a ser falsa.
 
 ## Solución
 
-Envuelve los métodos que dependen del estado en un ciclo de guarda atado a una condición que otros métodos señalan:
+Envuelve los métodos que dependen del estado en un bucle de guarda atado a una condición que otros métodos señalan:
 
 1. Adquiere acceso exclusivo al estado (un candado en código con hilos; en JavaScript, una sección de código síncrona).
 2. **Mientras** la guarda sea falsa, suspéndete en la condición. La suspensión libera el candado para que otros puedan cambiar el estado.
-3. Al despertar, reevalúa la guarda. Devuelve al ciclo si todavía es falsa.
+3. Al despertar, reevalúa la guarda. Vuelve al bucle si todavía es falsa.
 4. Con la guarda verdadera y el acceso exclusivo todavía retenido, realiza la acción.
 5. Cualquier método que cambie el estado de una forma que podría volver verdadera una guarda notifica a quienes esperan en la condición.
 
 Los participantes son:
 
 - **Objeto con guarda**: guarda el estado compartido y los métodos que esperan sobre él.
-- **Guarda**: un predicado sobre el estado («el estatus del pago es final», «la cola no está vacía»).
+- **Guarda**: un predicado sobre el estado («el estado del pago es final», «la cola no está vacía»).
 - **Condición**: el conjunto de espera donde quienes llaman suspendidos se estacionan hasta que se les notifica.
 - **Métodos que cambian el estado**: actualizan el estado y notifican a quienes esperan.
 
@@ -101,7 +101,7 @@ La solicitud de checkout se suspende sin consumir nada más que memoria. El prim
 
 ## Ejemplo
 
-Una pequeña clase de condición proporciona el ciclo de guarda. Su método `when` ejecuta la acción de forma síncrona en el mismo turno que la revisión final de la guarda, que es lo que hace atómicas la revisión y la acción en un bucle de eventos de un solo hilo.
+Una pequeña clase de condición proporciona el bucle de guarda. Su método `when` ejecuta la acción de forma síncrona en el mismo turno que la revisión final de la guarda, que es lo que hace atómicas la revisión y la acción en un bucle de eventos de un solo hilo.
 
 ```typescript
 export class GuardTimeoutError extends Error {
@@ -153,7 +153,7 @@ export class AsyncCondition {
 }
 ```
 
-El tablero de estatus de pagos usa una condición para todos los pagos. Los webhooks actualizan el estado y notifican; las solicitudes de checkout esperan con un límite y una señal de aborto de la solicitud entrante, para que un cliente que cierra la pestaña detenga la espera.
+El panel de estado de pagos usa una condición para todos los pagos. Los webhooks actualizan el estado y notifican; las solicitudes de checkout esperan con un límite y una señal de aborto de la solicitud entrante, para que un cliente que cierra la pestaña detenga la espera.
 
 ```typescript
 type PaymentStatus = "created" | "pending_3ds" | "authorized" | "declined" | "failed";
@@ -200,7 +200,7 @@ export async function confirmCheckout(paymentId: string, request: { signal: Abor
 }
 ```
 
-Un webhook que llega antes de que la solicitud de checkout empiece a esperar no se pierde: la guarda lee primero el estado guardado y devuelve de inmediato. Dos pestañas que esperan el mismo pago despiertan ambas. Y ninguna solicitud espera más que su fecha límite.
+Un webhook que llega antes de que la solicitud de checkout empiece a esperar no se pierde: la guarda lee primero el estado guardado y retorna de inmediato. Dos pestañas que esperan el mismo pago despiertan ambas. Y ninguna solicitud espera más que su fecha límite.
 
 ## Cuándo usarlo
 
@@ -228,11 +228,11 @@ Un webhook que llega antes de que la solicitud de checkout empiece a esperar no 
 | Es correcto con varios que esperan de forma concurrente cuando la guarda se revisa de nuevo | Es fácil escribirlo mal con `if` en lugar de `while` |
 | Bloque de construcción para colas, cerrojos de cuenta y semáforos | Quienes esperan retienen memoria y, en código con hilos, hilos |
 
-La tensión central está entre esperar de forma eficiente y esperar de forma segura. La suspensión es eficiente solo si las notificaciones son confiables, y es segura solo si cada quien espera revisa de nuevo su guarda, respeta una fecha límite y actúa de forma atómica con la revisión final. La notificación amplia que usa el ejemplo (despertar a todos, que cada uno revise de nuevo) es un desperdicio cuando muchos que esperan vigilan estado no relacionado, pero es difícil equivocarse con ella. Las notificaciones dirigidas (una condición por clave, o `notify` en lugar de `notifyAll`) son más baratas e introducen el riesgo de despertar al que espera equivocado o a ninguno. Empieza amplio, mide y estrecha solo cuando aparezca el costo de despertar.
+La tensión central está entre esperar de forma eficiente y esperar de forma segura. La suspensión es eficiente solo si las notificaciones son fiables, y es segura solo si cada quien espera revisa de nuevo su guarda, respeta una fecha límite y actúa de forma atómica con la revisión final. La notificación amplia que usa el ejemplo (despertar a todos, que cada uno revise de nuevo) es un desperdicio cuando muchos que esperan vigilan estado no relacionado, pero es difícil equivocarse con ella. Las notificaciones dirigidas (una condición por clave, o `notify` en lugar de `notifyAll`) son más baratas e introducen el riesgo de despertar al que espera equivocado o a ninguno. Empieza amplio, mide y estrecha solo cuando aparezca el coste de despertar.
 
 ## Notas de implementación
 
-- **Siempre usa un ciclo.** Revisa la guarda en un ciclo `while`, nunca en un `if`. `Object.wait` de Java y las variables de condición de POSIX permiten explícitamente los despertares espurios.
+- **Siempre usa un bucle.** Revisa la guarda en un bucle `while`, nunca en un `if`. `Object.wait` de Java y las variables de condición de POSIX permiten explícitamente los despertares espurios.
 - **Actúa de forma atómica con la revisión final.** En código con hilos, actúa mientras todavía tienes el candado. En un bucle de eventos, no hagas `await` entre la revisión final de la guarda y la acción; por eso el `when` del ejemplo recibe la acción como un callback. Resolver una promesa y actuar en la continuación de quien llama deja un hueco en el que otro que despierta puede actuar sobre el mismo estado.
 - **Notifica después de cada cambio relevante.** Cualquier método que podría volver verdadera alguna guarda debe notificar. Una notificación olvidada es la causa más común de los cuelgues.
 - **Prefiere `notifyAll` a menos que puedas demostrar lo contrario.** Un solo `notify` es seguro solo cuando todos los que esperan esperan la misma condición y cualquiera de ellos puede avanzar.
@@ -243,14 +243,14 @@ La tensión central está entre esperar de forma eficiente y esperar de forma se
 ## Usos conocidos
 
 - `Object.wait` y `notifyAll` de Java, `Condition.await` y cada implementación de `BlockingQueue`.
-- `threading.Condition.wait_for(predicate, timeout)` de Python, que integra el ciclo de guarda en la biblioteca.
+- `threading.Condition.wait_for(predicate, timeout)` de Python, que integra el bucle de guarda en la biblioteca.
 - `pthread_cond_wait` de POSIX, cuya documentación exige que quienes llaman revisen de nuevo el predicado al despertar.
 - `Monitor.Wait` y `Monitor.PulseAll` de .NET.
-- `sync.Cond` de Go, cuya documentación muestra la espera dentro de un ciclo.
+- `sync.Cond` de Go, cuya documentación muestra la espera dentro de un bucle.
 
 ## Patrones relacionados
 
-- [Desistimiento](../desistimiento/): la misma guarda, la reacción opuesta: devolver de inmediato en lugar de esperar.
+- [Desistimiento](../desistimiento/): la misma guarda, la reacción opuesta: retornar de inmediato en lugar de esperar.
 - [Objeto monitor](../objeto-monitor/): aporta el candado y las variables de condición que usan los métodos con guarda.
 - [Productor-consumidor](../productor-consumidor/): un búfer acotado son dos suspensiones con guarda, «no lleno» para los productores y «no vacío» para los consumidores.
 - [Futuro y promesa](../futuro-y-promesa/): una suspensión con guarda de una sola vez sobre «el resultado está disponible».

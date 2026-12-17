@@ -38,19 +38,19 @@ Reducir la [carga cognitiva](https://en.wikipedia.org/wiki/Cognitive_load) de lo
 
 ## Problema
 
-Una empresa de entrega de supermercado tiene equipos alineados al flujo de pedidos, de despacho y de experiencia de los repartidores. Despacho necesita rutas: con los pedidos, los repartidores, las furgonetas y las ventanas de entrega de hoy, ¿qué furgoneta va a dónde y en qué orden? Ese es un problema de ruteo de vehículos con ventanas de tiempo, un problema de optimización difícil. Las buenas soluciones necesitan experiencia en investigación de operaciones, mediciones comparativas cuidadosas y un ajuste constante.
+Una empresa de reparto de supermercado tiene equipos alineados al flujo de pedidos, de despacho y de experiencia de los repartidores. Despacho necesita rutas: con los pedidos, los repartidores, las furgonetas y las ventanas de entrega de hoy, ¿qué furgoneta va a dónde y en qué orden? Ese es un problema de enrutamiento de vehículos con ventanas de tiempo, un problema de optimización difícil. Las buenas soluciones necesitan experiencia en investigación de operaciones, mediciones comparativas cuidadosas y un ajuste constante.
 
-Al principio el equipo de despacho es dueño del ruteo junto con todo lo demás: asignar repartidores, notificar a los clientes, manejar las entregas fallidas. Contrata a una especialista en investigación de operaciones. La especialista construye un solucionador que funciona, pero nadie más del equipo lo entiende. La planeación de los sprints del equipo se divide entre las funcionalidades de cara al cliente y la investigación del solucionador, que se mueve a otro ritmo. Cuando la especialista se va de vacaciones, un bug del solucionador detiene todos los cambios de rutas durante una semana. Cuando la especialista deja la empresa, el equipo congela el solucionador, y la calidad de las rutas se degrada poco a poco conforme crece el negocio.
+Al principio el equipo de despacho es dueño del enrutamiento junto con todo lo demás: asignar repartidores, notificar a los clientes, gestionar las entregas fallidas. Contrata a una especialista en investigación de operaciones. La especialista construye un solucionador que funciona, pero nadie más del equipo lo entiende. La planificación de los sprints del equipo se divide entre las funcionalidades de cara al cliente y la investigación del solucionador, que se mueve a otro ritmo. Cuando la especialista se va de vacaciones, un bug del solucionador detiene todos los cambios de rutas durante una semana. Cuando la especialista deja la empresa, el equipo congela el solucionador, y la calidad de las rutas se degrada poco a poco conforme crece el negocio.
 
 La jugada contraria también es tentadora: dividir cada capa técnica en su propio equipo de componente. Eso recrea la organización cargada de entregas entre equipos que los equipos alineados al flujo debían reemplazar. El problema es aislar lo difícil sin fragmentar todo lo demás.
 
 ## Contexto y fuerzas
 
-- **Algunos conocimientos son profundos y raros.** Las matemáticas, el procesamiento de señales, el aprendizaje automático, el cálculo regulatorio y los sistemas de tiempo real toman años de dominar.
-- **Los equipos alineados al flujo tienen una carga cognitiva limitada.** Agregar un dominio especializado a un equipo que ya es dueño de un flujo del negocio lo sobrecarga.
-- **Los especialistas necesitan pares.** Una experta sola dentro de un equipo de funcionalidad no tiene quién revise su trabajo y es un punto único de falla.
+- **Algunos conocimientos son profundos y raros.** Las matemáticas, el procesamiento de señales, el aprendizaje automático, el cálculo regulatorio y los sistemas de tiempo real requieren años de dominio.
+- **Los equipos alineados al flujo tienen una carga cognitiva limitada.** Añadir un dominio especializado a un equipo que ya es dueño de un flujo del negocio lo sobrecarga.
+- **Los especialistas necesitan pares.** Una experta sola dentro de un equipo de funcionalidad no tiene quién revise su trabajo y es un punto único de fallo.
 - **El trabajo especializado tiene otro ritmo.** La investigación y las mediciones comparativas no caben bien en los sprints de funcionalidades.
-- **Cada equipo adicional agrega una frontera.** Cada equipo nuevo crea entregas e interfaces, así que los equipos especializados deben ser raros y justificados.
+- **Cada equipo adicional añade una frontera.** Cada equipo nuevo crea entregas e interfaces, así que los equipos especializados deben ser raros y justificados.
 - **Las interfaces deben mantenerse sencillas.** Un subsistema que requiere un conocimiento profundo para llamarlo no le ha reducido la carga a nadie.
 
 ## Solución
@@ -59,8 +59,8 @@ Crea un equipo pequeño de especialistas que sean dueños de la parte complicada
 
 - **Justifícalo con la complejidad, no con la reutilización.** La razón del equipo es que el subsistema necesita conocimiento especializado. La infraestructura compartida y genérica corresponde al [Equipo de plataforma](../equipo-de-plataforma/). El código que simplemente es reutilizable no justifica un equipo de subsistema complicado.
 - **Exponlo como un servicio.** Los equipos alineados al flujo consumen el subsistema mediante una API o una biblioteca, en el modo de interacción X como servicio. No necesitan saber cómo funciona el solucionador, el modelo o el motor.
-- **Colabora mientras se forma la interfaz.** Al principio, el equipo especializado y el principal equipo consumidor trabajan de cerca (el modo de colaboración) para descubrir las entradas, las salidas y el comportamiento ante fallas correctos. Luego pasan a X como servicio.
-- **Mantén al equipo pequeño y enfocado.** Un subsistema por equipo. Si el equipo empieza a acumular componentes sin relación, se está convirtiendo en un equipo de componente genérico.
+- **Colabora mientras se forma la interfaz.** Al principio, el equipo especializado y el principal equipo consumidor trabajan de cerca (el modo de colaboración) para descubrir las entradas, las salidas y el comportamiento ante fallos correctos. Después pasan a X como servicio.
+- **Mantén al equipo pequeño y centrado.** Un subsistema por equipo. Si el equipo empieza a acumular componentes sin relación, se está convirtiendo en un equipo de componente genérico.
 - **Sé dueño también de las operaciones.** El equipo opera su subsistema en producción, con sus propios objetivos de nivel de servicio.
 
 Los participantes son:
@@ -88,11 +88,11 @@ flowchart LR
     DE[Driver experience team] -- X-as-a-Service --> API
 ```
 
-El equipo de despacho llama a una API pequeña con pedidos, furgonetas y ventanas de tiempo, y recibe rutas. Detrás de la API, el equipo de ruteo es dueño del solucionador, de su ajuste y de sus mediciones comparativas. El equipo de experiencia de los repartidores usa la misma API para volver a planear una sola ruta cuando un repartidor se retrasa. Si el solucionador es demasiado lento, despacho recurre a una heurística sencilla de la que es dueño, así que el subsistema es importante pero no es un punto único de falla.
+El equipo de despacho llama a una API pequeña con pedidos, furgonetas y ventanas de tiempo, y recibe rutas. Detrás de la API, el equipo de enrutamiento es dueño del solucionador, de su ajuste y de sus mediciones comparativas. El equipo de experiencia de los repartidores usa la misma API para volver a planificar una sola ruta cuando un repartidor se retrasa. Si el solucionador es demasiado lento, despacho recurre a una heurística sencilla de la que es dueño, así que el subsistema es importante pero no es un punto único de fallo.
 
 ## Ejemplo
 
-La interfaz es donde este patrón vive o muere. Aquí está el contrato publicado y el cliente del equipo de ruteo. Fíjate en lo que la interfaz no expone: la elección del solucionador, los parámetros de búsqueda, las matrices de distancias. Acepta conceptos del negocio y devuelve conceptos del negocio.
+La interfaz es donde este patrón vive o muere. Aquí está el contrato publicado y el cliente del equipo de enrutamiento. Fíjate en lo que la interfaz no expone: la elección del solucionador, los parámetros de búsqueda, las matrices de distancias. Acepta conceptos del negocio y devuelve conceptos del negocio.
 
 ```typescript
 // @acme/route-planning: published by the routing team.
@@ -151,7 +151,7 @@ export class RoutePlanningClient {
 }
 ```
 
-El equipo de despacho lo usa sin saber nada de algoritmos de ruteo de vehículos. Es dueño de su propio respaldo, porque qué hacer cuando el ruteo no está disponible es una decisión de despacho, no una decisión de ruteo.
+El equipo de despacho lo usa sin saber nada de algoritmos de enrutamiento de vehículos. Es dueño de su propia alternativa, porque qué hacer cuando el enrutamiento no está disponible es una decisión de despacho, no una decisión de enrutamiento.
 
 ```typescript
 // dispatch-service/planDay.ts: owned by the dispatch team.
@@ -184,13 +184,13 @@ function nearestNeighborFallback(stops: Stop[], vehicles: Vehicle[]): PlanResult
 }
 ```
 
-Esta división le permite a cada equipo enfocarse. El equipo de ruteo puede cambiar su solucionador, agregar datos de tráfico o ajustarlo para el consumo de combustible sin ningún cambio en despacho, mientras el contrato se mantenga. El equipo de despacho puede rediseñar cómo se asignan los repartidores sin aprender de metaheurísticas. El campo `quality` y el parámetro `deadlineMs` son los únicos lugares donde se asoma la naturaleza del solucionador, y ambos se expresan en términos que le importan al consumidor.
+Esta división le permite a cada equipo centrarse. El equipo de enrutamiento puede cambiar su solucionador, añadir datos de tráfico o ajustarlo para el consumo de combustible sin ningún cambio en despacho, mientras el contrato se mantenga. El equipo de despacho puede rediseñar cómo se asignan los repartidores sin aprender de metaheurísticas. El campo `quality` y el parámetro `deadlineMs` son los únicos lugares donde se asoma la naturaleza del solucionador, y ambos se expresan en términos que le importan al consumidor.
 
 ## Cuándo usarlo
 
 - Un componente necesita una experiencia que la mayoría de las personas ingenieras no tiene y no puede aprender razonablemente sobre la marcha, como la optimización matemática, los modelos de aprendizaje automático, el procesamiento de audio o vídeo, la criptografía o el cálculo regulatorio complejo.
 - El trabajo especializado está sobrecargando a un equipo alineado al flujo o frenando su flujo.
-- Una o dos personas especialistas están aisladas dentro de equipos de funcionalidad y se volvieron puntos únicos de falla.
+- Una o dos personas especialistas están aisladas dentro de equipos de funcionalidad y se convirtieron en puntos únicos de fallo.
 - El subsistema se puede esconder detrás de una interfaz mucho más sencilla que su implementación.
 - El subsistema cambia a un ritmo distinto del de los flujos que lo usan, por ejemplo mediante ciclos de investigación y de mediciones comparativas.
 
@@ -206,27 +206,27 @@ Esta división le permite a cada equipo enfocarse. El equipo de ruteo puede camb
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Mantiene la complejidad especializada fuera de los equipos alineados al flujo | Agrega una frontera entre equipos y una interfaz que mantener |
+| Mantiene la complejidad especializada fuera de los equipos alineados al flujo | Añade una frontera entre equipos y una interfaz que mantener |
 | Les da a los especialistas pares, revisión y un ritmo sostenible | Los consumidores dependen del roadmap de otro equipo para los cambios del subsistema |
 | Permite que el subsistema evolucione de forma independiente detrás de un contrato estable | Puede derivar en un equipo de componente de propósito general que es dueño de demasiado |
 | Reduce el riesgo de depender de personas clave | Los especialistas pueden perder contacto con cómo se usa el subsistema |
 | Propiedad clara de la calidad, el rendimiento y las operaciones del subsistema | Es difícil de formar; la experiencia es rara por definición |
 
-La tensión central está entre el aislamiento y el flujo. Aislar la complejidad ayuda a los equipos alineados al flujo, pero cada frontera nueva entre equipos agrega coordinación. Usa este tipo de equipo con moderación, solo donde el conocimiento sea verdaderamente especializado, y mantén la interfaz tan sencilla que consumirla cueste mucho menos de lo que costaría entenderla. Cuando los consumidores deben coordinarse con el equipo del subsistema para cada cambio, la frontera está en el lugar equivocado.
+La tensión central está entre el aislamiento y el flujo. Aislar la complejidad ayuda a los equipos alineados al flujo, pero cada frontera nueva entre equipos añade coordinación. Usa este tipo de equipo con moderación, solo donde el conocimiento sea verdaderamente especializado, y mantén la interfaz tan sencilla que consumirla cueste mucho menos de lo que costaría entenderla. Cuando los consumidores deben coordinarse con el equipo del subsistema para cada cambio, la frontera está en el lugar equivocado.
 
 ## Notas de implementación
 
 - **Diseña el contrato en términos del negocio.** Las entradas y las salidas deberían ser cosas que los consumidores ya entienden. Deja escapar detalles de implementación solo cuando le importen al consumidor, y entonces nómbralos en términos del consumidor.
 - **Versiona la interfaz.** Los equipos especializados iteran rápido por dentro; los consumidores necesitan estabilidad. Publica APIs versionadas y depreca de forma deliberada.
-- **Deja que los consumidores sean dueños de sus respaldos.** El equipo del subsistema no puede saber qué debería hacer cada flujo cuando el subsistema no está disponible. Patrones como la [Capa anticorrupción](../capa-anticorrupción/) ayudan a los consumidores a mantener el modelo del subsistema fuera de su propio [Contexto delimitado](../contexto-delimitado/).
-- **Mantén a los especialistas cerca de las personas usuarias.** Rota de vez en cuando a los especialistas por los equipos consumidores, o haz que se unan a la planeación, para que el subsistema resuelva problemas reales.
+- **Deja que los consumidores sean dueños de sus alternativas.** El equipo del subsistema no puede saber qué debería hacer cada flujo cuando el subsistema no está disponible. Patrones como la [Capa anticorrupción](../capa-anticorrupción/) ayudan a los consumidores a mantener el modelo del subsistema fuera de su propio [Contexto delimitado](../contexto-delimitado/).
+- **Mantén a los especialistas cerca de las personas usuarias.** Rota de vez en cuando a los especialistas por los equipos consumidores, o haz que se unan a la planificación, para que el subsistema resuelva problemas reales.
 - **Haz las mediciones comparativas en público.** Publica métricas de calidad (longitud de las rutas, precisión del modelo, exactitud del cálculo) para que los consumidores puedan ver mejorar el subsistema y detectar regresiones.
 - **Vigila la cantidad.** Si tu organización tiene muchos equipos de subsistema complicado, algunos de ellos probablemente son equipos de componente disfrazados.
 
 ## Usos conocidos
 
 - *Team Topologies* (2019) define el equipo de subsistema complicado como uno de los cuatro tipos de equipo fundamentales, y cita ejemplos como códecs de procesamiento de vídeo, modelos matemáticos, conciliación de operaciones en tiempo real y motores de reconocimiento facial.
-- El resumen de Martin Fowler de 2023 sobre *Team Topologies* describe a estos equipos como los que manejan componentes que necesitan un conocimiento especializado profundo.
+- El resumen de Martin Fowler de 2023 sobre *Team Topologies* describe a estos equipos como los que gestionan componentes que necesitan un conocimiento especializado profundo.
 - Los equipos de modelos de aprendizaje automático que publican APIs de predicción (puntajes de fraude, recomendaciones, pronósticos de demanda) para los equipos de producto suelen seguir esta forma.
 
 ## Patrones relacionados

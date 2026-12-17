@@ -39,34 +39,34 @@ Cadena de LLM (LLM Chain), pipeline de prompts (Prompt Pipeline), flujo de traba
 
 ## Intención
 
-Obtener resultados confiables en una tarea de varios pasos dándole al modelo una subtarea bien delimitada a la vez, e insertando verificaciones programáticas donde un error en un paso temprano arruinaría todo lo que sigue.
+Obtener resultados fiables en una tarea de varios pasos dándole al modelo una subtarea bien delimitada a la vez, e insertando verificaciones programáticas donde un error en un paso temprano arruinaría todo lo que sigue.
 
 ## Problema
 
-Tu marketplace permite que los vendedores suban algunas fotos y una nota aproximada («suéter de merino azul, talla M, usado dos veces, un pequeño jalón en la manga izquierda»). Quieres un listado de producto terminado: atributos estructurados para los filtros de búsqueda, un título que cumpla las reglas, una descripción amigable y versiones en inglés y en español.
+Tu marketplace permite que los vendedores suban algunas fotos y una nota aproximada («jersey de merino azul, talla M, usado dos veces, un pequeño enganchón en la manga izquierda»). Quieres un listado de producto terminado: atributos estructurados para los filtros de búsqueda, un título que cumpla las reglas, una descripción amigable y versiones en inglés y en español.
 
-El primer intento es un prompt grande: «Extrae los atributos, escribe un título de menos de 80 caracteres, escribe una descripción que mencione los defectos, sigue nuestra lista de palabras prohibidas y devuelve inglés y español como JSON». Casi siempre funciona. Luego llegan los informes. Algunos títulos pasan de 80 caracteres. Algunas descripciones omiten el defecto, lo que es un problema legal para artículos usados. El español a veces traduce el nombre de la marca. Cuando algo sale mal no puedes saber qué instrucción soltó el modelo, y cada corrección al prompt rompe otra cosa.
+El primer intento es un prompt grande: «Extrae los atributos, escribe un título de menos de 80 caracteres, escribe una descripción que mencione los defectos, sigue nuestra lista de palabras prohibidas y devuelve inglés y español como JSON». Casi siempre funciona. Después llegan los informes. Algunos títulos pasan de 80 caracteres. Algunas descripciones omiten el defecto, lo que es un problema legal para artículos usados. El español a veces traduce el nombre de la marca. Cuando algo sale mal no puedes saber qué instrucción soltó el modelo, y cada corrección al prompt rompe otra cosa.
 
-El modelo no está fallando porque la tarea lo rebase. Está fallando porque una sola llamada hace malabares con una docena de instrucciones, y la atención repartida entre todas es más delgada en cada una.
+El modelo no está fallando porque la tarea lo supere. Está fallando porque una sola llamada hace malabares con una docena de instrucciones, y la atención repartida entre todas es más delgada en cada una.
 
 ## Contexto y fuerzas
 
 - **Los prompts acotados son más precisos.** Un modelo al que se le pide hacer una cosa sigue mejor las instrucciones que uno al que se le piden seis.
 - **Algunos pasos se pueden verificar con código.** Los límites de longitud, los campos obligatorios y las palabras prohibidas no necesitan un modelo para verificarse.
 - **Los errores se acumulan.** Un atributo equivocado extraído en el paso uno envenena el título, la descripción y la traducción.
-- **La latencia y el costo se suman.** Cada llamada extra agrega un viaje de ida y vuelta y tokens.
+- **La latencia y el coste se suman.** Cada llamada extra añade un viaje de ida y vuelta y tokens.
 - **La depurabilidad importa.** Cuando la salida está mal, quieres ver exactamente qué paso produjo el error.
 - **Los pasos se conocen de antemano.** Para este tipo de tarea, puedes escribir la secuencia antes de ver la entrada.
 
 ## Solución
 
-Escribe la tarea como un [pipeline](https://en.wikipedia.org/wiki/Pipeline_(software)) de llamadas al modelo. Cada paso tiene su propio prompt, sus propios tipos de entrada y salida y, cuando sirve, una compuerta que verifica la salida antes de que corra el siguiente paso.
+Escribe la tarea como un [pipeline](https://en.wikipedia.org/wiki/Pipeline_(software)) de llamadas al modelo. Cada paso tiene su propio prompt, sus propios tipos de entrada y salida y, cuando sirve, una compuerta que verifica la salida antes de que se ejecute el siguiente paso.
 
 Los participantes son:
 
-- **Pasos**: llamadas individuales al modelo, cada una con un prompt enfocado. Un paso puede ser un [LLM aumentado](../llm-aumentado/) con sus propias herramientas o recuperación.
+- **Pasos**: llamadas individuales al modelo, cada una con un prompt centrado. Un paso puede ser un [LLM aumentado](../llm-aumentado/) con sus propias herramientas o recuperación.
 - **Compuertas**: verificaciones deterministas entre pasos (validación de esquema, verificación de longitud, contenido obligatorio). Una compuerta puede aprobar, fallar o pedirle al paso anterior que lo intente otra vez con retroalimentación.
-- **Ejecutor de la cadena**: el código que ejecuta los pasos en orden, aplica las compuertas, registra cada salida intermedia y maneja las fallas.
+- **Ejecutor de la cadena**: el código que ejecuta los pasos en orden, aplica las compuertas, registra cada salida intermedia y gestiona los fallos.
 - **Contexto**: los datos tipados que pasan de un paso al siguiente. Mantenlos explícitos; cada paso debería recibir solo lo que necesita.
 
 La secuencia la fijas tú, no la elige el modelo. Eso es lo que separa el encadenamiento de prompts de [Orquestador-trabajadores](../orquestador-trabajadores/), donde un modelo decide las subtareas en tiempo de ejecución, y del [Enrutamiento de LLM](../enrutamiento-de-llm/), donde un modelo elige uno de varios caminos. Una cadena puede contener un enrutador como uno de sus pasos, pero la cadena en sí es una línea recta.
@@ -89,11 +89,11 @@ flowchart LR
     G2 -- retries exhausted --> F
 ```
 
-El ejecutor llama al paso de extracción, valida el resultado contra un esquema y devuelve con el error de validación si falla. El paso de redacción recibe solo los atributos validados, y su compuerta verifica reglas estrictas en código. El paso de traducción recibe el texto en inglés terminado. Si alguna compuerta sigue fallando después de algunos intentos, el artículo va a una persona en lugar de publicarse.
+El ejecutor llama al paso de extracción, valida el resultado contra un esquema y vuelve a él con el error de validación si falla. El paso de redacción recibe solo los atributos validados, y su compuerta verifica reglas estrictas en código. El paso de traducción recibe el texto en inglés terminado. Si alguna compuerta sigue fallando después de algunos intentos, el artículo va a una persona en lugar de publicarse.
 
 ## Ejemplo
 
-El ejemplo construye un listado en tres pasos con dos compuertas. Cada paso es una función pequeña; el ejecutor maneja los reintentos y guarda una traza.
+El ejemplo construye un listado en tres pasos con dos compuertas. Cada paso es una función pequeña; el ejecutor gestiona los reintentos y guarda una traza.
 
 ```typescript
 interface ModelClient {
@@ -213,7 +213,7 @@ export async function buildListing(model: ModelClient, sellerNotes: string): Pro
 }
 ```
 
-Usarlo es código de aplicación ordinario. Una falla de compuerta se convierte en una tarea de revisión en lugar de un mal listado.
+Usarlo es código de aplicación ordinario. Un fallo de compuerta se convierte en una tarea de revisión en lugar de un mal listado.
 
 ```typescript
 declare const model: ModelClient;
@@ -235,18 +235,18 @@ Fíjate en que el paso de redacción nunca ve las notas crudas del vendedor, sol
 
 ## Cuándo usarlo
 
-- La tarea se descompone limpiamente en una secuencia conocida y fija de subtareas (esquema, luego borrador, luego edición).
+- La tarea se descompone limpiamente en una secuencia conocida y fija de subtareas (esquema, después borrador, después edición).
 - Los prompts de una sola llamada están soltando instrucciones, y cada instrucción sería fácil por sí sola.
-- Los resultados intermedios se pueden verificar barato en código, así que puedes atrapar los errores temprano.
+- Los resultados intermedios se pueden verificar barato en código, así que puedes detectar los errores pronto.
 - Necesitas auditar o depurar la salida y quieres ver en qué parte del proceso entró un error.
 - Distintos pasos se benefician de distintos modelos, temperaturas o herramientas (un modelo pequeño para la extracción, uno más fuerte para la redacción).
 
 ## Cuándo no usarlo
 
-- Una sola llamada ya cumple tu estándar de calidad. Los pasos extra solo agregan latencia y costo.
+- Una sola llamada ya cumple tu estándar de calidad. Los pasos extra solo añaden latencia y coste.
 - Las subtareas no se pueden conocer de antemano y dependen de la entrada. Usa [Orquestador-trabajadores](../orquestador-trabajadores/).
-- Las subtareas son independientes entre sí. Córrelas en paralelo con [Seccionamiento y votación](../seccionamiento-y-votación/) en lugar de en secuencia.
-- Los pasos necesitan un ida y vuelta estrecho con información que fluye en ambos sentidos. Una cadena solo fluye hacia adelante; considera un ciclo de [Evaluador-optimizador](../evaluador-optimizador/) o un agente.
+- Las subtareas son independientes entre sí. Ejecútalas en paralelo con [Seccionamiento y votación](../seccionamiento-y-votación/) en lugar de en secuencia.
+- Los pasos necesitan un ida y vuelta estrecho con información que fluye en ambos sentidos. Una cadena solo fluye hacia adelante; considera un bucle de [Evaluador-optimizador](../evaluador-optimizador/) o un agente.
 - La latencia interactiva es crítica y cada paso debe ocurrir en el camino de la solicitud de la persona usuaria.
 
 ## Ventajas y desventajas
@@ -254,8 +254,8 @@ Fíjate en que el paso de redacción nunca ve las notas crudas del vendedor, sol
 | Ventajas | Desventajas |
 | --- | --- |
 | Cada llamada tiene un trabajo acotado, lo que mejora el seguimiento de instrucciones | La latencia total es la suma de todos los pasos |
-| Las compuertas atrapan los errores antes de que se acumulen | Más prompts que escribir, versionar y evaluar |
-| Las salidas intermedias hacen fácil ubicar las fallas | La información perdida en un paso temprano no se puede recuperar después |
+| Las compuertas detectan los errores antes de que se acumulen | Más prompts que escribir, versionar y evaluar |
+| Las salidas intermedias hacen fácil localizar los fallos | La información perdida en un paso temprano no se puede recuperar después |
 | Los pasos pueden usar distintos modelos y configuraciones | Dividir de más quita contexto que un paso necesita para hacer bien su trabajo |
 | El flujo de control determinista es fácil de probar y de razonar | La secuencia rígida no se puede adaptar a entradas inusuales |
 
@@ -265,15 +265,15 @@ La tensión central está entre la descomposición y el contexto. Cada división
 
 - **Tipa las fronteras.** Usa [Salida estructurada](../salida-estructurada/) o esquemas JSON entre pasos para que las compuertas puedan validar campos en lugar de interpretar prosa.
 - **Devuelve los errores de compuerta.** Un reintento con la razón específica del rechazo converge mucho más rápido que un reintento a ciegas.
-- **Pon un tope a los reintentos y escala.** Cada compuerta necesita una salida: una alternativa, una cola de revisión humana o un error claro. Combínalo con políticas de [Reintento](../reintento/) para los errores de transporte, que son una preocupación aparte de las fallas de compuerta.
+- **Pon un tope a los reintentos y escala.** Cada compuerta necesita una salida: una alternativa, una cola de revisión humana o un error claro. Combínalo con políticas de [Reintento](../reintento/) para los errores de transporte, que son una preocupación aparte de los fallos de compuerta.
 - **Guarda una traza.** Almacena el prompt, la salida y el veredicto de la compuerta de cada paso. Es tu principal herramienta de depuración y evaluación.
 - **Evalúa por paso.** Construye un conjunto de prueba pequeño para cada paso. Una regresión en la extracción debería aparecer en la evaluación de extracción, no solo en los puntajes de punta a punta.
 - **No lo confundas con la cadena de pensamiento.** El [Prompting de cadena de pensamiento](../prompting-de-cadena-de-pensamiento/) le pide a una llamada que razone paso a paso; el encadenamiento de prompts hace llamadas separadas con código de por medio.
-- **Cuida la inyección entre pasos.** La salida de un paso es la entrada del siguiente. Si un paso temprano procesa texto no confiable, trata su salida también como no confiable.
+- **Cuida la inyección entre pasos.** La salida de un paso es la entrada del siguiente. Si un paso temprano procesa texto no fiable, trata su salida también como no fiable.
 
 ## Usos conocidos
 
-- «Building effective agents» de Anthropic menciona el encadenamiento de prompts como el primer patrón de flujo de trabajo, con ejemplos como escribir texto de marketing y luego traducirlo, o escribir un esquema, verificarlo y luego escribir el documento.
+- «Building effective agents» de Anthropic menciona el encadenamiento de prompts como el primer patrón de flujo de trabajo, con ejemplos como escribir texto de marketing y después traducirlo, o escribir un esquema, verificarlo y después escribir el documento.
 - El estudio «AI Chains» de Wu, Terry y Cai (CHI 2022) encontró que el encadenamiento mejoraba la sensación de control de las personas usuarias y su capacidad de depurar el comportamiento del modelo.
 - La abstracción central original de LangChain era la «cadena» de llamadas al modelo, y LangGraph, el Vercel AI SDK y Semantic Kernel de Microsoft documentan todos flujos de trabajo secuenciales con LLM.
 - DSPy trata una cadena de llamadas al modelo como un programa cuyos prompts se pueden optimizar automáticamente.
@@ -285,7 +285,7 @@ La tensión central está entre la descomposición y el contexto. Cada división
 - [Enrutamiento de LLM](../enrutamiento-de-llm/): elige un camino en lugar de recorrer una secuencia fija; a menudo es el primer paso de una cadena.
 - [Orquestador-trabajadores](../orquestador-trabajadores/): úsalo cuando los pasos no se pueden fijar de antemano.
 - [Seccionamiento y votación](../seccionamiento-y-votación/): la contraparte paralela para subtareas independientes.
-- [Evaluador-optimizador](../evaluador-optimizador/): reemplaza una compuerta de código con un crítico modelo en un ciclo cuando la calidad es subjetiva.
+- [Evaluador-optimizador](../evaluador-optimizador/): reemplaza una compuerta de código con un crítico modelo en un bucle cuando la calidad es subjetiva.
 - [Salida estructurada](../salida-estructurada/): hace tipada y verificable la entrega entre pasos.
 - [Barandillas](../barandillas/): las compuertas son una forma ligera y local a un paso de las barandillas.
 

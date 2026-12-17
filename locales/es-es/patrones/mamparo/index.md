@@ -3,7 +3,7 @@ title: Mamparo
 slug: mamparo
 category: resilience
 kind: pattern
-summary: Divide los recursos en pools aislados para que una falla o una sobrecarga en una parte del sistema no pueda consumir los recursos que necesita cada una de las demás partes.
+summary: Divide los recursos en pools aislados para que un fallo o una sobrecarga en una parte del sistema no pueda consumir los recursos que necesita cada una de las demás partes.
 aliases:
   - Aislamiento de recursos
   - Compartimentación
@@ -41,7 +41,7 @@ Contener el radio de impacto de una dependencia que falla o de una carga de trab
 
 ## Problema
 
-Tu servicio de checkout maneja tres tipos de llamadas salientes: cobrar a la tarjeta mediante un proveedor de pagos, apartar existencias en el servicio de inventario y obtener sugerencias de «también te podría gustar» de un servicio de recomendaciones. Las tres usan un cliente HTTP compartido con un pool de 100 conexiones, y el servicio se ejecuta en un solo bucle de eventos con una cantidad limitada de memoria.
+Tu servicio de checkout gestiona tres tipos de llamadas salientes: cobrar a la tarjeta mediante un proveedor de pagos, reservar existencias en el servicio de inventario y obtener sugerencias de «también te podría gustar» de un servicio de recomendaciones. Las tres usan un cliente HTTP compartido con un pool de 100 conexiones, y el servicio se ejecuta en un solo bucle de eventos con una cantidad limitada de memoria.
 
 Una noche, el servicio de recomendaciones se vuelve lento: las respuestas que normalmente tardan 40 milisegundos ahora tardan 4 segundos. Las recomendaciones están en cada página de checkout, así que en segundos casi las 100 conexiones están ocupadas por llamadas de recomendaciones que esperan sus respuestas de 4 segundos. Las llamadas de pagos e inventario hacen fila detrás de ellas esperando una conexión libre. La latencia del checkout sube por encima del tiempo de espera de la tienda, y los clientes no pueden pagar. Una funcionalidad cosmética tumbó los ingresos.
 
@@ -49,7 +49,7 @@ Los tiempos de espera ayudan, pero no resuelven esto. Incluso con un tiempo de e
 
 ## Contexto y fuerzas
 
-- **Los recursos son finitos y compartidos de forma predeterminada.** Los pools de hilos, los pools de conexiones, los descriptores de archivo, la memoria y el CPU normalmente son un solo pool grande.
+- **Los recursos son finitos y compartidos de forma predeterminada.** Los pools de hilos, los pools de conexiones, los descriptores de archivo, la memoria y la CPU normalmente son un solo pool grande.
 - **Las dependencias tienen distinta importancia.** Perder las recomendaciones es una molestia; perder los pagos es un incidente.
 - **La lentitud se propaga por los pools compartidos.** Una dependencia lenta retiene los recursos por más tiempo, así que toma una parte creciente de cualquier pool compartido.
 - **Particionar desperdicia capacidad.** Los espacios reservados se quedan inactivos mientras un compartimento vecino está lleno.
@@ -72,7 +72,7 @@ Los participantes son:
 - **Compartimento**: un pool de recursos acotado con una concurrencia máxima y una cola de espera acotada opcional.
 - **Revisión de admisión**: decide si una llamada obtiene un espacio, espera uno o se rechaza.
 - **Operación protegida**: la llamada que se ejecuta dentro del compartimento, idealmente con un [Tiempo de espera](../tiempo-de-espera/).
-- **Manejador de rechazo**: lo que hace quien llama cuando el compartimento está lleno, a menudo una [Alternativa de respaldo](../alternativa-de-respaldo/).
+- **Gestor de rechazo**: lo que hace quien llama cuando el compartimento está lleno, a menudo una [Alternativa de respaldo](../alternativa-de-respaldo/).
 
 ## Estructura
 
@@ -207,21 +207,21 @@ export async function checkout(cart: Cart): Promise<{ chargeId: string; suggesti
 }
 ```
 
-Ahora, cuando las recomendaciones se vuelven lentas a 4 segundos, a lo más 10 checkouts esperan por ellas, cada uno durante a lo más 300 milisegundos, y todo lo que pase de eso recibe una lista vacía al instante. El compartimento de pagos todavía tiene sus 40 espacios.
+Ahora, cuando las recomendaciones se vuelven lentas a 4 segundos, como mucho 10 checkouts esperan por ellas, cada uno durante como mucho 300 milisegundos, y todo lo que pase de eso recibe una lista vacía al instante. El compartimento de pagos todavía tiene sus 40 espacios.
 
 El límite de cada compartimento debería estar respaldado por capacidad real: el agente HTTP saliente para los pagos, por ejemplo, debería permitir al menos 40 sockets hacia ese host, o el mamparo admite llamadas que luego esperan en una cola compartida oculta.
 
 ## Cuándo usarlo
 
 - Un servicio llama a varias dependencias de distinta importancia mediante pools compartidos.
-- Se sabe que una dependencia es lenta o poco confiable, y quieres limitar el daño que puede hacer.
+- Se sabe que una dependencia es lenta o poco fiable, y quieres limitar el daño que puede hacer.
 - Sistemas multiinquilino donde la ráfaga o la consulta patológica de un inquilino no debería dejar sin recursos a los demás.
 - Mezclar tráfico sensible a la latencia (solicitudes de personas usuarias) con tráfico pesado (exportaciones por lotes, informes) en la misma infraestructura.
 - Modelos de E/S bloqueante donde los hilos son el recurso escaso y una llamada colgada retiene un hilo.
 
 ## Cuándo no usarlo
 
-- Un servicio con una dependencia y una carga de trabajo; no hay nada que aislar de nada más.
+- Un servicio con una dependencia y una carga de trabajo; no hay nada que aislar de ninguna otra cosa.
 - Cuando la capacidad total es tan justa que particionarla deja cada compartimento demasiado pequeño para los picos normales. Agrega capacidad primero.
 - Como reemplazo de los tiempos de espera. Un mamparo sin tiempos de espera con el tiempo se llena de llamadas colgadas y se queda lleno.
 - Cuando el objetivo real es limitar la tasa de solicitudes de un cliente a lo largo del tiempo. Eso es [Limitación de tasa](../limitación-de-tasa/); un mamparo limita la concurrencia, no la tasa.
@@ -231,21 +231,21 @@ El límite de cada compartimento debería estar respaldado por capacidad real: e
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Contiene las fallas en un compartimento | La capacidad reservada se queda inactiva mientras los vecinos están saturados |
-| Protege los caminos críticos de los no críticos | Cada compartimento necesita dimensionarse, monitorearse y revisarse |
+| Contiene los fallos en un compartimento | La capacidad reservada se queda inactiva mientras los vecinos están saturados |
+| Protege los caminos críticos de los no críticos | Cada compartimento necesita dimensionarse, supervisarse y revisarse |
 | Hace explícito y medible el uso de recursos por dependencia | Rechazos durante los picos normales si se dimensiona demasiado justo |
 | Funciona en todas las escalas, de los semáforos a las celdas | Los pools o los clústeres separados cuestan memoria y dinero |
 | Se combina de forma natural con las alternativas para una degradación elegante | Agrega otra capa de colas que puede ocultar latencia |
 
-La tensión central está entre el aislamiento y la utilización. Un solo pool compartido usa cada recurso con eficiencia, justo hasta que una dependencia se lo come todo. Los compartimentos estrictos le garantizan a cada parte su porción, a costa de capacidad que se queda sin usar cuando su dueño está tranquilo. La mayoría de los sistemas quedan en medio: compartimentos estrechos para las dependencias riesgosas o no críticas, compartimentos generosos para los caminos críticos, y tamaños derivados de la concurrencia pico medida (tasa pico por latencia típica) más un margen.
+La tensión central está entre el aislamiento y la utilización. Un solo pool compartido usa cada recurso con eficiencia, justo hasta que una dependencia se lo come todo. Los compartimentos estrictos le garantizan a cada parte su porción, a costa de capacidad que se queda sin usar cuando su dueño está tranquilo. La mayoría de los sistemas quedan en medio: compartimentos estrechos para las dependencias arriesgadas o no críticas, compartimentos generosos para los caminos críticos, y tamaños derivados de la concurrencia pico medida (tasa pico por latencia típica) más un margen.
 
 ## Notas de implementación
 
 - **Dimensiona con la ley de Little.** Las solicitudes pico por segundo por la latencia del percentil 99, más un margen, dan un límite de concurrencia inicial. Revísalo cuando cambien el tráfico o la latencia.
 - **Mantén las colas cortas o vacías.** Una cola de espera larga convierte el rechazo en latencia. Para las llamadas no críticas, rechaza de inmediato.
-- **Semáforos contra pools de hilos.** Los mamparos de semáforo son baratos y funcionan en entornos de ejecución de un solo hilo, pero no pueden interrumpir una llamada atorada en código bloqueante. Los mamparos de pool de hilos (como en Hystrix y el `ThreadPoolBulkhead` de Resilience4j) pueden abandonar un hilo bloqueado, a costa de los cambios de contexto.
+- **Semáforos contra pools de hilos.** Los mamparos de semáforo son baratos y funcionan en entornos de ejecución de un solo hilo, pero no pueden interrumpir una llamada atascada en código bloqueante. Los mamparos de pool de hilos (como en Hystrix y el `ThreadPoolBulkhead` de Resilience4j) pueden abandonar un hilo bloqueado, a costa de los cambios de contexto.
 - **Alinéalo con el recurso real.** Un mamparo de 40 dentro del proceso encima de un agente HTTP con 10 sockets en realidad es un mamparo de 10. Configura ambos.
-- **Expón métricas.** Publica los conteos de activos, encolados y rechazados por compartimento, y alerta ante el rechazo sostenido.
+- **Expón métricas.** Publica los recuentos de activos, encolados y rechazados por compartimento, y alerta ante el rechazo sostenido.
 - **Aísla también a nivel de infraestructura.** Los despliegues separados para las cargas de trabajo críticas y por lotes, las celdas por inquilino y la [Fragmentación aleatoria](../fragmentación-aleatoria/) aplican la misma idea a servidores completos.
 - **Límites adaptativos.** Algunos sistemas ajustan de forma automática los límites de concurrencia a partir de la latencia observada (por ejemplo, usando algoritmos inspirados en el control de congestión de TCP), lo que reduce el dimensionamiento manual.
 
@@ -261,7 +261,7 @@ La tensión central está entre el aislamiento y la utilización. Un solo pool c
 
 - [Interruptor automático](../interruptor-automático/): detiene con el tiempo las llamadas a una dependencia que falla; el mamparo limita el uso concurrente en cualquier instante.
 - [Tiempo de espera](../tiempo-de-espera/): acota cuánto tiempo retiene un espacio cada llamada, para que los compartimentos se vacíen.
-- [Fragmentación aleatoria](../fragmentación-aleatoria/): asigna a los inquilinos subconjuntos traslapados de workers para reducir aún más el radio de impacto.
+- [Fragmentación aleatoria](../fragmentación-aleatoria/): asigna a los inquilinos subconjuntos solapados de workers para reducir aún más el radio de impacto.
 - [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/): mamparos a nivel de pilas completas e independientes.
 - [Pool de hilos](../pool-de-hilos/): el mecanismo detrás de los mamparos de pool de hilos.
 - [Descarte de carga](../descarte-de-carga/): rechaza el trabajo excedente para todo el servicio; un mamparo rechaza por compartimento.

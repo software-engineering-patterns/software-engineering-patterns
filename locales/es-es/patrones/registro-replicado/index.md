@@ -38,11 +38,11 @@ Replicación de máquinas de estados (State Machine Replication), registro de co
 
 ## Intención
 
-Hacer tolerante a fallas un servicio con estado replicando su estado en varios servidores, con un orden único y acordado de las actualizaciones, para que los clientes vean un solo servicio consistente aun cuando algunos servidores se caen o quedan particionados.
+Hacer tolerante a fallos un servicio con estado replicando su estado en varios servidores, con un orden único y acordado de las actualizaciones, para que los clientes vean un solo servicio consistente aun cuando algunos servidores se caen o quedan particionados.
 
 ## Problema
 
-Tu plataforma de planificación guarda la lista autoritativa de qué trabajos se ejecutan en qué workers en un pequeño almacén de metadatos. No debe perder una asignación, y no debe entregarle el mismo trabajo a dos workers. Ejecutarlo en un solo servidor lo vuelve un único punto de falla. Ejecutarlo en tres servidores con copia asíncrona de primario a réplica significa que una conmutación por error puede perder los últimos segundos de escrituras, y dos servidores que creen ser primarios pueden aceptar asignaciones en conflicto.
+Tu plataforma de planificación guarda la lista autoritativa de qué trabajos se ejecutan en qué workers en un pequeño almacén de metadatos. No debe perder una asignación, y no debe entregarle el mismo trabajo a dos workers. Ejecutarlo en un solo servidor lo vuelve un único punto de fallo. Ejecutarlo en tres servidores con copia asíncrona de primario a réplica significa que una conmutación por error puede perder los últimos segundos de escrituras, y dos servidores que creen ser primarios pueden aceptar asignaciones en conflicto.
 
 El problema de fondo es el orden. Si el servidor A aplica «asigna el trabajo 7 al worker X» y luego «el worker X se vació, mueve sus trabajos», mientras el servidor B los recibe en el orden contrario, terminan en estados distintos, y nada te dice cuál es el correcto. Necesitas que cada servidor aplique exactamente la misma secuencia de actualizaciones, y necesitas una regla para decidir cuándo es seguro actuar sobre una actualización, una que siga valiendo después de que muera cualquier servidor.
 
@@ -50,7 +50,7 @@ El problema de fondo es el orden. Si el servidor A aplica «asigna el trabajo 7 
 
 - **El estado determinista necesita un orden acordado.** Dos réplicas que aplican los mismos comandos en el mismo orden terminan en el mismo estado; cualquier reordenamiento lo rompe.
 - **La durabilidad debe sobrevivir a las caídas.** Una escritura confirmada no puede desaparecer porque se pierde un disco o un servidor.
-- **El avance debe sobrevivir a las fallas.** El servicio debería seguir aceptando escrituras mientras una minoría de servidores está caída.
+- **El avance debe sobrevivir a los fallos.** El servicio debería seguir aceptando escrituras mientras una minoría de servidores está caída.
 - **Las redes se particionan.** Dos grupos que no pueden verse no deben aceptar escrituras ambos.
 - **La latencia importa.** Cada escritura espera viajes de ida y vuelta por la red y vaciados de disco en varias máquinas.
 - **Los registros crecen para siempre.** Sin compactación, los tiempos de reinicio y de puesta al día crecen sin límite.
@@ -64,7 +64,7 @@ Combina un [Registro de escritura anticipada](../registro-de-escritura-anticipad
 3. **Revisión de consistencia.** Un seguidor acepta el anexado solo si su propio registro tiene una entrada en ese índice anterior con el mismo periodo. Si no, rechaza, y el líder retrocede una entrada a la vez (o más rápido, con pistas) hasta que coinciden, y luego sobrescribe el sufijo divergente del seguidor. Esto garantiza que si dos registros coinciden en una entrada, coinciden en todo lo anterior.
 4. **Confirma por mayoría.** Una vez que una mayoría de servidores (incluido el líder) guardó una entrada de forma durable, el líder la marca como confirmada avanzando su índice de confirmación, la [Marca de agua alta](../marca-de-agua-alta/). Envía el nuevo índice de confirmación a los seguidores en los mensajes posteriores.
 5. **Aplica en orden.** Cada servidor aplica las entradas confirmadas a su [máquina de estados](https://en.wikipedia.org/wiki/State_machine_replication), una tras otra, en orden de índice. El líder le responde al cliente después de aplicar.
-6. **Elecciones seguras.** Un servidor vota solo por un candidato cuyo registro esté al menos tan actualizado como el suyo. Como cualquier par de mayorías se traslapa, un nuevo líder siempre tiene cada entrada confirmada.
+6. **Elecciones seguras.** Un servidor vota solo por un candidato cuyo registro esté al menos tan actualizado como el suyo. Como cualquier par de mayorías se solapa, un nuevo líder siempre tiene cada entrada confirmada.
 
 Los participantes son:
 
@@ -72,7 +72,7 @@ Los participantes son:
 - **Líder**: acepta los comandos de los clientes, replica las entradas y rastrea el progreso de cada seguidor.
 - **Seguidores**: guardan las entradas, revisan la consistencia y aplican las entradas confirmadas.
 - **Índice de confirmación (marca de agua alta)**: el índice más alto que se sabe guardado en una mayoría.
-- **Máquina de estados**: la lógica de aplicación determinista, como un mapa de llave-valor o una tabla de asignación de trabajos.
+- **Máquina de estados**: la lógica de aplicación determinista, como un mapa de clave-valor o una tabla de asignación de trabajos.
 
 ## Estructura
 
@@ -251,9 +251,9 @@ La revisión `termAt(majorityIndex) === this.term` es sutil y esencial: el artí
 
 ## Cuándo usarlo
 
-- Un almacén pequeño y crítico (configuración, metadatos, candados, asignaciones de trabajos, propiedad de particiones) debe sobrevivir a las fallas de servidores sin perder escrituras confirmadas.
+- Un almacén pequeño y crítico (configuración, metadatos, candados, asignaciones de trabajos, propiedad de particiones) debe sobrevivir a los fallos de servidores sin perder escrituras confirmadas.
 - Todas las réplicas deben aplicar las actualizaciones en un solo orden acordado, y los clientes necesitan lecturas o escrituras [linealizables](https://en.wikipedia.org/wiki/Linearizability).
-- Puedes ejecutar tres o cinco servidores con enlaces confiables y de baja latencia, por ejemplo, dentro de una región.
+- Puedes ejecutar tres o cinco servidores con enlaces fiables y de baja latencia, por ejemplo, dentro de una región.
 - Estás construyendo una base de datos o un broker donde cada partición necesita un líder tolerante a fallas y una historia durable y ordenada.
 
 ## Cuándo no usarlo
@@ -273,9 +273,9 @@ La revisión `termAt(majorityIndex) === this.term` es sutil y esencial: el artí
 | Un solo orden total hace idénticas las réplicas y simple el razonamiento | El rendimiento está acotado por un líder por registro |
 | Conmutación por error automática del líder sin cerebro dividido | Una mayoría debe ser alcanzable; una partición minoritaria no puede escribir |
 | El registro sirve también como pista de auditoría y como fuente para la captura de cambios | La compactación del registro, las instantáneas y los cambios de membresía agregan una complejidad real |
-| Existen implementaciones maduras (bibliotecas de Raft, etcd, ZooKeeper) | Los errores sutiles se esconden en casos límite; las versiones caseras son riesgosas |
+| Existen implementaciones maduras (bibliotecas de Raft, etcd, ZooKeeper) | Los errores sutiles se esconden en casos límite; las versiones caseras son arriesgadas |
 
-La tensión central está entre la consistencia y la disponibilidad, como la plantea el [teorema CAP](https://en.wikipedia.org/wiki/CAP_theorem). Un registro replicado elige la consistencia: el lado minoritario de una partición deja de aceptar escrituras en lugar de divergir. A cambio, obtienes un sistema que se comporta como un solo servidor confiable. Págalo en el estado pequeño y crítico que lo necesita, y guarda los datos masivos en otro lado.
+La tensión central está entre la consistencia y la disponibilidad, como la plantea el [teorema CAP](https://en.wikipedia.org/wiki/CAP_theorem). Un registro replicado elige la consistencia: el lado minoritario de una partición deja de aceptar escrituras en lugar de divergir. A cambio, obtienes un sistema que se comporta como un solo servidor fiable. Págalo en el estado pequeño y crítico que lo necesita, y guarda los datos masivos en otro sitio.
 
 ## Notas de implementación
 
@@ -285,8 +285,8 @@ La tensión central está entre la consistencia y la disponibilidad, como la pla
 - **Aplica en un solo hilo.** Una [Cola de actualización singular](../cola-de-actualización-singular/) mantiene la aplicación estrictamente ordenada sin candados.
 - **Agrupa y encadena.** Agrupa los comandos de los clientes en un solo anexado y mantén varios anexados en vuelo hacia cada seguidor para recuperar rendimiento.
 - **Las lecturas necesitan cuidado.** Leer del estado del líder puede devolver datos obsoletos si existe un líder más nuevo; usa revisiones de read-index o un [Arrendamiento](../arrendamiento/) del líder, o enruta las lecturas que toleran desactualización a las [Lecturas en seguidores](../lecturas-en-seguidores/).
-- **Cambia la membresía un paso a la vez.** Agregar o quitar servidores cambia lo que significa «mayoría»; usa el consenso conjunto del protocolo o su procedimiento de cambio de un solo servidor.
-- **Prueba bajo fallas.** Las pruebas aleatorias que descartan, retrasan y reordenan mensajes y tiran servidores (al estilo de Jepsen) encuentran errores que las pruebas unitarias nunca encontrarán.
+- **Cambia la membresía paso a paso.** Agregar o quitar servidores cambia lo que significa «mayoría»; usa el consenso conjunto del protocolo o su procedimiento de cambio de un solo servidor.
+- **Prueba bajo fallos.** Las pruebas aleatorias que descartan, retrasan y reordenan mensajes y tumban servidores (al estilo de Jepsen) encuentran errores que las pruebas unitarias nunca encontrarán.
 
 ## Usos conocidos
 
@@ -300,7 +300,7 @@ La tensión central está entre la consistencia y la disponibilidad, como la pla
 
 - [Registro de escritura anticipada](../registro-de-escritura-anticipada/): el bloque de construcción de un solo nodo; un registro replicado es un registro de escritura anticipada copiado mediante consenso.
 - [Líder y seguidores](../líder-y-seguidores/): la estructura de papeles que usa todo registro replicado.
-- [Quórum](../quórum/): la regla de mayoría que hace que las confirmaciones sobrevivan a las fallas.
+- [Quórum](../quórum/): la regla de mayoría que hace que las confirmaciones sobrevivan a los fallos.
 - [Marca de agua alta](../marca-de-agua-alta/): el índice de confirmación que les dice a los servidores qué es seguro aplicar y exponer.
 - [Reloj de generación](../reloj-de-generación/): el número de periodo que permite a los servidores rechazar a un líder depuesto.
 - [Paxos](../paxos/): el algoritmo de consenso que Multi-Paxos repite por cada posición del registro.

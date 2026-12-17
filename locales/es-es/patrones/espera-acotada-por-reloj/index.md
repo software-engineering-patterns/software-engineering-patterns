@@ -3,7 +3,7 @@ title: Espera acotada por reloj
 slug: espera-acotada-por-reloj
 category: distributed-systems
 kind: pattern
-summary: Usa relojes que reportan un intervalo de error acotado, y deja pasar esa incertidumbre antes de confirmar una escritura o atender una lectura, para que las marcas de tiempo de distintos nodos ordenen los eventos igual que el tiempo real.
+summary: Usa relojes que informan de un intervalo de error acotado, y deja pasar esa incertidumbre antes de confirmar una escritura o atender una lectura, para que las marcas de tiempo de distintos nodos ordenen los eventos igual que el tiempo real.
 aliases:
   - Espera de confirmación
   - Clock-Bound Wait
@@ -40,7 +40,7 @@ Hacer comparables las marcas de tiempo de distintos nodos, para que si una opera
 
 Un banco guarda los saldos de las cuentas en una base de datos multirregión que conserva un [Valor versionado](../valor-versionado/) por cada clave, etiquetado con la hora del reloj de pared de la escritura. Un cliente deposita 500 dólares en Fráncfort; la escritura se marca con el reloj del nodo de Fráncfort y se confirma. Un segundo después, el teléfono del cliente le pide el saldo al nodo de Virginia, y Virginia lee la versión más reciente con una marca de tiempo no posterior a su propia hora actual.
 
-El reloj de Virginia va 3 milisegundos atrás del de Fráncfort. Es un [desfase de reloj](https://en.wikipedia.org/wiki/Clock_skew) perfectamente normal para servidores sincronizados con el [Network Time Protocol](https://en.wikipedia.org/wiki/Network_Time_Protocol). Durante esos 3 milisegundos después del depósito, el «ahora» de Virginia es anterior a la marca de tiempo del depósito, así que Virginia devuelve el saldo viejo. El depósito ocurrió, se confirmó, y luego una lectura posterior no lo vio. Eso rompe la [linealizabilidad](https://en.wikipedia.org/wiki/Linearizability), y es exactamente el tipo de anomalía que aparece una vez al año como un ticket de soporte desconcertante.
+El reloj de Virginia va 3 milisegundos por detrás del de Fráncfort. Es un [desfase de reloj](https://en.wikipedia.org/wiki/Clock_skew) perfectamente normal para servidores sincronizados con el [Network Time Protocol](https://en.wikipedia.org/wiki/Network_Time_Protocol). Durante esos 3 milisegundos después del depósito, el «ahora» de Virginia es anterior a la marca de tiempo del depósito, así que Virginia devuelve el saldo antiguo. El depósito ocurrió, se confirmó, y luego una lectura posterior no lo vio. Eso rompe la [linealizabilidad](https://en.wikipedia.org/wiki/Linearizability), y es exactamente el tipo de anomalía que aparece una vez al año como un ticket de soporte desconcertante.
 
 Los relojes lógicos como un [Reloj de Lamport](../reloj-de-lamport/) ordenarían los eventos si la lectura llevara la marca de tiempo del depósito. Aquí no la lleva: el teléfono habló con dos regiones distintas y no pasó nada entre ellas. Necesitas marcas de tiempo que respeten el orden del tiempo real sin ningún mensaje que conecte las dos operaciones.
 
@@ -49,20 +49,20 @@ Los relojes lógicos como un [Reloj de Lamport](../reloj-de-lamport/) ordenaría
 - **Los relojes no coinciden.** La sincronización reduce el desfase pero nunca lo elimina; la deriva, el retraso de la red y el leap smearing agregan error.
 - **El orden en tiempo real les importa a las personas usuarias.** Después de que se confirma una escritura, cada lectura posterior en cualquier lugar debería verla.
 - **La coordinación es cara entre regiones.** Un viaje de ida y vuelta entre continentes cuesta decenas de milisegundos; evitar uno por lectura es valioso.
-- **La incertidumbre puede medirse.** Una buena infraestructura de tiempo puede reportar no solo la hora sino qué tan equivocada podría estar.
+- **La incertidumbre puede medirse.** Una buena infraestructura de tiempo puede informar no solo de la hora sino de lo equivocada que podría estar.
 - **Esperar cuesta latencia.** Cada milisegundo de incertidumbre se vuelve un milisegundo agregado a las escrituras, a las lecturas o a ambas.
-- **Las cotas deben ser confiables.** Si el error real alguna vez supera la cota reportada, la garantía se rompe en silencio.
+- **Las cotas deben ser fiables.** Si el error real alguna vez supera la cota informada, la garantía se rompe en silencio.
 
 ## Solución
 
-Reemplaza «¿qué hora es?» por «¿qué tan temprano y qué tan tarde podría ser?». Un reloj acotado devuelve un intervalo `[earliest, latest]` que está garantizado que contiene el tiempo verdadero. El ancho del intervalo es la incertidumbre actual, normalmente unos cuantos milisegundos con una buena fuente de tiempo y menos de un milisegundo con hardware dedicado.
+Reemplaza «¿qué hora es?» por «¿cómo de temprano y cómo de tarde podría ser?». Un reloj acotado devuelve un intervalo `[earliest, latest]` que está garantizado que contiene el tiempo verdadero. El ancho del intervalo es la incertidumbre actual, normalmente unos cuantos milisegundos con una buena fuente de tiempo y menos de un milisegundo con hardware dedicado.
 
 Luego aplica dos reglas:
 
 1. **Espera de escritura (commit wait).** Cuando un nodo confirma una escritura, asigna la marca de tiempo `ts = now().latest`, que es igual o posterior al tiempo verdadero. Hace la escritura durable y replicada, y luego espera hasta que `now().earliest > ts` antes de confirmarle al cliente. En ese punto, el tiempo verdadero ya pasó `ts` en cada nodo del clúster correctamente sincronizado, así que cualquier lectura que empiece después en cualquier lugar elegirá una marca de tiempo de lectura mayor que `ts`.
 2. **Espera de lectura.** Cuando a un nodo se le pide leer en una marca de tiempo, por ejemplo una que proporciona un cliente o que eligió otro nodo, y esa marca de tiempo todavía no está con seguridad en el pasado en este nodo, el nodo espera hasta que `now().earliest > readTs`. Después de la espera, ninguna escritura que este nodo acepte en el futuro puede recibir una marca de tiempo igual o menor que `readTs`, así que el resultado de la lectura no puede invalidarse por una escritura que aparezca después.
 
-Ambas esperas duran a lo más aproximadamente el ancho del intervalo de incertidumbre. El patrón convierte la incertidumbre del reloj en latencia, por eso los sistemas que dependen de él invierten en mantener pequeña esa incertidumbre.
+Ambas esperas duran como mucho aproximadamente el ancho del intervalo de incertidumbre. El patrón convierte la incertidumbre del reloj en latencia, por eso los sistemas que dependen de él invierten en mantener pequeña esa incertidumbre.
 
 Los participantes son:
 
@@ -203,14 +203,14 @@ Con una cota de error de 4 milisegundos, cada espera de confirmación dura aprox
 ## Cuándo usarlo
 
 - Necesitas lecturas y escrituras linealizables o con consistencia externa entre nodos o regiones, y quieres evitar un viaje de ida y vuelta de coordinación en cada lectura.
-- Tu infraestructura proporciona cotas de error de reloj estrechas y confiables, por ejemplo, referencias de GPS y de relojes atómicos, servicios de tiempo de precisión de un proveedor de nube o un daemon de tiempo que reporta su error.
+- Tu infraestructura proporciona cotas de error de reloj estrechas y fiables, por ejemplo, referencias de GPS y de relojes atómicos, servicios de tiempo de precisión de un proveedor de nube o un daemon de tiempo que informa de su error.
 - Atiendes lecturas de instantáneas consistentes en una marca de tiempo elegida desde cualquier réplica, como respaldos, consultas analíticas o informes entre regiones.
 - La latencia de escritura puede absorber unos cuantos milisegundos, pero la latencia de lectura entre regiones no puede absorber un viaje de ida y vuelta completo.
 - Estás construyendo o eligiendo una base de datos multiversión donde las marcas de tiempo ordenan las transacciones.
 
 ## Cuándo no usarlo
 
-- Tus relojes no tienen una cota de error confiable. Una espera basada en una cota adivinada da una falsa sensación de corrección. Usa consenso en cada operación o un [Reloj lógico híbrido](../reloj-lógico-híbrido/) con garantías más débiles.
+- Tus relojes no tienen una cota de error fiable. Una espera basada en una cota adivinada da una falsa sensación de corrección. Usa consenso en cada operación o un [Reloj lógico híbrido](../reloj-lógico-híbrido/) con garantías más débiles.
 - La incertidumbre es grande (decenas o cientos de milisegundos). Cada escritura esperaría todo ese tiempo; el consenso ordinario puede ser más rápido.
 - Solo necesitas un orden causal entre operaciones que ya intercambian mensajes. Un [Reloj de Lamport](../reloj-de-lamport/) o un reloj híbrido no cuestan ninguna espera.
 - Un solo líder atiende todas las lecturas y escrituras de una clave. El líder ya ordena las operaciones; no se necesita comparar relojes entre nodos.
@@ -222,7 +222,7 @@ Con una cota de error de 4 milisegundos, cada espera de confirmación dura aprox
 | --- | --- |
 | Orden en tiempo real entre nodos sin mensajes extra por lectura | Cada escritura (o lectura) paga una espera proporcional a la incertidumbre del reloj |
 | Lecturas de instantáneas consistentes desde cualquier réplica en cualquier marca de tiempo | La corrección depende de que la cota del reloj nunca se viole |
-| Simple de enunciar y de razonar una vez que la cota se cumple | Requiere una buena infraestructura de tiempo y monitoreo del error del reloj |
+| Simple de enunciar y de razonar una vez que la cota se cumple | Requiere una buena infraestructura de tiempo y supervisión del error del reloj |
 | Escala de forma global sin un oráculo central de marcas de tiempo | Difícil de probar: las violaciones aparecen solo cuando los relojes se portan mal |
 | Se compone con el almacenamiento multiversión y la confirmación en dos fases | Una incertidumbre grande o fluctuante degrada directamente la latencia |
 
@@ -230,20 +230,20 @@ La tensión central está entre la infraestructura de tiempo y la latencia. Cada
 
 ## Notas de implementación
 
-- **Confía solo en las cotas reportadas.** Deriva el intervalo de la propia estimación de error del daemon de tiempo, no de una constante que esperas que sea segura. El daemon de código abierto ClockBound de AWS expone exactamente este tipo de intervalo.
-- **Vigila la cota del reloj en producción.** Alerta cuando crezca la incertidumbre reportada, y haz que los nodos dejen de atender (o recurran a una coordinación más lenta) cuando su reloj no esté sincronizado. Un nodo con un reloj roto debe retirarse en lugar de violar el orden.
-- **Traslapa la espera con trabajo útil.** Spanner ejecuta la espera de confirmación en paralelo con la replicación mediante Paxos, así que la espera a menudo ya terminó para cuando termina la replicación.
-- **Rastrea las escrituras en vuelo para las lecturas.** Un almacén real también debe esperar las escrituras a las que se les asignó una marca de tiempo por debajo de la marca de tiempo de lectura pero que todavía no se aplican. Spanner llama safe time al punto hasta el cual una réplica está completa.
+- **Confía solo en las cotas informadas.** Deriva el intervalo de la propia estimación de error del daemon de tiempo, no de una constante que esperas que sea segura. El daemon de código abierto ClockBound de AWS expone exactamente este tipo de intervalo.
+- **Vigila la cota del reloj en producción.** Alerta cuando crezca la incertidumbre informada, y haz que los nodos dejen de atender (o recurran a una coordinación más lenta) cuando su reloj no esté sincronizado. Un nodo con un reloj roto debe retirarse en lugar de violar el orden.
+- **Solapa la espera con trabajo útil.** Spanner ejecuta la espera de confirmación en paralelo con la replicación mediante Paxos, así que la espera a menudo ya terminó para cuando termina la replicación.
+- **Sigue las escrituras en vuelo para las lecturas.** Un almacén real también debe esperar las escrituras a las que se les asignó una marca de tiempo por debajo de la marca de tiempo de lectura pero que todavía no se aplican. Spanner llama safe time al punto hasta el cual una réplica está completa.
 - **Usa marcas de tiempo de la parte superior del intervalo.** Asignar `latest` a las escrituras y comparar contra `earliest` al esperar es lo que hace funcionar el argumento; confundir los dos lo rompe en silencio.
-- **Considera la alternativa de reiniciar la lectura.** En lugar de esperar, un lector que encuentra un valor dentro de su ventana de incertidumbre puede reiniciar en una marca de tiempo más alta. Esto mueve el costo de cada escritura a la lectura ocasional.
+- **Considera la alternativa de reiniciar la lectura.** En lugar de esperar, un lector que encuentra un valor dentro de su ventana de incertidumbre puede reiniciar en una marca de tiempo más alta. Esto mueve el coste de cada escritura a la lectura ocasional.
 - **Usa los arrendamientos para el liderazgo con cuidado.** Los arrendamientos de líder del patrón [Arrendamiento](../arrendamiento/) también dependen de una desviación acotada de los relojes; los sistemas que usan ambos deberían derivar sus cotas de la misma fuente.
 
 ## Usos conocidos
 
 - Google Spanner usa la API de TrueTime, que devuelve un intervalo con un error acotado, y realiza la espera de confirmación para proporcionar consistencia externa.
-- CockroachDB rastrea un intervalo de incertidumbre basado en un desfase máximo de reloj configurado y reinicia las lecturas que encuentran valores dentro de él; para las tablas globales también escribe en marcas de tiempo futuras y hace que las transacciones esperen la diferencia, un retraso al estilo de la espera de confirmación.
-- YugabyteDB usa hybrid time con un desfase máximo de reloj configurado y maneja las lecturas dentro de la ventana de incertidumbre.
-- AWS publica ClockBound, un daemon de código abierto y una biblioteca cliente que reportan cotas de error del reloj para usarse exactamente en este tipo de algoritmo.
+- CockroachDB mantiene un intervalo de incertidumbre basado en un desfase máximo de reloj configurado y reinicia las lecturas que encuentran valores dentro de él; para las tablas globales también escribe en marcas de tiempo futuras y hace que las transacciones esperen la diferencia, un retraso al estilo de la espera de confirmación.
+- YugabyteDB usa hybrid time con un desfase máximo de reloj configurado y gestiona las lecturas dentro de la ventana de incertidumbre.
+- AWS publica ClockBound, un daemon de código abierto y una biblioteca cliente que informan de cotas de error del reloj para usarse exactamente en este tipo de algoritmo.
 
 ## Patrones relacionados
 
@@ -251,7 +251,7 @@ La tensión central está entre la infraestructura de tiempo y la latencia. Cada
 - [Reloj de Lamport](../reloj-de-lamport/): orden puramente lógico mediante mensajes; sin suposiciones sobre relojes y sin esperas.
 - [Valor versionado](../valor-versionado/): el almacenamiento multiversión que permite que las lecturas ocurran en una marca de tiempo.
 - [Arrendamiento](../arrendamiento/): otro patrón cuya seguridad depende de una desviación acotada de los relojes.
-- [Registro replicado](../registro-replicado/): replica las escrituras con marca de tiempo; la espera de confirmación puede traslaparse con la replicación del registro.
+- [Registro replicado](../registro-replicado/): replica las escrituras con marca de tiempo; la espera de confirmación puede solaparse con la replicación del registro.
 - [Confirmación en dos fases](../confirmación-en-dos-fases/): las transacciones distribuidas eligen una marca de tiempo de confirmación entre los participantes y luego realizan la espera.
 - [Lecturas en seguidores](../lecturas-en-seguidores/): los relojes acotados permiten que los seguidores atiendan lecturas consistentes en una marca de tiempo segura.
 

@@ -3,7 +3,7 @@ title: Servicio por lotes
 slug: servicio-por-lotes
 category: ai-and-ml
 kind: pattern
-summary: Corre un modelo sobre un conjunto de datos grande con un calendario, usando infraestructura distribuida de procesamiento de datos, y guarda las predicciones para que las aplicaciones las consulten en lugar de llamar al modelo.
+summary: Ejecuta un modelo sobre un conjunto de datos grande con un calendario, usando infraestructura distribuida de procesamiento de datos, y guarda las predicciones para que las aplicaciones las consulten en lugar de llamar al modelo.
 aliases:
   - Predicción por lotes
   - Inferencia fuera de línea
@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-El servicio por lotes califica muchos registros a la vez, de forma asíncrona, usando la misma infraestructura distribuida que usas para los trabajos de datos grandes. En lugar de responder una solicitud a la vez, un trabajo programado lee millones de entradas, corre el modelo sobre ellas en paralelo y escribe las predicciones en una tabla o un almacén. Las aplicaciones luego leen los resultados precalculados con una consulta simple, que es rápida y barata, al precio de predicciones que solo son tan frescas como la última corrida.
+El servicio por lotes califica muchos registros a la vez, de forma asíncrona, usando la misma infraestructura distribuida que usas para los trabajos de datos grandes. En lugar de responder una solicitud a la vez, un trabajo programado lee millones de entradas, ejecuta el modelo sobre ellas en paralelo y escribe las predicciones en una tabla o un almacén. Las aplicaciones después leen los resultados precalculados con una consulta simple, que es rápida y barata, al precio de predicciones que solo son tan frescas como la última ejecución.
 
 ## También conocido como
 
@@ -39,24 +39,24 @@ Predicción por lotes (batch prediction), inferencia fuera de línea (offline in
 
 ## Intención
 
-Producir predicciones para un conjunto grande de entradas de forma eficiente y económica cuando ningún llamador necesita una respuesta inmediata, corriendo la inferencia como un trabajo de [procesamiento por lotes](https://en.wikipedia.org/wiki/Batch_processing) y guardando los resultados para usarlos después.
+Producir predicciones para un conjunto grande de entradas de forma eficiente y económica cuando ningún llamador necesita una respuesta inmediata, ejecutando la inferencia como un trabajo de [procesamiento por lotes](https://en.wikipedia.org/wiki/Batch_processing) y guardando los resultados para usarlos después.
 
 ## Problema
 
-Un negocio de suscripciones quiere una puntuación de abandono para cada uno de sus 6 millones de clientes. El equipo de retención usa las puntuaciones cada mañana para elegir a quién llamar, la plataforma de correo las usa para elegir las variantes de campaña y el equipo de analítica construye dashboards semanales con ellas. El modelo ya corre como un endpoint en línea para la app de soporte.
+Un negocio de suscripciones quiere una puntuación de abandono para cada uno de sus 6 millones de clientes. El equipo de retención usa las puntuaciones cada mañana para elegir a quién llamar, la plataforma de correo las usa para elegir las variantes de campaña y el equipo de analítica construye paneles semanales con ellas. El modelo ya se ejecuta como un endpoint en línea para la app de soporte.
 
-El primer plan es recorrer la tabla de clientes y llamar al endpoint en línea una vez por cliente. A 20 milisegundos por llamada y unos cientos de solicitudes concurrentes, eso toma horas, compite con el tráfico en tiempo real de la app de soporte, dispara el escalado automático a docenas de réplicas a las 2 a. m. y falla a la mitad cuando se reinicia una réplica, sin ningún registro de qué clientes se calificaron. La plataforma de correo, mientras tanto, llama al endpoint por su cuenta para los mismos clientes, así que la misma puntuación se calcula dos veces al día sin razón.
+El primer plan es recorrer la tabla de clientes y llamar al endpoint en línea una vez por cliente. A 20 milisegundos por llamada y unos cientos de solicitudes concurrentes, eso lleva horas, compite con el tráfico en tiempo real de la app de soporte, dispara el escalado automático a docenas de réplicas a las 2:00 y falla a la mitad cuando se reinicia una réplica, sin ningún registro de qué clientes se calificaron. La plataforma de correo, mientras tanto, llama al endpoint por su cuenta para los mismos clientes, así que la misma puntuación se calcula dos veces al día sin razón.
 
-Aquí nadie necesita una puntuación en menos de 100 milisegundos. Necesitan las 6 millones de puntuaciones para las 7 a. m., calculadas de forma consistente con una sola versión del modelo, al menor costo posible.
+Aquí nadie necesita una puntuación en menos de 100 milisegundos. Necesitan las 6 millones de puntuaciones para las 7:00, calculadas de forma consistente con una sola versión del modelo, al menor coste posible.
 
 ## Contexto y fuerzas
 
-- **El rendimiento importa más que la latencia.** La meta es terminar millones de predicciones antes de una fecha límite, no responder rápido ninguna en particular.
-- **La mayoría de las entradas cambian lento.** Las características de los clientes, los catálogos de productos y los historiales de las personas usuarias cambian a diario, no cada segundo, así que la predicción de ayer por lo general sigue siendo buena.
+- **El rendimiento importa más que la latencia.** El objetivo es terminar millones de predicciones antes de una fecha límite, no responder rápido ninguna en particular.
+- **La mayoría de las entradas cambian despacio.** Las características de los clientes, los catálogos de productos y los historiales de las personas usuarias cambian a diario, no cada segundo, así que la predicción de ayer por lo general sigue siendo buena.
 - **La infraestructura en línea es la herramienta equivocada.** Los endpoints de solicitud y respuesta están optimizados para la latencia, cargan una sobrecarga por solicitud y se comparten con el tráfico interactivo.
-- **Las plataformas de datos están hechas para el trabajo masivo.** Los motores distribuidos leen, particionan y escriben tablas enormes de forma eficiente y se recuperan de las fallas de los trabajadores.
+- **Las plataformas de datos están hechas para el trabajo masivo.** Los motores distribuidos leen, particionan y escriben tablas enormes de forma eficiente y se recuperan de los fallos de los trabajadores.
 - **Consistencia entre consumidores.** Varios equipos deberían ver la misma puntuación para el mismo cliente el mismo día.
-- **Algunas predicciones se necesitan para entradas que nadie ha visto todavía.** Un lote solo puede calificar lo que existe cuando corre; los clientes nuevos o los artículos nuevos se quedan en los huecos.
+- **Algunas predicciones se necesitan para entradas que nadie ha visto todavía.** Un lote solo puede calificar lo que existe cuando se ejecuta; los clientes nuevos o los artículos nuevos se quedan en los huecos.
 - **Los trabajos fallan a la mitad.** Un trabajo largo debe poder reiniciarse sin duplicar ni corromper los resultados.
 
 ## Solución
@@ -64,11 +64,11 @@ Aquí nadie necesita una puntuación en menos de 100 milisegundos. Necesitan las
 Trata la inferencia como un paso más de un pipeline de datos. Con un calendario, o cuando llegan datos nuevos, un trabajo por lotes:
 
 1. Lee el conjunto completo de entradas a calificar (o solo las que cambiaron) del data warehouse o del data lake.
-2. Las particiona y corre el modelo sobre cada partición en paralelo, usando lotes grandes para aprovechar al máximo cada CPU o GPU.
-3. Escribe las predicciones con el identificador de la entrada como clave, etiquetadas con la versión del modelo y el identificador de la corrida, en un almacén.
-4. Valida la corrida (conteos de filas, distribución de las puntuaciones) y luego la publica, para que los consumidores cambien a los resultados nuevos de forma atómica.
+2. Las particiona y ejecuta el modelo sobre cada partición en paralelo, usando lotes grandes para aprovechar al máximo cada CPU o GPU.
+3. Escribe las predicciones con el identificador de la entrada como clave, etiquetadas con la versión del modelo y el identificador de la ejecución, en un almacén.
+4. Valida la ejecución (recuentos de filas, distribución de las puntuaciones) y después la publica, para que los consumidores cambien a los resultados nuevos de forma atómica.
 
-Los consumidores ya no llaman al modelo. Consultan la predicción guardada por clave, que es una lectura de base de datos. Para las entradas que faltan en el lote, usan un valor predeterminado, llaman a un modelo en línea como [Alternativa de respaldo](../alternativa-de-respaldo/) o esperan a la siguiente corrida.
+Los consumidores ya no llaman al modelo. Consultan la predicción guardada por clave, que es una lectura de base de datos. Para las entradas que faltan en el lote, usan un valor predeterminado, llaman a un modelo en línea como [Alternativa de respaldo](../alternativa-de-respaldo/) o esperan a la siguiente ejecución.
 
 Los participantes son:
 
@@ -76,7 +76,7 @@ Los participantes son:
 - **Lector de entradas**: lee las características a escala, a menudo de las tablas fuera de línea de un [Almacén de características](../almacén-de-características/) para mantenerse consistente con el entrenamiento.
 - **Trabajadores de calificación**: cargan el modelo una sola vez y califican particiones en lotes grandes, en paralelo. Distribuir las particiones entre los trabajadores es una aplicación de [Consumidores en competencia](../consumidores-en-competencia/).
 - **Almacén de predicciones**: una tabla, un almacén clave-valor o un índice de búsqueda que guarda los resultados con el identificador de la entrada como clave.
-- **Publicador**: valida y promueve de forma atómica una corrida terminada, para que los lectores nunca vean un resultado a medio escribir.
+- **Publicador**: valida y promueve de forma atómica una ejecución terminada, para que los lectores nunca vean un resultado a medio escribir.
 - **Consumidores**: las aplicaciones y los analistas que leen las predicciones guardadas.
 
 El almacén de predicciones es en efecto una [Vista materializada](../vista-materializada/) de «el modelo aplicado a los datos actuales». Como cualquier vista materializada, intercambia frescura por velocidad de lectura.
@@ -101,11 +101,11 @@ flowchart LR
     Current --> Support[Support app lookup]
 ```
 
-El trabajo lee las entradas y una versión fija del modelo, reparte el trabajo entre los trabajadores y escribe en un área de preparación bajo su identificador de corrida. Solo después de la validación el publicador apunta «actual» a la nueva corrida. Los consumidores siempre leen de «actual», así que ven el resultado completo de ayer o el resultado completo de hoy, nunca una mezcla.
+El trabajo lee las entradas y una versión fija del modelo, reparte el trabajo entre los trabajadores y escribe en un área de preparación bajo su identificador de ejecución. Solo después de la validación el publicador apunta «actual» a la nueva ejecución. Los consumidores siempre leen de «actual», así que ven el resultado completo de ayer o el resultado completo de hoy, nunca una mezcla.
 
 ## Ejemplo
 
-Este trabajo en TypeScript califica clientes por páginas usando paginación por conjunto de claves, corre la inferencia en lotes de tamaño fijo con concurrencia acotada, escribe los resultados de forma idempotente, guarda puntos de control del progreso para que un reinicio continúe donde se quedó y publica la corrida solo después de una verificación de cordura. En un despliegue real la misma lógica a menudo corre dentro de un motor distribuido (Spark, Beam o un endpoint por lotes administrado), con cada trabajador manejando una partición.
+Este trabajo en TypeScript califica clientes por páginas usando paginación por conjunto de claves, ejecuta la inferencia en lotes de tamaño fijo con concurrencia acotada, escribe los resultados de forma idempotente, guarda puntos de control del progreso para que un reinicio continúe donde se quedó y publica la ejecución solo después de una verificación de cordura. En un despliegue real la misma lógica a menudo se ejecuta dentro de un motor distribuido (Spark, Beam o un endpoint por lotes gestionado), con cada trabajador gestionando una partición.
 
 ```typescript
 export interface CustomerFeatures {
@@ -217,7 +217,7 @@ export async function runBatchScoring(
 }
 ```
 
-El punto de entrada nocturno fija la versión del modelo y deriva el identificador de la corrida a partir de la fecha, así que volver a correr el trabajo de la misma noche actualiza las mismas filas preparadas en lugar de crear duplicados.
+El punto de entrada nocturno fija la versión del modelo y deriva el identificador de la ejecución a partir de la fecha, así que volver a ejecutar el trabajo de la misma noche actualiza las mismas filas preparadas en lugar de crear duplicados.
 
 ```typescript
 declare const warehouse: CustomerSource;
@@ -255,7 +255,7 @@ export async function churnScoreFor(customerId: string): Promise<{ score: number
 }
 ```
 
-Tres propiedades lo vuelven robusto. Las escrituras tienen como clave la corrida y el cliente, así que los reintentos son [idempotentes](https://en.wikipedia.org/wiki/Idempotence). El punto de control permite que un trabajo fallido continúe en lugar de empezar de nuevo. Y el paso de validar y luego publicar significa que un modelo roto o una tabla de entrada medio vacía nunca llega a los consumidores; siguen leyendo la corrida de ayer.
+Tres propiedades lo hacen robusto. Las escrituras tienen como clave la ejecución y el cliente, así que los reintentos son [idempotentes](https://en.wikipedia.org/wiki/Idempotence). El punto de control permite que un trabajo fallido continúe en lugar de empezar de nuevo. Y el paso de validar y después publicar significa que un modelo roto o una tabla de entrada medio vacía nunca llega a los consumidores; siguen leyendo la ejecución de ayer.
 
 ## Cuándo usarlo
 
@@ -271,38 +271,38 @@ Tres propiedades lo vuelven robusto. Las escrituras tienen como clave la corrida
 - La frescura importa en cuestión de minutos. Una puntuación de fraude calculada anoche no sirve para una tarjeta que robaron esta mañana.
 - El espacio de entradas es demasiado grande para enumerarlo, por ejemplo cada par posible de persona usuaria y consulta. Precalcula los candidatos por lotes y califícalos en línea.
 - Solo se lee una fracción diminuta de las predicciones precalculadas. Pagas por calificar millones de registros que nadie mira.
-- Necesitas predicciones que reflejen la acción más reciente de la persona usuaria en una sesión, como «personas que acaban de agregar este artículo al carrito».
+- Necesitas predicciones que reflejen la acción más reciente de la persona usuaria en una sesión, como «personas que acaban de añadir este artículo al carrito».
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Rendimiento muy alto a bajo costo por predicción, usando capacidad spot u ociosa | Las predicciones quedan obsoletas entre corridas |
-| Las lecturas son consultas simples por clave con latencia baja y predecible | No puede calificar entradas que no existían al momento de la corrida |
+| Rendimiento muy alto a bajo coste por predicción, usando capacidad spot u ociosa | Las predicciones quedan obsoletas entre ejecuciones |
+| Las lecturas son consultas simples por clave con latencia baja y predecible | No puede calificar entradas que no existían al momento de la ejecución |
 | Un conjunto consistente de resultados para cada consumidor y para la analítica | Calcula predicciones que quizá nunca se lean |
-| Las fallas quedan contenidas: una corrida mala no se publica y los resultados de ayer se mantienen | Los trabajos largos necesitan puntos de control, escrituras idempotentes y orquestación |
-| Le quita carga de inferencia a la infraestructura en línea | El almacenamiento de resultados crece y necesita políticas de retención por corrida |
+| Los fallos quedan contenidos: una ejecución mala no se publica y los resultados de ayer se mantienen | Los trabajos largos necesitan puntos de control, escrituras idempotentes y orquestación |
+| Le quita carga de inferencia a la infraestructura en línea | El almacenamiento de resultados crece y necesita políticas de retención por ejecución |
 
-La tensión central es la frescura contra el costo. Correr el trabajo con más frecuencia mantiene actuales las predicciones y multiplica el gasto en cómputo; correrlo con menos frecuencia ahorra dinero y deja que las predicciones se vuelvan obsoletas. Muchos sistemas lo resuelven combinando ambos modos, de forma parecida a como la [Arquitectura lambda](../arquitectura-lambda/) combina una capa por lotes con una capa de velocidad: califica todo por lotes cada noche y luego refresca durante el día el subconjunto cuyas entradas cambiaron con un modelo en línea o un pequeño trabajo incremental.
+La tensión central es la frescura contra el coste. Ejecutar el trabajo con más frecuencia mantiene actuales las predicciones y multiplica el gasto en cómputo; ejecutarlo con menos frecuencia ahorra dinero y deja que las predicciones queden obsoletas. Muchos sistemas lo resuelven combinando ambos modos, de forma parecida a como la [Arquitectura lambda](../arquitectura-lambda/) combina una capa por lotes con una capa de velocidad: califica todo por lotes cada noche y después refresca durante el día el subconjunto cuyas entradas cambiaron con un modelo en línea o un pequeño trabajo incremental.
 
 ## Notas de implementación
 
-- **Fija la versión del modelo por corrida.** Una corrida debe usar exactamente una versión del modelo, registrada con cada fila. Mezclar versiones a mitad de la corrida vuelve imposible interpretar los resultados.
+- **Fija la versión del modelo por ejecución.** Una ejecución debe usar exactamente una versión del modelo, registrada con cada fila. Mezclar versiones a mitad de la ejecución hace imposible interpretar los resultados.
 - **Lee las mismas características que usó el entrenamiento.** Leer de las tablas fuera de línea de un almacén de características, o usar el código de transformación compartido, evita el desfase entre entrenamiento y servicio.
 - **Procesa por lotes de forma agresiva.** La inferencia en lotes de cientos o miles es mucho más eficiente que de uno en uno, sobre todo en GPUs. Ajusta el tamaño del lote según la memoria.
-- **Haz idempotentes las escrituras y atómicas las corridas.** Usa la corrida y el identificador de la entrada como clave de las filas preparadas, y publica intercambiando un puntero, una vista o un alias de tabla.
-- **Valida antes de publicar.** Verifica los conteos de filas, las tasas de nulos y la distribución de las puntuaciones contra la corrida anterior. Un salto repentino en la puntuación promedio a menudo es un bug en los datos de origen, no un cambio en el mundo.
-- **Califica solo lo que cambió, cuando puedas.** La calificación incremental de las entradas cuyas características cambiaron desde la última corrida puede reducir mucho el costo; haz una recalificación completa cuando cambie el modelo.
+- **Haz idempotentes las escrituras y atómicas las ejecuciones.** Usa la ejecución y el identificador de la entrada como clave de las filas preparadas, y publica intercambiando un puntero, una vista o un alias de tabla.
+- **Valida antes de publicar.** Verifica los recuentos de filas, las tasas de nulos y la distribución de las puntuaciones contra la ejecución anterior. Un salto repentino en la puntuación media a menudo es un bug en los datos de origen, no un cambio en el mundo.
+- **Califica solo lo que cambió, cuando puedas.** La calificación incremental de las entradas cuyas características cambiaron desde la última ejecución puede reducir mucho el coste; haz una recalificación completa cuando cambie el modelo.
 - **Conserva las entradas calificadas.** Guardar las características usadas junto con cada predicción es lo que permite compararlas después con los resultados para la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
 - **Orquéstalo en el pipeline.** La calificación por lotes pertenece al [Pipeline de ML](../pipeline-de-ml/), después del entrenamiento y del cálculo de las características, con reintentos y alertas.
 
 ## Usos conocidos
 
-- Amazon SageMaker Batch Transform corre un modelo sobre un conjunto de datos en Amazon S3 sin un endpoint persistente.
-- Los batch endpoints de Azure Machine Learning corren trabajos de calificación sobre datos grandes en paralelo en clústeres de cómputo.
+- Amazon SageMaker Batch Transform ejecuta un modelo sobre un conjunto de datos en Amazon S3 sin un endpoint persistente.
+- Los batch endpoints de Azure Machine Learning ejecutan trabajos de calificación sobre datos grandes en paralelo en clústeres de cómputo.
 - Google Cloud ofrece trabajos de predicción por lotes para los modelos de Vertex AI, y la función `ML.PREDICT` de BigQuery ML califica tablas directamente con SQL.
 - Los pipelines de Spark y Apache Beam suelen aplicar modelos a tablas completas, a menudo cargando el modelo una vez por trabajador.
-- Los sistemas de recomendación con frecuencia precalculan por lotes las recomendaciones candidatas para cada persona usuaria, y luego las ordenan o filtran en línea.
+- Los sistemas de recomendación con frecuencia precalculan por lotes las recomendaciones candidatas para cada persona usuaria, y después las ordenan o filtran en línea.
 
 ## Patrones relacionados
 

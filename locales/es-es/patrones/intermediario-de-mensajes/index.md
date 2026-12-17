@@ -41,7 +41,7 @@ Desacoplar el destino de un mensaje de su emisor y mantener un control central s
 
 ## Problema
 
-Un distribuidor de insumos médicos opera seis sistemas centrales: un sistema de gestión de relaciones con clientes (CRM), un sistema de gestión de pedidos, un sistema de gestión de almacenes, un sistema de facturación, un portal de proveedores y un almacén de datos para informes. Con los años, cada par que necesitaba comunicarse obtuvo su propia conexión. El sistema de pedidos envía los pedidos al almacén en texto de ancho fijo y a facturación como XML. El CRM empuja los cambios de clientes a pedidos, facturación y informes en tres formas distintas. Cuando facturación cambió del producto de un proveedor a otro, otros cuatro sistemas tuvieron que cambiar su código de salida.
+Un distribuidor de suministros médicos opera seis sistemas centrales: un sistema de gestión de relaciones con clientes (CRM), un sistema de gestión de pedidos, un sistema de gestión de almacenes, un sistema de facturación, un portal de proveedores y un almacén de datos para informes. Con los años, cada par que necesitaba comunicarse obtuvo su propia conexión. El sistema de pedidos envía los pedidos al almacén en texto de ancho fijo y a facturación como XML. El CRM empuja los cambios de clientes a pedidos, facturación y informes en tres formas distintas. Cuando facturación cambió del producto de un proveedor a otro, otros cuatro sistemas tuvieron que cambiar su código de salida.
 
 Con n sistemas, la integración punto a punto puede necesitar hasta n(n-1)/2 conexiones, cada una con sus propias decisiones de enrutamiento y conversiones de formato. Seis sistemas implican hasta 15 integraciones; doce implican hasta 66. Nadie puede responder «¿quién recibe las actualizaciones de clientes?» sin leer el código de cada emisor. Agregar un séptimo sistema, la nueva tienda de comercio electrónico, implica tocar la mayoría de los existentes.
 
@@ -52,8 +52,8 @@ El conocimiento del enrutamiento es el problema. Está repartido en cada emisor,
 - **Muchas aplicaciones, muchos flujos.** El número de integraciones crece mucho más rápido que el número de sistemas.
 - **Los emisores no deberían conocer a los receptores.** Un emisor que nombra a sus receptores debe cambiar cada vez que ellos cambian.
 - **Los formatos difieren y seguirán difiriendo.** No se puede hacer que las aplicaciones empaquetadas y los sistemas heredados se pongan de acuerdo en un solo esquema.
-- **Alguien necesita el panorama completo.** Los equipos de operaciones, seguridad y auditoría quieren un solo lugar para ver, monitorear y controlar qué mensajes van a dónde.
-- **Los componentes centrales concentran el riesgo.** Un centro por el que pasa cada mensaje es un cuello de botella de rendimiento y un punto único de falla, a menos que diseñes para ambas cosas.
+- **Alguien necesita el panorama completo.** Los equipos de operaciones, seguridad y auditoría quieren un solo lugar para ver, supervisar y controlar qué mensajes van a dónde.
+- **Los componentes centrales concentran el riesgo.** Un centro por el que pasa cada mensaje es un cuello de botella de rendimiento y un punto único de fallo, a menos que diseñes para ambas cosas.
 - **Los equipos centrales también se vuelven cuellos de botella.** Si cada cambio a un flujo necesita al equipo de integración, la entrega se vuelve más lenta.
 
 ## Solución
@@ -66,7 +66,7 @@ Los participantes son:
 - **Traductores de entrada**: convierten el formato nativo de cada aplicación al modelo interno del intermediario, a menudo un [Modelo de datos canónico](../modelo-de-datos-canónico/). Juntos actúan como un [Normalizador](../normalizador/).
 - **Reglas de enrutamiento**: deciden, por mensaje, qué aplicaciones deberían recibirlo. Internamente son componentes de [Enrutador de mensajes](../enrutador-de-mensajes/), a menudo reglas de [Enrutador basado en contenido](../enrutador-basado-en-contenido/) y de lista de destinatarios.
 - **Traductores de salida**: convierten del modelo interno al formato de cada receptor, usando componentes de [Traductor de mensajes](../traductor-de-mensajes/).
-- **Entorno de ejecución del intermediario**: aloja las reglas y los traductores, gestiona los canales y ofrece monitoreo y manejo de errores.
+- **Entorno de ejecución del intermediario**: aloja las reglas y los traductores, gestiona los canales y ofrece supervisión y gestión de errores.
 
 El libro de EIP presenta el Message Broker como un patrón arquitectónico que agrupa estos patrones más pequeños de enrutamiento y transformación en un centro. Compáralo con tres vecinos:
 
@@ -229,15 +229,15 @@ Observa lo que no está: el CRM no sabe que facturación existe, y el almacén n
 
 - Integras muchas aplicaciones, sobre todo sistemas empaquetados o heredados que no puedes cambiar, y las conexiones punto a punto se están multiplicando.
 - Las aplicaciones usan formatos y protocolos distintos, y quieres un solo lugar que sea dueño de las conversiones.
-- Un equipo central es responsable de la integración, el monitoreo y el cumplimiento, y necesita un solo lugar para ver y controlar los flujos.
+- Un equipo central es responsable de la integración, la supervisión y el cumplimiento, y necesita un solo lugar para ver y controlar los flujos.
 - Las reglas de enrutamiento cambian con más frecuencia que las aplicaciones, por ejemplo, a medida que se agregan regiones, socios o subsidiarias.
-- Necesitas un manejo transversal consistente de cada mensaje: auditoría, manejo de mensajes inválidos y reproducción.
+- Necesitas un tratamiento transversal consistente de cada mensaje: auditoría, gestión de mensajes inválidos y reproducción.
 
 ## Cuándo no usarlo
 
 - Tienes un puñado de servicios de un solo equipo que puede ponerse de acuerdo en los formatos de eventos. Un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) o un [Bus de mensajes](../bus-de-mensajes/) con «extremos inteligentes y tuberías tontas» es más simple.
-- Muchos equipos autónomos liberan de forma independiente. Un centro por el que debe pasar cada cambio se vuelve un cuello de botella organizacional.
-- Necesitas un rendimiento muy alto o una latencia muy baja en unos cuantos flujos. Un canal directo evita el salto extra y el costo de la traducción.
+- Muchos equipos autónomos publican versiones de forma independiente. Un centro por el que debe pasar cada cambio se vuelve un cuello de botella organizacional.
+- Necesitas un rendimiento muy alto o una latencia muy baja en unos cuantos flujos. Un canal directo evita el salto extra y el coste de la traducción.
 - El intermediario empezaría a contener lógica de negocio (precios, elegibilidad, aprobaciones). Eso pertenece a las aplicaciones o a un [Gestor de procesos](../gestor-de-procesos/).
 - Solo necesitas transparencia de ubicación para las llamadas remotas. Eso es el patrón arquitectónico [Intermediario](../intermediario/), no este.
 
@@ -245,18 +245,18 @@ Observa lo que no está: el CRM no sabe que facturación existe, y el almacén n
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Reduce hasta n(n-1)/2 integraciones punto a punto a n conexiones con el centro | El centro es un posible punto único de falla y cuello de botella de rendimiento |
-| Los emisores y los receptores no se conocen entre sí | Cada flujo depende del equipo del centro y de su ciclo de liberación |
+| Reduce hasta n(n-1)/2 integraciones punto a punto a n conexiones con el centro | El centro es un posible punto único de fallo y cuello de botella de rendimiento |
+| Los emisores y los receptores no se conocen entre sí | Cada flujo depende del equipo del centro y de su ciclo de entregas |
 | Las reglas de enrutamiento y de traducción viven en un solo lugar que puede revisarse | El centro puede crecer hasta volverse un repositorio de lógica grande y frágil |
-| Monitoreo, auditoría y manejo de errores centralizados | Un salto extra y transformaciones extra en cada mensaje |
+| Supervisión, auditoría y gestión de errores centralizadas | Un salto extra y transformaciones extra en cada mensaje |
 | Las aplicaciones nuevas se conectan sin cambiar las existentes | Los modelos canónicos derivan en compromisos que no le quedan bien a ningún sistema |
 
-La tensión central está entre el control central y la autonomía de los equipos. Un centro te da un solo lugar para ver, gobernar y cambiar cada integración, que es exactamente lo que necesita una empresa con muchas aplicaciones empaquetadas. El mismo centro se vuelve una cola de solicitudes de cambio y un basurero de lógica cuando muchos equipos independientes construyen sus propios servicios. Esta es la razón principal por la que el movimiento de microservicios favoreció los «extremos inteligentes y tuberías tontas». Usa un intermediario donde las aplicaciones no pueden ser inteligentes, y mantenlo delgado.
+La tensión central está entre el control central y la autonomía de los equipos. Un centro te da un solo lugar para ver, gobernar y cambiar cada integración, que es exactamente lo que necesita una empresa con muchas aplicaciones empaquetadas. El mismo centro se vuelve una cola de solicitudes de cambio y un cajón de sastre de lógica cuando muchos equipos independientes construyen sus propios servicios. Esta es la razón principal por la que el movimiento de microservicios favoreció los «extremos inteligentes y tuberías tontas». Usa un intermediario donde las aplicaciones no pueden ser inteligentes, y mantenlo delgado.
 
 ## Notas de implementación
 
 - **Mantén el centro sin estado y escálalo horizontalmente.** Ejecuta varias instancias que lean de los mismos canales de entrada como [Consumidores en competencia](../consumidores-en-competencia/). Guarda cualquier estado en el sistema de mensajería o en una base de datos.
-- **Considera una jerarquía de intermediarios.** El libro de EIP lo recomienda para panoramas grandes: un intermediario local por unidad de negocio o región enruta el tráfico local, y un intermediario de nivel superior maneja el tráfico entre ellos, de forma muy parecida a las subredes en una red.
+- **Considera una jerarquía de intermediarios.** El libro de EIP lo recomienda para panoramas grandes: un intermediario local por unidad de negocio o región enruta el tráfico local, y un intermediario de nivel superior gestiona el tráfico entre ellos, de forma muy parecida a las subredes en una red.
 - **Usa un canal de mensajes inválidos.** Los mensajes que fallan en la traducción deben ir a algún lugar visible, nunca descartarse en silencio (consulta [Canal de mensajes inválidos](../canal-de-mensajes-inválidos/)).
 - **Trata la tabla de reglas como código.** Versiónala, revísala y pruébala con mensajes de muestra para cada regla.
 - **Versiona el modelo canónico.** Agregar campos es fácil; cambiar el significado no. Los traductores hacen sobrevivibles los cambios incompatibles, pero solo si versionas de forma deliberada.

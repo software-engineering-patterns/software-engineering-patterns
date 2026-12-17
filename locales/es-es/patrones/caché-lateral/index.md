@@ -41,7 +41,7 @@ Mejorar el rendimiento de las lecturas y reducir la carga sobre un almacén de d
 
 ## Problema
 
-La página de producto de una tienda en línea lee el nombre, la descripción, el precio, las imágenes y los atributos del producto de una base de datos relacional. Cada vista de la página ejecuta tres consultas con joins. Con el tráfico normal, la base de datos aguanta. Durante una venta de temporada, el tráfico se triplica, y los mismos pocos cientos de productos populares se leen miles de veces por segundo. El CPU de la base de datos sube al 95 por ciento, las consultas de checkout (que también necesitan la base de datos) empiezan a agotar su tiempo de espera, y el equipo escala la base de datos de forma vertical a un gran costo, por datos que cambian unas cuantas veces al día.
+La página de producto de una tienda en línea lee el nombre, la descripción, el precio, las imágenes y los atributos del producto de una base de datos relacional. Cada vista de la página ejecuta tres consultas con joins. Con el tráfico normal, la base de datos aguanta. Durante una venta de temporada, el tráfico se triplica, y los mismos pocos cientos de productos populares se leen miles de veces por segundo. El CPU de la base de datos sube al 95 por ciento, las consultas de checkout (que también necesitan la base de datos) empiezan a agotar su tiempo de espera, y el equipo escala la base de datos de forma vertical a un gran coste, por datos que cambian unas cuantas veces al día.
 
 Los datos son de lectura intensiva, rara vez cambian y son los mismos para cada visitante. Leerlos del sistema de registro en cada solicitud es el problema de la [Base de datos ocupada](../base-de-datos-ocupada/) en su forma más simple. Un almacén en memoria como [Redis](https://en.wikipedia.org/wiki/Redis) o [Memcached](https://en.wikipedia.org/wiki/Memcached) podría responder estas lecturas en menos de un milisegundo, pero no sabe cómo consultar la base de datos de productos, y el equipo no quiere acoplar el producto de caché a su esquema.
 
@@ -69,7 +69,7 @@ Pon la lógica de caché en la aplicación (o en una capa de acceso a datos que 
 1. Escribe el cambio en el almacén de datos.
 2. Borra la entrada en caché, para que la siguiente lectura cargue el valor fresco.
 
-Borrar en lugar de actualizar la entrada en caché es la opción habitual: un borrado es idempotente y barato, y evita escribir un valor calculado a partir de una lectura concurrente posiblemente más vieja.
+Borrar en lugar de actualizar la entrada en caché es la opción habitual: un borrado es idempotente y barato, y evita escribir un valor calculado a partir de una lectura concurrente posiblemente más antigua.
 
 Los participantes son:
 
@@ -100,7 +100,7 @@ La primera lectura falla y llena la caché; las lecturas siguientes aciertan has
 
 ## Ejemplo
 
-El catálogo de abajo envuelve una base de datos y una caché detrás de una pequeña interfaz (adáptala a tu cliente de Redis o Memcached). Agrega los detalles que hacen que la caché lateral funcione en producción: una clave versionada para que un cambio de esquema no lea formas viejas, fluctuación en el TTL para que las entradas no expiren todas a la vez, caché negativa para los productos que no existen, una alternativa a la base de datos cuando la caché está caída y la fusión de los fallos concurrentes dentro de un proceso.
+El catálogo de abajo envuelve una base de datos y una caché detrás de una pequeña interfaz (adáptala a tu cliente de Redis o Memcached). Agrega los detalles que hacen que la caché lateral funcione en producción: una clave versionada para que un cambio de esquema no lea formas antiguas, fluctuación en el TTL para que las entradas no expiren todas a la vez, caché negativa para los productos que no existen, una alternativa a la base de datos cuando la caché está caída y la fusión de los fallos concurrentes dentro de un proceso.
 
 ```typescript
 // product-catalog.ts
@@ -195,7 +195,7 @@ export class ProductCatalog {
 }
 ```
 
-Usarlo se ve como cualquier repositorio. Quienes llaman no saben si un valor vino de la caché.
+Usarlo parece igual que usar cualquier repositorio. Quienes llaman no saben si un valor vino de la caché.
 
 ```typescript
 // product-page.ts
@@ -232,7 +232,7 @@ Los niveles de existencias a propósito no están en `Product`. Cambian con cada
 - Los datos deben ser fuertemente consistentes con el almacén en cada lectura, como los saldos o el inventario reservado en el checkout.
 - El conjunto de datos es lo bastante pequeño y estático para cargarse completo en memoria al arrancar; una simple copia dentro del proceso es más simple.
 - Las escrituras son tan frecuentes como las lecturas, así que las entradas se invalidan antes de que se reutilicen.
-- La caché sirve como almacén de sesiones o almacén primario de datos que no existen en ningún otro lado; eso no es caché.
+- La caché sirve como almacén de sesiones o almacén primario de datos que no existen en ningún otro sitio; eso no es caché.
 - Quieres que la caché sea dueña de la carga para que cada aplicación tenga un comportamiento idéntico; una [Caché de lectura directa](../caché-de-lectura-directa/) centraliza esa lógica.
 
 ## Ventajas y desventajas
@@ -245,17 +245,17 @@ Los niveles de existencias a propósito no están en `Product`. Cambian con cada
 | La aplicación controla las claves, los TTL y la serialización | La expiración de una clave caliente puede causar una estampida de consultas idénticas a la base de datos |
 | Gran reducción de la carga de la base de datos para los datos de lectura intensiva | La lógica de invalidación debe llegar a cada camino de escritura, incluidos los procesos por lotes |
 
-La tensión central está entre la frescura y la carga. Los TTL más largos y una caché más amplia reducen la carga de la base de datos y la latencia, y amplían la ventana en la que las personas usuarias ven datos viejos. La invalidación estrecha la ventana, pero solo para las escrituras que pasan por código que se acuerda de invalidar. Fija los TTL a partir de lo que el negocio puede tolerar para cada tipo de dato, invalida en cada camino de escritura que controles y trata el TTL como la garantía para los que no controlas.
+La tensión central está entre la frescura y la carga. Los TTL más largos y una caché más amplia reducen la carga de la base de datos y la latencia, y amplían la ventana en la que las personas usuarias ven datos antiguos. La invalidación estrecha la ventana, pero solo para las escrituras que pasan por código que se acuerda de invalidar. Fija los TTL a partir de lo que el negocio puede tolerar para cada tipo de dato, invalida en cada camino de escritura que controles y trata el TTL como la garantía para los que no controlas.
 
 ## Notas de implementación
 
-- **Conoce la carrera de la escritura desactualizada.** Un lector falla y lee la fila vieja; un escritor actualiza la fila y borra la clave; el lector luego escribe el valor viejo en la caché. El TTL lo acota. El artículo de memcache de Facebook describe los «leases», tokens que permiten que la caché rechace esas escrituras tardías, y el mismo mecanismo estrangula las estampidas.
+- **Conoce la carrera de la escritura desactualizada.** Un lector falla y lee la fila antigua; un escritor actualiza la fila y borra la clave; el lector luego escribe el valor antiguo en la caché. El TTL lo acota. El artículo de memcache de Facebook describe los «leases», tokens que permiten que la caché rechace esas escrituras tardías, y el mismo mecanismo estrangula las estampidas.
 - **Evita las estampidas.** Cuando una clave caliente expira, muchas solicitudes fallan a la vez. Fusiona los fallos por proceso, como arriba, agrega fluctuación al TTL y, para las claves muy calientes, considera refrescar antes en segundo plano. La técnica general es la [Fusión de solicitudes](../fusión-de-solicitudes/); consulta también [estampida de caché](https://en.wikipedia.org/wiki/Cache_stampede).
 - **Guarda brevemente en caché los resultados negativos.** Sin esto, las solicitudes de claves inexistentes siempre golpean la base de datos, lo que los atacantes pueden explotar.
-- **Versiona tus claves.** Incluye una versión del esquema en la clave para que un despliegue que cambia la forma en caché no lea entradas viejas.
+- **Versiona tus claves.** Incluye una versión del esquema en la clave para que un despliegue que cambia la forma en caché no lea entradas antiguas.
 - **Prefiere borrar en lugar de escribir al hacer escrituras.** Escribir el valor nuevo desde el escritor arriesga sobrescribir un valor más fresco de un escritor concurrente.
 - **Vigila la tasa de aciertos.** Emite los aciertos, los fallos y los errores de llenado. Una tasa de aciertos baja significa que estás pagando por una caché que hace poco.
-- **No guardes en caché sin medir.** La falla opuesta, [Sin caché](../sin-caché/), es real, pero también lo es una caché que agrega latencia e inconsistencia para datos que nunca fueron un cuello de botella.
+- **No guardes en caché sin medir.** El fallo opuesto, [Sin caché](../sin-caché/), es real, pero también lo es una caché que agrega latencia e inconsistencia para datos que nunca fueron un cuello de botella.
 
 ## Usos conocidos
 

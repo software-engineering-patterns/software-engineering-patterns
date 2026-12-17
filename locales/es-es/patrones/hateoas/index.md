@@ -44,17 +44,17 @@ Desacoplar a los clientes de la distribución de URLs del servidor y de sus regl
 
 La API de pedidos de una tienda en línea tiene una docena de reglas sobre lo que le puede pasar a un pedido. Un borrador se puede editar, enviar o borrar. Un pedido enviado se puede pagar o cancelar. Un pedido pagado se puede cancelar solo dentro de los primeros 30 minutos, y nunca una vez que se envió. Los pedidos por encima de un límite de crédito necesitan primero un paso de aprobación.
 
-La aplicación web, la aplicación de iOS, la aplicación de Android y dos integraciones de socios duplican todas esas reglas para decidir qué botones mostrar y qué URLs llamar. Cuando el negocio agrega «los pedidos de más de 5,000 euros necesitan una segunda aprobación», cinco equipos cambian su código, dos de ellos lo hacen ligeramente mal, y durante unas semanas la aplicación de Android muestra un botón «Pagar» que devuelve `409 Conflict` cuando se presiona. Mientras tanto, el equipo de backend quiere separar los pagos en un servicio aparte con su propio nombre de host, y no puede, porque cada cliente tiene `/orders/{id}/payment` codificado a mano.
+La aplicación web, la aplicación de iOS, la aplicación de Android y dos integraciones de socios duplican todas esas reglas para decidir qué botones mostrar y qué URLs llamar. Cuando el negocio añade «los pedidos de más de 5000 euros necesitan una segunda aprobación», cinco equipos cambian su código, dos de ellos lo hacen ligeramente mal, y durante unas semanas la aplicación de Android muestra un botón «Pagar» que devuelve `409 Conflict` cuando se pulsa. Mientras tanto, el equipo de backend quiere separar los pagos en un servicio aparte con su propio nombre de host, y no puede, porque cada cliente tiene `/orders/{id}/payment` codificado a mano.
 
 Los clientes están acoplados a dos cosas que no deberían poseer: el espacio de direcciones del servidor y la máquina de estados del servidor.
 
 ## Contexto y fuerzas
 
-- **Los flujos de trabajo cambian con más frecuencia de lo que salen versiones de los clientes.** Las aplicaciones móviles en particular se quedan instaladas durante años en versiones viejas.
+- **Los flujos de trabajo cambian con más frecuencia de lo que salen versiones de los clientes.** Las aplicaciones móviles en particular se quedan instaladas durante años en versiones antiguas.
 - **Las reglas de negocio pertenecen al servidor.** Los clientes que las reimplementan se desincronizan.
 - **La distribución de las URLs es un detalle de implementación.** Mover una capacidad a otro servicio, host o ruta no debería requerir una nueva versión del cliente.
 - **Los clientes todavía necesitan entender el significado.** Un enlace no sirve de nada a menos que el cliente sepa qué significa «pagar» o «cancelar»; la hipermedia mueve las direcciones y la disponibilidad, no la semántica.
-- **El tamaño de las respuestas y la cantidad de llamadas importan.** Los enlaces agregan bytes, y seguirlos agrega viajes de ida y vuelta.
+- **El tamaño de las respuestas y la cantidad de llamadas importan.** Los enlaces añaden bytes, y seguirlos añade viajes de ida y vuelta.
 - **Las herramientas esperan endpoints fijos.** Los generadores de código y la documentación de las APIs normalmente describen un árbol estático de URLs, que encaja mal con los enlaces descubiertos.
 
 ## Solución
@@ -164,7 +164,7 @@ export function representOrder(order: OrderRecord, caller: Caller, baseUrl: stri
 }
 ```
 
-Una respuesta para un pedido recién enviado se ve así:
+Una respuesta para un pedido recién enviado tiene este aspecto:
 
 ```json
 {
@@ -239,7 +239,7 @@ if (client.can(submitted, "pay")) {
 }
 ```
 
-Cuando el negocio agrega la regla de la segunda aprobación, solo cambia `representOrder`. Cuando los pagos se mudan a su propio host, solo cambia el `href`. Los clientes siguen funcionando porque dependen de los nombres de relación (`pay`, `cancel`) y de que la ausencia de un enlace significa «ahora no».
+Cuando el negocio añade la regla de la segunda aprobación, solo cambia `representOrder`. Cuando los pagos se mudan a su propio host, solo cambia el `href`. Los clientes siguen funcionando porque dependen de los nombres de relación (`pay`, `cancel`) y de que la ausencia de un enlace significa «ahora no».
 
 ## Cuándo usarlo
 
@@ -253,7 +253,7 @@ Cuando el negocio agrega la regla de la segunda aprobación, solo cambia `repres
 
 - Un mismo equipo es dueño del servidor y de su único cliente, que se despliegan juntos. El código compartido o un contrato tipado dan la misma seguridad con menos ceremonia.
 - Llamadas de máquina a máquina de alto volumen donde cada byte y cada viaje de ida y vuelta cuentan, y el flujo de trabajo es fijo.
-- Los clientes se generan a partir de una descripción OpenAPI y los equipos esperan un árbol estático de URLs; una hipermedia parcial que nadie sigue solo agrega ruido.
+- Los clientes se generan a partir de una descripción OpenAPI y los equipos esperan un árbol estático de URLs; una hipermedia parcial que nadie sigue solo añade ruido.
 - La interacción es una sola operación sin flujo de trabajo (consultar un tipo de cambio, validar una dirección).
 - No puedes comprometerte con nombres de relación estables y documentados. La hipermedia con nombres de relación improvisados solo mueve el acoplamiento de las rutas a las cadenas.
 
@@ -263,21 +263,21 @@ Cuando el negocio agrega la regla de la segunda aprobación, solo cambia `repres
 | --- | --- |
 | Las URLs pueden cambiar sin romper a los clientes | Respuestas más grandes y trabajo extra para construir los enlaces en cada respuesta |
 | Las reglas del flujo de trabajo viven en un solo lugar, el servidor | Los clientes siguen necesitando conocer por fuera de banda el significado de las relaciones |
-| Los clientes muestran solo las acciones que van a tener éxito | Navegar enlace por enlace puede agregar viajes de ida y vuelta |
-| Fomenta máquinas de estados explícitas y documentadas | Pocas bibliotecas cliente y generadores de código lo soportan bien |
+| Los clientes muestran solo las acciones que van a tener éxito | Navegar enlace por enlace puede añadir viajes de ida y vuelta |
+| Fomenta máquinas de estados explícitas y documentadas | Pocas bibliotecas cliente y generadores de código lo admiten bien |
 | La paginación, los recursos relacionados y las acciones comparten un solo mecanismo | Es fácil hacerlo a medias: hay enlaces, pero los clientes los ignoran |
 
-La tensión central está entre la libertad del servidor y la simplicidad del cliente. La hipermedia deja que el servidor evolucione las URLs y las reglas con libertad, pero solo si los clientes de verdad navegan por enlaces y toleran enlaces nuevos o ausentes. Muchos equipos agregan `_links` a las respuestas y luego ven cómo los clientes codifican las rutas a mano de todos modos, y se quedan con el costo sin el beneficio. Decide qué acoplamiento necesitas más quitar. Si son las reglas del flujo de trabajo, emite enlaces de acción y haz que «el enlace está presente» sea la forma documentada de saber que una acción está permitida. Si es la distribución de las URLs, exige que los clientes empiecen desde el punto de entrada y hazlo cumplir cambiando de vez en cuando, en un ambiente de pruebas, las URLs que no son el punto de entrada.
+La tensión central está entre la libertad del servidor y la simplicidad del cliente. La hipermedia deja que el servidor evolucione las URLs y las reglas con libertad, pero solo si los clientes de verdad navegan por enlaces y toleran enlaces nuevos o ausentes. Muchos equipos añaden `_links` a las respuestas y después ven cómo los clientes codifican las rutas a mano de todos modos, y se quedan con el coste sin el beneficio. Decide qué acoplamiento necesitas más quitar. Si son las reglas del flujo de trabajo, emite enlaces de acción y haz que «el enlace está presente» sea la forma documentada de saber que una acción está permitida. Si es la distribución de las URLs, exige que los clientes empiecen desde el punto de entrada y hazlo cumplir cambiando de vez en cuando, en un entorno de pruebas, las URLs que no son el punto de entrada.
 
 ## Notas de implementación
 
-- **Elige un tipo de medio y apégate a él.** HAL es simple y se entiende ampliamente; JSON:API, Siren y Collection+JSON agregan formularios o controles más ricos. Anúncialo mediante el `Content-Type` y sopórtalo mediante la [Negociación de contenido](../negociación-de-contenido/).
+- **Elige un tipo de medio y apégate a él.** HAL es simple y se entiende ampliamente; JSON:API, Siren y Collection+JSON añaden formularios o controles más ricos. Anúncialo mediante el `Content-Type` y admítelo mediante la [Negociación de contenido](../negociación-de-contenido/).
 - **Prefiere los nombres de relación registrados.** Usa `self`, `next`, `prev`, `edit` y `collection` del registro de la IANA, y documenta los personalizados en un solo lugar.
-- **La ausencia es una señal.** Documenta que un enlace que falta significa que la transición no está disponible. Así los clientes pueden ocultar un botón en lugar de manejar un `409`.
+- **La ausencia es una señal.** Documenta que un enlace que falta significa que la transición no está disponible. Así los clientes pueden ocultar un botón en lugar de gestionar un `409`.
 - **Mantén al servidor como la autoridad.** Los enlaces son una pista para el cliente, no una frontera de seguridad. Valida de nuevo cada transición cuando llegue la petición; el estado puede haber cambiado desde que se emitió el enlace.
 - **Usa enlaces para paginar.** Los encabezados HTTP `Link` con `rel="next"` son un punto de partida ligero; consulta [Paginación](../paginación/).
 - **Enlaza a las operaciones.** Una acción lenta puede devolver un enlace a su recurso de operación; consulta [Operación de larga duración](../operación-de-larga-duración/).
-- **Combínalo con clientes tolerantes.** Los clientes deben ignorar los enlaces y los campos desconocidos, que es el patrón [Lector tolerante](../lector-tolerante/); eso es lo que hace que agregar una transición nueva no rompa nada.
+- **Combínalo con clientes tolerantes.** Los clientes deben ignorar los enlaces y los campos desconocidos, que es el patrón [Lector tolerante](../lector-tolerante/); eso es lo que hace que añadir una transición nueva no rompa nada.
 - **Prueba con un cliente que siga enlaces.** Las pruebas de contrato que empiezan en el punto de entrada y llegan a cada estado por nombre de relación detectan tanto los enlaces rotos como a los clientes que hacen trampa.
 
 ## Usos conocidos
@@ -289,13 +289,13 @@ La tensión central está entre la libertad del servidor y la simplicidad del cl
 
 ## Patrones relacionados
 
-- [Diseño orientado a recursos](../diseño-orientado-a-recursos/): da los recursos con nombre a los que apuntan los enlaces; HATEOAS agrega encima transiciones que se pueden descubrir.
+- [Diseño orientado a recursos](../diseño-orientado-a-recursos/): da los recursos con nombre a los que apuntan los enlaces; HATEOAS añade encima transiciones que se pueden descubrir.
 - [Paginación](../paginación/): los enlaces `next` y `prev` son en la práctica los controles de hipermedia más comunes.
 - [Negociación de contenido](../negociación-de-contenido/): cómo se ponen de acuerdo el cliente y el servidor en un tipo de medio capaz de hipermedia.
 - [Versionado de API](../versionado-de-api/): la hipermedia reduce la necesidad de versiones nuevas cuando solo cambian las URLs o los flujos de trabajo, aunque no la elimina para los cambios de esquema.
 - [Lector tolerante](../lector-tolerante/): los clientes deben ignorar los enlaces desconocidos para que la evolución por hipermedia sea segura.
 - [Operación de larga duración](../operación-de-larga-duración/): un enlace al recurso de operación les dice a los clientes dónde consultar periódicamente.
-- [Máquina de estados finitos](../máquina-de-estados-finitos/): el modelo del lado del servidor cuyas transiciones legales se vuelven enlaces.
+- [Máquina de estados finitos](../máquina-de-estados-finitos/): el modelo del lado del servidor cuyas transiciones legales se convierten en enlaces.
 
 ## Referencias y lecturas adicionales
 

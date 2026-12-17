@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-Un mapeador de mensajería convierte objetos de dominio en mensajes y mensajes de vuelta en objetos de dominio. Vive entre los dos mundos, así que las clases de dominio no llevan código de serialización ni tipos del broker, y el código de mensajería no lleva reglas de negocio. Hace para la mensajería lo que un [Mapeador de datos](../mapeador-de-datos/) hace para las bases de datos: maneja el [desajuste de impedancia](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) entre un modelo de objetos rico y conectado y un formato de transmisión plano y autocontenido.
+Un mapeador de mensajería convierte objetos de dominio en mensajes y mensajes de vuelta en objetos de dominio. Vive entre los dos mundos, así que las clases de dominio no llevan código de serialización ni tipos del broker, y el código de mensajería no lleva reglas de negocio. Hace para la mensajería lo que un [Mapeador de datos](../mapeador-de-datos/) hace para las bases de datos: gestiona el [desajuste de impedancia](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) entre un modelo de objetos rico y conectado y un formato de transmisión plano y autocontenido.
 
 ## Intención
 
@@ -38,7 +38,7 @@ Un servicio de pedidos de comercio electrónico modela los pedidos como objetos 
 El atajo obvio es [serializar](https://en.wikipedia.org/wiki/Serialization) con `JSON.stringify(order)`. Falla de varias formas a la vez:
 
 - Serializa los campos que la clase tenga en ese momento, incluido el estado privado, las cachés cargadas de forma perezosa y todo el objeto `Customer` con su historial de direcciones y sus métodos de pago. Otros servicios ahora dependen de campos internos, y los datos personales se filtran a cada suscriptor.
-- Las referencias a objetos no sobreviven. El `Product` de cada línea se incrusta completo, se duplica entre líneas o truena por una referencia circular de vuelta al pedido.
+- Las referencias a objetos no sobreviven. El `Product` de cada línea se incrusta completo, se duplica entre líneas o falla por una referencia circular de vuelta al pedido.
 - Los valores `Money` y `Date` se serializan en la forma que produzcan sus métodos `toJSON`, que puede no ser la que esperan los consumidores.
 - En la dirección contraria, `JSON.parse` produce un objeto simple sin métodos y sin revisar ninguna invariante. El código que lo trata como un `Order` le está mintiendo al sistema de tipos.
 
@@ -226,7 +226,7 @@ export async function placeOrder(
 const mapper = new OrderPlacedMapper(randomUUID);
 ```
 
-Mira lo que decidió el mapeador. El correo y el nivel de lealtad del cliente se quedan dentro del servicio de pedidos. Los nombres de los productos se copian como una instantánea porque un recibo debería mostrar lo que vio el cliente, aunque el catálogo cambie mañana. El total se envía por conveniencia y se revisa a la entrada, lo que detecta temprano los errores de mapeo. La reconstrucción pasa por `Order.place` y el constructor de `OrderLine`, así que un mensaje mal formado no puede producir un pedido que viole las invariantes del dominio.
+Mira lo que decidió el mapeador. El correo y el nivel de fidelización del cliente se quedan dentro del servicio de pedidos. Los nombres de los productos se copian como una instantánea porque un recibo debería mostrar lo que vio el cliente, aunque el catálogo cambie mañana. El total se envía por conveniencia y se revisa a la entrada, lo que detecta temprano los errores de mapeo. La reconstrucción pasa por `Order.place` y el constructor de `OrderLine`, así que un mensaje mal formado no puede producir un pedido que viole las invariantes del dominio.
 
 ## Cuándo usarlo
 
@@ -241,7 +241,7 @@ Mira lo que decidió el mapeador. El correo y el nivel de lealtad del cliente se
 - La aplicación no tiene un modelo de dominio real, y sus datos ya son un registro simple que coincide con el mensaje. Un solo tipo y un validador bastan.
 - Estás convirtiendo de mensaje a mensaje entre aplicaciones. Eso es un [Traductor de mensajes](../traductor-de-mensajes/), normalmente fuera de la aplicación.
 - El código generado a partir de un esquema (Protocol Buffers, Avro, OpenAPI) ya ofrece los tipos de mensaje, y tu dominio es lo bastante delgado para usarlos directamente sin daño.
-- Un script de una sola vez o un prototipo donde el costo del acoplamiento nunca se va a pagar.
+- Un script de una sola vez o un prototipo donde el coste del acoplamiento nunca se va a pagar.
 
 ## Ventajas y desventajas
 
@@ -258,11 +258,11 @@ La tensión central está entre el desacoplamiento y la duplicación. Un mapeado
 ## Notas de implementación
 
 - **Decide entre incrustar o referenciar por campo**, y deja escrita la decisión en la documentación del contrato. Toma instantáneas de los valores que describen el momento del evento; referencia las entidades que los receptores pueden buscar.
-- **Versiona el contrato, no el dominio.** Pon una versión de esquema en un encabezado, deja que el mapeador produzca la versión actual y que lea las versiones viejas durante las migraciones.
+- **Versiona el contrato, no el dominio.** Pon una versión de esquema en un encabezado, deja que el mapeador produzca la versión actual y que lea las versiones antiguas durante las migraciones.
 - **Evita el mapeo basado en reflexión a través de la frontera.** Los mapeadores genéricos que copian campos por nombre convierten en silencio cada cambio de nombre de un campo privado en un cambio incompatible.
 - **Las pruebas de ida y vuelta detectan la mayoría de los errores.** Mapea un objeto a un mensaje y de vuelta, y luego compara. Agrega mensajes de prueba de producción (sin datos personales) para detectar desviaciones.
 - **Mantén sin estado a los mapeadores.** Pásales los resolutores y los generadores de IDs, para que el mapeo sea determinista y fácil de probar.
-- **Combínalo con una pasarela.** Una [Pasarela de mensajería](../pasarela-de-mensajería/) maneja a dónde y cómo viajan los mensajes; el mapeador maneja lo que contienen.
+- **Combínalo con una pasarela.** Una [Pasarela de mensajería](../pasarela-de-mensajería/) gestiona a dónde y cómo viajan los mensajes; el mapeador gestiona lo que contienen.
 - **Elige el estilo de mensaje correcto.** Un [Mensaje de evento](../mensaje-de-evento/) normalmente lleva una instantánea mínima; un [Mensaje de documento](../mensaje-de-documento/) lleva una representación más completa. El mapeador debería reflejar esa intención.
 
 ## Usos conocidos

@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un contenedor adaptador se ejecuta junto a una aplicación y presenta esa aplicación al mundo exterior mediante una interfaz estándar. La aplicación sigue exponiendo lo que siempre ha expuesto (una página de estatus propietaria, un formato de registro personalizado, un extremo JMX), y el adaptador lee esa salida y la vuelve a exponer en la forma que esperan tus sistemas de monitoreo, de registro o de revisión de salud. Es el primo a nivel de procesos del [Adaptador](../adaptador/) orientado a objetos y un [Sidecar](../sidecar/) especializado.
+Un contenedor adaptador se ejecuta junto a una aplicación y presenta esa aplicación al mundo exterior mediante una interfaz estándar. La aplicación sigue exponiendo lo que siempre ha expuesto (una página de estado propietaria, un formato de registro personalizado, un extremo JMX), y el adaptador lee esa salida y la vuelve a exponer en la forma que esperan tus sistemas de supervisión, de registro o de revisión de salud. Es el primo a nivel de procesos del [Adaptador](../adaptador/) orientado a objetos y un [Sidecar](../sidecar/) especializado.
 
 ## También conocido como
 
@@ -37,22 +37,22 @@ Sidecar adaptador (adapter sidecar). En el ecosistema de Prometheus, a un adapta
 
 ## Intención
 
-Hacer que un conjunto heterogéneo de aplicaciones se vea uniforme ante la plataforma que las opera, sin modificar las aplicaciones, poniendo la lógica de traducción en un contenedor separado que comparte el host y el ciclo de vida de la aplicación.
+Hacer que un conjunto heterogéneo de aplicaciones parezca uniforme ante la plataforma que las opera, sin modificar las aplicaciones, poniendo la lógica de traducción en un contenedor separado que comparte el host y el ciclo de vida de la aplicación.
 
 ## Problema
 
-Tu almacén ejecuta un servicio de guías de envío que se le compró a un proveedor hace diez años. Controla una flota de impresoras de guías en los andenes de carga. Funciona, pero es anterior a tu plataforma de observabilidad. Cada otro servicio expone métricas en `/metrics` en el formato de texto de [Prometheus](https://en.wikipedia.org/wiki/Prometheus_(software)), escribe registros en JSON y responde a una sonda de salud estándar. El servicio de guías expone una sola página de estatus en JSON con sus propios nombres de campos, escribe registros de texto plano de varias líneas y no tiene ningún extremo de salud.
+Tu almacén ejecuta un servicio de guías de envío que se le compró a un proveedor hace diez años. Controla una flota de impresoras de guías en los andenes de carga. Funciona, pero es anterior a tu plataforma de observabilidad. Cada otro servicio expone métricas en `/metrics` en el formato de texto de [Prometheus](https://en.wikipedia.org/wiki/Prometheus_(software)), escribe registros en JSON y responde a una sonda de salud estándar. El servicio de guías expone una sola página de estado en JSON con sus propios nombres de campos, escribe registros de texto plano de varias líneas y no tiene ningún extremo de salud.
 
-El equipo de operaciones quiere un tablero de la profundidad de la cola de las impresoras y una alerta cuando se disparen los trabajos fallidos, porque una impresora atorada en el andén 3 retrasa a cada camión que viene detrás. No puedes cambiar el código del proveedor. Podrías enseñarle al sistema de monitoreo a entender esta única página de estatus, pero entonces el sistema de monitoreo guarda código de análisis específico de la aplicación, y el siguiente sistema heredado necesitará su propio caso especial, y el que siga también.
+El equipo de operaciones quiere un panel de la profundidad de la cola de las impresoras y una alerta cuando se disparen los trabajos fallidos, porque una impresora atascada en el andén 3 retrasa a cada camión que viene detrás. No puedes cambiar el código del proveedor. Podrías enseñarle al sistema de supervisión a entender esta única página de estado, pero entonces el sistema de supervisión guarda código de análisis específico de la aplicación, y el siguiente sistema heredado necesitará su propio caso especial, y el que siga también.
 
 Lo que quieres es que el servicio de guías *se vea como* cualquier otro servicio desde fuera, mientras sigue siendo exactamente lo que es por dentro.
 
 ## Contexto y fuerzas
 
-- **La plataforma quiere una sola interfaz.** El monitoreo, el registro y la revisión de salud escalan solo si cada carga de trabajo habla el mismo protocolo y formato.
+- **La plataforma quiere una sola interfaz.** La supervisión, el registro y la revisión de salud escalan solo si cada carga de trabajo habla el mismo protocolo y formato.
 - **Las aplicaciones son heterogéneas.** El software heredado, los productos de proveedores y los componentes de código abierto exponen cada uno la telemetría a su manera.
 - **Algún código no puede cambiar.** A los binarios de proveedores y a los sistemas heredados congelados no se les puede enseñar un formato nuevo.
-- **La lógica de traducción necesita un hogar.** Dentro de la aplicación es imposible; dentro del sistema de monitoreo rompe la [separación de responsabilidades](https://en.wikipedia.org/wiki/Separation_of_concerns) y hace crecer un caso especial por aplicación.
+- **La lógica de traducción necesita un hogar.** Dentro de la aplicación es imposible; dentro del sistema de supervisión rompe la [separación de responsabilidades](https://en.wikipedia.org/wiki/Separation_of_concerns) y hace crecer un caso especial por aplicación.
 - **La traducción necesita acceso local.** El adaptador debe llegar al puerto de loopback, a los archivos de registro o a los sockets de la aplicación, así que debe ejecutarse en el mismo host.
 - **La fidelidad está en riesgo.** Cada traducción puede perder información o tergiversar la semántica, como tratar un gauge como un contador.
 
@@ -65,7 +65,7 @@ Los participantes son:
 - **Aplicación principal**: sin cambios. Expone la telemetría o las interfaces en su propio formato.
 - **Contenedor adaptador**: lee la interfaz nativa, asigna nombres, unidades y semánticas, y atiende la interfaz estandarizada.
 - **Canal compartido**: la red de loopback, un volumen compartido con archivos de registro o un socket de dominio Unix.
-- **Consumidor de la plataforma**: el recolector de monitoreo, el colector de registros o el sondeador de salud que espera la interfaz estándar.
+- **Consumidor de la plataforma**: el recolector de supervisión, el colector de registros o el sondeador de salud que espera la interfaz estándar.
 
 Los tres patrones de contenedores de un solo nodo de Burns y Oppenheimer difieren por dirección. Un sidecar simple aumenta la aplicación. Un [Embajador](../embajador/) le presenta el mundo exterior a la aplicación en una forma simplificada, típicamente para las llamadas salientes. Un adaptador hace lo contrario: en palabras del artículo, los adaptadores «present the outside world with a simplified, homogenized view of an application» (le presentan al mundo exterior una vista simplificada y homogeneizada de una aplicación).
 
@@ -82,11 +82,11 @@ flowchart LR
     Prom["Monitoring scraper"] -- "GET :9102/metrics" --> Ad
 ```
 
-El recolector de monitoreo ve un extremo `/metrics` estándar en el puerto 9102. Cuando recolecta, el adaptador obtiene el JSON de estatus del proveedor por loopback, traduce cada campo a una métrica con nombre, tipo y etiquetas, y devuelve el resultado. El servicio de guías no sabe que se le está observando de esta forma. Un segundo adaptador podría leer el volumen de registros y emitir líneas JSON estructuradas para el colector de registros, siguiendo la misma idea.
+El recolector de supervisión ve un extremo `/metrics` estándar en el puerto 9102. Cuando recolecta, el adaptador obtiene el JSON de estado del proveedor por loopback, traduce cada campo a una métrica con nombre, tipo y etiquetas, y devuelve el resultado. El servicio de guías no sabe que se le está observando de esta forma. Un segundo adaptador podría leer el volumen de registros y emitir líneas JSON estructuradas para el colector de registros, siguiendo la misma idea.
 
 ## Ejemplo
 
-La página de estatus del proveedor devuelve JSON como `{"uptime_s": 86400, "printers": [{"name": "dock-3", "state": "JAMMED", "printed": 12034, "failed": 41, "queue": 17}]}`. El adaptador lo traduce en cada recolección. Traducir en el momento de la recolección, en lugar de con un temporizador, significa que las métricas siempre están tan frescas como la recolección y el adaptador no guarda ningún estado.
+La página de estado del proveedor devuelve JSON como `{"uptime_s": 86400, "printers": [{"name": "dock-3", "state": "JAMMED", "printed": 12034, "failed": 41, "queue": 17}]}`. El adaptador lo traduce en cada recolección. Traducir en el momento de la recolección, en lugar de con un temporizador, significa que las métricas siempre están tan frescas como la recolección y el adaptador no guarda ningún estado.
 
 ```typescript
 // label-metrics-adapter.ts: runs as a second container in the label service's pod.
@@ -188,7 +188,7 @@ assert.match(text, /^label_printer_state\{printer="dock-3",state="jammed"\} 1$/m
 assert.match(text, /^# TYPE label_queue_depth gauge$/m);
 ```
 
-Fíjate en las decisiones semánticas que toma el adaptador. Los conteos de toda la vida se vuelven contadores con un sufijo `_total`, para que funcionen las consultas de tasa. La longitud actual de la cola se vuelve un gauge. El estado enumerado de la impresora se vuelve un gauge por cada estado posible, que es la forma convencional de representar un enum para que «cuánto tiempo lleva atorado el andén 3» sea una consulta simple. Estas decisiones son el valor real del adaptador, y son lo que un proxy genérico no puede hacer por ti.
+Fíjate en las decisiones semánticas que toma el adaptador. Los recuentos de toda la vida se vuelven contadores con un sufijo `_total`, para que funcionen las consultas de tasa. La longitud actual de la cola se vuelve un gauge. El estado enumerado de la impresora se vuelve un gauge por cada estado posible, que es la forma convencional de representar un enum para que «cuánto tiempo lleva atascado el andén 3» sea una consulta simple. Estas decisiones son el valor real del adaptador, y son lo que un proxy genérico no puede hacer por ti.
 
 ## Cuándo usarlo
 
@@ -210,13 +210,13 @@ Fíjate en las decisiones semánticas que toma el adaptador. Los conteos de toda
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Las aplicaciones heterogéneas se ven uniformes ante las herramientas compartidas | Otro contenedor por instancia que ejecutar, asegurar y actualizar |
+| Las aplicaciones heterogéneas parecen uniformes ante las herramientas compartidas | Otro contenedor por instancia que ejecutar, asegurar y actualizar |
 | Sin cambios en la aplicación, lo que conviene al código de proveedores y heredado | La traducción puede perder detalle o equivocarse en la semántica |
 | La lógica de traducción está aislada, se puede probar y se puede reutilizar | El adaptador debe seguir los cambios del formato nativo de la aplicación |
 | Los componentes de la plataforma se mantienen libres de casos especiales por aplicación | Dos saltos para observar una aplicación, dos cosas que pueden fallar |
 | Distintos equipos pueden ser dueños de la aplicación y del adaptador | La instrumentación nativa, cuando es posible, es más simple y más precisa |
 
-La tensión central está entre la uniformidad y la fidelidad. El adaptador hace que todo se vea igual, que es lo que permite que un tablero, un conjunto de reglas de alerta y un runbook de guardia cubran toda la flota. Pero solo puede exponer lo que la aplicación revela, y cada asignación es una interpretación. Mantén honesto al adaptador reportando de forma explícita sus propias fallas (el gauge `label_service_up` de arriba), probando la asignación contra salidas reales capturadas y prefiriendo la instrumentación nativa siempre que seas dueño del código.
+La tensión central está entre la uniformidad y la fidelidad. El adaptador hace que todo parezca igual, que es lo que permite que un panel, un conjunto de reglas de alerta y un runbook de guardia cubran toda la flota. Pero solo puede exponer lo que la aplicación revela, y cada asignación es una interpretación. Mantén honesto al adaptador informando de forma explícita de sus propios fallos (el gauge `label_service_up` de arriba), probando la asignación contra salidas reales capturadas y prefiriendo la instrumentación nativa siempre que seas dueño del código.
 
 ## Notas de implementación
 
@@ -230,7 +230,7 @@ La tensión central está entre la uniformidad y la fidelidad. El adaptador hace
 ## Usos conocidos
 
 - El proyecto Prometheus y su comunidad mantienen muchos exportadores, como mysqld_exporter para MySQL, que se ejecutan junto a un sistema o cerca de él y traducen sus estadísticas nativas a métricas de Prometheus.
-- Burns y Oppenheimer dan la normalización de las interfaces de monitoreo como el ejemplo canónico, señalando que las aplicaciones exportan métricas mediante muchos mecanismos (JMX, statsd y otros).
+- Burns y Oppenheimer dan la normalización de las interfaces de supervisión como el ejemplo canónico, señalando que las aplicaciones exportan métricas mediante muchos mecanismos (JMX, statsd y otros).
 - El OpenTelemetry Collector puede ejecutarse como un sidecar con receptores para muchos formatos nativos, exportando la telemetría en un protocolo estándar.
 - Fluent Bit y Fluentd se usan comúnmente para analizar formatos de registro específicos de las aplicaciones y convertirlos en registros estructurados.
 

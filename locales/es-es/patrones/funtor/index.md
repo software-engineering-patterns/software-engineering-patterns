@@ -3,7 +3,7 @@ title: Funtor
 slug: funtor
 category: functional
 kind: pattern
-summary: Un tipo que envuelve valores en alguna estructura o contexto y ofrece una operación map que cumple leyes, para que puedas transformar los valores sin desempacar ni alterar la estructura que los rodea.
+summary: Un tipo que envuelve valores en alguna estructura o contexto y ofrece una operación map que cumple leyes, para que puedas transformar los valores sin desempaquetar ni alterar la estructura que los rodea.
 aliases:
   - Mapeable
   - Functor
@@ -39,9 +39,9 @@ Separar «qué hacer con un valor» de «dónde vive el valor». Escribes una so
 
 ## Problema
 
-Imagina la pantalla de pedidos de una aplicación de back-office. La API devuelve una página de registros de pedidos en su propio formato de transmisión: claves en snake_case, marcas de tiempo como cadenas ISO, montos como centavos enteros. La pantalla necesita filas de vista con objetos `Date` y moneda con formato. Además, la página está envuelta en un estado de datos remotos, porque la solicitud puede estar inactiva, cargando, fallida o terminada.
+Imagina la pantalla de pedidos de una aplicación de back-office. La API devuelve una página de registros de pedidos en su propio formato de transmisión: claves en snake_case, marcas de tiempo como cadenas ISO, importes como céntimos enteros. La pantalla necesita filas de vista con objetos `Date` y moneda con formato. Además, la página está envuelta en un estado de datos remotos, porque la solicitud puede estar inactiva, cargando, fallida o terminada.
 
-La primera versión del convertidor se ve así:
+La primera versión del convertidor queda así:
 
 ```typescript
 function toView(state: any) {
@@ -54,14 +54,14 @@ function toView(state: any) {
 }
 ```
 
-La lógica de negocio real, convertir un registro de pedido en una fila, es una sola línea. Todo lo demás es plomería: revisar el estado, recorrer en un ciclo y reconstruir la página acordándose de copiar `cursor` y `total`. La siguiente pantalla (facturas) necesita la misma plomería con otra línea en medio, y también la que sigue (reembolsos). Alguien terminará olvidando copiar `cursor`, y la paginación se romperá en silencio en una sola pantalla. La plomería también es donde se pierden los tipos, que es por lo que esta versión está tipada con `any`.
+La lógica de negocio real, convertir un registro de pedido en una fila, es una sola línea. Todo lo demás es plomería: revisar el estado, recorrer en un bucle y reconstruir la página acordándose de copiar `cursor` y `total`. La siguiente pantalla (facturas) necesita la misma plomería con otra línea en medio, y también la que sigue (reembolsos). Alguien terminará olvidando copiar `cursor`, y la paginación se romperá en silencio en una sola pantalla. La plomería también es donde se pierden los tipos, que es por lo que esta versión está tipada con `any`.
 
 ## Contexto y fuerzas
 
 - **La lógica de negocio trata por naturaleza de valores individuales.** «Dale formato a este pedido» no se preocupa de si hay cero, uno o cincuenta pedidos, ni de si ya llegaron.
 - **Los datos llegan envueltos.** Las colecciones, los valores opcionales, los resultados asíncronos, las páginas, los árboles y los resultados de análisis guardan valores dentro de una estructura extra.
 - **Las reglas del envoltorio deben preservarse.** Una página debe conservar su cursor; una solicitud fallida debe seguir fallida; un árbol debe conservar su forma.
-- **La repetición genera desviaciones.** El código de desempacar, transformar y volver a empacar escrito a mano se copia, y las copias divergen.
+- **La repetición genera desviaciones.** El código de desempaquetar, transformar y volver a empaquetar escrito a mano se copia, y las copias divergen.
 - **Los tipos deberían sobrevivir al viaje.** Una transformación de `OrderDto` a `OrderRow` debería convertir `Page<OrderDto>` en `Page<OrderRow>` sin conversiones forzadas.
 - **TypeScript no tiene tipos de orden superior.** No puedes escribir directamente una sola interfaz genérica `Functor<F>`, así que el patrón normalmente vive como una convención: cada contenedor recibe su propio `map`.
 
@@ -74,7 +74,7 @@ El nombre viene de la [teoría de categorías](https://en.wikipedia.org/wiki/Cat
 1. **Identidad.** `map(fa, x => x)` es igual a `fa`.
 2. **Composición.** `map(fa, x => g(f(x)))` es igual a `map(map(fa, f), g)`.
 
-Las leyes son lo que hace útil al patrón en lugar de decorativo. La identidad dice que `map` no puede colar cambios propios, como tirar elementos o reiniciar un cursor. La composición dice que puedes fusionar dos pasadas en una, o dividir una en dos, sin cambiar el resultado, lo que te permite refactorizar los pipelines con confianza.
+Las leyes son lo que hace útil al patrón en lugar de decorativo. La identidad dice que `map` no puede colar cambios propios, como descartar elementos o reiniciar un cursor. La composición dice que puedes fusionar dos pasadas en una, o dividir una en dos, sin cambiar el resultado, lo que te permite refactorizar los pipelines con confianza.
 
 Los participantes son:
 
@@ -147,7 +147,7 @@ const toRow = (dto: OrderDto): OrderRow => ({
 });
 ```
 
-Y la pantalla compone los dos funtores con la función de dominio. Sin revisiones de estado, sin ciclos, sin copiar `cursor`:
+Y la pantalla compone los dos funtores con la función de dominio. Sin revisiones de estado, sin bucles, sin copiar `cursor`:
 
 ```typescript
 const ordersState: RemoteData<Error, Page<OrderDto>> = {
@@ -190,7 +190,7 @@ assert.deepEqual(
 
 ## Cuándo usarlo
 
-- Tienes un tipo envoltorio (página, árbol, valor opcional, resultado, estado de datos remotos, sobre de evento) y el código no deja de desempacarlo, cambiar el contenido y volver a empacarlo.
+- Tienes un tipo envoltorio (página, árbol, valor opcional, resultado, estado de datos remotos, sobre de evento) y el código no deja de desempaquetarlo, cambiar el contenido y volver a empaquetarlo.
 - Quieres que las funciones de dominio que operan sobre valores individuales funcionen sin cambios sobre colecciones, resultados asíncronos y valores opcionales.
 - Estás diseñando un tipo de biblioteca y quieres que quienes llaman transformen su contenido sin depender de sus detalles internos.
 - Quieres refactorizar un pipeline de datos (fusionar o dividir pasadas) y necesitas una garantía de que el resultado no cambiará.
@@ -200,9 +200,9 @@ assert.deepEqual(
 
 - La transformación debe cambiar la estructura en sí, por ejemplo, filtrar los pedidos cancelados u ordenar por fecha. Eso no es `map`; usa `filter`, un ordenamiento o un [Plegado](../plegado/).
 - La función que quieres aplicar devuelve otro valor envuelto (un opcional, un resultado, una promesa). Mapear produce `F<F<B>>` anidado; lo que quieres es el `flatMap` de la [Mónada](../mónada/).
-- Necesitas combinar dos valores envueltos independientes, como un correo validado y una dirección validada. El `map` simple solo maneja uno; recurre al [Funtor aplicativo](../funtor-aplicativo/).
+- Necesitas combinar dos valores envueltos independientes, como un correo validado y una dirección validada. El `map` simple solo admite uno; recurre al [Funtor aplicativo](../funtor-aplicativo/).
 - La función mapeada tiene efectos secundarios que deben ejecutarse un número preciso de veces o en un orden preciso. Las leyes del funtor permiten que las implementaciones fusionen, salten o pospongan llamadas (las colecciones perezosas lo hacen), así que los efectos dentro de `map` son una trampa.
-- El equipo no gana nada con el vocabulario. Un ciclo `for` local sobre un arreglo, en un solo lugar, no necesita una abstracción con nombre de la teoría de categorías.
+- El equipo no gana nada con el vocabulario. Un bucle `for` local sobre un array, en un solo lugar, no necesita una abstracción con nombre de la teoría de categorías.
 
 ## Ventajas y desventajas
 
@@ -212,16 +212,16 @@ assert.deepEqual(
 | Las reglas que preservan la estructura viven exactamente en un lugar por tipo | Las leyes son convenciones; el compilador no las revisa |
 | La ley de composición permite fusionar y refactorizar los pipelines con seguridad | Los funtores anidados llevan a llamadas `map` anidadas que algunas personas encuentran densas |
 | Los tipos fluyen: `Page<OrderDto>` se vuelve `Page<OrderRow>` sin conversiones forzadas | Los efectos dentro de las funciones mapeadas rompen el razonamiento que te dan las leyes |
-| Vocabulario compartido entre arreglos, opcionales, resultados y valores asíncronos | El nombre abstracto puede intimidar a quienes ya usan `.map` a diario |
+| Vocabulario compartido entre arrays, opcionales, resultados y valores asíncronos | El nombre abstracto puede intimidar a quienes ya usan `.map` a diario |
 
-La tensión central está entre la generalidad y lo directo. Un `map` convierte cada envoltorio en algo que puedes tratar de forma uniforme, y las leyes hacen confiable esa uniformidad. El costo es un nivel más de indirección y, en TypeScript, algo de repetición, porque el lenguaje no puede expresar «cualquier `F` con un `map`» como una sola interfaz. En la práctica el trato se inclina mucho a favor de `map` para los tipos que son tuyos: escríbelo una vez, prueba las dos leyes, y el resto de la base de código se simplifica.
+La tensión central está entre la generalidad y lo directo. Un `map` convierte cada envoltorio en algo que puedes tratar de forma uniforme, y las leyes hacen fiable esa uniformidad. El coste es un nivel más de indirección y, en TypeScript, algo de repetición, porque el lenguaje no puede expresar «cualquier `F` con un `map`» como una sola interfaz. En la práctica el trato se inclina mucho a favor de `map` para los tipos que son tuyos: escríbelo una vez, prueba las dos leyes, y el resto de la base de código se simplifica.
 
 ## Notas de implementación
 
-- **Mantén `map` total y ciego a la estructura.** No debe ramificarse según los valores, tirar elementos ni tocar los metadatos. Si lo hace, es una operación distinta y merece otro nombre.
+- **Mantén `map` total y ciego a la estructura.** No debe ramificarse según los valores, descartar elementos ni tocar los metadatos. Si lo hace, es una operación distinta y merece otro nombre.
 - **Las promesas son casi funtores.** `Promise.prototype.then` mapea, pero también aplana cualquier thenable devuelto, así que `then` con una función que devuelve una promesa se comporta como `flatMap`. Esto rompe la ley de composición para esas funciones, que es por lo que la comunidad de Fantasy Land no trata a las promesas nativas como funtores que cumplen las leyes. Usa `then` como `map` solo con funciones que devuelven valores simples.
 - **Existen codificaciones de tipos de orden superior.** Bibliotecas como fp-ts y Effect simulan los [tipos de orden superior](https://en.wikipedia.org/wiki/Higher-kinded_type) con registros a nivel de tipos para que una sola interfaz `Functor` pueda describir muchos contenedores. Funcionan, a costa de tipos y mensajes de error más pesados. Para la mayor parte del código de aplicación, un `map` por tipo basta.
-- **Cuidado con los tipos de varios parámetros.** Para `RemoteData<E, A>` o `Result<E, A>`, `map` apunta por convención al último parámetro. Un `mapError` separado (a veces llamado `mapLeft`) maneja el otro lado, y tener ambos hace del tipo un bifuntor.
+- **Cuidado con los tipos de varios parámetros.** Para `RemoteData<E, A>` o `Result<E, A>`, `map` apunta por convención al último parámetro. Un `mapError` separado (a veces llamado `mapLeft`) gestiona el otro lado, y tener ambos hace del tipo un bifuntor.
 - **Primos contravariantes.** Algunos tipos consumen valores en lugar de producirlos, como los comparadores y los validadores. Admiten `contramap` (adaptar la entrada), no `map`. Un `Comparator<Order>` construido a partir de un `Comparator<number>` mediante `contramap(order => order.totalCents)` es el patrón al revés.
 - **Prueba las leyes con propiedades.** Las herramientas de pruebas basadas en propiedades como fast-check pueden generar páginas y funciones aleatorias y revisar la identidad y la composición en miles de casos.
 

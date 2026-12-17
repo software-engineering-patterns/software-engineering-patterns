@@ -3,7 +3,7 @@ title: Constructor inteligente
 slug: constructor-inteligente
 category: functional
 kind: pattern
-summary: Esconde el constructor en bruto de un tipo y expón una función que revisa la entrada y devuelve un valor válido o una falla explícita, para que nunca puedan crearse instancias inválidas.
+summary: Esconde el constructor en bruto de un tipo y expón una función que revisa la entrada y devuelve un valor válido o un fallo explícito, para que nunca puedan crearse instancias inválidas.
 aliases:
   - Constructor que valida
   - Fábrica con revisión
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un constructor inteligente es la única forma pública de crear un valor de algún tipo. Revisa la entrada contra las reglas del tipo y devuelve un valor válido o una falla explícita, normalmente un [Tipo resultado](../tipo-resultado/) o un [Tipo opción](../tipo-opción/). Como el constructor en bruto está escondido, se sabe que cada valor del tipo en tu programa cumple sus reglas, y el código que recibe uno nunca tiene que volver a revisar.
+Un constructor inteligente es la única forma pública de crear un valor de algún tipo. Revisa la entrada contra las reglas del tipo y devuelve un valor válido o un fallo explícito, normalmente un [Tipo resultado](../tipo-resultado/) o un [Tipo opción](../tipo-opción/). Como el constructor en bruto está escondido, se sabe que cada valor del tipo en tu programa cumple sus reglas, y el código que recibe uno nunca tiene que volver a revisar.
 
 ## También conocido como
 
@@ -37,7 +37,7 @@ Constructor que valida (validating constructor), fábrica con revisión (checked
 
 ## Intención
 
-Hacer cumplir los [invariantes](https://en.wikipedia.org/wiki/Class_invariant) de un tipo en el único punto de creación, para que la existencia de un valor sea prueba de que es válido, y hacer visible la posibilidad de falla en el tipo de retorno del constructor.
+Hacer cumplir los [invariantes](https://en.wikipedia.org/wiki/Class_invariant) de un tipo en el único punto de creación, para que la existencia de un valor sea prueba de que es válido, y hacer visible la posibilidad de fallo en el tipo de retorno del constructor.
 
 ## Problema
 
@@ -47,7 +47,7 @@ El sistema de citas de una clínica representa los espacios de citas como objeto
 interface TimeSlot { start: Date; end: Date }
 ```
 
-Las reglas son simples: un espacio debe empezar antes de terminar, empezar y terminar en un límite de 15 minutos, durar no más de cuatro horas y caer dentro del horario de atención. Las reglas se revisan en el manejador del formulario de reservas. Luego se agrega la API móvil y alguien copia la mitad de las revisiones. Luego un proceso de importación masiva crea espacios a partir de una hoja de cálculo y no revisa nada. Luego la funcionalidad de reprogramación construye espacios nuevos sumando minutos a los viejos, y nadie vuelve a revisar la alineación de 15 minutos.
+Las reglas son simples: un espacio debe empezar antes de terminar, empezar y terminar en un límite de 15 minutos, durar no más de cuatro horas y caer dentro del horario de atención. Las reglas se revisan en el manejador del formulario de reservas. Luego se agrega la API móvil y alguien copia la mitad de las revisiones. Luego un proceso de importación masiva crea espacios a partir de una hoja de cálculo y no revisa nada. Luego la funcionalidad de reprogramación construye espacios nuevos sumando minutos a los antiguos, y nadie vuelve a revisar la alineación de 15 minutos.
 
 Seis meses después, el renderizador del calendario falla con un espacio cuyo fin es anterior a su inicio, el proceso de facturación cobra por una cita de 26 horas, y cada función que toca un `TimeSlot` desarrolló su propio `if (slot.end <= slot.start)` defensivo porque nadie confía en los datos. Las revisiones no faltan; están dispersas, duplicadas e inconsistentes. Cada camino nuevo que crea un espacio es una oportunidad nueva de saltárselas.
 
@@ -57,20 +57,20 @@ La causa de fondo es que cualquiera puede construir un `TimeSlot` a partir de cu
 
 - **Los invariantes pertenecen al tipo, no a quien llama.** Las reglas de un espacio válido no cambian según si vino de un formulario, una API o una importación.
 - **La construcción ocurre en muchos lugares.** Cada punto de entrada nuevo es una oportunidad de olvidar una revisión.
-- **La falla es normal.** La entrada de las personas usuarias a menudo es inválida. Lanzar excepciones para los casos esperados esconde la falla del sistema de tipos y obliga a quienes llaman a adivinar.
+- **El fallo es normal.** La entrada de las personas usuarias a menudo es inválida. Lanzar excepciones para los casos esperados esconde el fallo del sistema de tipos y obliga a quienes llaman a adivinar.
 - **El código posterior quiere certeza.** El código de facturación, de renderizado y de notificaciones debería poder asumir la validez, no volver a verificarla.
 - **Algunas reglas necesitan contexto.** «Dentro del horario de atención» depende de la configuración de la clínica, así que no todas las revisiones caben en un constructor simple.
 - **Límites del lenguaje.** TypeScript es estructural, así que esconder un constructor requiere una técnica deliberada: una clase con un constructor `private`, un módulo que no exporta una fábrica, o un [Tipo con marca](../tipo-con-marca/).
 
 ## Solución
 
-Haz inaccesible el constructor en bruto, y exporta una función que reciba la entrada sin validar, revise cada regla y devuelva un tipo que haga explícita la falla. El constructor inteligente es la única puerta del tipo. Si un valor existe, pasó por la puerta.
+Haz inaccesible el constructor en bruto, y exporta una función que reciba la entrada sin validar, revise cada regla y devuelva un tipo que haga explícito el fallo. El constructor inteligente es la única puerta del tipo. Si un valor existe, pasó por la puerta.
 
 Los participantes son:
 
 - **Tipo protegido**: el tipo cuyos invariantes deben cumplirse, como `TimeSlot`. Su constructor en bruto es privado, o su tipo tiene marca para que los objetos literales no puedan satisfacerlo.
 - **Constructor inteligente**: una función como `TimeSlot.create(start, end)` que revisa las reglas y devuelve `Result<TimeSlot, SlotError>` (o `TimeSlot | undefined` cuando la razón no importa).
-- **Tipo de error**: una descripción de por qué falló la construcción, idealmente una unión discriminada, para que quienes llaman puedan reaccionar a fallas específicas.
+- **Tipo de error**: una descripción de por qué falló la construcción, idealmente una unión discriminada, para que quienes llaman puedan reaccionar a fallos específicos.
 - **Operaciones derivadas**: funciones que producen valores nuevos a partir de valores válidos (`slot.extendBy(minutes)`). O preservan el invariante por construcción o vuelven a pasar por el constructor inteligente.
 
 La idea viene de la comunidad de Haskell, donde un módulo exporta un tipo sin su constructor de datos y exporta en su lugar una función que revisa. La entrada de HaskellWiki describe exactamente esto: mantén privado el constructor, exporta una función que haga cumplir la regla en tiempo de ejecución. El patrón se traslada bien a cualquier lenguaje con alguna forma de [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(computer_programming)).
@@ -89,11 +89,11 @@ flowchart LR
     Slot --> Ext["slot.extendBy(m)"] --> SC
 ```
 
-Cada punto de entrada se canaliza por una sola función. Los éxitos se vuelven valores `TimeSlot` que los consumidores posteriores aceptan sin volver a revisar. Las fallas devuelven como datos, así que cada punto de entrada decide cómo reportarlas: un formulario muestra un mensaje en el campo, la API devuelve un 422, el proceso de importación escribe una fila en un informe de errores. Las operaciones que derivan espacios nuevos vuelven a pasar por la misma puerta.
+Cada punto de entrada se canaliza por una sola función. Los éxitos se vuelven valores `TimeSlot` que los consumidores posteriores aceptan sin volver a revisar. Los fallos vuelven como datos, así que cada punto de entrada decide cómo notificarlos: un formulario muestra un mensaje en el campo, la API devuelve un 422, el proceso de importación escribe una fila en un informe de errores. Las operaciones que derivan espacios nuevos vuelven a pasar por la misma puerta.
 
 ## Ejemplo
 
-Un pequeño tipo `Result` mantiene explícita la falla:
+Un pequeño tipo `Result` mantiene explícita el fallo:
 
 ```typescript
 type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
@@ -205,14 +205,14 @@ export async function handleBookingForm(form: { patientId: string; start: string
 const forged = new TimeSlot(new Date(), new Date(0));
 ```
 
-La tabla `Record<BookingError["kind"], string>` es un pequeño extra de modelar los errores como una unión: agrega un tipo de falla nuevo y el compilador señala cada lugar que debe describirlo.
+La tabla `Record<BookingError["kind"], string>` es un pequeño extra de modelar los errores como una unión: agrega un tipo de fallo nuevo y el compilador señala cada lugar que debe describirlo.
 
 ## Cuándo usarlo
 
 - Un tipo tiene reglas más allá de su forma: rangos, formatos, orden entre campos, que no esté vacío o consistencia entre sus partes.
-- Los valores del tipo se crean a partir de entrada no confiable en más de un lugar.
+- Los valores del tipo se crean a partir de entrada no fiable en más de un lugar.
 - Encuentras la misma validación repetida en varias funciones, o revisiones defensivas en lo profundo de la lógica de negocio.
-- No poder construir es un resultado esperado (entrada de personas usuarias, importaciones) y quienes llaman deben manejarlo a propósito.
+- No poder construir es un resultado esperado (entrada de personas usuarias, importaciones) y quienes llaman deben gestionarlo a propósito.
 - Quieres un [Objeto de valor](../objeto-de-valor/) cuya validez esté garantizada en lugar de solo esperada.
 
 ## Cuándo no usarlo
@@ -227,21 +227,21 @@ La tabla `Record<BookingError["kind"], string>` es un pequeño extra de modelar 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los invariantes se hacen cumplir en un solo lugar, para cada camino de creación | Cada sitio de creación debe manejar un resultado de falla |
+| Los invariantes se hacen cumplir en un solo lugar, para cada camino de creación | Cada sitio de creación debe gestionar un resultado de fallo |
 | El código posterior puede confiar en sus entradas y eliminar las revisiones defensivas | Los constructores privados complican la deserialización, los ORM y los datos de prueba |
-| La falla es explícita en el tipo de retorno, no una excepción sorpresa | La validación compuesta (recolectar todos los errores) necesita maquinaria extra |
+| El fallo es explícita en el tipo de retorno, no una excepción sorpresa | La validación compuesta (recolectar todos los errores) necesita maquinaria extra |
 | Los tipos de error documentan las reglas e impulsan los mensajes para las personas usuarias | Las reglas que necesitan contexto externo no caben en un constructor sin contexto |
 | Los valores derivados siguen siendo válidos cuando las operaciones pasan por la puerta | Es fácil saltárselo con una conversión forzada o reflexión si el equipo es descuidado |
 
-La tensión central está entre la rigidez en los bordes y la comodidad en todos los demás lugares. Un constructor inteligente mueve el costo de la validación al momento de la creación, donde se paga una vez y lo pagan todos. A cambio, el resto del código se vuelve más simple y más confiable. El costo aparece en los lugares que crean valores en masa o desde fuentes confiables (filas de la base de datos, datos de prueba), y la respuesta habitual es mantener esos caminos pasando por la misma puerta de todos modos, para que la garantía no tenga excepciones.
+La tensión central está entre la rigidez en los bordes y la comodidad en todos los demás lugares. Un constructor inteligente mueve el coste de la validación al momento de la creación, donde se paga una vez y lo pagan todos. A cambio, el resto del código se vuelve más simple y más fiable. El coste aparece en los lugares que crean valores en masa o desde fuentes fiables (filas de la base de datos, datos de prueba), y la respuesta habitual es mantener esos caminos pasando por la misma puerta igualmente, para que la garantía no tenga excepciones.
 
 ## Notas de implementación
 
-- **Devuelve un resultado, no lances excepciones, para las fallas esperadas.** Reserva las excepciones para los errores de programación genuinos. Un `Result` con una unión discriminada de errores permite que quienes llaman manejen cada falla sin `try`/`catch`.
+- **Devuelve un resultado, no lances excepciones, para los fallos esperados.** Reserva las excepciones para los errores de programación genuinos. Un `Result` con una unión discriminada de errores permite que quienes llaman gestionen cada fallo sin `try`/`catch`.
 - **Acumula los errores cuando las personas usuarias los necesitan todos.** Un formulario con cinco campos inválidos debería mostrar cinco mensajes. Valida los campos de forma independiente y combina los resultados, un trabajo para un estilo de composición de [Funtor aplicativo](../funtor-aplicativo/).
 - **Copia las entradas mutables.** El ejemplo copia los objetos `Date`; de lo contrario, quien llama podría mutarlos después de la revisión y romper el invariante.
 - **Normaliza mientras revisas.** Recorta las cadenas, pasa los correos a minúsculas, redondea a la precisión correcta. El valor construido debería ser canónico para que funcionen las comparaciones de igualdad.
-- **Hidratar desde el almacenamiento.** Las filas cargadas de tu propia base de datos eran válidas cuando se escribieron, pero las reglas cambian. O las pasas por el constructor inteligente y manejas las fallas (normalmente registrándolas y poniéndolas en cuarentena), o proporcionas un `unsafeFromTrusted` con un nombre claro que solo usa el repositorio.
+- **Hidratar desde el almacenamiento.** Las filas cargadas de tu propia base de datos eran válidas cuando se escribieron, pero las reglas cambian. O las pasas por el constructor inteligente y gestionas los fallos (normalmente registrándolos y poniéndolas en cuarentena), o proporcionas un `unsafeFromTrusted` con un nombre claro que solo usa el repositorio.
 - **Prueba el constructor de forma exhaustiva.** Es el único lugar donde viven las reglas, así que las pruebas basadas en propiedades y los casos límite rinden aquí más que en cualquier otro lugar.
 - **Elige la técnica de ocultamiento para tu lenguaje.** En TypeScript: una clase con un `private constructor`, un tipo con marca cuya única conversión vive en el módulo del constructor, o un módulo que exporta el tipo pero no la forma del objeto literal. En Haskell: exporta el tipo sin su constructor de datos.
 
@@ -258,7 +258,7 @@ La tensión central está entre la rigidez en los bordes y la comodidad en todos
 - [Tipo con marca](../tipo-con-marca/): le da al valor validado un tipo distinto en los lenguajes con tipado estructural; la marca hace el tipo, el constructor inteligente lo protege.
 - [Analiza, no valides](../analiza-no-valides/): el principio de que una revisión debería producir un tipo más preciso; los constructores inteligentes son su herramienta principal.
 - [Objeto de valor](../objeto-de-valor/): un constructor inteligente es la forma natural de crear un objeto de valor que siempre es válido.
-- [Tipo resultado](../tipo-resultado/) y [Tipo opción](../tipo-opción/): los tipos de retorno que hacen explícita la falla.
+- [Tipo resultado](../tipo-resultado/) y [Tipo opción](../tipo-opción/): los tipos de retorno que hacen explícita el fallo.
 - [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/): prefiere codificar una regla en el tipo mismo; usa un constructor inteligente para las reglas que el sistema de tipos no puede expresar.
 - [Reemplazar constructor con función de fábrica](../reemplazar-constructor-con-función-de-fábrica/): la refactorización que crea la función que necesita un constructor inteligente.
 - [Validación de entradas](../validación-de-entradas/): la práctica de seguridad en las fronteras del sistema; un constructor inteligente lleva su resultado al dominio como un tipo.

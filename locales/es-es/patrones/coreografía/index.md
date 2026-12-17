@@ -39,11 +39,11 @@ Coreografía de eventos (event choreography), coreografía de servicios (service
 
 ## Intención
 
-Coordinar el trabajo entre servicios desplegados de forma independiente sin un coordinador central, para que cada servicio se mantenga autónomo, nuevos participantes puedan unirse suscribiéndose, y ningún componente individual se vuelva un cuello de botella o un punto único de falla para el proceso.
+Coordinar el trabajo entre servicios desplegados de forma independiente sin un coordinador central, para que cada servicio se mantenga autónomo, nuevos participantes puedan unirse suscribiéndose, y ningún componente individual se vuelva un cuello de botella o un punto único de fallo para el proceso.
 
 ## Problema
 
-Imagina una tienda en línea dividida en un servicio de Pedidos, un servicio de Inventario, un servicio de Pagos y un servicio de Envíos. Levantar un pedido toca los cuatro: apartar existencias, cobrar a la tarjeta, reservar un mensajero y confirmar el pedido. Si algo falla, hay que deshacer los pasos anteriores: liberar las existencias, reembolsar el cargo.
+Imagina una tienda en línea dividida en un servicio de Pedidos, un servicio de Inventario, un servicio de Pagos y un servicio de Envíos. Hacer un pedido toca los cuatro: reservar existencias, cobrar a la tarjeta, reservar un mensajero y confirmar el pedido. Si algo falla, hay que deshacer los pasos anteriores: liberar las existencias, reembolsar el cargo.
 
 La primera versión normalmente es una cadena de llamadas síncronas. El servicio de Pedidos llama a Inventario, luego a Pagos, luego a Envíos, y espera a cada uno. Eso funciona hasta que Pagos está lento durante diez minutos y el levantamiento de pedidos se detiene por completo, porque cada solicitud está estacionada esperándolo. También significa que el servicio de Pedidos conoce la API de cada otro servicio, así que un cambio al contrato de envíos necesita una publicación coordinada de Pedidos. Y cuando marketing pide un servicio de puntos de lealtad que otorgue puntos después del pago, alguien tiene que editar otra vez el servicio de Pedidos, aunque los pedidos no tienen nada que ver con los puntos de lealtad.
 
@@ -54,7 +54,7 @@ El equipo quiere servicios que puedan desplegarse, escalarse y bajarse de forma 
 - **Autonomía.** Cada equipo quiere ser dueño de su servicio de punta a punta y publicarlo en su propio calendario.
 - **Desacoplamiento temporal.** Un participante que está caído unos minutos debería retrasar el proceso, no romperlo.
 - **Extensibilidad.** Nuevos consumidores de un hecho de negocio («pago capturado») deberían poder agregarse sin cambiar al productor.
-- **Visibilidad.** El negocio todavía necesita responder «¿dónde está el pedido 4711, y por qué está atorado?».
+- **Visibilidad.** El negocio todavía necesita responder «¿dónde está el pedido 4711, y por qué está atascado?».
 - **Consistencia.** No hay una base de datos compartida ni una [Confirmación en dos fases](../confirmación-en-dos-fases/), así que el proceso debe vivir con la [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) y deshacer el trabajo mediante compensaciones.
 - **Presupuesto de complejidad.** Un proceso con tres pasos es fácil de razonar en cualquier estilo; uno con quince pasos y muchas ramas no lo es.
 
@@ -62,14 +62,14 @@ El equipo quiere servicios que puedan desplegarse, escalarse y bajarse de forma 
 
 Reemplaza los comandos con eventos. En lugar de que el servicio de Pedidos le diga a Pagos «cobra esta tarjeta», anuncia «pedido levantado» y se detiene. El servicio de Pagos decide por su cuenta que un pedido levantado significa que debería cobrar a la tarjeta, y cuando termina anuncia «pago capturado» o «pago rechazado». Cada otro paso sigue el mismo ritmo: escuchar, actuar de forma local, publicar el resultado.
 
-La falla se maneja de la misma forma. Cuando Pagos publica «pago rechazado», el servicio de Inventario, que apartó existencias antes, reacciona liberando la reserva, y el servicio de Pedidos reacciona marcando el pedido como rechazado. Cada servicio sabe cómo compensar su propio trabajo; nadie se lo dice.
+El fallo se gestiona de la misma forma. Cuando Pagos publica «pago rechazado», el servicio de Inventario, que reservó existencias antes, reacciona liberando la reserva, y el servicio de Pedidos reacciona marcando el pedido como rechazado. Cada servicio sabe cómo compensar su propio trabajo; nadie se lo dice.
 
 Los participantes son:
 
 - **Productores y consumidores de eventos**: los servicios. La mayoría son ambas cosas. Cada uno es dueño de sus propios datos y de su propia transacción local.
 - **Canal de eventos**: un broker o un registro que ofrece un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/), como un tópico de Kafka o un bus de eventos en la nube. Desacopla a los productores de los consumidores en el tiempo y en la identidad.
 - **Eventos**: hechos inmutables en tiempo pasado («OrderPlaced», «StockReserved»), cada uno con un [Identificador de correlación](../identificador-de-correlación/) que lo une a una instancia de un proceso de negocio.
-- **Máquinas de estados locales**: cada servicio rastrea dónde está su parte de cada proceso, para poder ignorar los duplicados y saber qué compensar.
+- **Máquinas de estados locales**: cada servicio registra dónde está su parte de cada proceso, para poder ignorar los duplicados y saber qué compensar.
 
 La propiedad que la define es dónde vive el conocimiento. En la [Orquestación](../orquestación/), un componente guarda la definición del proceso y envía comandos. En la coreografía, la definición del proceso está repartida entre las suscripciones y los manejadores de cada participante.
 
@@ -94,11 +94,11 @@ sequenceDiagram
     Note over P,I: On PaymentDeclined, Inventory releases stock and Order rejects the order
 ```
 
-El servicio de Pedidos inicia el proceso publicando un hecho. Inventario reacciona a ese hecho, Pagos reacciona al hecho de Inventario y Envíos reacciona al de Pagos. El servicio de Pedidos escucha los eventos posteriores para actualizar el estatus que le muestra al cliente. Nadie llama a nadie; cada flecha pasa por el canal. El camino de falla son solo más suscripciones: los servicios que hicieron trabajo antes escuchan los eventos que significan «deshaz».
+El servicio de Pedidos inicia el proceso publicando un hecho. Inventario reacciona a ese hecho, Pagos reacciona al hecho de Inventario y Envíos reacciona al de Pagos. El servicio de Pedidos escucha los eventos posteriores para actualizar el estado que le muestra al cliente. Nadie llama a nadie; cada flecha pasa por el canal. El camino de fallo son solo más suscripciones: los servicios que hicieron trabajo antes escuchan los eventos que significan «deshaz».
 
 ## Ejemplo
 
-El ejemplo usa una pequeña interfaz de bus de eventos para que los servicios puedan mostrarse sin un broker específico. En producción, el bus sería Kafka, RabbitMQ o un servicio de eventos administrado, y la publicación pasaría por una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que un cambio de estado y su evento nunca se desfasen.
+El ejemplo usa una pequeña interfaz de bus de eventos para que los servicios puedan mostrarse sin un broker específico. En producción, el bus sería Kafka, RabbitMQ o un servicio de eventos gestionado, y la publicación pasaría por una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que un cambio de estado y su evento nunca se desfasen.
 
 ```typescript
 type OrderEvent =
@@ -254,7 +254,7 @@ console.log(orders.statuses.get("ord-4711")); // "confirmed"
 
 Agregar un servicio de lealtad después es un nuevo suscriptor a `PaymentCaptured`. Ningún servicio existente cambia, y no se necesita ningún despliegue de Pedidos, Inventario ni Pagos. Ese es el beneficio principal de la coreografía.
 
-El ejemplo también muestra el costo principal. Para saber qué pasa después de que se levanta un pedido, tienes que leer tres clases y unir mentalmente sus suscripciones. Con cuatro servicios eso está bien. Con doce, necesitas herramientas.
+El ejemplo también muestra el coste principal. Para saber qué pasa después de que se levanta un pedido, tienes que leer tres clases y unir mentalmente sus suscripciones. Con cuatro servicios eso está bien. Con doce, necesitas herramientas.
 
 ## Cuándo usarlo
 
@@ -268,9 +268,9 @@ El ejemplo también muestra el costo principal. Para saber qué pasa después de
 ## Cuándo no usarlo
 
 - El proceso tiene muchos pasos, ramas condicionales, tiempos de espera o aprobaciones humanas. Pon esa lógica en una [Orquestación](../orquestación/) en su lugar, donde pueda leerse en un solo lugar.
-- El negocio necesita un estatus preciso y consultable para cada instancia del proceso y un solo lugar para cambiar el orden de los pasos.
+- El negocio necesita un estado preciso y consultable para cada instancia del proceso y un solo lugar para cambiar el orden de los pasos.
 - Los pasos deben ejecutarse en una secuencia estricta que cambia seguido. Cada cambio se propagaría por las suscripciones de varios servicios.
-- Todavía no tienes mensajería confiable, correlación y [Rastreo distribuido](../rastreo-distribuido/). La coreografía sin observabilidad es adivinar.
+- Todavía no tienes mensajería fiable, correlación y [Rastreo distribuido](../rastreo-distribuido/). La coreografía sin observabilidad es adivinar.
 - Dos o tres servicios bajo el control de un equipo se llaman entre sí de forma síncrona y están contentos así. Agregar un broker agregaría partes móviles sin comprar autonomía.
 
 ## Ventajas y desventajas
@@ -293,13 +293,13 @@ La tensión central está entre la autonomía y la legibilidad. La coreografía 
 - **Espera duplicados y reordenamientos.** Los brokers entregan al menos una vez, y los eventos de distintos productores pueden llegar en cualquier orden. Deduplica por el ID del evento y protege las transiciones de estado, como hace `OrderService` con su regla de «solo desde pendiente».
 - **Lleva un ID de correlación a todos lados.** Cada evento de una instancia del proceso debería compartirlo, y tus registros y trazas deberían indexarlo.
 - **Haz visible el flujo después de los hechos.** Construye un modelo de lectura que escuche todos los eventos del proceso y registre la línea de tiempo por ID de correlación. Algunos equipos lo llaman monitor de procesos; observa y nunca da órdenes.
-- **Cuidado con los ciclos de eventos.** Si A reacciona al evento de B y B reacciona al de A, un error puede producir un ciclo infinito. Mantén un diagrama del flujo de eventos en el repositorio y revisa sus cambios.
+- **Cuidado con los bucles de eventos.** Si A reacciona al evento de B y B reacciona al de A, un error puede producir un bucle infinito. Mantén un diagrama del flujo de eventos en el repositorio y revisa sus cambios.
 - **Versiona los esquemas de los eventos.** Consumidores que nunca has conocido dependen de la forma de tus eventos. Agrega campos; no los renombres ni los quites sin un plan de migración. Un [Lector tolerante](../lector-tolerante/) del lado del consumidor ayuda.
 
 ## Usos conocidos
 
 - Las sagas basadas en coreografía son uno de los dos estilos de saga descritos en *Microservices Patterns* de Chris Richardson, con ejemplos construidos sobre su framework Eventuate Tram.
-- Amazon EventBridge, Azure Event Grid y Google Cloud Eventarc son enrutadores de eventos administrados que se usan comúnmente para construir flujos de trabajo coreografiados entre funciones serverless y servicios.
+- Amazon EventBridge, Azure Event Grid y Google Cloud Eventarc son enrutadores de eventos gestionados que se usan comúnmente para construir flujos de trabajo coreografiados entre funciones serverless y servicios.
 - Apache Kafka se usa mucho como la columna vertebral de eventos de los microservicios coreografiados, con cada servicio consumiendo tópicos en su propio grupo de consumidores.
 - El Azure Architecture Center de Microsoft documenta la coreografía como un patrón de diseño en la nube, con un escenario de referencia de entrega con drones.
 

@@ -43,14 +43,14 @@ Darle a un clúster entre pares un solo coordinador para las decisiones de todo 
 
 Operas un clúster de caché en memoria de doce nodos. Los nodos son pares: cualquiera de ellos atiende lecturas y escrituras para las particiones que posee. Sin embargo, algunas decisiones debe tomarlas exactamente un nodo. Cuando un nodo se une, alguien debe asignarle un lugar en la lista de membresía y entregarle particiones. Cuando un nodo muere, alguien debe reasignar sus particiones a los sobrevivientes. Si cada nodo hiciera eso de forma independiente, dos nodos podrían mover la misma partición a lugares distintos.
 
-La respuesta de libro de texto es la [Elección de líder](../elección-de-líder/) con un algoritmo de consenso, que necesita un [Quórum](../quórum/) mayoritario para cada periodo y agrega un protocolo que tu equipo debe entender y operar. Para una caché, eso es mucha maquinaria. El clúster ya rastrea quiénes son sus miembros, quién se unió cuándo y quién dejó de enviar latidos. ¿No puede simplemente ponerse de acuerdo en dejar que uno de ellos lidere, por regla y no por votación?
+La respuesta de libro de texto es la [Elección de líder](../elección-de-líder/) con un algoritmo de consenso, que necesita un [Quórum](../quórum/) mayoritario para cada periodo y agrega un protocolo que tu equipo debe entender y operar. Para una caché, eso es mucha maquinaria. El clúster ya registra quiénes son sus miembros, quién se unió cuándo y quién dejó de enviar latidos. ¿No puede simplemente ponerse de acuerdo en dejar que uno de ellos lidere, por regla y no por votación?
 
 ## Contexto y fuerzas
 
 - **Los pares quieren simplicidad.** Ejecutar un protocolo de consenso, o un servicio de coordinación aparte, cuesta esfuerzo de operación y latencia.
 - **Alguien debe coordinar.** Admitir miembros y asignar particiones requiere un solo tomador de decisiones a la vez.
-- **La membresía ya es compartida.** Los nodos intercambian listas de membresía y latidos de todos modos, así que una regla determinista sobre esa lista no cuesta casi nada.
-- **La conmutación por error debería ser rápida.** Cuando el coordinador muere, el siguiente debería tomar el control en cuanto se detecte la falla, sin una ronda de elección.
+- **La membresía ya es compartida.** Los nodos intercambian igualmente listas de membresía y latidos, así que una regla determinista sobre esa lista no cuesta casi nada.
+- **La conmutación por error debería ser rápida.** Cuando el coordinador muere, el siguiente debería tomar el control en cuanto se detecte el fallo, sin una ronda de elección.
 - **Las redes se particionan.** Sin una regla de mayoría, ambos lados de una [partición de red](https://en.wikipedia.org/wiki/Network_partition) pueden elegir cada uno un líder.
 - **La estabilidad importa.** El liderazgo no debería moverse cuando los miembros comunes entran o salen, porque cada cambio cuesta trabajo.
 
@@ -63,8 +63,8 @@ El protocolo tiene unas cuantas piezas móviles:
 1. **Arranque.** El primer nodo inicia el clúster consigo mismo con antigüedad 1 y, por lo tanto, es el líder.
 2. **Ingreso.** Un nodo nuevo contacta a un nodo semilla conocido, que reenvía la solicitud al líder actual. El líder asigna la siguiente antigüedad, anexa al miembro, incrementa el número de versión de la lista y envía la nueva lista a cada miembro.
 3. **Acuerdo sobre la lista.** Los miembros aceptan una lista de membresía solo si su versión es más nueva que la suya, así que las actualizaciones desactualizadas no pueden hacer retroceder a nadie. Las listas pueden enviarse desde el líder o difundirse con [Diseminación por chismes](../diseminación-por-chismes/).
-4. **Detección de fallas.** Los miembros intercambian mensajes del patrón [Latido](../latido/). Cuando el líder detecta que un miembro falló, lo quita, incrementa la versión y la transmite.
-5. **Falla del líder.** Cuando los miembros detectan que el propio líder falló, cada uno lo quita de su lista local. El siguiente miembro más antiguo ahora se ve a sí mismo al frente de la lista, toma el control y publica la lista actualizada con una versión más alta.
+4. **Detección de fallos.** Los miembros intercambian mensajes del patrón [Latido](../latido/). Cuando el líder detecta que un miembro falló, lo quita, incrementa la versión y la transmite.
+5. **Fallo del líder.** Cuando los miembros detectan que el propio líder falló, cada uno lo quita de su lista local. El siguiente miembro más antiguo ahora se encuentra al frente de la lista, toma el control y publica la lista actualizada con una versión más alta.
 
 El liderazgo «emerge» porque no se votó nada. Cada nodo ejecuta la misma función determinista, «el miembro vivo más antiguo», sobre los mismos datos. El liderazgo solo cambia cuando el líder se va, porque los miembros nuevos siempre son más jóvenes.
 
@@ -72,7 +72,7 @@ Los participantes son:
 
 - **Miembro**: un nodo con un ID, una dirección y una antigüedad.
 - **Lista de membresía**: los miembros ordenados por antigüedad más un número de versión.
-- **Detector de fallas**: el rastreo de latidos que marca a los miembros como sospechosos o caídos.
+- **Detector de fallos**: el seguimiento de latidos que marca a los miembros como sospechosos o caídos.
 - **Líder**: el miembro vivo más antiguo; admite a los miembros nuevos, quita a los que fallaron y realiza las tareas de todo el clúster, como la asignación de particiones.
 - **Nodos semilla**: direcciones bien conocidas que usan los nodos nuevos para encontrar el clúster.
 
@@ -227,7 +227,7 @@ Una implementación de producción agrega red real, envío periódico de latidos
 ## Cuándo usarlo
 
 - Operas un clúster entre pares (caché, data grid, sistema de actores) que ya mantiene una lista de membresía y latidos.
-- El liderazgo se necesita para tareas de coordinación, como admitir miembros y asignar particiones, que pueden volver a ejecutarse con seguridad si dos líderes se traslapan brevemente.
+- El liderazgo se necesita para tareas de coordinación, como admitir miembros y asignar particiones, que pueden volver a ejecutarse con seguridad si dos líderes se solapan brevemente.
 - Quieres que el liderazgo se quede quieto mientras los miembros comunes van y vienen, para que el trabajo de rebalanceo y coordinación no vuelva a empezar con cada cambio.
 - Los clústeres son de tamaño pequeño a mediano y están en una sola red, donde las particiones son raras y cortas.
 - Quieres una toma de control rápida: el siguiente líder ya se conoce antes de que falle el actual.
@@ -235,31 +235,31 @@ Una implementación de producción agrega red real, envío periódico de latidos
 ## Cuándo no usarlo
 
 - Dos líderes simultáneos corromperían los datos, por ejemplo, un líder que ordena las escrituras en un [Registro replicado](../registro-replicado/). Usa en su lugar la [Elección de líder](../elección-de-líder/) con un quórum mayoritario.
-- El clúster abarca enlaces poco confiables o varias regiones donde las particiones de red son probables; cada lado coronará a su propio miembro más antiguo.
-- Las listas de membresía no son consistentes de forma confiable entre nodos. La regla solo funciona si todos ven la misma lista.
+- El clúster abarca enlaces poco fiables o varias regiones donde las particiones de red son probables; cada lado coronará a su propio miembro más antiguo.
+- Las listas de membresía no son consistentes de forma fiable entre nodos. La regla solo funciona si todos ven la misma lista.
 - Ya operas un servicio de coordinación consistente (etcd, ZooKeeper, Consul). Tomar ahí un [Arrendamiento](../arrendamiento/) es más simple y seguro que inventar lógica de membresía.
-- Clústeres muy grandes donde un líder no puede seguirles el paso a los ingresos, el manejo de fallas y las transmisiones; divide la coordinación por partición en su lugar.
+- Clústeres muy grandes donde un líder no puede seguirles el paso a los ingresos, la gestión de fallos y las transmisiones; divide la coordinación por partición en su lugar.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Sin protocolo de elección: el liderazgo se deriva de datos que ya se comparten | Sin regla de mayoría, así que las particiones de red pueden crear dos líderes (cerebro dividido) |
-| La toma de control es inmediata una vez que se detecta una falla | La corrección depende de que todos los nodos converjan en la misma lista de membresía |
+| La toma de control es inmediata una vez que se detecta un fallo | La corrección depende de que todos los nodos converjan en la misma lista de membresía |
 | El liderazgo es estable: los miembros nuevos nunca desplazan al líder | El nodo más antiguo puede estar en el hardware más débil o en el host más ocupado |
 | Simple de explicar, probar y depurar | El trabajo del líder (ingresos, rebalanceo) se concentra en un nodo |
-| Funciona bien en clústeres sin un servicio de coordinación aparte | Una detección de fallas falsa quita a un líder sano y causa una rotación innecesaria |
+| Funciona bien en clústeres sin un servicio de coordinación aparte | Una detección de fallos falsa quita a un líder sano y causa una rotación innecesaria |
 
-La tensión central es la simplicidad contra la seguridad ante las particiones. Una elección basada en consenso garantiza a lo más un líder por periodo a costa de un quórum en cada cambio; el líder emergente quita el quórum y gana simplicidad, pero una partición de [cerebro dividido](https://en.wikipedia.org/wiki/Split-brain_(computing)) puede producir dos líderes que creen estar a cargo. Haces eso aceptable restringiendo al líder a tareas que lo toleren, agregando una revisión de quórum antes de actuar (un líder que no puede ver a una mayoría de los últimos miembros conocidos se hace a un lado), o usando funciones de protección contra el cerebro dividido donde tu plataforma las ofrezca.
+La tensión central es la simplicidad contra la seguridad ante las particiones. Una elección basada en consenso garantiza como mucho un líder por periodo a costa de un quórum en cada cambio; el líder emergente quita el quórum y gana simplicidad, pero una partición de [cerebro dividido](https://en.wikipedia.org/wiki/Split-brain_(computing)) puede producir dos líderes que creen estar a cargo. Haces eso aceptable restringiendo al líder a tareas que lo toleren, agregando una revisión de quórum antes de actuar (un líder que no puede ver a una mayoría de los últimos miembros conocidos se hace a un lado), o usando funciones de protección contra el cerebro dividido donde tu plataforma las ofrezca.
 
 ## Notas de implementación
 
 - **Asigna las antigüedades de forma central.** Solo el líder reparte antigüedades, y las reparte en orden creciente, así que nunca hay empates. Si las antigüedades pudieran chocar, rompe los empates de forma determinista (por ID de nodo).
 - **Versiona la lista de membresía.** Cada cambio incrementa la versión, y los nodos ignoran las versiones más bajas. Es la misma idea que un [Reloj de generación](../reloj-de-generación/) aplicada a la membresía.
 - **Espera la convergencia antes de actuar.** El líder de Akka Cluster cumple sus funciones solo cuando los chismes han convergido, es decir, cuando todos los miembros han visto el estado actual. Eso evita que un líder actúe con base en una lista que otros no han recibido.
-- **Trata la sospecha por separado de la falla.** Un latido perdido debería primero marcar a un miembro como sospechoso. Declarar caído a un nodo con demasiada prisa hace que el liderazgo oscile bajo carga o durante pausas de recolección de basura.
-- **Protégete contra el cerebro dividido.** Antes de que un nuevo líder actúe, revisa que pueda alcanzar a una mayoría de la última membresía acordada, o exige un tamaño mínimo de clúster. Hazelcast y Akka proporcionan funciones de manejo del cerebro dividido por esta razón.
-- **Haz que los nodos que devuelven vuelvan jóvenes.** Un nodo reiniciado debe unirse como un miembro nuevo con una antigüedad nueva. Si conservara su antigüedad vieja, recuperaría el liderazgo y provocaría un rebalanceo innecesario.
+- **Trata la sospecha por separado del fallo.** Un latido perdido debería primero marcar a un miembro como sospechoso. Declarar caído a un nodo con demasiada prisa hace que el liderazgo oscile bajo carga o durante pausas de recolección de basura.
+- **Protégete contra el cerebro dividido.** Antes de que un nuevo líder actúe, revisa que pueda alcanzar a una mayoría de la última membresía acordada, o exige un tamaño mínimo de clúster. Hazelcast y Akka proporcionan funciones de gestión del cerebro dividido por esta razón.
+- **Haz que los nodos que vuelven sean jóvenes.** Un nodo reiniciado debe unirse como un miembro nuevo con una antigüedad nueva. Si conservara su antigüedad anterior, recuperaría el liderazgo y provocaría un rebalanceo innecesario.
 - **Haz idempotentes las tareas del líder.** Una asignación de particiones calculada como una función pura de la lista de membresía, como en el ejemplo, da la misma respuesta sin importar qué líder la calcule.
 
 ## Usos conocidos
@@ -271,7 +271,7 @@ La tensión central es la simplicidad contra la seguridad ante las particiones. 
 ## Patrones relacionados
 
 - [Elección de líder](../elección-de-líder/): liderazgo explícito, basado en votos, con garantías más fuertes y más maquinaria.
-- [Latido](../latido/): la detección de fallas que decide cuándo se fue el miembro más antiguo.
+- [Latido](../latido/): la detección de fallos que decide cuándo se fue el miembro más antiguo.
 - [Diseminación por chismes](../diseminación-por-chismes/): una forma de difundir la lista de membresía para que cada nodo calcule el mismo líder.
 - [Particiones fijas](../particiones-fijas/): el líder emergente comúnmente calcula y publica las asignaciones de particiones.
 - [Reloj de generación](../reloj-de-generación/): versionar la lista de membresía evita que las actualizaciones desactualizadas hagan retroceder a los miembros.

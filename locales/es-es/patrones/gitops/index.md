@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-GitOps es un modelo de operación en el que un repositorio de Git guarda el estado deseado completo y declarativo de un sistema, y unos agentes que corren dentro del ambiente de destino extraen ese estado de forma continua y reconcilian el sistema en vivo hacia él. Cambias producción fusionando un commit, y reviertes revirtiendo uno. Cualquier diferencia entre Git y la realidad se detecta y, de forma predeterminada, se corrige.
+GitOps es un modelo de operación en el que un repositorio de Git guarda el estado deseado completo y declarativo de un sistema, y unos agentes que se ejecutan dentro del entorno de destino extraen ese estado de forma continua y reconcilian el sistema en vivo hacia él. Cambias producción fusionando un commit, y reviertes revirtiendo uno. Cualquier diferencia entre Git y la realidad se detecta y, de forma predeterminada, se corrige.
 
 ## También conocido como
 
@@ -35,13 +35,13 @@ Operaciones mediante pull request (Operations by Pull Request), la frase que us�
 
 ## Intención
 
-Hacer de Git la única fuente de verdad sobre lo que debería estar corriendo, hacer que cada cambio sea revisable y reversible, y mantener el sistema en ejecución convergiendo automáticamente hacia esa verdad, sin darles a los pipelines de despliegue acceso de escritura directo a producción.
+Hacer de Git la única fuente de verdad sobre lo que debería estar en ejecución, hacer que cada cambio sea revisable y reversible, y mantener el sistema en ejecución convergiendo automáticamente hacia esa verdad, sin darles a los pipelines de despliegue acceso de escritura directo a producción.
 
 ## Problema
 
-Un equipo de plataforma opera una docena de clústeres de [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes). Los equipos de aplicación despliegan mediante un pipeline de CI que corre `kubectl apply` al final de cada build. Por lo tanto, el pipeline tiene credenciales de administrador de cada clúster, guardadas en el sistema de CI. Un ingeniero que depuraba un incidente redujo a mano la escala de un deployment y se le olvidó volver a subirla. Otra persona parchó un ConfigMap directamente para probar una corrección. Una tercera corrió un pipeline desde una rama de funcionalidad «nomás para probar» contra staging.
+Un equipo de plataforma opera una docena de clústeres de [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes). Los equipos de aplicación despliegan mediante un pipeline de CI que ejecuta `kubectl apply` al final de cada build. Por lo tanto, el pipeline tiene credenciales de administrador de cada clúster, guardadas en el sistema de CI. Un ingeniero que depuraba un incidente redujo a mano la escala de un deployment y se le olvidó volver a subirla. Otra persona parcheó un ConfigMap directamente para probar una corrección. Una tercera ejecutó un pipeline desde una rama de funcionalidad «solo para probar» contra staging.
 
-Una semana después, nadie puede decir con confianza qué está corriendo en producción ni por qué. Los logs del pipeline muestran lo que se aplicó, pero no lo que ha cambiado desde entonces. Comparar los manifiestos del repositorio con el clúster muestra docenas de diferencias, algunas intencionales y otras accidentales. Cuando hay que reconstruir un clúster después de una actualización fallida, el equipo se da cuenta de que el repositorio no es una descripción confiable de él.
+Una semana después, nadie puede decir con confianza qué se está ejecutando en producción ni por qué. Los logs del pipeline muestran lo que se aplicó, pero no lo que ha cambiado desde entonces. Comparar los manifiestos del repositorio con el clúster muestra docenas de diferencias, algunas intencionales y otras accidentales. Cuando hay que reconstruir un clúster después de una actualización fallida, el equipo se da cuenta de que el repositorio no es una descripción fiable de él.
 
 Hay dos problemas enredados. La fuente de verdad es ambigua, porque el repositorio, la historia del pipeline y el clúster no coinciden. Y el despliegue se basa en empujar, así que nada nota cuando el sistema deriva después del empujón.
 
@@ -50,22 +50,22 @@ Hay dos problemas enredados. La fuente de verdad es ambigua, porque el repositor
 - **Las plataformas declarativas invitan a un flujo de trabajo declarativo.** Los orquestadores como Kubernetes ya reconcilian los recursos hacia una especificación declarada; a las declaraciones solo les falta un hogar con autoridad.
 - **Git ya da revisión, historia y autoría.** Los pull requests, los commits firmados y la protección de ramas son herramientas maduras para controlar los cambios.
 - **Las credenciales en CI son una gran superficie de ataque.** Un pipeline que puede empujar a cada clúster es un pipeline que, si se compromete, puede destruir cada clúster.
-- **La deriva pasa.** Las personas y otras herramientas cambian los sistemas en vivo; un empujón de una sola vez nunca lo nota.
-- **Revertir debe ser rápido y obvio.** En un incidente, la gente necesita una sola forma bien entendida de devolver.
-- **No todo pertenece a Git.** Los secretos, los valores generados y los datos de tiempo de ejecución necesitan un manejo aparte.
+- **La deriva ocurre.** Las personas y otras herramientas cambian los sistemas en vivo; un empujón de una sola vez nunca lo nota.
+- **Revertir debe ser rápido y obvio.** En un incidente, la gente necesita una sola forma bien entendida de volver atrás.
+- **No todo pertenece a Git.** Los secretos, los valores generados y los datos de tiempo de ejecución necesitan una gestión aparte.
 
 ## Solución
 
-Describe todo el estado deseado de forma declarativa y guárdalo en Git. Corre un agente (a menudo llamado operador o controlador) dentro o al lado de cada ambiente de destino. El agente extrae el estado deseado desde Git, observa el estado real, calcula la diferencia y aplica cambios hasta que lo real coincide con lo deseado. Repite esto con cada commit nuevo y con un temporizador, así que los cambios manuales se revierten o al menos se reportan.
+Describe todo el estado deseado de forma declarativa y guárdalo en Git. Ejecuta un agente (a menudo llamado operador o controlador) dentro o al lado de cada entorno de destino. El agente extrae el estado deseado desde Git, observa el estado real, calcula la diferencia y aplica cambios hasta que lo real coincide con lo deseado. Repite esto con cada commit nuevo y con un temporizador, así que los cambios manuales se revierten o al menos se notifican.
 
 El proyecto OpenGitOps, bajo la Cloud Native Computing Foundation, condensa esto en cuatro principios: el estado deseado es **declarativo**; está **versionado y es inmutable**, con historia completa; agentes de software lo **extraen automáticamente**; y se **reconcilia de forma continua**, con agentes que observan el estado real y aplican el estado deseado.
 
-El papel del pipeline de CI se encoge. Construye y prueba los artefactos, y luego propone un cambio al repositorio de configuración, por lo general actualizando un digest de imagen. Fusionar ese cambio es el despliegue. El pipeline nunca toca el clúster.
+El papel del pipeline de CI se encoge. Construye y prueba los artefactos, y después propone un cambio al repositorio de configuración, por lo general actualizando un digest de imagen. Fusionar ese cambio es el despliegue. El pipeline nunca toca el clúster.
 
 Los participantes son:
 
-- **Repositorio de configuración**: repositorio de Git que guarda manifiestos, valores de Helm, overlays de Kustomize u otras declaraciones, por lo general un directorio por ambiente.
-- **Agente de reconciliación**: corre en el ambiente, extrae el estado deseado, calcula las diferencias, aplica y reporta el estado. Argo CD y Flux son ejemplos comunes.
+- **Repositorio de configuración**: repositorio de Git que guarda manifiestos, valores de Helm, overlays de Kustomize u otras declaraciones, por lo general un directorio por entorno.
+- **Agente de reconciliación**: se ejecuta en el entorno, extrae el estado deseado, calcula las diferencias, aplica e informa del estado. Argo CD y Flux son ejemplos comunes.
 - **Sistema de destino**: el clúster o la plataforma que expone el estado actual y acepta actualizaciones declarativas.
 - **Pipeline de CI**: construye y publica artefactos y abre pull requests para actualizar el repositorio de configuración.
 - **Revisión y políticas**: personas y verificaciones automatizadas, como las [Políticas como código](../políticas-como-código/), que aprueban los cambios antes de fusionarlos.
@@ -86,11 +86,11 @@ flowchart LR
     Agent -->|sync status| Config
 ```
 
-Fíjate en la dirección de las flechas que entran al clúster: nada de afuera empuja hacia adentro. El agente extrae desde Git y el runtime extrae las imágenes desde el registro. CI escribe solo en Git y en el registro. Esa inversión es el argumento de seguridad de GitOps: las credenciales para cambiar producción viven dentro de producción, en manos de un agente cuya única instrucción es «coincide con este commit».
+Fíjate en la dirección de las flechas que entran al clúster: nada de fuera empuja hacia dentro. El agente extrae desde Git y el runtime extrae las imágenes desde el registro. CI escribe solo en Git y en el registro. Esa inversión es el argumento de seguridad de GitOps: las credenciales para cambiar producción viven dentro de producción, en manos de un agente cuya única instrucción es «coincide con este commit».
 
 ## Ejemplo
 
-El siguiente TypeScript es un agente de reconciliación deliberadamente pequeño, para mostrar el mecanismo que herramientas como Argo CD y Flux implementan con mucha más profundidad. Corre en un intervalo, resuelve el último commit de la rama del ambiente, compara los recursos deseados y los vivos por hash de contenido, aplica las diferencias, poda los recursos que se quitaron de Git y reporta la deriva.
+El siguiente TypeScript es un agente de reconciliación deliberadamente pequeño, para mostrar el mecanismo que herramientas como Argo CD y Flux implementan con mucha más profundidad. Se ejecuta en un intervalo, resuelve el último commit de la rama del entorno, compara los recursos deseados y los vivos por hash de contenido, aplica las diferencias, poda los recursos que se quitaron de Git e informa de la deriva.
 
 ```typescript
 import { createHash } from "node:crypto";
@@ -172,7 +172,7 @@ export class Reconciler {
 }
 ```
 
-El agente corre dentro del clúster con credenciales limitadas a su propio namespace. CI nunca las ve.
+El agente se ejecuta dentro del clúster con credenciales limitadas a su propio namespace. CI nunca las ve.
 
 ```typescript
 const reconciler = new Reconciler(gitSource, inClusterApi, {
@@ -204,21 +204,21 @@ declare const inClusterApi: Cluster;
 declare function alert(message: string): Promise<void>;
 ```
 
-Ahora una entrega se ve así: CI construye `checkout` y empuja la imagen, luego abre un pull request que cambia `environments/staging/checkout/deployment.yaml` al nuevo digest de la imagen. Después de la revisión y la fusión, el agente de staging lo aplica en menos de un minuto. Promover a producción es un segundo pull request que copia el mismo digest al directorio de producción. Una reversión es `git revert`.
+Ahora una entrega tiene este aspecto: CI construye `checkout` y empuja la imagen, después abre un pull request que cambia `environments/staging/checkout/deployment.yaml` al nuevo digest de la imagen. Después de la revisión y la fusión, el agente de staging lo aplica en menos de un minuto. Promover a producción es un segundo pull request que copia el mismo digest al directorio de producción. Una reversión es `git revert`.
 
 ## Cuándo usarlo
 
-- Tu plataforma acepta configuración declarativa y reporta el estado actual, como lo hacen Kubernetes y la mayoría de los planos de control de la nube.
-- Quieres un registro único, revisable y reversible de lo que corre en cada ambiente.
-- Administras muchos clústeres o ambientes y necesitas que converjan sin pipelines por destino.
+- Tu plataforma acepta configuración declarativa e informa del estado actual, como lo hacen Kubernetes y la mayoría de los planos de control de la nube.
+- Quieres un registro único, revisable y reversible de lo que se ejecuta en cada entorno.
+- Gestionas muchos clústeres o entornos y necesitas que converjan sin pipelines por destino.
 - Quieres quitar las credenciales de producción de los sistemas de CI.
 - La deriva por cambios manuales ha causado incidentes y quieres que se detecte y se corrija automáticamente.
 
 ## Cuándo no usarlo
 
 - Cuando el sistema de destino es solo imperativo, sin forma de leer el estado actual ni de aplicar de forma declarativa; vas a terminar escribiendo una capa de traducción frágil.
-- Para los cambios que se deben calcular en tiempo de ejecución o que cambian constantemente (el número de réplicas del escalador automático, las contraseñas generadas). Excluye esos campos de la reconciliación o adminístralos en otro lado.
-- Para las migraciones de esquema de base de datos y otras operaciones ordenadas y de un solo sentido. Los ciclos de reconciliación suponen cambios idempotentes y convergentes; las migraciones necesitan una herramienta secuenciada, a menudo con [Expandir y contraer](../expandir-y-contraer/).
+- Para los cambios que se deben calcular en tiempo de ejecución o que cambian constantemente (el número de réplicas del escalador automático, las contraseñas generadas). Excluye esos campos de la reconciliación o gestiónalos en otro sitio.
+- Para las migraciones de esquema de base de datos y otras operaciones ordenadas y de un solo sentido. Los bucles de reconciliación suponen cambios idempotentes y convergentes; las migraciones necesitan una herramienta secuenciada, a menudo con [Expandir y contraer](../expandir-y-contraer/).
 - Cuando tu equipo todavía no puede mantener sano Git: las ramas de larga vida, las fusiones sin revisión y los secretos en la historia socavan todo el modelo.
 - Para un solo servicio pequeño en un host, donde el agente y la organización del repositorio cuestan más de lo que ahorran.
 
@@ -229,35 +229,35 @@ Ahora una entrega se ve así: CI construye `checkout` y empuja la imagen, luego 
 | La historia de Git es un registro completo y atribuible de cada cambio | El estado deseado en Git vale solo tanto como el proceso de revisión que lo rodea |
 | Revertir es `git revert` | Los secretos necesitan maquinaria extra (secretos sellados o externos) |
 | La deriva se detecta y se corrige de forma continua | La corrección automática puede pelearse con cambios de emergencia legítimos |
-| CI ya no necesita credenciales de producción | La estructura del repositorio entre muchos ambientes se vuelve compleja |
-| El mismo mecanismo administra cualquier número de clústeres | La retroalimentación es asíncrona; «fusionado» no es lo mismo que «sano» |
+| CI ya no necesita credenciales de producción | La estructura del repositorio entre muchos entornos se vuelve compleja |
+| El mismo mecanismo gestiona cualquier número de clústeres | La retroalimentación es asíncrona; «fusionado» no es lo mismo que «sano» |
 
-La tensión central está entre el control y la inmediatez. GitOps insiste en que cada cambio pase por Git, lo que te da revisión, historia y convergencia, pero hace más lenta a la persona ingeniera que quiere cambiar un valor ahora mismo durante un incidente. La mayoría de los equipos lo manejan permitiendo un camino de emergencia documentado: pausar la reconciliación de una aplicación, hacer el cambio de emergencia, luego hacer commit en Git y reanudar. Si el camino de emergencia se vuelve rutina, vuelves a una fuente de verdad ambigua.
+La tensión central está entre el control y la inmediatez. GitOps insiste en que cada cambio pase por Git, lo que te da revisión, historia y convergencia, pero hace más lenta a la persona ingeniera que quiere cambiar un valor ahora mismo durante un incidente. La mayoría de los equipos lo resuelven permitiendo un camino de emergencia documentado: pausar la reconciliación de una aplicación, hacer el cambio de emergencia, después hacer commit en Git y reanudar. Si el camino de emergencia se convierte en rutina, vuelves a una fuente de verdad ambigua.
 
 ## Notas de implementación
 
 - **Separa el código de la aplicación de la configuración.** Un repositorio de configuración dedicado, o un directorio claramente separado, mantiene legible la historia de los despliegues y te permite dar permisos distintos.
-- **Fija por digest.** Referencia las imágenes de contenedor por un digest inmutable, no por una etiqueta mutable como `latest`, para que el commit determine por completo lo que corre. Esto encaja de forma natural con [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/).
-- **Promueve mediante pull request.** Modela los ambientes como directorios u overlays y promueve copiando una versión de uno al siguiente. Evita las ramas por ambiente de larga vida, que se alejan entre sí; el [Desarrollo basado en el tronco](../desarrollo-basado-en-el-tronco/) también aplica a la configuración.
-- **Maneja los secretos por separado.** Guarda secretos cifrados en Git o referencia un almacén externo; consulta [Gestión de secretos](../gestión-de-secretos/).
-- **Reporta la salud, no solo la sincronización.** Un recurso puede coincidir con Git y aun así estar en un ciclo de caídas. Los buenos agentes reportan tanto el estado de sincronización como la salud.
+- **Fija por digest.** Referencia las imágenes de contenedor por un digest inmutable, no por una etiqueta mutable como `latest`, para que el commit determine por completo lo que se ejecuta. Esto encaja de forma natural con [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/).
+- **Promueve mediante pull request.** Modela los entornos como directorios u overlays y promueve copiando una versión de uno al siguiente. Evita las ramas por entorno de larga vida, que se alejan entre sí; el [Desarrollo basado en el tronco](../desarrollo-basado-en-el-tronco/) también se aplica a la configuración.
+- **Gestiona los secretos por separado.** Guarda secretos cifrados en Git o referencia un almacén externo; consulta [Gestión de secretos](../gestión-de-secretos/).
+- **Informa de la salud, no solo de la sincronización.** Un recurso puede coincidir con Git y aun así estar en un bucle de caídas. Los buenos agentes informan de tanto el estado de sincronización como la salud.
 - **Ignora los campos que son de otros.** Los escaladores automáticos, los admission webhooks y los controladores también escriben campos; configura el agente para ignorarlos, o va a oscilar.
-- **Verifica antes de fusionar.** Corre la validación de esquemas, las verificaciones de políticas y un diff renderizado en los pull requests, porque fusionar es desplegar.
-- **Sabe dónde se ubica GitOps.** La [Infraestructura como código](../infraestructura-como-código/) es la idea más amplia de definir la infraestructura en código; GitOps es un modelo de operación para ella, definido por Git como fuente de verdad y por la reconciliación continua basada en extraer. Un pipeline que corre `terraform apply` al fusionar es IaC con un flujo de trabajo de Git, pero sin reconciliación continua no cumple los principios de OpenGitOps.
+- **Verifica antes de fusionar.** Ejecuta la validación de esquemas, las verificaciones de políticas y un diff renderizado en los pull requests, porque fusionar es desplegar.
+- **Sabe dónde se ubica GitOps.** La [Infraestructura como código](../infraestructura-como-código/) es la idea más amplia de definir la infraestructura en código; GitOps es un modelo de operación para ella, definido por Git como fuente de verdad y por la reconciliación continua basada en extraer. Un pipeline que ejecuta `terraform apply` al fusionar es IaC con un flujo de trabajo de Git, pero sin reconciliación continua no cumple los principios de OpenGitOps.
 
 ## Usos conocidos
 
 - Argo CD, un proyecto graduado de la CNCF, reconcilia aplicaciones de Kubernetes desde Git y muestra el estado de sincronización y de salud.
 - Flux, también un proyecto graduado de la CNCF, ofrece controladores de GitOps para Kubernetes y se originó en Weaveworks.
 - Weaveworks acuñó el término en 2017, al describir cómo operaba su propio servicio basado en Kubernetes.
-- Los controladores de Kubernetes mismos siguen el mismo ciclo de observar, comparar y actuar al nivel de recursos individuales.
+- Los controladores de Kubernetes mismos siguen el mismo bucle de observar, comparar y actuar al nivel de recursos individuales.
 
 ## Patrones relacionados
 
-- [Infraestructura como código](../infraestructura-como-código/): la base; GitOps agrega Git como autoridad y la reconciliación continua basada en extraer.
+- [Infraestructura como código](../infraestructura-como-código/): la base; GitOps añade Git como autoridad y la reconciliación continua basada en extraer.
 - [Políticas como código](../políticas-como-código/): verificaciones automatizadas en los pull requests y controles de admisión que mantienen los cambios malos fuera de Git y fuera del clúster.
-- [Infraestructura inmutable](../infraestructura-inmutable/): GitOps declara qué artefacto inmutable debería correr; la plataforma reemplaza, no edita.
-- [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/): la promoción mediante pull request mueve un digest de artefacto a través de los ambientes.
+- [Infraestructura inmutable](../infraestructura-inmutable/): GitOps declara qué artefacto inmutable debería ejecutarse; la plataforma reemplaza, no edita.
+- [Compila una vez, despliega muchas](../compila-una-vez-despliega-muchas/): la promoción mediante pull request mueve un digest de artefacto a través de los entornos.
 - [Pipeline de despliegue](../pipeline-de-despliegue/): en GitOps el pipeline termina en un commit en lugar de en un comando de despliegue.
 - [Despliegue continuo](../despliegue-continuo/): GitOps es una forma de automatizar el último paso.
 - [Pista de auditoría](../pista-de-auditoría/): la historia de Git da una para los cambios operativos.

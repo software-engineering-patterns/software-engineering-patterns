@@ -37,13 +37,13 @@ Request-Response, el patrón general de intercambio de mensajes de [solicitud-re
 
 ## Intención
 
-Cuando una aplicación envía un mensaje, permitirle recibir una respuesta del receptor, sin renunciar a la confiabilidad y el desacoplamiento de la mensajería.
+Cuando una aplicación envía un mensaje, permitirle recibir una respuesta del receptor, sin renunciar a la fiabilidad y el desacoplamiento de la mensajería.
 
 ## Problema
 
 Tu servicio de pago le pide a un servicio de precios una cotización final: precios base, promociones, impuestos y envío de un carrito. El servicio de precios se ejecuta detrás de un broker de mensajes porque las cotizaciones son costosas de calcular y el tráfico llega en ráfagas; las solicitudes se encolan en el pico y se vacían cuando se libera capacidad. Enviar el carrito como un [Mensaje de comando](../mensaje-de-comando/) es fácil. Recibir la cotización de vuelta no lo es.
 
-Un canal de mensajes no tiene camino de vuelta. El servicio de precios no tiene conexión de vuelta con quien llama, solo una cola de la que lee. Varias instancias de pago envían solicitudes al mismo tiempo, así que, aunque precios publique sus respuestas en algún lugar, cada instancia necesita recibir solo sus propias respuestas, y necesita emparejar cada respuesta con el cliente correcto que está esperando. Mientras tanto, algunas cotizaciones nunca devolverán: precios puede caerse, la solicitud puede expirar o la respuesta puede llegar mucho después de que el cliente se rindió.
+Un canal de mensajes no tiene camino de vuelta. El servicio de precios no tiene conexión de vuelta con quien llama, solo una cola de la que lee. Varias instancias de pago envían solicitudes al mismo tiempo, así que, aunque precios publique sus respuestas en algún lugar, cada instancia necesita recibir solo sus propias respuestas, y necesita emparejar cada respuesta con el cliente correcto que está esperando. Mientras tanto, algunas cotizaciones nunca volverán: precios puede caerse, la solicitud puede expirar o la respuesta puede llegar mucho después de que el cliente se rindió.
 
 Podrías cambiar a una llamada HTTP síncrona, pero entonces pierdes el búfer de la cola, sus garantías de entrega y la capacidad de que precios escale como [Consumidores en competencia](../consumidores-en-competencia/). Quieres la respuesta y la mensajería.
 
@@ -51,9 +51,9 @@ Podrías cambiar a una llamada HTTP síncrona, pero entonces pierdes el búfer d
 
 - **Los canales son de un solo sentido.** Un mensaje no tiene un camino inherente de vuelta a su emisor.
 - **Muchos solicitantes, muchos respondedores.** Las respuestas deben llegar a la instancia solicitante correcta y, dentro de ella, a quien llamó y está esperando.
-- **Quien llama quiere una respuesta.** Algunos se bloquean hasta que llega; otros continúan y manejan la respuesta como un callback.
+- **Quien llama quiere una respuesta.** Algunos se bloquean hasta que llega; otros continúan y gestionan la respuesta como un callback.
 - **Las respuestas pueden llegar tarde o nunca.** Sin una fecha límite, un solicitante fuga memoria e hilos esperando respuestas que no llegarán.
-- **Las fallas también deben viajar de vuelta.** «El carrito contiene un SKU desconocido» es una respuesta que el solicitante necesita, no algo para enterrar en una cola de mensajes muertos.
+- **Los fallos también deben viajar de vuelta.** «El carrito contiene un SKU desconocido» es una respuesta que el solicitante necesita, no algo para enterrar en una cola de mensajes muertos.
 - **Las llamadas síncronas son más simples.** Cada pieza de maquinaria aquí debe ganarse su lugar frente a una simple solicitud HTTP.
 
 ## Solución
@@ -62,7 +62,7 @@ Usa un par de canales: uno para las solicitudes y otro para las respuestas. El s
 
 Hohpe y Woolf describen la solicitud como, típicamente, un mensaje de comando y la respuesta como, típicamente, un mensaje de documento que lleva el resultado, o un error. También describen variantes comunes:
 
-- **RPC por mensajería**: la solicitud invoca una operación, y la respuesta lleva su valor de retorno o su falla.
+- **RPC por mensajería**: la solicitud invoca una operación, y la respuesta lleva su valor de retorno o su fallo.
 - **Consulta por mensajería**: la solicitud pide datos, y la respuesta es un documento que los contiene.
 - **Notificar y confirmar**: la solicitud es una notificación, y la respuesta solo confirma la recepción.
 
@@ -196,7 +196,7 @@ export class Requestor {
 }
 ```
 
-El respondedor es un servicio simple envuelto de forma que cada solicitud reciba exactamente una respuesta, de éxito o de falla, enviada a donde la solicitud pidió.
+El respondedor es un servicio simple envuelto de forma que cada solicitud reciba exactamente una respuesta, de éxito o de fallo, enviada a donde la solicitud pidió.
 
 ```typescript
 export function serveRequests<TReq, TRes>(
@@ -259,7 +259,7 @@ El encabezado de expiración permite que el servicio de precios se salte las sol
 
 ## Cuándo usarlo
 
-- Necesitas una respuesta de un servicio al que llegas mediante mensajería, por razones de búfer, nivelación de carga o confiabilidad.
+- Necesitas una respuesta de un servicio al que llegas mediante mensajería, por razones de búfer, nivelación de carga o fiabilidad.
 - El respondedor escala como consumidores en competencia sobre una cola compartida, y quieres que los solicitantes no sepan cuántas instancias existen.
 - Un orquestador, como una [Saga](../saga/) o un [Gestor de procesos](../gestor-de-procesos/), envía comandos y debe conocer el resultado de cada uno.
 - Las solicitudes y las respuestas cruzan fronteras de red o de organización donde una conexión directa no es práctica, pero se comparte un broker.
@@ -283,15 +283,15 @@ El encabezado de expiración permite que el servicio de precios se salte las sol
 | Los errores viajan de vuelta como respuestas, conservando la conversación | El estado pendiente vive en la memoria del solicitante y se pierde al reiniciar |
 | Admite callbacks asíncronos que escalan mejor que los hilos bloqueados | Más difícil de rastrear y depurar que una pila de llamadas síncronas |
 
-La tensión central está entre el desacoplamiento y la simplicidad. La solicitud-respuesta te da una respuesta sin atar a quien llama a la disponibilidad del respondedor en el instante de la llamada, pero reinventa, encima de la mensajería, la forma básica de una llamada remota que HTTP te da gratis. Rinde frutos cuando el broker ya se gana su lugar (nivelación de carga, confiabilidad, orquestación) y le agregas respuestas. Rara vez rinde frutos cuando la única razón del broker es hacer asíncrona una consulta síncrona.
+La tensión central está entre el desacoplamiento y la simplicidad. La solicitud-respuesta te da una respuesta sin atar a quien llama a la disponibilidad del respondedor en el instante de la llamada, pero reinventa, encima de la mensajería, la forma básica de una llamada remota que HTTP te da gratis. Rinde frutos cuando el broker ya se gana su lugar (nivelación de carga, fiabilidad, orquestación) y le agregas respuestas. Rara vez rinde frutos cuando la única razón del broker es hacer asíncrona una consulta síncrona.
 
 ## Notas de implementación
 
 - **Fija siempre una fecha límite.** Cada solicitud pendiente necesita un tiempo de espera, y la solicitud debería llevar una expiración para que los respondedores se salten el trabajo abandonado.
 - **Trata los tiempos de espera agotados como «desconocido», no como «fallido».** El respondedor todavía puede actuar sobre la solicitud. Haz idempotentes los comandos y deja que quien llama reintente de forma segura, o consulta el resultado más tarde.
 - **Elige de forma deliberada el alcance del canal de respuestas.** Una cola temporal por instancia solicitante es la elección habitual. Una cola por solicitud es simple pero costosa con volumen; una cola de respuestas compartida por todas las instancias significa que cualquier instancia puede recibir una respuesta destinada a otra, así que necesitas un almacén compartido de solicitudes pendientes o un paso de enrutamiento delante de las instancias. La función direct reply-to de RabbitMQ evita declarar colas de respuesta por completo.
-- **Responde también a las fallas.** Los errores de negocio y las fallas de validación pertenecen a la respuesta. Solo los mensajes que no pueden procesarse deberían ir a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
-- **Descarta a propósito las respuestas tardías.** Una respuesta con un identificador de correlación desconocido es normal después de un tiempo de espera agotado. Regístrala y cuéntala; un conteo creciente significa que tu tiempo de espera es demasiado corto o el respondedor demasiado lento.
+- **Responde también a los fallos.** Los errores de negocio y los fallos de validación pertenecen a la respuesta. Solo los mensajes que no pueden procesarse deberían ir a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
+- **Descarta a propósito las respuestas tardías.** Una respuesta con un identificador de correlación desconocido es normal después de un tiempo de espera agotado. Regístrala y cuéntala; un recuento creciente significa que tu tiempo de espera es demasiado corto o el respondedor demasiado lento.
 - **Oculta la mecánica.** Una [Pasarela de mensajería](../pasarela-de-mensajería/) presenta el intercambio como una función `async` ordinaria, como hace `quoteForCheckout` arriba.
 - **Prueba los bordes.** Simula una respuesta faltante, una respuesta duplicada, una respuesta de error y una respuesta que llega después del tiempo de espera.
 

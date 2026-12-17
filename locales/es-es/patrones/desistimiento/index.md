@@ -3,7 +3,7 @@ title: Desistimiento
 slug: desistimiento
 category: concurrency
 kind: pattern
-summary: Cuando a un objeto se le pide hacer algo que no puede o no necesita hacer en su estado actual, devuelve de inmediato en lugar de esperar o fallar de forma ruidosa.
+summary: Cuando a un objeto se le pide hacer algo que no puede o no necesita hacer en su estado actual, retorna de inmediato en lugar de esperar o fallar de forma ruidosa.
 aliases:
   - Patrón de desistimiento
   - Balking
@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-El desistimiento es la respuesta más simple a «¿qué debe hacer un objeto cuando se le pide actuar en el estado equivocado?»: nada. El objeto revisa su estado, y si la solicitud no tiene sentido en este momento (el trabajo ya se está ejecutando, el documento ya está guardado, el servicio se está apagando), devuelve enseguida, normalmente con un resultado que lo dice. Sin esperar, sin encolar, sin una excepción para una situación perfectamente normal.
+El desistimiento es la respuesta más simple a «¿qué debe hacer un objeto cuando se le pide actuar en el estado equivocado?»: nada. El objeto revisa su estado, y si la solicitud no tiene sentido en este momento (el trabajo ya se está ejecutando, el documento ya está guardado, el servicio se está apagando), retorna enseguida, normalmente con un resultado que lo dice. Sin esperar, sin encolar, sin una excepción para una situación perfectamente normal.
 
 ## También conocido como
 
@@ -39,11 +39,11 @@ Permitir que un objeto rechace una solicitud de forma barata e inmediata cuando 
 
 ## Problema
 
-Una tienda en línea mantiene sus niveles de existencias sincronizados con un sistema de gestión de almacén. Una sincronización lee el flujo de cambios del almacén desde un cursor y escribe los nuevos conteos de existencias en el catálogo. Tres cosas disparan una sincronización: un temporizador cada cinco minutos, un webhook que envía el almacén cuando cambian las existencias y un botón de «Sincronizar ahora» en la pantalla de administración.
+Una tienda en línea mantiene sus niveles de existencias sincronizados con un sistema de gestión de almacén. Una sincronización lee el flujo de cambios del almacén desde un cursor y escribe los nuevos recuentos de existencias en el catálogo. Tres cosas disparan una sincronización: un temporizador cada cinco minutos, un webhook que envía el almacén cuando cambian las existencias y un botón de «Sincronizar ahora» en la pantalla de administración.
 
-En una tarde ocupada el almacén envía cuarenta webhooks en un minuto, mientras se dispara el temporizador y una persona operadora presiona el botón dos veces. Cada disparador llama a `sync()`. Como cada sincronización abarca muchos puntos `await` (obtener el cursor, obtener los cambios, escribir en la base de datos), se intercalan. Dos sincronizaciones leen el mismo cursor, ambas aplican el mismo lote, y la que termina en segundo lugar escribe un cursor más viejo sobre uno más nuevo. La siguiente ejecución vuelve a reproducir cambios que ya se aplicaron. Mientras tanto la API del almacén empieza a devolver `429 Too Many Requests`.
+En una tarde ocupada el almacén envía cuarenta webhooks en un minuto, mientras se dispara el temporizador y una persona operadora presiona el botón dos veces. Cada disparador llama a `sync()`. Como cada sincronización abarca muchos puntos `await` (obtener el cursor, obtener los cambios, escribir en la base de datos), se intercalan. Dos sincronizaciones leen el mismo cursor, ambas aplican el mismo lote, y la que termina en segundo lugar escribe un cursor más antiguo sobre uno más nuevo. La siguiente ejecución vuelve a reproducir cambios que ya se aplicaron. Mientras tanto la API del almacén empieza a devolver `429 Too Many Requests`.
 
-Esperar no ayudaría: quien llama y se forma detrás de una sincronización en curso solo para ejecutar la misma sincronización otra vez no logra nada, porque la sincronización en curso recogerá todo lo que le importaba de todos modos. Lo que necesitan quienes llaman de más es un «ya estoy en eso» rápido y honesto.
+Esperar no ayudaría: quien llama y se forma detrás de una sincronización en curso solo para ejecutar la misma sincronización otra vez no logra nada, porque la sincronización en curso recogerá todo lo que le importaba igualmente. Lo que necesitan quienes llaman de más es un «ya estoy en eso» rápido y honesto.
 
 ## Contexto y fuerzas
 
@@ -59,9 +59,9 @@ Esperar no ayudaría: quien llama y se forma detrás de una sincronización en c
 Dale al objeto un estado explícito y una guarda al inicio de cada método que dependa del estado:
 
 1. Revisa el estado.
-2. Si la solicitud no es apropiada en ese estado, devuelve de inmediato, idealmente con un resultado que le diga a quien llama que se desistió y por qué.
+2. Si la solicitud no es apropiada en ese estado, retorna de inmediato, idealmente con un resultado que le diga a quien llama que se desistió y por qué.
 3. Si no, pasa al nuevo estado (por ejemplo, de inactivo a en ejecución) **en el mismo paso atómico** que la revisión, y luego haz el trabajo.
-4. Al terminar, con éxito o con falla, vuelve a un estado que acepte solicitudes.
+4. Al terminar, con éxito o con fallo, vuelve a un estado que acepte solicitudes.
 
 En un lenguaje multihilo, los pasos 1 y 3 ocurren dentro de un bloque sincronizado o como una sola comparación e intercambio. En JavaScript, deben ocurrir de forma síncrona, antes del primer `await`, para que nadie más que llame pueda ejecutarse en medio.
 
@@ -70,7 +70,7 @@ Los participantes son:
 - **Objeto que desiste**: es dueño del estado y de los métodos con guarda.
 - **Estado**: a menudo una pequeña [máquina de estados finitos](https://en.wikipedia.org/wiki/Finite-state_machine) como inactivo, en ejecución, pausado, detenido.
 - **Guarda**: la condición que decide si una solicitud procede o desiste.
-- **Clientes**: quienes llaman y pueden invocar el método en cualquier momento y deben manejar un resultado de desistimiento.
+- **Clientes**: quienes llaman y pueden invocar el método en cualquier momento y deben gestionar un resultado de desistimiento.
 
 El desistimiento es hermano de la [Suspensión con guarda](../suspensión-con-guarda/). Ambos prueban una precondición. La suspensión con guarda espera hasta que la condición se vuelva verdadera; el desistimiento se rinde enseguida. Elige el desistimiento cuando esperar sería inútil o quien llama tiene mejores cosas que hacer.
 
@@ -87,7 +87,7 @@ stateDiagram-v2
     Paused --> Idle: resume
 ```
 
-Solo una transición hace trabajo real: de Idle a Running. Cada otra solicitud que llega mientras el objeto está en ejecución o pausado toma un ciclo sobre sí misma y devuelve de inmediato. Pase lo que pase dentro del trabajo, un bloque `finally` garantiza la transición de vuelta a Idle, así que una sincronización fallida nunca deja al objeto atorado en Running.
+Solo una transición hace trabajo real: de Idle a Running. Cada otra solicitud que llega mientras el objeto está en ejecución o pausado toma un bucle sobre sí misma y retorna de inmediato. Pase lo que pase dentro del trabajo, un bloque `finally` garantiza la transición de vuelta a Idle, así que una sincronización fallida nunca deja al objeto atascado en Running.
 
 ## Ejemplo
 
@@ -152,7 +152,7 @@ export class InventorySynchronizer {
 }
 ```
 
-Tres tipos de llamada muy distintos usan el mismo método, y cada uno maneja un desistimiento a su manera.
+Tres tipos de llamada muy distintos usan el mismo método, y cada uno gestiona un desistimiento a su manera.
 
 ```typescript
 const sync = new InventorySynchronizer(warehouseClient, catalogRepository);
@@ -195,12 +195,12 @@ Cuarenta webhooks en un minuto ahora producen un puñado de sincronizaciones, nu
 - El trabajo en curso satisfará a quien lo pidió de nuevo, así que no hay nada que esperar.
 - Una operación no tiene nada que hacer en el estado actual: guardar un documento sin cambios, vaciar un búfer vacío, arrancar un componente ya arrancado.
 - Un componente se está apagando o está pausado y debería rechazar el trabajo nuevo sin bloquear a quienes llaman.
-- Quienes llaman pueden ignorar o reportar de forma sensata una respuesta de «ahora no».
+- Quienes llaman pueden ignorar o notificar de forma sensata una respuesta de «ahora no».
 
 ## Cuándo no usarlo
 
 - Quien llama necesita el resultado del trabajo. Usa la [Suspensión con guarda](../suspensión-con-guarda/) para esperar el estado, o comparte el resultado en curso con la [Fusión de solicitudes](../fusión-de-solicitudes/).
-- Cada solicitud trae datos distintos que deben procesarse. El desistimiento los tiraría; encólalos en su lugar (consulta [Productor-consumidor](../productor-consumidor/)).
+- Cada solicitud trae datos distintos que deben procesarse. El desistimiento los descartaría; encólalos en su lugar (consulta [Productor-consumidor](../productor-consumidor/)).
 - El problema real es la tasa de solicitudes, no el estado. Limitar las llamadas por ventana de tiempo es [Limitación de tasa](../limitación-de-tasa/) o [Estrangulamiento](../estrangulamiento/); el desistimiento trata del estado del objeto, no del reloj.
 - El rechazo indica un error de programación, como llamar a `write` sobre un flujo cerrado. Eso merece una excepción, según [Falla rápido](../falla-rápido/).
 - Una solicitud que llega durante una ejecución trae noticias que la ejecución podría perderse. El desistimiento simple las pierde; usa la variante de «volver a ejecutar una vez» descrita abajo.
@@ -209,10 +209,10 @@ Cuarenta webhooks en un minuto ahora producen un puñado de sincronizaciones, nu
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Quienes llaman nunca se bloquean en una operación que ya está en curso | Las solicitudes se tiran, lo que está mal si traen datos únicos |
-| Evita el trabajo duplicado y traslapado sin una cola | Los desistimientos silenciosos pueden esconder un estado atorado; necesita métricas |
+| Quienes llaman nunca se bloquean en una operación que ya está en curso | Las solicitudes se descartan, lo que está mal si traen datos únicos |
+| Evita el trabajo duplicado y solapado sin una cola | Los desistimientos silenciosos pueden esconder un estado atascado; necesita métricas |
 | Muy barato: una revisión de estado | Un disparador que llega a mitad de una ejecución puede perderse a menos que agregues una bandera de reejecución |
-| Hace explícito y fácil de probar el comportamiento que depende del estado | Quienes llaman deben manejar un tercer resultado además del éxito y la falla |
+| Hace explícito y fácil de probar el comportamiento que depende del estado | Quienes llaman deben gestionar un tercer resultado además del éxito y el fallo |
 | Les da a los disparadores un comportamiento [idempotente](https://en.wikipedia.org/wiki/Idempotence) a nivel de método | Revisar y reclamar debe ser atómico, un requisito sutil en código con hilos |
 
 La tensión central está entre la capacidad de respuesta y la completitud. El desistimiento mantiene rápido a cada quien que llama y tranquilo al sistema, al precio de ignorar solicitudes. Eso es exactamente lo correcto cuando la solicitud ignorada es redundante, y exactamente lo incorrecto cuando no lo es. La prueba es simple: si el trabajo ya en curso cubre por completo lo que quería quien llamó tarde, desiste. Si quien llamó tarde sabe algo que el trabajo en curso no sabe, espera, encola o recuerda ejecutar de nuevo.
@@ -223,16 +223,16 @@ La tensión central está entre la capacidad de respuesta y la completitud. El d
 - **Libera siempre.** Restablece el estado en `finally`, o una sola excepción deja al objeto desistiendo para siempre.
 - **Variante de volver a ejecutar una vez.** Si un disparador puede llegar con noticias que la sincronización en curso podría perderse (un cambio confirmado justo después de leer el cursor), activa una bandera `pendingRerun` al desistir con «already-running», y haz que la sincronización en curso dé una vuelta más si la bandera está activa. Esto colapsa cualquier número de disparadores durante una ejecución en exactamente una ejecución de seguimiento.
 - **Devuelve una razón.** Un booleano de «¿se ejecutó?» es mejor que nada; un código de razón es todavía mejor para los registros y las interfaces de usuario.
-- **Cuenta los desistimientos.** Exporta los conteos de desistimientos por razón. Un conteo de «already-running» que sube de forma constante sin finalizaciones significa que una sincronización está colgada.
-- **Entre procesos, desiste sobre una bandera compartida.** Con varias instancias, una bandera en memoria solo evita el traslape dentro de un proceso. Usa un arrendamiento o un [Candado distribuido](../candado-distribuido/) y desiste cuando no puedas adquirirlo.
+- **Cuenta los desistimientos.** Exporta los recuentos de desistimientos por razón. Un recuento de «already-running» que sube de forma constante sin finalizaciones significa que una sincronización está colgada.
+- **Entre procesos, desiste sobre una bandera compartida.** Con varias instancias, una bandera en memoria solo evita el solape dentro de un proceso. Usa un arrendamiento o un [Candado distribuido](../candado-distribuido/) y desiste cuando no puedas adquirirlo.
 - **Prueba las carreras.** Llama al método dos veces sin esperar la primera, y verifica que la segunda desiste y que el trabajo se ejecutó una vez.
 
 ## Usos conocidos
 
-- `Thread.start()` de Java se niega a arrancar un hilo que ya se arrancó; lanza una excepción en lugar de devolver en silencio, lo que muestra la línea entre desistir y fallar rápido.
+- `Thread.start()` de Java se niega a arrancar un hilo que ya se arrancó; lanza una excepción en lugar de retornar en silencio, lo que muestra la línea entre desistir y fallar rápido.
 - Los editores de texto y los IDEs se saltan un autoguardado cuando el búfer no tiene cambios.
-- Los planificadores de trabajos al estilo cron comúnmente ofrecen una política de traslape de «saltar si todavía se está ejecutando», por ejemplo, `concurrencyPolicy: Forbid` del CronJob de Kubernetes, que se salta una ejecución nueva mientras la anterior sigue activa.
-- Los ciclos de refresco en segundo plano de las bibliotecas de caché se saltan un refresco cuando ya hay uno en curso para la misma clave.
+- Los planificadores de trabajos al estilo cron comúnmente ofrecen una política de solape de «saltar si todavía se está ejecutando», por ejemplo, `concurrencyPolicy: Forbid` del CronJob de Kubernetes, que se salta una ejecución nueva mientras la anterior sigue activa.
+- Los bucles de refresco en segundo plano de las bibliotecas de caché se saltan un refresco cuando ya hay uno en curso para la misma clave.
 
 ## Patrones relacionados
 

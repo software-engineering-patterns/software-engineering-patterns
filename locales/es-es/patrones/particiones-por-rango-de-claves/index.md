@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Las particiones por rango de claves le asignan a cada partición una porción contigua del espacio de claves ordenado, como «cada clave desde `customer#4000` hasta `customer#7000`, sin incluirla». Como las claves vecinas viven juntas, un recorrido por rango toca solo las pocas particiones que se traslapan con el rango. Las particiones se dividen cuando crecen demasiado o están demasiado ocupadas, así que la distribución se adapta a los datos en lugar de fijarse desde el principio.
+Las particiones por rango de claves le asignan a cada partición una porción contigua del espacio de claves ordenado, como «cada clave desde `customer#4000` hasta `customer#7000`, sin incluirla». Como las claves vecinas viven juntas, un recorrido por rango toca solo las pocas particiones que se solapan con el rango. Las particiones se dividen cuando crecen demasiado o están demasiado ocupadas, así que la distribución se adapta a los datos en lugar de fijarse desde el principio.
 
 ## También conocido como
 
@@ -54,9 +54,9 @@ Lo que quieres es que todos los pedidos de un cliente estén uno junto a otro, o
 
 ## Solución
 
-Ordena el espacio de claves con un orden total, normalmente el [orden lexicográfico](https://en.wikipedia.org/wiki/Lexicographic_order) byte por byte, y divídelo en rangos semiabiertos `[start, end)` que juntos cubran cada clave posible sin huecos ni traslapes. El primer rango empieza en la clave vacía y el último no tiene límite superior. Cada rango es una partición, cuyo dueño es un nodo (y que normalmente se replica).
+Ordena el espacio de claves con un orden total, normalmente el [orden lexicográfico](https://en.wikipedia.org/wiki/Lexicographic_order) byte por byte, y divídelo en rangos semiabiertos `[start, end)` que juntos cubran cada clave posible sin huecos ni solapamientos. El primer rango empieza en la clave vacía y el último no tiene límite superior. Cada rango es una partición, cuyo dueño es un nodo (y que normalmente se replica).
 
-Una **tabla de rangos** (a veces un meta-rango guardado en la propia base de datos) lista los rangos en orden. Para encontrar la partición de una clave, haz una búsqueda binaria en la tabla del último rango cuyo inicio sea menor o igual que la clave. Para atender una [consulta por rango](https://en.wikipedia.org/wiki/Range_query_(database)), encuentra cada rango que se traslape con el intervalo pedido y lee de cada uno en orden.
+Una **tabla de rangos** (a veces un meta-rango guardado en la propia base de datos) lista los rangos en orden. Para encontrar la partición de una clave, haz una búsqueda binaria en la tabla del último rango cuyo inicio sea menor o igual que la clave. Para atender una [consulta por rango](https://en.wikipedia.org/wiki/Range_query_(database)), encuentra cada rango que se solape con el intervalo pedido y lee de cada uno en orden.
 
 Los rangos no son estáticos. Cuando un rango excede un umbral de tamaño o de carga, su dueño elige una clave de división (a menudo la clave mediana, o una clave cercana a la mitad por tamaño) y el coordinador reemplaza un rango por dos. Dividir es barato porque, al principio, ambas mitades se quedan en el mismo nodo; solo cambian los metadatos. Después, el coordinador puede mover una mitad a un nodo menos ocupado. Los rangos vecinos pequeños pueden fusionarse.
 
@@ -64,7 +64,7 @@ Los participantes son:
 
 - **Tabla de rangos**: la lista ordenada de rangos con sus dueños y un número de versión.
 - **Coordinador**: decide las divisiones, las fusiones y los movimientos, y publica las nuevas versiones de la tabla de rangos. Normalmente es un almacén fuertemente consistente o el líder de un clúster pequeño.
-- **Dueños de rangos**: nodos de almacenamiento que atienden las lecturas y escrituras de sus rangos, rastrean el tamaño y la carga de cada rango y rechazan las claves fuera de sus rangos.
+- **Dueños de rangos**: nodos de almacenamiento que atienden las lecturas y escrituras de sus rangos, siguen el tamaño y la carga de cada rango y rechazan las claves fuera de sus rangos.
 - **Clientes o enrutadores**: cachean la tabla de rangos, enrutan las solicitudes de una sola clave y los recorridos por rango, y refrescan cuando se les dice que su tabla está desactualizada.
 
 ## Estructura
@@ -82,7 +82,7 @@ flowchart TB
     end
 ```
 
-El enrutador hace una búsqueda binaria en su tabla cacheada y envía el recorrido del cliente al único rango que contiene el prefijo de clave de ese cliente. Mientras tanto, el dueño del rango 2 reporta que el rango creció más allá de su límite de tamaño. El coordinador elige una clave de división, registra dos rangos donde había uno y publica una nueva versión de la tabla. Los enrutadores que todavía tienen la versión vieja reciben una respuesta de «rango movido o dividido» en su siguiente solicitud y refrescan.
+El enrutador hace una búsqueda binaria en su tabla cacheada y envía el recorrido del cliente al único rango que contiene el prefijo de clave de ese cliente. Mientras tanto, el dueño del rango 2 informa de que el rango creció más allá de su límite de tamaño. El coordinador elige una clave de división, registra dos rangos donde había uno y publica una nueva versión de la tabla. Los enrutadores que todavía tienen la versión antigua reciben una respuesta de «rango movido o dividido» en su siguiente solicitud y refrescan.
 
 ## Ejemplo
 
@@ -220,7 +220,7 @@ Fíjate en cómo se diseñó la clave: rellenar con ceros el ID del cliente hace
 - No puedes predecir de antemano la distribución de las claves y quieres que la distribución se adapte de forma automática mediante divisiones.
 - El volumen de datos crece sin un techo conocido, así que las particiones deben mantenerse lo bastante pequeñas para moverlas mediante divisiones.
 - Quieres que los registros relacionados estén ubicados juntos por prefijo de clave para que las operaciones de varias filas sobre ellos toquen una sola partición.
-- Operas (o compras) un sistema con un coordinador confiable para los metadatos de los rangos, como una base de datos que guarda su tabla de rangos en sus propios meta-rangos replicados.
+- Operas (o compras) un sistema con un coordinador fiable para los metadatos de los rangos, como una base de datos que guarda su tabla de rangos en sus propios meta-rangos replicados.
 
 ## Cuándo no usarlo
 
@@ -234,19 +234,19 @@ Fíjate en cómo se diseñó la clave: rellenar con ceros el ID del cliente hace
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los recorridos por rango tocan solo los rangos que se traslapan con la consulta | La ubicación ordenada concentra la carga: las claves secuenciales crean puntos calientes |
+| Los recorridos por rango tocan solo los rangos que se solapan con la consulta | La ubicación ordenada concentra la carga: las claves secuenciales crean puntos calientes |
 | La distribución se adapta a los datos mediante divisiones y fusiones | Las divisiones, las fusiones y los movimientos necesitan un coordinador y actualizaciones cuidadosas de los metadatos |
-| Las particiones se mantienen lo bastante pequeñas para moverlas y recuperarlas rápido | El enrutamiento necesita una tabla ordenada y búsqueda binaria, y los clientes deben manejar tablas desactualizadas |
+| Las particiones se mantienen lo bastante pequeñas para moverlas y recuperarlas rápido | El enrutamiento necesita una tabla ordenada y búsqueda binaria, y los clientes deben gestionar tablas desactualizadas |
 | Los registros relacionados quedan ubicados juntos por prefijo de clave | El buen rendimiento depende mucho del diseño de las claves |
-| La división puede empezar antes de que existan datos, dividiendo de antemano en límites conocidos | La carga inicial sobre una tabla vacía pega en un solo rango a menos que la dividas de antemano |
+| La división puede empezar antes de que existan datos, dividiendo de antemano en límites conocidos | La carga inicial sobre una tabla vacía cae en un solo rango a menos que la dividas de antemano |
 
 La tensión central está entre la localidad y el balance. Mantener juntas las claves vecinas es lo que hace rápidos los recorridos, y también es lo que hace que un vecindario ocupado sobrecargue un nodo. El particionamiento por hash tiene el perfil opuesto. Resuelves la tensión sobre todo con el diseño de las claves (pon primero un componente de alta cardinalidad y con acceso parejo, y en segundo lugar el componente ordenable) y con divisiones basadas en la carga, y aceptas que una sola clave de verdad caliente no puede dividirse en absoluto.
 
 ## Notas de implementación
 
-- **Compara bytes, no cadenas según la configuración regional.** Los sistemas reales ordenan las claves como arreglos de bytes sin signo. En TypeScript, guarda las claves como `Uint8Array` y compáralas byte por byte si pueden contener datos no ASCII o binarios; nunca uses `localeCompare` para enrutar.
+- **Compara bytes, no cadenas según la configuración regional.** Los sistemas reales ordenan las claves como arrays de bytes sin signo. En TypeScript, guarda las claves como `Uint8Array` y compáralas byte por byte si pueden contener datos no ASCII o binarios; nunca uses `localeCompare` para enrutar.
 - **Divide de antemano para las cargas masivas.** Si conoces los límites (cubetas de ID de cliente, IDs de inquilino), crea los rangos antes de cargar para que las primeras horas no martillen un solo nodo.
-- **Divide por carga además de por tamaño.** Un rango pequeño todavía puede ser el más ocupado. Rastrea las consultas por segundo por rango y divide los rangos calientes en una clave que balancee la carga, no los bytes.
+- **Divide por carga además de por tamaño.** Un rango pequeño todavía puede ser el más ocupado. Mide las consultas por segundo por rango y divide los rangos calientes en una clave que balancee la carga, no los bytes.
 - **Evita las claves iniciales monotónicas.** Antepón a las claves ordenadas por tiempo una cubeta o un ID de entidad, o acepta un camino de escritura dedicado para la cola. Tanto la documentación de Bigtable como la de HBase advierten sobre las claves de fila que empiezan con una marca de tiempo.
 - **Haz que las divisiones solo toquen metadatos.** Primero divide en su lugar y luego mueve una mitad por separado. Esto mantiene la parte cara (copiar datos) desacoplada del cambio de enrutamiento.
 - **Usa revisiones de versión en el enrutamiento.** Los dueños deben rechazar las claves fuera de sus rangos actuales y devolver la versión más nueva de la tabla para que los clientes refresquen.

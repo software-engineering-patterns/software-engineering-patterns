@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un receptor idempotente es un consumidor de mensajes que puede recibir con seguridad el mismo mensaje más de una vez. Reconoce y descarta los duplicados, o maneja mensajes cuyo significado vuelve inofensiva la repetición. Como casi todo sistema de mensajería práctico entrega «al menos una vez», esta es la mitad del trato que le toca al receptor para que la mensajería confiable sea correcta.
+Un receptor idempotente es un consumidor de mensajes que puede recibir con seguridad el mismo mensaje más de una vez. Reconoce y descarta los duplicados, o procesa mensajes cuyo significado vuelve inofensiva la repetición. Como casi todo sistema de mensajería práctico entrega «al menos una vez», esta es la mitad del trato que le toca al receptor para que la mensajería fiable sea correcta.
 
 ## También conocido como
 
@@ -37,7 +37,7 @@ Consumidor idempotente (idempotent consumer, el nombre que usa Chris Richardson 
 
 ## Intención
 
-Hacer que el efecto de manejar un mensaje sea independiente de cuántas veces llega ese mensaje, para que el sistema de mensajería y el emisor tengan libertad de volver a entregar cada vez que no estén seguros de si un mensaje llegó.
+Hacer que el efecto de procesar un mensaje sea independiente de cuántas veces llega ese mensaje, para que el sistema de mensajería y el emisor tengan libertad de volver a entregar cada vez que no estén seguros de si un mensaje llegó.
 
 ## Problema
 
@@ -45,7 +45,7 @@ Imagina un servicio de facturación que consume mensajes `PaymentCaptured` de un
 
 Nada de esto es un error del broker. Un broker no puede saber si un consumidor que se quedó callado hizo el trabajo o no, así que hace lo único seguro y vuelve a entregar. Los emisores enfrentan la misma incertidumbre: un productor que agota su tiempo de espera esperando la confirmación de una publicación normalmente vuelve a enviar, y si la primera publicación sí llegó, la cola ahora tiene dos copias. Los reintentos en la red, los reenvíos desde un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) y las reproducciones después de una caída también producen duplicados.
 
-No puedes arreglar esto haciendo que la entrega sea «exactamente una vez» de extremo a extremo. Es una versión del [problema de los dos generales](https://en.wikipedia.org/wiki/Two_Generals%27_Problem): sobre un enlace no confiable, el emisor y el receptor nunca pueden estar seguros de que ambos lados están de acuerdo en que un mensaje se manejó. Lo que sí puedes hacer es volver inofensivos los duplicados en el lugar donde ocurre el efecto secundario.
+No puedes arreglar esto haciendo que la entrega sea «exactamente una vez» de extremo a extremo. Es una versión del [problema de los dos generales](https://en.wikipedia.org/wiki/Two_Generals%27_Problem): sobre un enlace no fiable, el emisor y el receptor nunca pueden estar seguros de que ambos lados están de acuerdo en que un mensaje se procesó. Lo que sí puedes hacer es volver inofensivos los duplicados en el lugar donde ocurre el efecto secundario.
 
 ## Contexto y fuerzas
 
@@ -58,7 +58,7 @@ No puedes arreglar esto haciendo que la entrega sea «exactamente una vez» de e
 
 ## Solución
 
-Dale a cada mensaje una identidad estable, y haz que el manejo que hace el receptor de una identidad dada ocurra, en efecto, como máximo una vez. Hay dos caminos amplios para llegar ahí, y Hohpe y Woolf nombran ambos.
+Dale a cada mensaje una identidad estable, y haz que el procesamiento que hace el receptor de una identidad dada ocurra, en efecto, como máximo una vez. Hay dos caminos amplios para llegar ahí, y Hohpe y Woolf nombran ambos.
 
 1. **Deduplicación explícita.** El receptor mantiene un registro de los identificadores de mensajes que ya procesó. Al llegar un mensaje, revisa el registro; si el ID está presente, acusa recibo del mensaje y no hace nada más. Si no, procesa el mensaje y registra el ID en la misma unidad de trabajo atómica que el cambio de negocio.
 2. **Semántica de mensajes idempotente.** Diseña los mensajes para que la repetición sea inofensiva: envía valores absolutos («el saldo ahora es 150») o transiciones de estado con guardas («marca la factura 77 como pagada si está abierta») en lugar de deltas («suma 50»). Los números de versión y las actualizaciones condicionales entran en esta categoría.
@@ -70,7 +70,7 @@ Los participantes son:
 - **Emisor**: asigna un ID de mensaje único y estable, idealmente derivado del evento de negocio (por ejemplo, el ID del pago) para que un reenvío lleve el mismo ID.
 - **Canal**: entrega al menos una vez y puede reordenar o duplicar.
 - **Receptor idempotente**: envuelve al manejador de negocio con la revisión de duplicados.
-- **Almacén de mensajes procesados**: una tabla, un almacén clave-valor o un log de IDs manejados, con un periodo de retención más largo que la ventana de reentrega más larga plausible.
+- **Almacén de mensajes procesados**: una tabla, un almacén clave-valor o un log de IDs procesados, con un periodo de retención más largo que la ventana de reentrega más larga plausible.
 - **Manejador de negocio**: el código que realiza el efecto secundario, sin saber de los duplicados.
 
 La regla de diseño clave es la atomicidad. Registrar «procesé el mensaje M» y aplicar el efecto de M deben confirmarse juntos. Si se confirman por separado, una caída entre ellos recrea el problema original.
@@ -183,21 +183,21 @@ subscribe<PaymentCaptured>("payments.captured", (message) => receiver.receive(me
 
 Algunas decisiones son deliberadas. `ON CONFLICT DO NOTHING` convierte la revisión y la reclamación en una sola sentencia atómica, así que dos instancias del consumidor que compiten por el mismo mensaje no pueden avanzar ambas. El nombre del consumidor es parte de la clave, porque dos servicios distintos que consumen `PaymentCaptured` deben procesarlo cada uno una vez. El acuse de recibo ocurre solo después de la confirmación. La inserción en el libro mayor también te da una segunda línea de defensa: un índice único sobre `ledger_entries.payment_id` rechazaría un abono duplicado aunque el ID del mensaje fuera de algún modo distinto, lo cual es idempotencia semántica basada en la clave de negocio.
 
-Un trabajo periódico borra de `processed_messages` las filas más viejas que la ventana de retención, por ejemplo 14 días cuando la retención máxima del broker es de 7 días.
+Un trabajo periódico borra de `processed_messages` las filas más antiguas que la ventana de retención, por ejemplo 14 días cuando la retención máxima del broker es de 7 días.
 
 ## Cuándo usarlo
 
 - Tu broker o tu transporte garantiza la entrega al menos una vez, lo que casi siempre es el caso.
-- Manejar un mensaje tiene un efecto secundario que no debe repetirse: se mueve dinero, se aparta inventario, se envía un correo, se crea un pedido.
+- Procesar un mensaje tiene un efecto secundario que no debe repetirse: se mueve dinero, se reserva inventario, se envía un correo, se crea un pedido.
 - Reenvías mensajes desde una cola de mensajes muertos o reproduces un flujo después de un incidente.
 - Los emisores reintentan las publicaciones cuando agotan su tiempo de espera, así que los duplicados pueden entrar al canal antes de que el broker vea siquiera un acuse de recibo.
 - Ejecutas [Consumidores en competencia](../consumidores-en-competencia/) y un consumidor lento puede perder su arrendamiento mientras otra instancia toma el mismo mensaje.
 
 ## Cuándo no usarlo
 
-- El manejador ya es idempotente por naturaleza, por ejemplo, sobrescribe una entrada de caché o hace upsert de una proyección por clave con una revisión de versión. Una tabla de deduplicación agrega costo sin beneficio.
+- El manejador ya es idempotente por naturaleza, por ejemplo, sobrescribe una entrada de caché o hace upsert de una proyección por clave con una revisión de versión. Una tabla de deduplicación agrega coste sin beneficio.
 - Los efectos duplicados son inofensivos y baratos, como recalcular una métrica o refrescar una entrada de un índice de búsqueda.
-- El broker ofrece una deduplicación que cubre toda tu ventana de falla y solo te importan las publicaciones duplicadas (por ejemplo, las colas FIFO de Amazon SQS dentro de su intervalo de deduplicación de cinco minutos). Sé honesto, eso sí, sobre la reentrega del lado del consumidor, que la deduplicación del lado del broker normalmente no cubre.
+- El broker ofrece una deduplicación que cubre toda tu ventana de fallo y solo te importan las publicaciones duplicadas (por ejemplo, las colas FIFO de Amazon SQS dentro de su intervalo de deduplicación de cinco minutos). Sé honesto, eso sí, sobre la reentrega del lado del consumidor, que la deduplicación del lado del broker normalmente no cubre.
 - Estás diseñando una API HTTP síncrona donde el cliente controla los reintentos. Ahí el patrón [Clave de idempotencia](../clave-de-idempotencia/), que guarda la respuesta para una clave proporcionada por el cliente y la devuelve al reintentar, encaja mejor.
 
 ## Ventajas y desventajas
@@ -206,19 +206,19 @@ Un trabajo periódico borra de `processed_messages` las filas más viejas que la
 | --- | --- |
 | Hace que la entrega al menos una vez se comporte como un procesamiento de exactamente una vez para el propio estado del receptor | Requiere un ID de mensaje estable asignado por el emisor, que no todo productor proporciona |
 | Permite que los brokers, los emisores y quienes operan reintenten y reenvíen con libertad | Agrega una escritura por mensaje y una tabla que hay que podar |
-| Maneja los duplicados concurrentes cuando se respalda con una restricción de unicidad | Solo cubre los efectos secundarios que están dentro de la misma transacción que el registro de deduplicación |
+| Gestiona los duplicados concurrentes cuando se respalda con una restricción de unicidad | Solo cubre los efectos secundarios que están dentro de la misma transacción que el registro de deduplicación |
 | Mantiene al manejador de negocio ajeno a la semántica de entrega | Una ventana de retención demasiado corta deja pasar los duplicados tardíos |
 
-La tensión central está entre el alcance de la garantía y su costo. Un registro de deduplicación en la misma transacción de base de datos que el cambio de negocio es barato y hermético, pero solo para esa base de datos. En el momento en que el manejador llama a un proveedor de pagos, envía un correo o publica otro mensaje, la transacción ya no puede cubrir el efecto. Entonces necesitas empujar la idempotencia hacia fuera: pasa el ID del mensaje como clave de idempotencia a la API externa, publica los mensajes salientes mediante una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que se confirmen junto con el registro de deduplicación, o acepta un «posiblemente dos veces» documentado para los efectos de bajo riesgo como las notificaciones.
+La tensión central está entre el alcance de la garantía y su coste. Un registro de deduplicación en la misma transacción de base de datos que el cambio de negocio es barato y hermético, pero solo para esa base de datos. En el momento en que el manejador llama a un proveedor de pagos, envía un correo o publica otro mensaje, la transacción ya no puede cubrir el efecto. Entonces necesitas empujar la idempotencia hacia fuera: pasa el ID del mensaje como clave de idempotencia a la API externa, publica los mensajes salientes mediante una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) para que se confirmen junto con el registro de deduplicación, o acepta un «posiblemente dos veces» documentado para los efectos de bajo riesgo como las notificaciones.
 
 ## Notas de implementación
 
-- **Elige el ID con cuidado.** Un ID de entrega asignado por el broker cambia en cada publicación, así que no atrapa las publicaciones duplicadas. Prefiere un ID fijado por el productor, idealmente derivado del evento de negocio, y llévalo en un encabezado. Consulta [Identificador de correlación](../identificador-de-correlación/) para la idea relacionada de IDs que ligan las respuestas con las solicitudes.
+- **Elige el ID con cuidado.** Un ID de entrega asignado por el broker cambia en cada publicación, así que no detecta las publicaciones duplicadas. Prefiere un ID fijado por el productor, idealmente derivado del evento de negocio, y llévalo en un encabezado. Consulta [Identificador de correlación](../identificador-de-correlación/) para la idea relacionada de IDs que ligan las respuestas con las solicitudes.
 - **Acusa recibo después de confirmar.** Acusar recibo primero convierte los duplicados en pérdidas.
-- **Maneja los mensajes envenenados.** Si el manejador falla de forma determinista, el mensaje devuelve para siempre. Limita las entregas y enruta las fallas a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
-- **Piensa en el orden.** La deduplicación no reordena. Si una actualización más vieja puede llegar después de una más nueva, usa números de versión para que el receptor ignore el estado obsoleto, o pon un [Resecuenciador](../resecuenciador/) antes.
+- **Gestiona los mensajes envenenados.** Si el manejador falla de forma determinista, el mensaje vuelve para siempre. Limita las entregas y enruta los fallos a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
+- **Piensa en el orden.** La deduplicación no reordena. Si una actualización más antigua puede llegar después de una más nueva, usa números de versión para que el receptor ignore el estado obsoleto, o pon un [Resecuenciador](../resecuenciador/) antes.
 - **Separa «en curso» de «terminado» para el trabajo largo.** Cuando el efecto no puede compartir una transacción, algunas implementaciones guardan un estado (`in-progress`, `completed`) con una expiración, para que una caída a la mitad permita que una entrega posterior reintente en lugar de tratarse como terminada.
-- **No dependas solo de una caché.** Un conjunto en memoria o un [filtro de Bloom](https://en.wikipedia.org/wiki/Bloom_filter) pueden rechazar a bajo costo los duplicados obvios, pero los desalojos y los reinicios pierden la memoria. Trátalos como una optimización delante de la revisión durable.
+- **No dependas solo de una caché.** Un conjunto en memoria o un [filtro de Bloom](https://en.wikipedia.org/wiki/Bloom_filter) pueden rechazar a bajo coste los duplicados obvios, pero los desalojos y los reinicios pierden la memoria. Trátalos como una optimización delante de la revisión durable.
 - **Prueba las ventanas de caída.** Mata al consumidor después de confirmar y antes de acusar recibo, y entrega el mismo mensaje a dos instancias a la vez. Ambas pruebas deberían dejar exactamente un asiento en el libro mayor.
 
 ## Usos conocidos
@@ -226,13 +226,13 @@ La tensión central está entre el alcance de la garantía y su costo. Un regist
 - El EIP Idempotent Consumer de Apache Camel, con repositorios intercambiables respaldados por memoria, archivos, JDBC, Redis y otros.
 - El `IdempotentReceiverInterceptor` de Spring Integration, que usa un almacén de metadatos para descartar o marcar los duplicados.
 - Powertools for AWS Lambda ofrece una utilidad de idempotencia que registra los resultados del manejador en DynamoDB, indexados por un hash del evento.
-- El Outbox de NServiceBus guarda los IDs de los mensajes entrantes y los mensajes salientes en la transacción de la base de datos de negocio para deduplicar el manejo.
+- El Outbox de NServiceBus guarda los IDs de los mensajes entrantes y los mensajes salientes en la transacción de la base de datos de negocio para deduplicar el procesamiento.
 - La detección de duplicados de Azure Service Bus y la deduplicación de las FIFO de Amazon SQS quitan los envíos duplicados dentro de una ventana de tiempo en el broker; complementan, en lugar de reemplazar, la idempotencia del lado del receptor.
 
 ## Patrones relacionados
 
 - [Clave de idempotencia](../clave-de-idempotencia/): la contraparte de solicitud-respuesta, donde una clave proporcionada por el cliente permite que una API devuelva el resultado original al reintentar.
-- [Entrega garantizada](../entrega-garantizada/): la razón por la que existen los duplicados; la entrega confiable y la recepción idempotente trabajan en pareja.
+- [Entrega garantizada](../entrega-garantizada/): la razón por la que existen los duplicados; la entrega fiable y la recepción idempotente trabajan en pareja.
 - [Canal de mensajes muertos](../canal-de-mensajes-muertos/): reenviar desde él es seguro solo cuando el receptor es idempotente.
 - [Consumidores en competencia](../consumidores-en-competencia/): los consumidores concurrentes hacen necesaria la revisión atómica de duplicados.
 - [Cliente transaccional](../cliente-transaccional/): permite que el receptor confirme el registro de deduplicación, el efecto y el acuse de recibo como una unidad donde el broker lo admite.

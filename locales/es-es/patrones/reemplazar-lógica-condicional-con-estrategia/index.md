@@ -58,7 +58,7 @@ En TypeScript puedes detenerte antes. Si una estrategia tiene un solo método y 
 
 ## Ejemplo
 
-Un servicio de preparación de pedidos de pedidos cotiza costos de envío. A la clase `Shipment` le creció un condicional con una rama por cada método de envío.
+Un servicio de preparación de pedidos cotiza costos de envío. A la clase `Shipment` le creció un condicional con una rama por cada método de envío.
 
 ```typescript
 type ShippingMethod = "ground" | "express" | "freight" | "pickup";

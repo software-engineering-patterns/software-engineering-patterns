@@ -35,33 +35,33 @@ Equipo entre componentes (Cross-Component Team). Craig Larman y Bas Vodde, quien
 
 ## Intención
 
-Organizar los equipos alrededor del trabajo que valoran los clientes (las funcionalidades) en lugar de alrededor de la arquitectura (los componentes), para que un solo equipo pueda terminar un elemento valioso sin hacer fila detrás de otros equipos.
+Organizar los equipos alrededor del trabajo que valoran los clientes (las funcionalidades) en lugar de alrededor de la arquitectura (los componentes), para que un solo equipo pueda terminar un elemento valioso sin hacer cola detrás de otros equipos.
 
 ## Problema
 
-Una empresa de reservaciones de viajes tiene cinco equipos de componente: Web UI, Mobile UI, Booking API, Pricing Engine y Payments. Producto pide «pagar en tres mensualidades». El trabajo se divide en cinco tareas, una por equipo. Cada equipo tiene su propio backlog y sus propias prioridades. Pricing termina su parte en el sprint uno. Payments está ocupado con un cambio regulatorio y toma la tarea en el sprint tres. El equipo de Web UI construye contra una respuesta simulada de pagos que resulta estar mal. Mobile hace su parte en el sprint cuatro. La integración saca a la luz dos malentendidos de los que nadie es dueño. La funcionalidad se entrega después de tres meses, aunque la suma del trabajo real fue de unas tres semanas.
+Una empresa de reservas de viajes tiene cinco equipos de componente: Web UI, Mobile UI, Booking API, Pricing Engine y Payments. Producto pide «pagar en tres mensualidades». El trabajo se divide en cinco tareas, una por equipo. Cada equipo tiene su propio backlog y sus propias prioridades. Pricing termina su parte en el sprint uno. Payments está ocupado con un cambio regulatorio y asume la tarea en el sprint tres. El equipo de Web UI construye contra una respuesta simulada de pagos que resulta estar mal. Mobile hace su parte en el sprint cuatro. La integración saca a la luz dos malentendidos de los que nadie es dueño. La funcionalidad se entrega después de tres meses, aunque la suma del trabajo real fue de unas tres semanas.
 
-Nadie fue lento. Cada equipo optimizó su propio componente y su propio backlog. La funcionalidad pasó la mayor parte de su vida esperando en colas entre equipos, y las únicas personas que vieron la funcionalidad completa fueron la gerente de producto y un gerente de proyecto cuyo trabajo de tiempo completo se volvió seguir dependencias. Esta es la trampa del equipo de componente: la estructura de la organización refleja la arquitectura, como predice la [Ley de Conway](../ley-de-conway/), y así cada cambio visible para el cliente debe cruzar esa estructura.
+Nadie fue lento. Cada equipo optimizó su propio componente y su propio backlog. La funcionalidad pasó la mayor parte de su vida esperando en colas entre equipos, y las únicas personas que vieron la funcionalidad completa fueron la responsable de producto y un jefe de proyecto cuyo trabajo a tiempo completo pasó a ser seguir dependencias. Esta es la trampa del equipo de componente: la estructura de la organización refleja la arquitectura, como predice la [Ley de Conway](../ley-de-conway/), y así cada cambio visible para el cliente debe cruzar esa estructura.
 
 ## Contexto y fuerzas
 
 - **Las funcionalidades para el cliente atraviesan los componentes.** Casi cada cambio valioso toca varias capas: interfaz de usuario, API, lógica del dominio, almacenamiento.
-- **Las entregas entre equipos son caras.** Cada entrega agrega tiempo de espera, pierde contexto y crea riesgo de integración.
-- **Los especialistas son reales.** Algunos componentes (un motor de precios, una integración de pagos) necesitan un conocimiento profundo que toma meses adquirir.
+- **Las entregas entre equipos son caras.** Cada entrega añade tiempo de espera, pierde contexto y crea riesgo de integración.
+- **Los especialistas son reales.** Algunos componentes (un motor de precios, una integración de pagos) necesitan un conocimiento profundo que lleva meses adquirir.
 - **La calidad del código necesita cuidado.** Cuando cualquiera puede cambiar cualquier componente, el diseño se puede erosionar a menos que haya estándares compartidos y custodia.
 - **Las prioridades se fragmentan.** Con equipos de componente, la prioridad de la funcionalidad es el mínimo de cinco backlogs; nadie puede hacerla ir más rápido por su cuenta.
-- **Aprender toma tiempo.** Los equipos que tocan muchos componentes deben aprenderlos, y las primeras funcionalidades son más lentas.
+- **Aprender lleva tiempo.** Los equipos que tocan muchos componentes deben aprenderlos, y las primeras funcionalidades son más lentas.
 
 ## Solución
 
-Forma equipos estables de cinco a nueve personas con la mezcla de habilidades (frontend, backend, pruebas, operaciones, diseño) necesaria para entregar la mayoría de las funcionalidades. Dale a cada equipo un área centrada en el cliente en la que enfocarse, y déjalo cambiar cualquier componente que la funcionalidad necesite. Respalda el arreglo con prácticas que mantengan sano el código compartido: [Propiedad colectiva del código](../propiedad-colectiva-del-código/), integración continua, estándares de código compartidos y guardianes de componentes que acompañan en lugar de vigilar la puerta.
+Forma equipos estables de cinco a nueve personas con la mezcla de habilidades (frontend, backend, pruebas, operaciones, diseño) necesaria para entregar la mayoría de las funcionalidades. Dale a cada equipo un área centrada en el cliente en la que centrarse, y déjalo cambiar cualquier componente que la funcionalidad necesite. Respalda esta organización con prácticas que mantengan sano el código compartido: [Propiedad colectiva del código](../propiedad-colectiva-del-código/), integración continua, estándares de código compartidos y guardianes de componentes que acompañan en lugar de vigilar la puerta.
 
 Los participantes son:
 
 - **Equipo de funcionalidad**: un [Equipo multifuncional](../equipo-multifuncional/) que toma funcionalidades completas del backlog.
-- **Área de requisitos** (opcional a escala): una agrupación de funcionalidades centrada en el cliente, como «planeación del viaje» o «cambios después de la reservación», en la que se enfocan unos cuantos equipos de funcionalidad para poder construir conocimiento del dominio.
+- **Área de requisitos** (opcional a escala): una agrupación de funcionalidades centrada en el cliente, como «planificación del viaje» o «cambios después de la reserva», en la que se centran unos cuantos equipos de funcionalidad para poder construir conocimiento del dominio.
 - **Un solo backlog de producto**: las funcionalidades se priorizan en un solo lugar, no se dividen en tareas por componente.
-- **Guardianes de componentes o comunidades de práctica**: desarrolladores con experiencia que revisan los cambios riesgosos a un componente, les enseñan a los demás y mantienen coherente su diseño, sin ser dueños de un backlog aparte.
+- **Guardianes de componentes o comunidades de práctica**: desarrolladores con experiencia que revisan los cambios arriesgados a un componente, les enseñan a los demás y mantienen coherente su diseño, sin ser dueños de un backlog aparte.
 - **Infraestructura de ingeniería compartida**: construcción, pruebas y despliegue que funcionan en todo el código, a menudo provistos por un [Equipo de plataforma](../equipo-de-plataforma/).
 
 La diferencia con un [Equipo alineado al flujo](../equipo-alineado-al-flujo/) es sobre todo de énfasis. Los equipos alineados al flujo, de Team Topologies, están alineados a un flujo de cambio del negocio y por lo general son dueños de un conjunto acotado de servicios. Los equipos de funcionalidad, de Large-Scale Scrum (LeSS), se definen por su libertad de trabajar en todos los componentes de un código compartido. Muchas organizaciones terminan con algo intermedio.
@@ -86,7 +86,7 @@ Las funcionalidades fluyen de un backlog a un equipo. El equipo cambia los compo
 
 ## Ejemplo
 
-Puedes hacer visible el costo de los equipos de componente con datos que ya tienes. El TypeScript de abajo toma elementos recientes del backlog (con los componentes que tocó cada uno, derivados de la historia de commits) y calcula, para una distribución de equipos dada, por cuántos equipos tuvo que pasar cada funcionalidad. Comparar la distribución actual de equipos de componente con una distribución propuesta de equipos de funcionalidad da un número concreto de las entregas entre equipos que eliminarías.
+Puedes hacer visible el coste de los equipos de componente con datos que ya tienes. El TypeScript de abajo toma elementos recientes del backlog (con los componentes que tocó cada uno, derivados de la historia de commits) y calcula, para una distribución de equipos dada, por cuántos equipos tuvo que pasar cada funcionalidad. Comparar la distribución actual de equipos de componente con una distribución propuesta de equipos de funcionalidad da un número concreto de las entregas entre equipos que eliminarías.
 
 ```typescript
 type Component = "web-ui" | "mobile-ui" | "booking-api" | "pricing-engine" | "payments";
@@ -158,7 +158,7 @@ const featureTeams: TeamLayout = {
 };
 ```
 
-Córrelo contra los elementos del trimestre pasado:
+Ejecútalo con los elementos del trimestre pasado:
 
 ```typescript
 const lastQuarter: BacklogItem[] = [
@@ -179,13 +179,13 @@ for (const layout of [componentTeams, featureTeams]) {
 // { layout: "feature teams", averageTeamsPerItem: 1, itemsNeedingThreeOrMoreTeams: [], handoffs: 0 }
 ```
 
-La segunda línea es idealizada; en la realidad un equipo de funcionalidad todavía le pide a un guardián que revise un cambio riesgoso de precios, y algunos elementos van a abarcar varias áreas de requisitos. Aun así, pasar de siete entregas a más o menos cero para el mismo trabajo es el argumento en una tabla. La lista de componentes por elemento sale barata de la historia de tu control de versiones, así que puedes correr este análisis antes de reorganizar a nadie.
+La segunda línea es idealizada; en la realidad un equipo de funcionalidad todavía le pide a un guardián que revise un cambio arriesgado de precios, y algunos elementos van a abarcar varias áreas de requisitos. Aun así, pasar de siete entregas a más o menos cero para el mismo trabajo es el argumento en una tabla. La lista de componentes por elemento sale barata de la historia de tu control de versiones, así que puedes ejecutar este análisis antes de reorganizar a nadie.
 
 ## Cuándo usarlo
 
 - La mayoría de los elementos valiosos del backlog tocan tres o más componentes, y el tiempo de entrega está dominado por la espera entre equipos.
 - Varios equipos trabajan en un producto con un código compartido o un monorepositorio, y quieres un solo backlog de producto.
-- Las personas gerentes de proyecto o de programa pasan sus días siguiendo las dependencias entre equipos de funcionalidades ordinarias.
+- Las personas responsables de proyecto o de programa pasan sus días siguiendo las dependencias entre equipos de funcionalidades ordinarias.
 - Los problemas de integración se descubren tarde porque ningún equipo ve una funcionalidad funcionando de punta a punta.
 - Estás adoptando un framework ágil a gran escala como Large-Scale Scrum (LeSS), que da por hecho los equipos de funcionalidad.
 
@@ -211,9 +211,9 @@ La tensión central está entre el flujo y la profundidad. Los equipos de compon
 
 ## Notas de implementación
 
-- **Empieza con el backlog, no con el organigrama.** Reescribe los elementos del backlog como funcionalidades centradas en el cliente antes de reorganizar. Las tareas por componente en el backlog extraen a los equipos de vuelta a pensar en componentes.
+- **Empieza con el backlog, no con el organigrama.** Reescribe los elementos del backlog como funcionalidades centradas en el cliente antes de reorganizar. Las tareas por componente en el backlog arrastran a los equipos de vuelta a pensar en componentes.
 - **Usa áreas de requisitos a escala.** Con más de unos ocho equipos, agrupa las funcionalidades en áreas centradas en el cliente para que cada equipo pueda construir conocimiento del dominio en lugar de tocarlo todo.
-- **Haz de los guardianes maestros.** Un guardián revisa los cambios riesgosos y programa en pareja con los equipos en el código que no conocen. Si el guardián se vuelve una cola de aprobación obligatoria, reconstruiste un equipo de componente.
+- **Haz de los guardianes maestros.** Un guardián revisa los cambios arriesgados y programa en pareja con los equipos en el código que no conocen. Si el guardián se convierte en una cola de aprobación obligatoria, reconstruiste un equipo de componente.
 - **Invierte en la integración continua.** Que muchos equipos cambien código compartido solo es seguro cuando todos integran al tronco con frecuencia y el build es rápido. Consulta [Integración continua](../integración-continua/) y [Desarrollo basado en el tronco](../desarrollo-basado-en-el-tronco/).
 - **Difunde el conocimiento de forma deliberada.** La [Programación en pareja](../programación-en-pareja/) y la [Programación en grupo](../programación-en-grupo/) a través de las fronteras de los componentes acortan la curva de aprendizaje.
 - **Mantén estables los equipos.** Los equipos de funcionalidad son de larga vida. Formar un equipo nuevo por funcionalidad es un equipo de proyecto, que pierde el aprendizaje cada vez.
@@ -234,7 +234,7 @@ La tensión central está entre el flujo y la profundidad. Los equipos de compon
 - [Equipo de subsistema complicado](../equipo-de-subsistema-complicado/): la excepción deliberada para los componentes que necesitan una experiencia rara.
 - [Propiedad colectiva del código](../propiedad-colectiva-del-código/): la práctica de código que hace seguro el trabajo entre componentes.
 - [Ley de Conway](../ley-de-conway/): explica por qué los equipos de componente producen una entrega con forma de componentes.
-- [Equipo de plataforma](../equipo-de-plataforma/): da infraestructura compartida para que los equipos de funcionalidad se mantengan enfocados en las funcionalidades.
+- [Equipo de plataforma](../equipo-de-plataforma/): da infraestructura compartida para que los equipos de funcionalidad se mantengan centrados en las funcionalidades.
 - [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/): una arquitectura que coincide con la forma de trabajar de los equipos de funcionalidad, al organizar el código alrededor de las funcionalidades.
 
 ## Referencias y lecturas adicionales

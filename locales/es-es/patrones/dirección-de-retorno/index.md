@@ -45,7 +45,7 @@ Tu servicio de verificación de crédito contesta una pregunta: ¿puede este cli
 - La herramienta de gestión de relaciones con clientes (CRM) de los representantes de ventas pregunta cuando un representante redacta una cotización grande. Sus respuestas deberían caer en la propia cola del CRM.
 - Un trabajo nocturno de revisión de cuentas pregunta por cada cuenta activa. Quiere que las respuestas no vayan a él sino a un agregador de resultados que construye un informe.
 
-La primera versión del servicio de crédito envía cada respuesta a `credit.replies`. Ahora las instancias de pedidos reciben las respuestas de las demás y las del CRM, y deben filtrarlas o reenviarlas. Agregar el CRM implicó un cambio de código en el servicio de crédito para enviar sus respuestas a otro lado, basándose en alguna suposición sobre quién preguntó. El trabajo nocturno es imposible sin otro caso especial más.
+La primera versión del servicio de crédito envía cada respuesta a `credit.replies`. Ahora las instancias de pedidos reciben las respuestas de las demás y las del CRM, y deben filtrarlas o reenviarlas. Agregar el CRM implicó un cambio de código en el servicio de crédito para enviar sus respuestas a otro sitio, basándose en alguna suposición sobre quién preguntó. El trabajo nocturno es imposible sin otro caso especial más.
 
 El servicio de crédito no debería necesitar saber quiénes son sus llamadores ni cómo están desplegados. Su trabajo es contestar la pregunta y poner la respuesta donde quien pregunta la quiera.
 
@@ -62,7 +62,7 @@ El servicio de crédito no debería necesitar saber quiénes son sus llamadores 
 
 El solicitante pone la dirección del canal de respuestas que eligió en un encabezado del mensaje de solicitud. El respondedor, cuando tiene un resultado, lee ese encabezado y envía la respuesta al canal nombrado. El respondedor no contiene ningún conocimiento de a dónde van las respuestas; simplemente sigue las instrucciones de cada solicitud.
 
-El nombre viene del remitente de una carta en papel: quien contesta la carta no necesita conocer al remitente de antemano, porque el sobre dice a dónde escribir de vuelta. La dirección tampoco tiene que ser la del propio solicitante. Un solicitante puede dirigir las respuestas a otra aplicación que las procesará, lo que separa el componente que pregunta del componente que maneja la respuesta.
+El nombre viene del remitente de una carta en papel: quien contesta la carta no necesita conocer al remitente de antemano, porque el sobre dice a dónde escribir de vuelta. La dirección tampoco tiene que ser la del propio solicitante. Un solicitante puede dirigir las respuestas a otra aplicación que las procesará, lo que separa el componente que pregunta del componente que gestiona la respuesta.
 
 Los participantes son:
 
@@ -89,7 +89,7 @@ flowchart LR
     R3 --> A[Review results aggregator]
 ```
 
-Los tres solicitantes envían a la misma cola de solicitudes. El servicio de crédito maneja cada solicitud de la misma forma y luego envía la respuesta al canal que la solicitud haya nombrado. La instancia de pedidos 4 recibe solo sus propias respuestas. El CRM recibe sus respuestas en su cola. Las respuestas del trabajo nocturno van a un agregador, del que el trabajo nunca recibe noticias directamente.
+Los tres solicitantes envían a la misma cola de solicitudes. El servicio de crédito gestiona cada solicitud de la misma forma y luego envía la respuesta al canal que la solicitud haya nombrado. La instancia de pedidos 4 recibe solo sus propias respuestas. El CRM recibe sus respuestas en su cola. Las respuestas del trabajo nocturno van a un agregador, del que el trabajo nunca recibe noticias directamente.
 
 ## Ejemplo
 
@@ -220,7 +220,7 @@ async function runNightlyReview(runId: string): Promise<void> {
 }
 ```
 
-El servicio de crédito nunca cambió para admitir al CRM ni al trabajo nocturno. El trabajo nocturno ni siquiera escucha las respuestas; el agregador en `accounts.review-results` las consume y usa el identificador de la ejecución dentro del identificador de correlación para agruparlas en un informe. Esa separación entre preguntar y manejar es la parte de este patrón que los equipos pasan por alto con más frecuencia.
+El servicio de crédito nunca cambió para admitir al CRM ni al trabajo nocturno. El trabajo nocturno ni siquiera escucha las respuestas; el agregador en `accounts.review-results` las consume y usa el identificador de la ejecución dentro del identificador de correlación para agruparlas en un informe. Esa separación entre preguntar y gestionar es la parte de este patrón que los equipos pasan por alto con más frecuencia.
 
 ## Cuándo usarlo
 
@@ -244,7 +244,7 @@ El servicio de crédito nunca cambió para admitir al CRM ni al trabajo nocturno
 | --- | --- |
 | Los respondedores sirven a cualquier número de solicitantes sin cambios de código | El destino de la respuesta es una entrada que proporciona quien llama y que debe validarse |
 | Los solicitantes eligen colas de instancia, colas compartidas o manejadores de terceros | Las respuestas a colas borradas o temporales fallan y necesitan un plan alternativo |
-| Separa el componente que pregunta del que maneja la respuesta | Los flujos son más difíciles de rastrear porque los destinos se deciden en tiempo de ejecución |
+| Separa el componente que pregunta del que gestiona la respuesta | Los flujos son más difíciles de rastrear porque los destinos se deciden en tiempo de ejecución |
 | Funciona con canales de respuesta temporales y con nombres dinámicos | El respondedor necesita permiso de envío a muchos destinos |
 | Un encabezado pequeño y estándar que admiten la mayoría de los brokers | Sin un identificador de correlación, el solicitante todavía no puede emparejar las respuestas |
 
@@ -254,7 +254,7 @@ La tensión central está entre la flexibilidad y el control. Dejar que cada sol
 
 - **Usa el encabezado estándar del broker.** Prefiere `JMSReplyTo`, la propiedad `reply-to` de AMQP o `ReplyTo` de Service Bus antes que un campo personalizado, para que las herramientas y los frameworks lo reconozcan.
 - **Valida la dirección.** Revisa la sintaxis y una lista de permitidos, y dale al respondedor solo los permisos de envío que necesita. De lo contrario, una solicitud mal formada o maliciosa puede hacer que el respondedor envíe datos a cualquier lugar al que pueda llegar.
-- **Maneja las respuestas que no pueden entregarse.** Una cola de respuesta temporal desaparece cuando su solicitante muere. Atrapa la falla del envío, regístrala con el identificador de correlación y sigue adelante; no reintentes para siempre ni bloquees la cola de solicitudes. Algunos equipos envían esas respuestas a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
+- **Gestiona las respuestas que no pueden entregarse.** Una cola de respuesta temporal desaparece cuando su solicitante muere. Captura el fallo del envío, regístrala con el identificador de correlación y sigue adelante; no reintentes para siempre ni bloquees la cola de solicitudes. Algunos equipos envían esas respuestas a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
 - **Decide qué significa una dirección faltante.** Normalmente significa «no se quiere respuesta». Documéntalo, y realiza el trabajo de todos modos si la solicitud es un comando con efectos secundarios.
 - **Combínala con la correlación.** Copia el identificador de correlación de la solicitud (o el identificador del mensaje) en la respuesta para que el solicitante pueda emparejarla.
 - **Considera los mecanismos de respuesta directa.** El direct reply-to de RabbitMQ y los subjects de bandeja de entrada de NATS son direcciones de retorno que evitan crear colas reales.
@@ -266,7 +266,7 @@ La tensión central está entre la flexibilidad y el control. Dejar que cada sol
 - AMQP 0-9-1 (que usa RabbitMQ) y AMQP 1.0 definen una propiedad de mensaje `reply-to`. El direct reply-to de RabbitMQ usa la dirección especial `amq.rabbitmq.reply-to`.
 - La solicitud-respuesta de NATS fija un subject de bandeja de entrada único como el subject de respuesta de cada solicitud.
 - Los mensajes de Azure Service Bus tienen las propiedades `ReplyTo` y `ReplyToSessionId` para enrutar las respuestas.
-- El correo electrónico tiene el encabezado `Reply-To` definido en el RFC 5322, que le dice a un cliente de correo a dónde deben ir las respuestas, independientemente de la dirección `From`. El reverse-path de SMTP (la dirección de rebote) cumple un papel parecido para las fallas de entrega.
+- El correo electrónico tiene el encabezado `Reply-To` definido en el RFC 5322, que le dice a un cliente de correo a dónde deben ir las respuestas, independientemente de la dirección `From`. El reverse-path de SMTP (la dirección de rebote) cumple un papel parecido para los fallos de entrega.
 
 ## Patrones relacionados
 

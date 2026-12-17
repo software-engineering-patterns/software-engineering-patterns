@@ -3,7 +3,7 @@ title: Chasis de microservicios
 slug: chasis-de-microservicios
 category: microservices
 kind: pattern
-summary: Pon la plomería transversal que necesita cada servicio (configuración, registro, revisiones de salud, métricas, rastreo, apagado) en un framework compartido para que el código del servicio pueda enfocarse en la lógica de negocio.
+summary: Pon la fontanería transversal que necesita cada servicio (configuración, registro, revisiones de salud, métricas, trazado, apagado) en un framework compartido para que el código del servicio pueda enfocarse en la lógica de negocio.
 aliases:
   - Chasis de servicio
   - Valores por defecto del servicio
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un chasis de microservicios es una biblioteca o un framework sobre el que se construye cada servicio, y que maneja los [asuntos transversales](https://en.wikipedia.org/wiki/Cross-cutting_concern) que comparten todos los servicios: cargar la configuración, el registro estructurado, las revisiones de salud, las métricas, la propagación de trazas y el apagado ordenado. Los equipos escriben la lógica de negocio; el chasis aporta la plomería, de forma consistente y actualizable, como una dependencia ordinaria.
+Un chasis de microservicios es una biblioteca o un framework sobre el que se construye cada servicio, y que gestiona los [asuntos transversales](https://en.wikipedia.org/wiki/Cross-cutting_concern) que comparten todos los servicios: cargar la configuración, el registro estructurado, las revisiones de salud, las métricas, la propagación de trazas y el apagado ordenado. Los equipos escriben la lógica de negocio; el chasis aporta la fontanería, de forma consistente y actualizable, como una dependencia ordinaria.
 
 ## También conocido como
 
@@ -41,20 +41,20 @@ Hacer que arrancar y operar un servicio nuevo sea barato y uniforme empaquetando
 
 ## Problema
 
-Tu empresa tiene 40 servicios y agrega unos cuantos al mes. Cada uno necesita el mismo puñado de cosas antes de poder ir a producción: leer la configuración de variables de entorno y de un almacén de secretos, registrar JSON con un ID de solicitud, exponer `/health/live` y `/health/ready`, publicar conteos y latencias de solicitudes, pasar los encabezados de trazado a las llamadas posteriores y drenar las solicitudes en vuelo al apagarse.
+Tu empresa tiene 40 servicios y agrega unos cuantos al mes. Cada uno necesita el mismo puñado de cosas antes de poder ir a producción: leer la configuración de variables de entorno y de un almacén de secretos, registrar JSON con un ID de solicitud, exponer `/health/live` y `/health/ready`, publicar recuentos y latencias de solicitudes, pasar los encabezados de trazado a las llamadas posteriores y drenar las solicitudes en vuelo al apagarse.
 
 Sin código compartido, cada equipo escribe esto por su cuenta. Terminas con 40 formatos de registro ligeramente distintos, así que las consultas en tu plataforma de registros necesitan casos especiales. La mitad de los servicios olvidan propagar los encabezados de trazado, así que las trazas se rompen a la mitad. Tres servicios se caen ante `SIGTERM` sin terminar las solicitudes, y cada despliegue produce una ráfaga de errores. Cuando el equipo de seguridad te pide dejar de registrar los encabezados de autorización, abres 40 pull requests.
 
-El costo no es solo el esfuerzo duplicado. Es que el comportamiento operativo de tu flota es tan bueno como su servicio menos cuidadoso, y mejorarlo es un proyecto en lugar de una actualización de dependencias.
+El coste no es solo el esfuerzo duplicado. Es que el comportamiento operativo de tu flota es tan bueno como su servicio menos cuidadoso, y mejorarlo es un proyecto en lugar de una actualización de dependencias.
 
 ## Contexto y fuerzas
 
-- **Cada servicio necesita la misma plomería.** La lista de asuntos es larga, y hacer bien cada uno requiere conocimiento real (manejo de señales, formatos de contexto de trazado, nombres de métricas).
-- **La consistencia tiene valor en toda la flota.** Los registros, las métricas y los extremos de salud uniformes hacen mucho más fáciles los tableros, las alertas y el trabajo de guardia.
+- **Cada servicio necesita la misma fontanería.** La lista de asuntos es larga, y hacer bien cada uno requiere conocimiento real (gestión de señales, formatos de contexto de trazado, nombres de métricas).
+- **La consistencia tiene valor en toda la flota.** Los registros, las métricas y los extremos de salud uniformes hacen mucho más fáciles los paneles, las alertas y el trabajo de guardia.
 - **Los equipos quieren autonomía.** Un framework pesado y con opiniones fuertes puede sentirse como una jaula y frenar a los equipos.
 - **El código compartido acopla a los servicios.** Una publicación del chasis que rompe compatibilidad puede forzar actualizaciones coordinadas, que es justo lo que los microservicios buscan evitar.
 - **Las flotas políglotas multiplican el trabajo.** Un chasis es por lenguaje; tres lenguajes significan tres chasis que construir y mantener.
-- **Algunos asuntos pueden salir del proceso.** Un [Sidecar](../sidecar/) o una [Malla de servicios](../malla-de-servicios/) pueden manejar los asuntos a nivel de tráfico sin ninguna biblioteca.
+- **Algunos asuntos pueden salir del proceso.** Un [Sidecar](../sidecar/) o una [Malla de servicios](../malla-de-servicios/) pueden gestionar los asuntos a nivel de tráfico sin ninguna biblioteca.
 
 ## Solución
 
@@ -62,7 +62,7 @@ Construye (o adopta) un framework por lenguaje que cada servicio use como su bas
 
 Participantes típicos:
 
-- **Biblioteca del chasis**: versionada y publicada en tu registro de paquetes. Proporciona la carga de la configuración, un logger, un registro de métricas, el trazado, los extremos de salud, el manejo de errores y la gestión del ciclo de vida.
+- **Biblioteca del chasis**: versionada y publicada en tu registro de paquetes. Proporciona la carga de la configuración, un logger, un registro de métricas, el trazado, los extremos de salud, la gestión de errores y la gestión del ciclo de vida.
 - **Código del servicio**: registra las rutas y las revisiones de disponibilidad, y lee configuración tipada. Nunca analiza variables de entorno ni instala manejadores de señales por sí mismo.
 - **Convenciones de la plataforma**: el chasis codifica acuerdos con la plataforma, como en qué puerto escuchar, las rutas de los extremos de salud, los nombres de los campos de registro y el periodo de gracia del apagado.
 
@@ -88,7 +88,7 @@ flowchart TB
     lb[Load balancer / orchestrator] --> hc
 ```
 
-El código del servicio está encima del chasis y lo llama. El chasis le habla al mundo exterior en nombre del servicio: envía los registros y las métricas, responde las sondas de salud del orquestador y maneja las señales de terminación. Actualizar la versión del chasis cambia todo este comportamiento sin tocar el código de negocio.
+El código del servicio está encima del chasis y lo llama. El chasis le habla al mundo exterior en nombre del servicio: envía los registros y las métricas, responde las sondas de salud del orquestador y gestiona las señales de terminación. Actualizar la versión del chasis cambia todo este comportamiento sin tocar el código de negocio.
 
 ## Ejemplo
 
@@ -249,7 +249,7 @@ Cuando el equipo de plataforma después cambia las métricas a OpenTelemetry o a
 
 ## Cuándo usarlo
 
-- Operas, o planeas operar, más de un puñado de servicios en el mismo lenguaje.
+- Operas, o planificas operar, más de un puñado de servicios en el mismo lenguaje.
 - Tu equipo de operaciones depende de registros, métricas y extremos de salud uniformes en toda la flota.
 - Los servicios nuevos se crean con la frecuencia suficiente como para que el tiempo de configuración importe.
 - Tienes, o puedes financiar, un equipo de plataforma que sea dueño del chasis como un producto, con notas de publicación y soporte.
@@ -267,7 +267,7 @@ Cuando el equipo de plataforma después cambia las métricas a OpenTelemetry o a
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los servicios nuevos arrancan rápido con plomería lista para producción | Un chasis por lenguaje; las flotas políglotas pagan varias veces |
+| Los servicios nuevos arrancan rápido con fontanería lista para producción | Un chasis por lenguaje; las flotas políglotas pagan varias veces |
 | Registros, métricas, salud y apagado uniformes en toda la flota | Una dependencia compartida acopla los calendarios de actualización de los servicios |
 | Las correcciones y mejoras se despliegan mediante un cambio de versión | Riesgo de crecer hasta un framework inflado y con opiniones fuertes |
 | Codifica una sola vez el conocimiento operativo que tanto costó ganar | Los equipos pueden no entender lo que el chasis hace por ellos |
@@ -280,7 +280,7 @@ La tensión central es el apalancamiento contra el acoplamiento. Un chasis le da
 - **Chasis contra plantilla.** Un chasis es una dependencia que actualizas; una [Plantilla de servicio](../plantilla-de-servicio/) es código fuente que copias una vez. Usa ambos: la plantilla crea un servicio nuevo que ya depende del chasis.
 - **Haz que los valores por defecto se puedan sobrescribir.** Cada opinión (puerto, periodo de gracia, nivel de registro) debería tener un valor por defecto sensato y una salida de escape.
 - **Mantenlo pequeño.** Mide el chasis por lo poco que el código del servicio debe saber de él. Evita extraer dependencias transitivas grandes.
-- **Automatiza las actualizaciones.** Los bots de actualización de dependencias y un tablero de la flota que muestre qué servicios ejecutan qué versión del chasis convierten las actualizaciones en trabajo rutinario.
+- **Automatiza las actualizaciones.** Los bots de actualización de dependencias y un panel de la flota que muestre qué servicios ejecutan qué versión del chasis convierten las actualizaciones en trabajo rutinario.
 - **Prueba el contrato, no los detalles internos.** Una suite de pruebas que arranca un servicio de muestra y revisa las rutas de salud, los campos de registro y el comportamiento del apagado atrapa las regresiones antes de que lleguen a 40 servicios.
 - **Decide qué sale del proceso.** Los reintentos, el TLS mutuo y las métricas de tráfico a menudo encajan mejor en una malla; la tipificación de la configuración, el contexto de la solicitud y las métricas del dominio necesitan quedarse en el chasis.
 

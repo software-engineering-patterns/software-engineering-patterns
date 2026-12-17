@@ -37,30 +37,30 @@ Acoplamiento temporal (Temporal Coupling), el nombre que usan Andrew Hunt y Davi
 
 - **Métodos llamados `init`, `setup`, `begin`, `start`, `open`, `prepare` o `configure`.** La definición de Wikipedia señala estos prefijos como la pista clásica. Un método público `initialize()` casi siempre significa que el constructor no terminó el trabajo.
 - **Errores en tiempo de ejecución sobre el estado.** «Connection not open», «Not initialized», «Call prepare() first», «Builder already consumed». El objeto conoce el orden; solo que no lo puede expresar en tipos.
-- **Campos que aceptan nulos que un método asigna y otro lee.** Un campo que es `undefined` hasta que corre `connect()`, protegido por `if (!this.socket) throw`, es el olor de [Campo temporal](../campo-temporal/) y el mecanismo del acoplamiento secuencial.
+- **Campos que aceptan nulos que un método asigna y otro lee.** Un campo que es `undefined` hasta que se ejecuta `connect()`, protegido por `if (!this.socket) throw`, es el olor de [Campo temporal](../campo-temporal/) y el mecanismo del acoplamiento secuencial.
 - **Mal comportamiento silencioso en lugar de errores.** La variante peor no lanza nada: llamar a `flush()` antes de `open()` no hace nada, y los datos se pierden. La analogía de Wikipedia es un coche que no choca cuando pisas el acelerador sin encender el motor; simplemente no se mueve.
 - **Secuencias de llamadas copiadas y pegadas.** Cada llamador tiene las mismas cinco líneas en el mismo orden, porque ese es el único orden que funciona. Esas líneas son el protocolo, escrito una vez por llamador.
 - **Pruebas que preparan los objetos paso a paso** y se rompen cuando alguien reordena la preparación.
 
 ## Causas
 
-- **Construcción en dos fases.** Los frameworks y los patrones más viejos que requieren un constructor sin argumentos seguido de setters o de un método `init` empujan el trabajo real de construcción a una llamada separada.
+- **Construcción en dos fases.** Los frameworks y los patrones más antiguos que requieren un constructor sin argumentos acompañado de setters o de un método `init` empujan el trabajo real de construcción a una llamada separada.
 - **Preparación asíncrona.** Los constructores en TypeScript no pueden ser `async`, así que a una clase que necesita una conexión de red le crece un `await client.connect()` que los llamadores deben recordar.
-- **Envolver directamente un protocolo con estado.** Los manejadores de archivos, las transacciones de bases de datos, las terminales de pago y las colas de impresión tienen ciclos de vida reales. Exponer cada paso del protocolo como un método público refleja el protocolo de red en lugar de diseñar una API.
-- **Crecimiento incremental.** Una clase empieza con un método. Un segundo método necesita algo de preparación, así que se agrega un `prepare()` «por ahora». Luego un `finish()` para limpiar.
+- **Envolver directamente un protocolo con estado.** Los descriptores de archivos, las transacciones de bases de datos, los terminales de pago y las colas de impresión tienen ciclos de vida reales. Exponer cada paso del protocolo como un método público refleja el protocolo de red en lugar de diseñar una API.
+- **Crecimiento incremental.** Una clase empieza con un método. Un segundo método necesita algo de preparación, así que se añade un `prepare()` «por ahora». Después un `finish()` para limpiar.
 - **Optimizar para la flexibilidad.** Los autores exponen cada paso para que los llamadores avanzados los puedan intercalar, y cada llamador ordinario paga por ello.
 
 ## Consecuencias
 
 - **Los bugs se mueven del tiempo de compilación al tiempo de ejecución.** El orden es una precondición (en términos de [Diseño por contrato](../diseño-por-contrato/)) que ningún tipo verifica. El mal uso sale a la luz en producción, a veces como pérdida de datos en lugar de una excepción.
-- **Los llamadores quedan acoplados a la máquina de estados interna del objeto.** Cambiar el protocolo (agregar un paso obligatorio `authenticate()`, por ejemplo) rompe en silencio a cada llamador que no lo conoce.
-- **Fugas de recursos.** Si `close()` debe seguir a `open()`, cualquier llamador que lance una excepción entre ambos deja escapar una conexión, un manejador de archivo o un candado, a menos que cada llamador escriba el mismo `try`/`finally`.
+- **Los llamadores quedan acoplados a la máquina de estados interna del objeto.** Cambiar el protocolo (añadir un paso obligatorio `authenticate()`, por ejemplo) rompe en silencio a cada llamador que no lo conoce.
+- **Fugas de recursos.** Si `close()` debe seguir a `open()`, cualquier llamador que lance una excepción entre ambos deja escapar una conexión, un descriptor de archivo o un bloqueo, a menos que cada llamador escriba el mismo `try`/`finally`.
 - **La descubribilidad sufre.** El autocompletado ofrece todos los métodos en todo momento, así que un desarrollador nuevo no tiene forma de aprender el orden a partir del código mismo.
 - **Riesgos de concurrencia.** Dos llamadores que comparten un objeto pueden intercalar pasos, así que el `begin()` de un llamador se topa con el `commit()` del otro.
 
 ## Ejemplo
 
-Un servicio de almacén genera etiquetas de envío a través de la API de una paquetería. La paquetería requiere abrir un lote, agregar envíos, cerrar el lote (lo que fija los precios) y luego enviarlo. La clase cliente refleja esos pasos.
+Un servicio de almacén genera etiquetas de envío a través de la API de una empresa de mensajería. La empresa de mensajería requiere abrir un lote, añadir envíos, cerrar el lote (lo que fija los precios) y después enviarlo. La clase cliente refleja esos pasos.
 
 ```typescript
 interface Shipment { orderId: string; weightGrams: number; postalCode: string }
@@ -115,7 +115,7 @@ async function printNightlyLabels(http: CarrierHttp, shipments: Shipment[]): Pro
 }
 ```
 
-La clase tiene cinco métodos públicos y exactamente una forma correcta de llamarlos. `submit()` antes de `close()` devuelve un confuso HTTP 409 de la paquetería. Una excepción en el ciclo `for` deja un lote abierto del lado de la paquetería, que cuenta contra un límite diario. Un segundo llamador que reutiliza el mismo cliente después de `submit()` recibe «Batch already closed» de `add()`. Nada en las firmas sugiere nada de esto.
+La clase tiene cinco métodos públicos y exactamente una forma correcta de llamarlos. `submit()` antes de `close()` devuelve un confuso HTTP 409 de la empresa de mensajería. Una excepción en el bucle `for` deja un lote abierto del lado de la empresa de mensajería, que cuenta contra un límite diario. Un segundo llamador que reutiliza el mismo cliente después de `submit()` recibe «Batch already closed» de `add()`. Nada en las firmas sugiere nada de esto.
 
 ## Solución refactorizada
 
@@ -125,7 +125,7 @@ Hay tres curas complementarias. Elige la más ligera que quite de los llamadores
 
 **2. Codifica los estados restantes en tipos.** Cada paso devuelve un objeto nuevo que expone solo las operaciones válidas en el siguiente estado. Esta es la técnica de [Estado de tipo](../estado-de-tipo/), relacionada con un [Constructor](../constructor/) por etapas. Un lote abierto tiene `add()` y `close()`; un lote cerrado solo tiene `submit()`. Los órdenes equivocados ya no compilan.
 
-**3. Encárgate de la secuencia en lugar del llamador.** Cuando la mayoría de los llamadores quieren la misma secuencia completa, ofrece una sola función que la corra, con la limpieza garantizada. Esta es la idea de «ejecutar alrededor» detrás de [Método plantilla](../método-plantilla/) y de [La adquisición de recursos es inicialización](../la-adquisición-de-recursos-es-inicialización/): el llamador aporta la parte variable y la API aporta el orden.
+**3. Encárgate de la secuencia en lugar del llamador.** Cuando la mayoría de los llamadores quieren la misma secuencia completa, ofrece una sola función que la ejecute, con la limpieza garantizada. Esta es la idea de «ejecutar alrededor» detrás de [Método plantilla](../método-plantilla/) y de [La adquisición de recursos es inicialización](../la-adquisición-de-recursos-es-inicialización/): el llamador aporta la parte variable y la API aporta el orden.
 
 ```typescript
 interface Shipment { orderId: string; weightGrams: number; postalCode: string }
@@ -191,9 +191,9 @@ console.log(`Printed ${urls.length} labels`);
 // (await OpenBatch.open(http, "ACME-WEST")).submit();  // compile error: no 'submit' on OpenBatch
 ```
 
-La máquina de estados sigue existiendo, porque el protocolo de la paquetería tiene una, pero ahora es visible en los tipos: `OpenBatch` y `ClosedBatch` son los estados, y los métodos son las transiciones. No hay campos que acepten nulos ni verificaciones de «no está abierto», porque no se puede construir un `OpenBatch` que no esté abierto. La mayoría de los llamadores nunca ven los estados; llaman a `createLabels`.
+La máquina de estados sigue existiendo, porque el protocolo de la empresa de mensajería tiene una, pero ahora es visible en los tipos: `OpenBatch` y `ClosedBatch` son los estados, y los métodos son las transiciones. No hay campos que acepten nulos ni verificaciones de «no está abierto», porque no se puede construir un `OpenBatch` que no esté abierto. La mayoría de los llamadores nunca ven los estados; llaman a `createLabels`.
 
-En TypeScript 5.2 o posterior con la biblioteca `esnext.disposable` disponible, también puedes implementar `Symbol.asyncDispose` en `OpenBatch` y dejar que los llamadores escriban `await using batch = await OpenBatch.open(...)`, para que la limpieza corra de forma automática al salir del ámbito. Esa es la forma a nivel de lenguaje de RAII (la adquisición de recursos es inicialización).
+En TypeScript 5.2 o posterior con la biblioteca `esnext.disposable` disponible, también puedes implementar `Symbol.asyncDispose` en `OpenBatch` y dejar que los llamadores escriban `await using batch = await OpenBatch.open(...)`, para que la limpieza se ejecute de forma automática al salir del ámbito. Esa es la forma a nivel de lenguaje de RAII (la adquisición de recursos es inicialización).
 
 ## Cuándo usarlo
 
@@ -208,7 +208,7 @@ Algunos requisitos de orden son aceptables e incluso esperados:
 
 - **Cuando el objeto es una API pública o de uso amplio.** Cada llamador paga por el protocolo, y cada cambio del protocolo rompe a algunos de ellos.
 - **Cuando un paso faltante falla en silencio.** La pérdida de datos o las operaciones que no hacen nada son peores que las excepciones; rediseña para que el orden equivocado no pueda ocurrir.
-- **Cuando los pasos retienen recursos.** Las conexiones, los candados y los manejadores de archivos necesitan una limpieza garantizada, lo que significa una API que se encargue de la secuencia.
+- **Cuando los pasos retienen recursos.** Las conexiones, los bloqueos y los descriptores de archivos necesitan una limpieza garantizada, lo que significa una API que se encargue de la secuencia.
 - **Cuando el orden existe solo porque la construcción se dividió.** Si `init()` solo termina lo que empezó el constructor, únelos.
 - **Cuando todos los llamadores repiten la misma secuencia.** Escríbela una vez como una función y deja que los llamadores la usen.
 

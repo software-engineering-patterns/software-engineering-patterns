@@ -3,7 +3,7 @@ title: Definición de terminado
 slug: definición-de-terminado
 category: organizational
 kind: pattern
-summary: Acuerden una sola lista de verificación explícita y compartida de criterios de calidad que cada pieza de trabajo debe cumplir antes de que alguien pueda decir que está terminada.
+summary: Acordad una sola lista de verificación explícita y compartida de criterios de calidad que cada pieza de trabajo debe cumplir antes de que alguien pueda decir que está terminada.
 aliases:
   - DoD
   - Criterios de terminado
@@ -40,26 +40,26 @@ Hacer que el estándar de calidad del trabajo terminado sea explícito, comparti
 
 ## Problema
 
-Al final de una iteración, un equipo que construye un tablero de pagos reporta ocho historias terminadas. La dueña de producto intenta entregar tres de ellas y descubre que una no tiene pruebas para sus caminos de error, otra nunca se desplegó más allá del portátil de un desarrollador, y otra cambió la API pública sin actualizar la documentación de referencia de la que dependen los integradores socios. Los desarrolladores se sorprenden: para ellos, «terminado» significaba «el código funciona en mi rama y el pull request está fusionado».
+Al final de una iteración, un equipo que construye un panel de pagos informa de ocho historias terminadas. La dueña de producto intenta entregar tres de ellas y descubre que una no tiene pruebas para sus caminos de error, otra nunca se desplegó más allá del portátil de un desarrollador, y otra cambió la API pública sin actualizar la documentación de referencia de la que dependen los integradores socios. Los desarrolladores se sorprenden: para ellos, «terminado» significaba «el código funciona en mi rama y el pull request está fusionado».
 
-Nadie mintió. Cada persona tenía una definición de terminado privada y razonable. El desarrollador pensaba en el código, la tester en la cobertura de pruebas, la dueña de producto en algo que los clientes puedan usar. La brecha entre esas definiciones es trabajo real (pruebas, documentación, despliegue, revisión de seguridad) que nadie planeó y nadie ve hasta el día de la entrega. Se acumula sprint tras sprint como «trabajo sin terminar», y una entrega se vuelve un proyecto de estabilización de tamaño desconocido.
+Nadie mintió. Cada persona tenía una definición de terminado privada y razonable. El desarrollador pensaba en el código, la tester en la cobertura de pruebas, la dueña de producto en algo que los clientes puedan usar. La brecha entre esas definiciones es trabajo real (pruebas, documentación, despliegue, revisión de seguridad) que nadie planificó y nadie ve hasta el día de la entrega. Se acumula sprint tras sprint como «trabajo sin terminar», y una entrega se convierte en un proyecto de estabilización de tamaño desconocido.
 
 ## Contexto y fuerzas
 
 - **«Terminado» es ambiguo.** Los distintos papeles piensan de forma natural en distintos puntos finales.
-- **El trabajo escondido distorsiona la planeación.** Si la velocidad cuenta elementos que todavía necesitan pruebas y despliegue, los pronósticos son ficción.
+- **El trabajo escondido distorsiona la planificación.** Si la velocidad cuenta elementos que todavía necesitan pruebas y despliegue, los pronósticos son ficción.
 - **La presión sobre la calidad llega a su punto máximo al final de una caja de tiempo.** Sin un estándar explícito, las pruebas y la documentación son lo primero que se recorta.
-- **Las listas de verificación se pueden volver burocracia.** Una lista de treinta elementos que nadie lee es peor que cinco que todos respetan.
+- **Las listas de verificación se pueden convertir en burocracia.** Una lista de treinta elementos que nadie lee es peor que cinco que todos respetan.
 - **Las capacidades crecen con el tiempo.** Un equipo que todavía no puede desplegar de forma automática no puede incluir hoy «desplegado en producción», pero debería aspirar a ello.
 - **Muchos equipos, un producto.** Cuando varios equipos contribuyen a una entrega, sus definiciones deben ser compatibles o la integración falla.
 
 ## Solución
 
-Escriban, como equipo, los criterios que cada incremento debe cumplir, hagan visible la lista y aplíquenla a cada elemento sin excepción. El trabajo que no cumple la definición de terminado no está terminado: no se muestra, no se cuenta y no se entrega. Según la Guía de Scrum de 2020, un elemento que no cumple la definición de terminado no se puede entregar ni presentar en la Sprint Review, y vuelve al Product Backlog para considerarse en el futuro.
+Escribid, como equipo, los criterios que cada incremento debe cumplir, haced visible la lista y aplicadla a cada elemento sin excepción. El trabajo que no cumple la definición de terminado no está terminado: no se muestra, no se cuenta y no se entrega. Según la Guía de Scrum de 2020, un elemento que no cumple la definición de terminado no se puede entregar ni presentar en la Sprint Review, y vuelve al Product Backlog para considerarse en el futuro.
 
 Los participantes son:
 
-- **La definición de terminado**: una lista corta y específica de criterios, idealmente verificables, que aplica a todos los elementos de trabajo. Las entradas típicas cubren la revisión de código, las pruebas automatizadas, el análisis estático, la documentación, las verificaciones de seguridad y el despliegue a cierto ambiente.
+- **La definición de terminado**: una lista corta y específica de criterios, idealmente verificables, que aplica a todos los elementos de trabajo. Las entradas típicas cubren la revisión de código, las pruebas automatizadas, el análisis estático, la documentación, las verificaciones de seguridad y el despliegue a cierto entorno.
 - **El equipo**: es dueño de la definición y la mantiene, y se exige cumplirla. Cuando una organización tiene una definición de terminado estándar, la Guía de Scrum la trata como el mínimo que los equipos deben seguir.
 - **Criterios de aceptación**: condiciones por elemento que describen *qué* debe hacer una [Historia de usuario](../historia-de-usuario/) específica. La definición de terminado describe el *estándar de calidad* que aplica a cada elemento. Un elemento está terminado cuando cumple ambos.
 - **Automatización**: las verificaciones del [Pipeline de despliegue](../pipeline-de-despliegue/) y de la [Integración continua](../integración-continua/) que hacen cumplir de forma mecánica todos los criterios posibles.
@@ -173,7 +173,7 @@ export function evaluateDone(e: ChangeEvidence, dod: readonly Criterion[]): Done
 }
 ```
 
-El pipeline llama a `evaluateDone` antes de que un elemento se pueda mover a «Done» en el tablero, y publica el resultado en el pull request.
+El pipeline llama a `evaluateDone` antes de que un elemento se pueda mover a «Done» en el panel, y publica el resultado en el pull request.
 
 ```typescript
 const evidence: ChangeEvidence = {
@@ -200,7 +200,7 @@ if (!report.done) {
 //   - api-docs: Public API reference updated when the OpenAPI contract changes
 ```
 
-La funcionalidad de reembolso parcial funciona, la dueña de producto la aceptó y corre en staging. Todavía no está terminada, porque los integradores verían un cambio sin documentar. Esa es justo la brecha que tomó por sorpresa al equipo de pagos antes. El criterio de seguridad no aplica, porque no cambió ningún archivo de la bóveda de tarjetas. Mantener la definición en el control de versiones también le da al equipo una historia de cómo ha crecido su estándar de calidad.
+La funcionalidad de reembolso parcial funciona, la dueña de producto la aceptó y se ejecuta en staging. Todavía no está terminada, porque los integradores verían un cambio sin documentar. Esa es justo la brecha que pilló por sorpresa al equipo de pagos antes. El criterio de seguridad no aplica, porque no cambió ningún archivo de la bóveda de tarjetas. Mantener la definición en el control de versiones también le da al equipo una historia de cómo ha crecido su estándar de calidad.
 
 ## Cuándo usarlo
 
@@ -208,37 +208,37 @@ La funcionalidad de reembolso parcial funciona, la dueña de producto la aceptó
 - Varios papeles (desarrolladores, testers, diseñadores, operaciones) contribuyen a cada elemento y cada uno puede suponer un punto final distinto.
 - Varios equipos contribuyen a un producto y sus incrementos se deben integrar de forma limpia; necesitan una definición compartida o compatible.
 - Los números de velocidad o rendimiento se usan para pronosticar, y deben contar solo el trabajo de verdad terminado.
-- Las entregas se volvieron fases de estabilización, una señal de que el trabajo sin terminar se está amontonando.
+- Las entregas se convirtieron en fases de estabilización, una señal de que el trabajo sin terminar se está amontonando.
 
 ## Cuándo no usarlo
 
 - Como sustituto de los criterios de aceptación por elemento. La definición de terminado no dice nada de lo que debería hacer una funcionalidad en particular.
 - Para trabajo desechable como un [Spike](../spike/), cuyo producto es conocimiento y no un incremento entregable; dale sus propios criterios de salida ligeros.
-- Como una larga lista de cumplimiento impuesta desde fuera del equipo y nunca revisada. Una definición de la que nadie es dueño se palomea, no se respeta.
+- Como una larga lista de cumplimiento impuesta desde fuera del equipo y nunca revisada. Una definición de la que nadie es dueño se marca sin más, no se respeta.
 - Cuando agrupa aspiraciones que el equipo todavía no puede cumplir («desplegado en producción» sin acceso a producción). Entonces cada elemento falla, y la definición se ignora. Empieza con lo alcanzable y sube el estándar de forma deliberada.
-- Como una puerta agregada solo al final de una entrega. Su valor viene de aplicarla a cada elemento conforme se termina.
+- Como una puerta añadida solo al final de una entrega. Su valor viene de aplicarla a cada elemento conforme se termina.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Significado compartido y explícito de «terminado» entre los papeles | Toma esfuerzo acordarla y mantenerla al día |
+| Significado compartido y explícito de «terminado» entre los papeles | Requiere esfuerzo acordarla y mantenerla al día |
 | Los informes de avance y los pronósticos reflejan trabajo entregable | Los elementos tardan más en terminarse, al menos al principio, porque el trabajo escondido ahora es visible |
-| Evita que el trabajo sin terminar se amontone en crisis de entrega | Se puede volver un ritual de palomear casillas si los criterios son vagos o no se hacen cumplir |
+| Evita que el trabajo sin terminar se amontone en crisis de entrega | Se puede convertir en un ritual de marcar casillas si los criterios son vagos o no se hacen cumplir |
 | La calidad se mantiene constante incluso bajo la presión de la caja de tiempo | Una definición única para todo puede ser pesada para cambios triviales |
 | Fomenta la automatización de las verificaciones repetibles | Las definiciones de toda la organización pueden chocar con el contexto de un equipo |
 
-La tensión central está entre el rigor y lo práctico. Una definición fuerte hace confiable cada incremento, pero cada criterio cuesta tiempo en cada elemento, y una lista demasiado ambiciosa se desmorona en excepciones. Una definición débil es fácil de cumplir y deja el trabajo escondido en su lugar. La salida es tratar la definición como un acuerdo vivo: empieza con criterios que el equipo pueda cumplir con honestidad en cada elemento, automatízalos para que cuesten poco y agrega un criterio más fuerte a la vez en las retrospectivas conforme crecen las capacidades. Aplicada así, una cadencia de [Tiempo acotado](../tiempo-acotado/) hace ceder el alcance, nunca el estándar.
+La tensión central está entre el rigor y lo práctico. Una definición fuerte hace fiable cada incremento, pero cada criterio cuesta tiempo en cada elemento, y una lista demasiado ambiciosa se desmorona en excepciones. Una definición débil es fácil de cumplir y deja el trabajo escondido en su lugar. La salida es tratar la definición como un acuerdo vivo: empieza con criterios que el equipo pueda cumplir con honestidad en cada elemento, automatízalos para que cuesten poco y añade un criterio más fuerte a la vez en las retrospectivas conforme crecen las capacidades. Aplicada así, una cadencia de [Tiempo acotado](../tiempo-acotado/) hace ceder el alcance, nunca el estándar.
 
 ## Notas de implementación
 
 - **Mantenla corta y verificable.** De cinco a diez criterios específicos le ganan a una página de aspiraciones. «Pruebas escritas» es vago; «todas las pruebas pasan, ninguna omitida» es verificable.
 - **Automatiza lo que puedas.** Deja que el pipeline haga cumplir las pruebas, el análisis, los umbrales de cobertura y el despliegue; reserva las aprobaciones humanas para los juicios genuinos.
-- **Hazla visible.** Ponla en el tablero, en el repositorio y en la plantilla de pull request.
-- **Usa los criterios condicionales con moderación.** Reglas como «revisión de seguridad cuando cambie código que maneja tarjetas» son útiles, pero demasiadas condiciones hacen difícil razonar sobre la definición.
+- **Hazla visible.** Ponla en el panel, en el repositorio y en la plantilla de pull request.
+- **Usa los criterios condicionales con moderación.** Reglas como «revisión de seguridad cuando cambie código que gestiona tarjetas» son útiles, pero demasiadas condiciones hacen difícil razonar sobre la definición.
 - **Nunca marques algo como parcialmente terminado.** Un elemento que no cumple la definición vuelve al trabajo o al backlog; no lo cuentes con una nota al pie.
-- **Revísala en las retrospectivas.** Subir el estándar, por ejemplo de «desplegado en staging» a «desplegado en producción detrás de una bandera», es señal de un equipo que madura.
-- **Alinéala entre equipos.** Cuando varios equipos comparten un producto, acuerden una definición común, y dejen que los equipos agreguen encima criterios locales más estrictos.
+- **Revísala en las retrospectivas.** Subir el estándar, por ejemplo de «desplegado en staging» a «desplegado en producción detrás de un indicador», es señal de un equipo que madura.
+- **Alinéala entre equipos.** Cuando varios equipos comparten un producto, acordad una definición común, y dejad que los equipos añadan encima criterios locales más estrictos.
 - **Combínala con límites de flujo.** Con un [Límite de trabajo en curso](../límite-de-trabajo-en-curso/), solo los elementos que cumplen la definición liberan un espacio, lo que evita que el trabajo «casi terminado» se esconda fuera del límite.
 
 ## Patrones relacionados
@@ -248,7 +248,7 @@ La tensión central está entre el rigor y lo práctico. Una definición fuerte 
 - [Integración continua](../integración-continua/): hace de «integrado y probado» un criterio que se verifica en cada commit.
 - [Revisión de código](../revisión-de-código/): una entrada casi universal de la lista.
 - [Desarrollo guiado por el comportamiento](../desarrollo-guiado-por-el-comportamiento/): expresa los criterios de aceptación como escenarios ejecutables.
-- [Prueba de humo](../prueba-de-humo/): un criterio común para «desplegado y funcionando» en un ambiente.
+- [Prueba de humo](../prueba-de-humo/): un criterio común para «desplegado y funcionando» en un entorno.
 - [Tiempo acotado](../tiempo-acotado/): fija el tiempo y hace ceder el alcance, con la definición de terminado manteniendo constante la calidad.
 - [Límite de trabajo en curso](../límite-de-trabajo-en-curso/): usa la definición para decidir cuándo un elemento sale del sistema.
 

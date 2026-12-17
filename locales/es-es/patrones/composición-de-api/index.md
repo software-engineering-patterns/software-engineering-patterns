@@ -37,13 +37,13 @@ Compositor de API (API Composer), composición de consultas (Query Composition).
 
 ## Intención
 
-Permitir que un cliente haga una pregunta («muéstrame el pedido 8841 con su estatus de pago y de entrega») y obtenga una respuesta, aunque los datos detrás de esa respuesta pertenezcan a varios servicios con bases de datos separadas y privadas.
+Permitir que un cliente haga una pregunta («muéstrame el pedido 8841 con su estado de pago y de entrega») y obtenga una respuesta, aunque los datos detrás de esa respuesta pertenezcan a varios servicios con bases de datos separadas y privadas.
 
 ## Problema
 
-Operas una tienda en línea construida como un conjunto de microservicios. El servicio de Pedidos es dueño de los pedidos y sus partidas. El servicio de Pagos es dueño de los cargos y los reembolsos. El servicio de Envíos es dueño de los envíos y los eventos de rastreo. El servicio de Clientes es dueño de los nombres, las direcciones y los niveles de lealtad. Cada servicio sigue la [Base de datos por servicio](../base-de-datos-por-servicio/), así que ninguna base de datos guarda todo.
+Operas una tienda en línea construida como un conjunto de microservicios. El servicio de Pedidos es dueño de los pedidos y sus partidas. El servicio de Pagos es dueño de los cargos y los reembolsos. El servicio de Envíos es dueño de los envíos y los eventos de seguimiento. El servicio de Clientes es dueño de los nombres, las direcciones y los niveles de fidelización. Cada servicio sigue la [Base de datos por servicio](../base-de-datos-por-servicio/), así que ninguna base de datos guarda todo.
 
-El equipo de atención a clientes necesita una pantalla de «detalles del pedido». Una persona agente escribe un número de pedido y espera ver el nombre del cliente, los artículos, si se cobró la tarjeta y dónde está el paquete. En un monolito esto es un [join](https://en.wikipedia.org/wiki/Join_(SQL)) de SQL entre cuatro tablas. En tu sistema, esas tablas viven en cuatro bases de datos, posiblemente de cuatro tipos distintos, y no se te permite meterte en la base de datos de otro servicio.
+El equipo de atención al cliente necesita una pantalla de «detalles del pedido». Una persona agente escribe un número de pedido y espera ver el nombre del cliente, los artículos, si se cobró la tarjeta y dónde está el paquete. En un monolito esto es un [join](https://en.wikipedia.org/wiki/Join_(SQL)) de SQL entre cuatro tablas. En tu sistema, esas tablas viven en cuatro bases de datos, posiblemente de cuatro tipos distintos, y no se te permite meterte en la base de datos de otro servicio.
 
 Podrías hacer que la app web de atención llame ella misma a los cuatro servicios. Eso empuja la orquestación a cada cliente, multiplica los viajes de ida y vuelta por redes lentas y filtra las fronteras internas de tus servicios hacia la interfaz de usuario. Podrías copiar todos los datos a un solo lugar, pero eso es un proyecto real con preguntas reales de consistencia, y el equipo de atención quiere la pantalla en este sprint.
 
@@ -64,10 +64,10 @@ Introduce un compositor de API: un componente que es dueño de una consulta entr
 Los participantes son:
 
 - **Cliente**: hace una sola pregunta mediante un solo extremo.
-- **Compositor de API**: sabe qué proveedores guardan qué partes de la respuesta, los llama, maneja las fallas parciales y realiza la unión en memoria. Puede vivir en una [Pasarela de API](../pasarela-de-api/), en un servicio de [Backends para frontends](../backends-para-frontends/), en un servicio de consultas dedicado o en el cliente mismo.
+- **Compositor de API**: sabe qué proveedores guardan qué partes de la respuesta, los llama, gestiona los fallos parciales y realiza la unión en memoria. Puede vivir en una [Pasarela de API](../pasarela-de-api/), en un servicio de [Backends para frontends](../backends-para-frontends/), en un servicio de consultas dedicado o en el cliente mismo.
 - **Servicios proveedores**: cada uno expone una API de consulta sobre los datos de los que es dueño. No saben nada de la composición.
 
-Donde las llamadas dependen unas de otras (necesitas el ID del cliente del pedido antes de poder obtener al cliente), el compositor las pone en secuencia; todo lo demás se ejecuta de forma concurrente. El compositor también decide, por proveedor, si una falla es fatal o si puede devolver una respuesta parcial con una marca clara de que falta algo.
+Donde las llamadas dependen unas de otras (necesitas el ID del cliente del pedido antes de poder obtener al cliente), el compositor las pone en secuencia; todo lo demás se ejecuta de forma concurrente. El compositor también decide, por proveedor, si un fallo es fatal o si puede devolver una respuesta parcial con una marca clara de que falta algo.
 
 ## Estructura
 
@@ -97,7 +97,7 @@ El compositor primero obtiene el pedido porque la búsqueda del cliente depende 
 
 ## Ejemplo
 
-El compositor de abajo construye la vista de la pantalla de atención. Los datos del pedido son obligatorios; los datos de pago, envío y cliente son opcionales, así que sus fallas producen una respuesta parcial en lugar de un error. Cada llamada recibe su propio tiempo de espera, y las llamadas que no dependen entre sí se ejecutan de forma concurrente.
+El compositor de abajo construye la vista de la pantalla de atención. Los datos del pedido son obligatorios; los datos de pago, envío y cliente son opcionales, así que sus fallos producen una respuesta parcial en lugar de un error. Cada llamada recibe su propio tiempo de espera, y las llamadas que no dependen entre sí se ejecutan de forma concurrente.
 
 ```typescript
 interface Order {
@@ -188,7 +188,7 @@ export class OrderDetailsComposer {
 }
 ```
 
-Las consultas de colecciones son donde la composición se pone más difícil. Listar los pedidos recientes de un cliente con su estatus de envío no debería llamar al servicio de Envíos una vez por pedido. Pídele al proveedor un lote y une por clave:
+Las consultas de colecciones son donde la composición se pone más difícil. Listar los pedidos recientes de un cliente con su estado de envío no debería llamar al servicio de Envíos una vez por pedido. Pídele al proveedor un lote y une por clave:
 
 ```typescript
 export async function recentOrdersWithShipping(
@@ -230,7 +230,7 @@ export async function handleOrderDetails(orderId: string): Promise<{ status: num
 }
 ```
 
-Vale la pena copiar tres decisiones de este código. Los proveedores obligatorios y opcionales son explícitos, así que la respuesta se degrada en lugar de colapsar. El extremo por lotes (`?orderIds=...`) convierte lo que sería el problema de las consultas N+1 en dos llamadas. Y la lista `missing` le dice al cliente con honestidad lo que no obtuvo, así que la persona agente ve «estatus de envío no disponible» en lugar de un campo vacío en silencio.
+Vale la pena copiar tres decisiones de este código. Los proveedores obligatorios y opcionales son explícitos, así que la respuesta se degrada en lugar de colapsar. El extremo por lotes (`?orderIds=...`) convierte lo que sería el problema de las consultas N+1 en dos llamadas. Y la lista `missing` le dice al cliente con honestidad lo que no obtuvo, así que la persona agente ve «estado de envío no disponible» en lugar de un campo vacío en silencio.
 
 ## Cuándo usarlo
 
@@ -256,7 +256,7 @@ Vale la pena copiar tres decisiones de este código. Los proveedores obligatorio
 | Respeta la propiedad de los datos de los servicios; sin base de datos compartida | La disponibilidad cae a medida que crece el número de proveedores obligatorios |
 | Siempre lee datos al día de la fuente de verdad | La latencia es al menos la del proveedor obligatorio más lento |
 | Esconde de los clientes las fronteras internas de los servicios | La vista combinada no es transaccionalmente consistente |
-| Puede degradarse con elegancia cuando fallan los proveedores opcionales | El compositor puede volverse un tiradero de lógica y acoplamiento |
+| Puede degradarse con elegancia cuando fallan los proveedores opcionales | El compositor puede volverse un cajón de sastre de lógica y acoplamiento |
 
 La tensión central es la frescura y la simplicidad contra la eficiencia y la disponibilidad. La composición lee datos vivos de sus dueños, lo que mantiene honesto el diseño y barato de empezar. Sin embargo, cada proveedor que agregas es otra llamada de red que puede ser lenta o estar caída, y cada filtro entre proveedores es un conjunto de datos que debes arrastrar por la red. Empieza con la composición para búsquedas por clave y aperturas pequeñas; pasa a una vista de CQRS cuando la consulta necesite filtrado entre servicios, alto volumen o una disponibilidad que los proveedores no pueden dar en conjunto.
 
@@ -274,12 +274,12 @@ La tensión central es la frescura y la simplicidad contra la eficiencia y la di
 ## Usos conocidos
 
 - La capa de API de Netflix históricamente componía llamadas a muchos servicios del backend por cada solicitud de un dispositivo, y su trabajo de federación con GraphQL continúa ese enfoque.
-- Los servidores GraphQL y las pasarelas de federación, como Apollo Federation, son compositores de API de propósito general: los resolvers llaman a distintos servicios y el servidor arma una respuesta.
+- Los servidores GraphQL y las pasarelas de federación, como Apollo Federation, son compositores de API de propósito general: los resolvers llaman a distintos servicios y el servidor monta una respuesta.
 - La aplicación de ejemplo FTGO de Chris Richardson en *Microservices Patterns* implementa `findOrder()` como una composición sobre los servicios de Order, Kitchen, Delivery y Accounting.
 
 ## Patrones relacionados
 
-- [Pasarela de API](../pasarela-de-api/): un hogar común para los compositores; la pasarela maneja el enrutamiento y los asuntos del borde, y la composición es un trabajo que puede asumir.
+- [Pasarela de API](../pasarela-de-api/): un hogar común para los compositores; la pasarela gestiona el enrutamiento y los asuntos del borde, y la composición es un trabajo que puede asumir.
 - [Agregación en la pasarela](../agregación-en-la-pasarela/): el nombre de Microsoft para la composición colocada específicamente en la pasarela, planteada como una forma de reducir lo conversador de los clientes.
 - [Backends para frontends](../backends-para-frontends/): una pasarela por cliente donde viven los compositores específicos de cada cliente.
 - [Segregación de responsabilidades de comandos y consultas](../segregación-de-responsabilidades-de-comandos-y-consultas/): la alternativa cuando la composición es demasiado lenta o tiene demasiada poca disponibilidad; mantén una vista precalculada en lugar de unir al momento de leer.

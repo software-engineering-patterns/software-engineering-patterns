@@ -41,18 +41,18 @@ Inspeccionar, registrar o analizar los mensajes que fluyen por un canal, en espe
 
 ## Problema
 
-Tu servicio de pedidos envía mensajes de documento `OrderPlaced` por un [Canal punto a punto](../canal-punto-a-punto/) al servicio de preparación de pedidos. Un canal punto a punto garantiza que exactamente un consumidor reciba cada mensaje, que es exactamente lo que quieres para la preparación de pedidos. Ahora llegan tres necesidades nuevas a la vez. Cumplimiento quiere cada pedido registrado en un almacén de auditoría. El equipo de datos quiere los eventos de pedidos en el pipeline de analítica. Y una persona ingeniera que persigue un error quiere ver los mensajes crudos durante una hora.
+Tu servicio de pedidos envía mensajes de documento `OrderPlaced` por un [Canal punto a punto](../canal-punto-a-punto/) al servicio de preparación de pedidos. Un canal punto a punto garantiza que exactamente un consumidor reciba cada mensaje, que es exactamente lo que quieres para la preparación de pedidos. Ahora llegan tres necesidades nuevas a la vez. Cumplimiento quiere cada pedido registrado en un almacén de auditoría. El equipo de datos quiere los eventos de pedidos en el pipeline de analítica. Y una persona ingeniera que persigue un error quiere ver los mensajes en bruto durante una hora.
 
-Si cualquiera de ellos simplemente conecta un consumidor a la cola, se vuelve un consumidor en competencia: cada mensaje va a preparación de pedidos o al nuevo consumidor, nunca a ambos. La mitad de los pedidos dejan de enviarse. Cambiar el servicio de pedidos para que publique una segunda copia funciona, pero ata al emisor a cada nuevo observador y mete un segundo envío (con sus propios modos de falla) en el camino crítico. Cambiar preparación de pedidos para que reenvíe copias mezcla una responsabilidad ajena en un servicio que solo debería enviar pedidos.
+Si cualquiera de ellos simplemente conecta un consumidor a la cola, se vuelve un consumidor en competencia: cada mensaje va a preparación de pedidos o al nuevo consumidor, nunca a ambos. La mitad de los pedidos dejan de enviarse. Cambiar el servicio de pedidos para que publique una segunda copia funciona, pero ata al emisor a cada nuevo observador y mete un segundo envío (con sus propios modos de fallo) en el camino crítico. Cambiar preparación de pedidos para que reenvíe copias mezcla una responsabilidad ajena en un servicio que solo debería enviar pedidos.
 
 Necesitas una forma de sacar del canal una copia de cada mensaje sin robársela al receptor y sin tocar ninguno de los dos extremos.
 
 ## Contexto y fuerzas
 
 - **Los canales punto a punto entregan cada mensaje una vez.** Cualquier consumidor adicional compite por los mensajes en lugar de observarlos.
-- **Los emisores y los receptores deberían seguir sin saber de los observadores.** Las necesidades de monitoreo llegan y se van más rápido de lo que cambia el código de negocio.
-- **La observación no debe dañar el flujo principal.** Un almacén de auditoría lento o roto no debe retrasar ni hacer fallar la preparación de pedidos de pedidos.
-- **Las copias tienen un costo.** Cada mensaje escuchado duplica algo de tráfico y de almacenamiento, y las copias de datos sensibles esparcen más esos datos.
+- **Los emisores y los receptores deberían seguir sin saber de los observadores.** Las necesidades de supervisión llegan y se van más rápido de lo que cambia el código de negocio.
+- **La observación no debe dañar el flujo principal.** Un almacén de auditoría lento o roto no debe retrasar ni hacer fallar la preparación de pedidos.
+- **Las copias tienen un coste.** Cada mensaje escuchado duplica algo de tráfico y de almacenamiento, y las copias de datos sensibles esparcen más esos datos.
 - **Las expectativas de orden y de completitud difieren.** La depuración puede tolerar pérdidas; la auditoría de cumplimiento normalmente no.
 - **Las escuchas a menudo son temporales.** Quieres agregar una para una investigación y quitarla después, de forma segura.
 
@@ -181,7 +181,7 @@ const orderTap = new WireTap<OrderPlaced>(fulfillmentChannel, tapChannel, {
 consume("orders.placed", (message) => orderTap.receive(message));
 ```
 
-El envío primario se espera y el envío a la escucha no. Si el envío primario falla, el error se propaga y el broker vuelve a entregar el mensaje, lo que puede producir una copia duplicada en el canal de escucha, así que los observadores también deberían ser idempotentes (consulta [Receptor idempotente](../receptor-idempotente/)). Si el envío a la escucha falla, el pedido de todos modos se envía y la falla se cuenta y se registra. Para la auditoría de cumplimiento, donde una copia faltante es inaceptable, esperarías en cambio ambos envíos dentro de una transacción del broker y aceptarías que una caída de la auditoría pause los pedidos. Esa elección es una decisión de negocio, no un detalle técnico.
+El envío primario se espera y el envío a la escucha no. Si el envío primario falla, el error se propaga y el broker vuelve a entregar el mensaje, lo que puede producir una copia duplicada en el canal de escucha, así que los observadores también deberían ser idempotentes (consulta [Receptor idempotente](../receptor-idempotente/)). Si el envío a la escucha falla, el pedido se envía igualmente y el fallo se cuenta y se registra. Para la auditoría de cumplimiento, donde una copia faltante es inaceptable, esperarías en cambio ambos envíos dentro de una transacción del broker y aceptarías que una caída de la auditoría pause los pedidos. Esa elección es una decisión de negocio, no un detalle técnico.
 
 ## Cuándo usarlo
 
@@ -196,7 +196,7 @@ El envío primario se espera y el envío a la escucha no. Si el envío primario 
 - El canal ya es un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/) o un log como un tópico de Kafka con grupos de consumidores. Agrega un suscriptor o un nuevo grupo de consumidores; una escucha agrega un salto sin motivo.
 - Necesitas cambiar, bloquear o reenrutar mensajes. Una escucha solo copia. Usa un [Desvío](../desvío/), que puede enviar los mensajes por pasos de procesamiento extra.
 - Necesitas saber por qué componentes pasó un mensaje. Una escucha muestra un punto del flujo; el [Historial de mensajes](../historial-de-mensajes/) o el [Rastreo distribuido](../rastreo-distribuido/) registran todo el camino.
-- Los mensajes contienen datos que no deben salir de una frontera controlada, y no puedes ocultarlos de forma confiable.
+- Los mensajes contienen datos que no deben salir de una frontera controlada, y no puedes ocultarlos de forma fiable.
 - Los presupuestos de latencia son tan estrechos que incluso un salto extra en el camino principal es inaceptable. Usa en su lugar las funciones de espejeo o de rastreo a nivel del broker.
 
 ## Ventajas y desventajas
@@ -206,7 +206,7 @@ El envío primario se espera y el envío a la escucha no. Si el envío primario 
 | Los observadores ven cada mensaje sin robárselo al receptor | Agrega un salto y un canal al camino principal |
 | El emisor y el receptor no necesitan cambios | Las copias esparcen los datos sensibles a más lugares |
 | Genérica y reutilizable en cualquier canal | Duplica el tráfico de los canales escuchados, lo que cuesta rendimiento y almacenamiento |
-| Fácil de agregar y quitar, sobre todo bajo el control de un bus de control | Las escuchas de mejor esfuerzo pueden perder mensajes en silencio; las escuchas confiables acoplan el flujo principal a los observadores |
+| Fácil de agregar y quitar, sobre todo bajo el control de un bus de control | Las escuchas de mejor esfuerzo pueden perder mensajes en silencio; las escuchas fiables acoplan el flujo principal a los observadores |
 | Fuente natural para la auditoría, la analítica y los almacenes de mensajes | Insertar la escucha implica volver a apuntar al receptor, lo cual es un cambio de despliegue |
 
 La tensión central está entre el aislamiento y la completitud. Una escucha que nunca bloquea el flujo principal (disparar y olvidar, como en el ejemplo) protege a la preparación de pedidos de un auditor lento, pero puede perder copias. Una escucha que garantiza cada copia (enviando ambas en una transacción) les da a los auditores un registro completo, pero ahora una caída de la auditoría detiene los pedidos. Decide por escucha qué lado importa más, deja escrita esa decisión y mídela: cuenta las copias hechas y las copias fallidas, y alerta cuando diverjan.
@@ -217,8 +217,8 @@ La tensión central está entre el aislamiento y la completitud. Una escucha que
 - **Copia, no compartas.** Clona el mensaje antes de entregárselo a la escucha para que un observador no pueda mutar lo que ve el receptor, en especial en las implementaciones dentro del proceso.
 - **Oculta en la escucha.** Quita o enmascara los datos personales y de pago antes de que lleguen a observadores que no los necesitan.
 - **Marca las copias.** Un encabezado como `x-tapped-at` evita que los observadores traten las copias como originales y ayuda si alguna vez una copia se enruta por accidente de vuelta al flujo principal.
-- **Muestrea cuando el volumen es alto.** Una escucha de depuración rara vez necesita cada mensaje; una tasa de muestreo controlada en tiempo de ejecución mantiene acotados los costos.
-- **Insertar una escucha es un cambio de topología.** Planéalo como tal: despliega primero la escucha y el canal primario, luego cambia al receptor al nuevo canal, y luego verifica que no queden mensajes en el camino viejo.
+- **Muestrea cuando el volumen es alto.** Una escucha de depuración rara vez necesita cada mensaje; una tasa de muestreo controlada en tiempo de ejecución mantiene acotados los costes.
+- **Insertar una escucha es un cambio de topología.** Planifícalo como tal: despliega primero la escucha y el canal primario, luego cambia al receptor al nuevo canal, y luego verifica que no queden mensajes en el camino antiguo.
 
 ## Usos conocidos
 

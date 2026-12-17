@@ -43,13 +43,13 @@ Maximizar el flujo de cambio de una parte del negocio dándole a un solo equipo 
 
 ## Problema
 
-Un supermercado en línea quiere mejorar su experiencia de devoluciones. Los clientes se quejan de que los reembolsos tardan una semana y de que la página de devoluciones es confusa. En la organización actual, el trabajo va así. Una gerente de producto escribe un requisito. El equipo de frontend diseña y construye la página nueva en su siguiente sprint. El equipo de backend, que atiende a otros ocho solicitantes, programa el cambio de la API para el próximo mes. El equipo de bases de datos revisa el cambio de esquema. QA prueba todo en un ambiente de staging compartido. Operaciones lo despliega en la ventana de entregas mensual. Cuando luego los reembolsos fallan en producción, operaciones llama al equipo de backend, que sospecha de la integración de pagos, que pertenece a otro equipo más.
+Un supermercado en línea quiere mejorar su experiencia de devoluciones. Los clientes se quejan de que los reembolsos tardan una semana y de que la página de devoluciones es confusa. En la organización actual, el trabajo va así. Una responsable de producto escribe un requisito. El equipo de frontend diseña y construye la página nueva en su siguiente sprint. El equipo de backend, que atiende a otros ocho solicitantes, programa el cambio de la API para el próximo mes. El equipo de bases de datos revisa el cambio de esquema. QA prueba todo en un entorno de staging compartido. Operaciones lo despliega en la ventana de entregas mensual. Cuando después los reembolsos fallan en producción, operaciones llama al equipo de backend, que sospecha de la integración de pagos, que pertenece a otro equipo más.
 
 Cada equipo es competente y está ocupado. El problema es la forma del trabajo: una mejora pequeña necesita cinco entregas entre equipos, cinco colas y cinco conjuntos de prioridades alineados. El tiempo de entrega está dominado por la espera, no por la construcción. Nadie es dueño del resultado de las devoluciones, así que nadie nota que el retraso del reembolso es el verdadero problema del cliente, no el diseño de la página.
 
 ## Contexto y fuerzas
 
-- **Las entregas entre equipos cuestan tiempo y conocimiento.** Cada cola entre equipos agrega espera, y cada entrega pierde contexto.
+- **Las entregas entre equipos cuestan tiempo y conocimiento.** Cada cola entre equipos añade espera, y cada entrega pierde contexto.
 - **La propiedad impulsa la calidad.** Los equipos que operan lo que construyen corrigen las causas de los incidentes, no solo los síntomas.
 - **La carga cognitiva es finita.** Un equipo que es dueño de demasiado dominio, demasiados servicios o demasiadas tecnologías se vuelve lento y comete errores.
 - **Los especialistas escasean.** No todos los equipos pueden tener su propio experto en bases de datos, su ingeniera de seguridad o su científico de datos.
@@ -64,7 +64,7 @@ Forma un equipo alrededor de un flujo de trabajo y dale todo lo que necesita par
 - **Haz al equipo multifuncional.** Incluye las habilidades necesarias para la mayoría de los cambios: producto, diseño, frontend, backend, pruebas, datos y conocimiento de operaciones. No toda persona necesita todas las habilidades, pero el equipo en conjunto sí.
 - **Dale la propiedad.** El equipo es dueño del código, los datos, los pipelines y la operación en producción de su flujo. Decide cómo construir las cosas dentro de las restricciones acordadas.
 - **Mantenlo de larga vida y pequeño.** Un equipo estable de más o menos cinco a nueve personas, en línea con la idea del [Equipo de dos pizzas](../equipo-de-dos-pizzas/).
-- **Rodéalo de apoyo.** Un [Equipo de plataforma](../equipo-de-plataforma/) da infraestructura de autoservicio, un [Equipo habilitador](../equipo-habilitador/) le ayuda a aprender capacidades nuevas y un [Equipo de subsistema complicado](../equipo-de-subsistema-complicado/) maneja las áreas de conocimiento especializado profundo.
+- **Rodéalo de apoyo.** Un [Equipo de plataforma](../equipo-de-plataforma/) da infraestructura de autoservicio, un [Equipo habilitador](../equipo-habilitador/) le ayuda a aprender capacidades nuevas y un [Equipo de subsistema complicado](../equipo-de-subsistema-complicado/) gestiona las áreas de conocimiento especializado profundo.
 
 Los participantes son:
 
@@ -90,7 +90,7 @@ Las necesidades de los clientes fluyen directamente al equipo de devoluciones, q
 
 ## Ejemplo
 
-¿Cómo se ve «de punta a punta» en el código? Abajo hay una rebanada del servicio del equipo de devoluciones. Todo aquí pertenece al mismo equipo: las reglas del dominio, el manejador HTTP, la persistencia, la bandera de funcionalidad y las métricas de nivel de servicio. Las únicas dependencias externas son interfaces estrechas que da el equipo de plataforma (métricas, banderas) y el subsistema de evaluación de fraude, que el equipo consume como servicios.
+¿Qué aspecto tiene «de punta a punta» en el código? Abajo hay una porción del servicio del equipo de devoluciones. Todo aquí pertenece al mismo equipo: las reglas del dominio, el gestor HTTP, la persistencia, el indicador de funcionalidad y las métricas de nivel de servicio. Las únicas dependencias externas son interfaces estrechas que da el equipo de plataforma (métricas, indicadores) y el subsistema de evaluación de fraude, que el equipo consume como servicios.
 
 ```typescript
 // Contracts supplied by other teams, consumed as services.
@@ -160,7 +160,7 @@ export class ReturnsService {
 }
 ```
 
-El equipo lo conecta a su propio endpoint HTTP y lo entrega mediante su propio pipeline, detrás de una bandera que controla:
+El equipo lo conecta a su propio endpoint HTTP y lo entrega mediante su propio pipeline, detrás de un indicador que controla:
 
 ```typescript
 interface HttpRequest { body: unknown; customerId: string }
@@ -183,11 +183,11 @@ export function makeReturnsHandler(service: ReturnsService) {
 }
 ```
 
-Nada en este ejemplo es ingenioso. El punto es quién lo escribió. La idea de los «reembolsos instantáneos» vino del equipo viendo su propio tablero de latencia de reembolsos. El equipo encendió la bandera para el 5% de los clientes el martes, revisó las métricas el miércoles y amplió el despliegue el jueves. No se involucró el backlog de ningún otro equipo. Compáralo con el proceso de cinco entregas del planteamiento del problema.
+Nada en este ejemplo es ingenioso. El punto es quién lo escribió. La idea de los «reembolsos instantáneos» vino del equipo viendo su propio panel de latencia de reembolsos. El equipo activó el indicador para el 5 % de los clientes el martes, revisó las métricas el miércoles y amplió el despliegue el jueves. No se involucró el backlog de ningún otro equipo. Compáralo con el proceso de cinco entregas del planteamiento del problema.
 
 ## Cuándo usarlo
 
-- Una parte del negocio cambia seguido y se beneficia de una retroalimentación rápida, como el checkout, la incorporación, la búsqueda o las devoluciones.
+- Una parte del negocio cambia a menudo y se beneficia de una retroalimentación rápida, como el checkout, la incorporación, la búsqueda o las devoluciones.
 - Puedes identificar un flujo que sea significativo para los clientes y lo bastante pequeño para que un equipo lo entienda y lo opere.
 - Los equipos hoy se esperan entre sí para la mayoría de los cambios, y las esperas siguen las capas técnicas.
 - Estás aplicando la [Maniobra inversa de Conway](../maniobra-inversa-de-conway/) y necesitas la forma de equipo predeterminada para la nueva estructura.
@@ -210,19 +210,19 @@ Nada en este ejemplo es ingenioso. El punto es quién lo escribió. La idea de l
 | Propiedad clara de los resultados y de producción | Riesgo de soluciones duplicadas entre equipos sin una plataforma o una comunidad |
 | Retroalimentación rápida de los clientes al equipo que puede actuar | La profundidad de especialistas puede quedar delgada cuando la experiencia se reparte entre equipos |
 | Los equipos de larga vida construyen conocimiento del dominio y confianza | Elegir mal la frontera del flujo es costoso de cambiar |
-| Escala agregando equipos y no coordinación | Depende mucho de la calidad de la plataforma; sin ella, la carga cognitiva explota |
+| Escala añadiendo equipos y no coordinación | Depende mucho de la calidad de la plataforma; sin ella, la carga cognitiva explota |
 
-La tensión central está entre la autonomía y la carga cognitiva. Entre más es dueño un equipo alineado al flujo, menos entregas necesita, pero más tiene que entender y operar. Resuélvelo manteniendo el flujo lo bastante estrecho para un solo equipo y moviendo a otro lado todo lo que no sea específico del flujo: la infraestructura genérica a una plataforma, la experiencia rara a un equipo de subsistema complicado y las brechas de capacidad a una ayuda con tiempo acotado de un equipo habilitador.
+La tensión central está entre la autonomía y la carga cognitiva. Cuanto más posee un equipo alineado al flujo, menos entregas necesita, pero más tiene que entender y operar. Resuélvelo manteniendo el flujo lo bastante estrecho para un solo equipo y moviendo a otro sitio todo lo que no sea específico del flujo: la infraestructura genérica a una plataforma, la experiencia rara a un equipo de subsistema complicado y las brechas de capacidad a una ayuda con tiempo acotado de un equipo habilitador.
 
 ## Notas de implementación
 
 - **Nombra el flujo, no la tecnología.** «Devoluciones y reembolsos» es un flujo. «Backend en Java» no.
-- **Anota de qué es dueño el equipo.** Servicios, repositorios, tableros, alertas y guardia. La propiedad ambigua es por donde se cuelan los incidentes.
-- **Define la API del equipo.** *Team Topologies* sugiere que cada equipo publique cómo trabajar con él: sus servicios y su documentación, sus canales de comunicación y en qué se está enfocando ahora.
+- **Anota de qué es dueño el equipo.** Servicios, repositorios, paneles, alertas y guardia. La propiedad ambigua es por donde se cuelan los incidentes.
+- **Define la API del equipo.** *Team Topologies* sugiere que cada equipo publique cómo trabajar con él: sus servicios y su documentación, sus canales de comunicación y en qué se está centrando ahora.
 - **Vigila la sobrecarga cognitiva.** Las señales incluyen un número creciente de incidentes, una incorporación larga y que el equipo diga «la verdad no sabemos cómo funciona esa parte». Divide el flujo o mueve trabajo a los equipos de apoyo.
 - **Prefiere las interacciones X como servicio.** Un equipo alineado al flujo debería consumir sobre todo las capacidades de otros equipos mediante interfaces estables. Una colaboración larga con otro equipo es señal de que una frontera no está clara.
 - **Distínguelo de un [Equipo de funcionalidad](../equipo-de-funcionalidad/).** Un equipo de funcionalidad toma cualquier funcionalidad de un backlog compartido de todo el producto; un equipo alineado al flujo es dueño a largo plazo de un flujo y de su comportamiento en producción.
-- **Mide el flujo.** El tiempo de entrega de los cambios, la frecuencia de despliegue, la tasa de fallas de los cambios y el tiempo para restablecer el servicio, popularizados por *Accelerate*, son buenos indicadores de si el flujo fluye.
+- **Mide el flujo.** El tiempo de entrega de los cambios, la frecuencia de despliegue, la tasa de fallos de los cambios y el tiempo para restablecer el servicio, popularizados por *Accelerate*, son buenos indicadores de si el flujo fluye.
 
 ## Usos conocidos
 
@@ -233,8 +233,8 @@ La tensión central está entre la autonomía y la carga cognitiva. Entre más e
 
 ## Patrones relacionados
 
-- [Equipo de plataforma](../equipo-de-plataforma/): da capacidades de autoservicio que mantienen a los equipos alineados al flujo enfocados en su flujo.
-- [Equipo habilitador](../equipo-habilitador/): ayuda a los equipos alineados al flujo a adquirir habilidades nuevas y luego se retira.
+- [Equipo de plataforma](../equipo-de-plataforma/): da capacidades de autoservicio que mantienen a los equipos alineados al flujo centrados en su flujo.
+- [Equipo habilitador](../equipo-habilitador/): ayuda a los equipos alineados al flujo a adquirir habilidades nuevas y después se retira.
 - [Equipo de subsistema complicado](../equipo-de-subsistema-complicado/): es dueño de componentes especializados que consumen los equipos alineados al flujo.
 - [Maniobra inversa de Conway](../maniobra-inversa-de-conway/): la reorganización deliberada que suele crear equipos alineados al flujo.
 - [Equipo multifuncional](../equipo-multifuncional/): la mezcla de habilidades que hace posible la propiedad de punta a punta.

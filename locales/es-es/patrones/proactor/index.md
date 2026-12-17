@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-El proactor estructura un programa guiado por eventos alrededor de la *finalización* de las operaciones asíncronas en lugar de su *disponibilidad*. La aplicación inicia una lectura, escritura, aceptación o conexión, entrega un búfer y un manejador de finalización, y sigue adelante. Algo más (el kernel, un driver o un pool de hilos del entorno de ejecución) hace la E/S real, encola un evento de finalización cuando termina, y un despachador llama al manejador con el resultado.
+El proactor estructura un programa guiado por eventos alrededor de la *finalización* de las operaciones asíncronas en lugar de su *disponibilidad*. La aplicación inicia una lectura, escritura, aceptación o conexión, entrega un búfer y un manejador de finalización, y sigue adelante. Otro componente (el kernel, un driver o un pool de hilos del entorno de ejecución) hace la E/S real, encola un evento de finalización cuando termina, y un despachador llama al manejador con el resultado.
 
 ## También conocido como
 
@@ -39,24 +39,24 @@ Permitir que un programa atienda muchas operaciones de E/S concurrentes con poco
 
 ## Problema
 
-Imagina un proceso nocturno en una empresa de pagos que importa archivos de facturas de socios regionales. Cada región deja un archivo CSV grande en un volumen compartido, y el importador tiene que analizar cada línea, sumar los montos y señalar las filas mal formadas. Algunos archivos son de unos cuantos kilobytes; el europeo es de varios gigabytes en un montaje de red lento.
+Imagina un proceso nocturno en una empresa de pagos que importa archivos de facturas de socios regionales. Cada región deja un archivo CSV grande en un volumen compartido, y el importador tiene que analizar cada línea, sumar los importes y señalar las filas mal formadas. Algunos archivos son de unos cuantos kilobytes; el europeo es de varios gigabytes en un montaje de red lento.
 
-La primera versión lee cada archivo de forma síncrona, uno después del otro. Es simple y terriblemente lenta: el CPU está ocioso mientras el disco y la red trabajan, y un montaje lento detiene a todas las demás regiones. La segunda versión arranca un hilo por archivo. Eso ayuda, hasta que los socios se multiplican, el número de hilos sube a cientos, y los totales y las listas de errores compartidos necesitan candados que nadie probó bien.
+La primera versión lee cada archivo de forma síncrona, uno después del otro. Es simple y terriblemente lenta: la CPU está ocioso mientras el disco y la red trabajan, y un montaje lento detiene a todas las demás regiones. La segunda versión arranca un hilo por archivo. Eso ayuda, hasta que los socios se multiplican, el número de hilos sube a cientos, y los totales y las listas de errores compartidos necesitan candados que nadie probó bien.
 
-Un [Reactor](../reactor/) es el siguiente paso habitual para los sockets: esperar a que un descriptor esté *listo* y luego leer de él sin bloquearse. Los archivos regulares no encajan en ese modelo. Los sistemas operativos típicamente reportan un archivo regular como siempre legible, así que una revisión de disponibilidad no te dice nada y la lectura todavía se bloquea en el disco. Lo que el importador realmente quiere es decir «lee los siguientes 64 KiB de este archivo en este búfer y avísame cuando termines», y luego seguir analizando el trozo que acaba de llegar. Eso es la [E/S asíncrona](https://en.wikipedia.org/wiki/Asynchronous_I/O), y el proactor es la estructura para construir una aplicación encima de ella.
+Un [Reactor](../reactor/) es el siguiente paso habitual para los sockets: esperar a que un descriptor esté *listo* y luego leer de él sin bloquearse. Los archivos regulares no encajan en ese modelo. Los sistemas operativos típicamente presentan un archivo regular como siempre legible, así que una revisión de disponibilidad no te dice nada y la lectura todavía se bloquea en el disco. Lo que el importador realmente quiere es decir «lee los siguientes 64 KiB de este archivo en este búfer y avísame cuando termines», y luego seguir analizando el trozo que acaba de llegar. Eso es la [E/S asíncrona](https://en.wikipedia.org/wiki/Asynchronous_I/O), y el proactor es la estructura para construir una aplicación encima de ella.
 
 ## Contexto y fuerzas
 
 - **La E/S domina el tiempo de ejecución.** El programa pasa la mayor parte de su tiempo esperando discos, redes o dispositivos, no calculando.
-- **Los hilos no son gratis.** Cada hilo cuesta memoria para su pila, tiempo del planificador y el costo de los [cambios de contexto](https://en.wikipedia.org/wiki/Context_switch), y el estado compartido entre hilos necesita candados.
+- **Los hilos no son gratis.** Cada hilo cuesta memoria para su pila, tiempo del planificador y el coste de los [cambios de contexto](https://en.wikipedia.org/wiki/Context_switch), y el estado compartido entre hilos necesita candados.
 - **La disponibilidad no siempre está disponible ni tiene sentido.** Los archivos regulares, algunos dispositivos y algunas plataformas ofrecen notificación de finalización pero ninguna notificación útil de disponibilidad.
-- **La plataforma puede ya hacer el trabajo.** Los I/O completion ports de Windows, io_uring de Linux y los pools de hilos de los entornos de ejecución pueden realizar operaciones en tu nombre y reportar los resultados.
+- **La plataforma puede ya hacer el trabajo.** Los I/O completion ports de Windows, io_uring de Linux y los pools de hilos de los entornos de ejecución pueden realizar operaciones en tu nombre e informar de los resultados.
 - **La lógica de la aplicación debería mantenerse secuencial donde se pueda.** El análisis, la validación y la contabilidad son más fáciles de escribir cuando solo se ejecuta un manejador a la vez.
 - **El control invertido es difícil de leer.** Dividir una tarea lógica en una cadena de manejadores de finalización dispersa su estado y hace incómodos los errores y la cancelación.
 
 ## Solución
 
-Divide cada tarea limitada por E/S en una *iniciación* y una *finalización*. La aplicación inicia una operación asíncrona, pasando todo lo que la operación necesita (descriptor, búfer, offset) y un manejador de finalización. Un procesador de operaciones asíncronas realiza la operación de forma independiente del hilo de la aplicación. Cuando termina, pone un evento de finalización (resultado, error, bytes transferidos y el manejador o un token que lo identifica) en una cola de finalización. El proactor toma los eventos de esa cola y despacha cada uno a su manejador. Los manejadores normalmente inician la siguiente operación antes de devolver, lo que mantiene lleno el pipeline.
+Divide cada tarea limitada por E/S en una *iniciación* y una *finalización*. La aplicación inicia una operación asíncrona, pasando todo lo que la operación necesita (descriptor, búfer, offset) y un manejador de finalización. Un procesador de operaciones asíncronas realiza la operación de forma independiente del hilo de la aplicación. Cuando termina, pone un evento de finalización (resultado, error, bytes transferidos y el manejador o un token que lo identifica) en una cola de finalización. El proactor toma los eventos de esa cola y despacha cada uno a su manejador. Los manejadores normalmente inician la siguiente operación antes de retornar, lo que mantiene lleno el pipeline.
 
 Los participantes son:
 
@@ -65,7 +65,7 @@ Los participantes son:
 - **Procesador de operaciones asíncronas**: el agente que realiza las operaciones, normalmente el kernel o un pool de hilos del entorno de ejecución.
 - **Manejador de finalización**: código de aplicación que procesa el resultado de una operación y a menudo inicia la siguiente.
 - **Cola de eventos de finalización**: donde las operaciones terminadas esperan a ser despachadas.
-- **Proactor** (el despachador de finalizaciones): ejecuta el ciclo que toma los eventos de finalización y llama a sus manejadores.
+- **Proactor** (el despachador de finalizaciones): ejecuta el bucle que toma los eventos de finalización y llama a sus manejadores.
 - **Iniciador**: el código de aplicación que arranca las operaciones. Un manejador de finalización a menudo también es un iniciador.
 
 La diferencia clave con un Reactor es el momento en que la aplicación obtiene el control. Un Reactor te llama cuando *puedes* hacer E/S sin bloquearte, y entonces tú la haces. Un Proactor te llama cuando la E/S *ya se hizo*, y tú solo procesas el resultado. El [Bucle de eventos](../bucle-de-eventos/) de un entorno de ejecución de JavaScript es el mecanismo general de despacho sobre el que puede ejecutarse cualquiera de los dos patrones.
@@ -87,7 +87,7 @@ sequenceDiagram
     App->>Proc: read(next offset, handler)
 ```
 
-El iniciador arranca una operación y devuelve de inmediato. El procesador hace el trabajo a su propio ritmo. Cuando el resultado está listo cae en la cola de finalización, y el ciclo del proactor lo recoge y llama al manejador en el hilo de la aplicación. El manejador procesa el resultado y típicamente arranca la siguiente operación, así que el importador siempre tiene una lectura en vuelo por archivo mientras analiza el trozo que ya tiene.
+El iniciador arranca una operación y retorna de inmediato. El procesador hace el trabajo a su propio ritmo. Cuando el resultado está listo cae en la cola de finalización, y el bucle del proactor lo recoge y llama al manejador en el hilo de la aplicación. El manejador procesa el resultado y típicamente arranca la siguiente operación, así que el importador siempre tiene una lectura en vuelo por archivo mientras analiza el trozo que ya tiene.
 
 ## Ejemplo
 
@@ -260,7 +260,7 @@ Tres archivos regionales se leen de forma concurrente, el disco y la red hacen s
 
 ## Cuándo usarlo
 
-- El programa está limitado por E/S y debe manejar muchas operaciones concurrentes (archivos, sockets, dispositivos) con un número pequeño y fijo de hilos.
+- El programa está limitado por E/S y debe gestionar muchas operaciones concurrentes (archivos, sockets, dispositivos) con un número pequeño y fijo de hilos.
 - La plataforma ofrece E/S eficiente basada en finalización, como los I/O completion ports de Windows, io_uring de Linux o un entorno de ejecución que realiza la E/S en un pool en segundo plano.
 - Necesitas acceso asíncrono a archivos regulares, donde la notificación de disponibilidad no tiene sentido.
 - Quieres que la lógica propia de la aplicación se ejecute en un solo hilo, o en un pool pequeño, mientras la E/S avanza en paralelo.
@@ -292,7 +292,7 @@ La tensión central está entre el rendimiento y la comprensibilidad. El proacto
 - **Identifica las finalizaciones de forma barata.** El evento de finalización debe llevar de vuelta al manejador y al estado correctos. El patrón [Token de finalización asíncrona](../token-de-finalización-asíncrona/) describe cómo: el iniciador pasa un valor opaco que el procesador devuelve sin tocar.
 - **Mantén cortos los manejadores.** El despachador ejecuta un manejador a la vez. Mueve el cálculo pesado a un pool de workers, y publica su resultado de vuelta como otra finalización. [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/) describe esa división.
 - **Decide el modelo de hilos.** Un hilo ejecutando el despachador te da manejadores sin candados. Varios hilos sacando de la misma completion port escalan mejor en máquinas multinúcleo, pero entonces los manejadores necesitan sincronización, y [Líder/seguidores](../líder-seguidores/) se vuelve relevante.
-- **Planea para la cancelación.** Una operación cancelada todavía puede terminar, con un error o con datos. Los manejadores deben soportar llegar después de que su dueño se dio por vencido.
+- **Planifica para la cancelación.** Una operación cancelada todavía puede terminar, con un error o con datos. Los manejadores deben soportar llegar después de que su dueño se dio por vencido.
 - **La emulación es común.** Bibliotecas como libuv y Boost.Asio presentan una interfaz al estilo Proactor en todas partes, usando completion ports en Windows y APIs de disponibilidad más trabajo interno en otros sistemas.
 - **Prueba con un procesador falso.** Si el procesador de operaciones es una interfaz, las pruebas pueden terminar las operaciones en cualquier orden, incluido fuera de orden y con errores, sin tocar un disco real.
 
@@ -302,14 +302,14 @@ La tensión central está entre el rendimiento y la comprensibilidad. El proacto
 - io_uring de Linux: las aplicaciones envían operaciones a un anillo de envío y recogen los resultados de un anillo de finalización.
 - Boost.Asio y el `ACE_Proactor` del framework ACE presentan el patrón a los programas de C++ entre plataformas.
 - `AsynchronousSocketChannel` y `AsynchronousFileChannel` de NIO.2 de Java reciben un `CompletionHandler` al que se llama cuando una operación termina.
-- libuv, la biblioteca debajo de Node.js, ejecuta las operaciones del sistema de archivos en un pool de hilos y reporta las finalizaciones al bucle de eventos; en Windows también usa completion ports para los sockets.
+- libuv, la biblioteca debajo de Node.js, ejecuta las operaciones del sistema de archivos en un pool de hilos y notifica las finalizaciones al bucle de eventos; en Windows también usa completion ports para los sockets.
 
 ## Patrones relacionados
 
 - [Reactor](../reactor/): el hermano basado en disponibilidad; te dice cuándo puedes hacer E/S, mientras que el Proactor te dice cuándo la E/S ya se hizo.
 - [Token de finalización asíncrona](../token-de-finalización-asíncrona/): cómo una finalización encuentra el camino de vuelta al manejador y al estado correctos.
 - [Aceptador-conector](../aceptador-conector/): establece las conexiones y crea los manejadores de servicio, a menudo encima de un Proactor.
-- [Bucle de eventos](../bucle-de-eventos/): el ciclo de despacho general del que el despachador de finalizaciones de un Proactor es una instancia.
+- [Bucle de eventos](../bucle-de-eventos/): el bucle de despacho general del que el despachador de finalizaciones de un Proactor es una instancia.
 - [Objeto activo](../objeto-activo/): también desacopla la invocación de la ejecución, pero para llamadas a métodos arbitrarios en un hilo dedicado en lugar de para la E/S.
 - [Mitad síncrono, mitad asíncrono](../mitad-síncrono-mitad-asíncrono/): combina una capa de E/S asíncrona como un Proactor con hilos worker síncronos.
 - [Líder/seguidores](../líder-seguidores/): una forma de dejar que varios hilos compartan de forma eficiente una sola fuente de finalizaciones.

@@ -42,17 +42,17 @@ Hacer que el pequeño porcentaje de solicitudes más lentas sea casi tan rápido
 
 ## Problema
 
-Imagina una página de producto que necesita datos de 40 llamadas a backends: precios, existencias, reseñas, estimaciones de envío. Cada backend es rápido en promedio. Su latencia mediana es de 8 ms y su [percentil](https://en.wikipedia.org/wiki/Percentile) 99 es de 120 ms, porque de vez en cuando un servidor hace una pausa para la recolección de basura, se dispara una cola de disco, un vecino ruidoso le roba el CPU o se ejecuta una compactación en segundo plano.
+Imagina una página de producto que necesita datos de 40 llamadas a backends: precios, existencias, reseñas, estimaciones de envío. Cada backend es rápido en promedio. Su latencia mediana es de 8 ms y su [percentil](https://en.wikipedia.org/wiki/Percentile) 99 es de 120 ms, porque de vez en cuando un servidor hace una pausa para la recolección de basura, se dispara una cola de disco, un vecino ruidoso le roba la CPU o se ejecuta una compactación en segundo plano.
 
-Una llamada lenta de cada cien suena inofensiva. Pero la página espera las 40 llamadas, así que la página es lenta cada vez que cualquiera de ellas es lenta. La probabilidad de que las 40 eviten la cola del 1% es 0.99 elevado a la 40, más o menos 67%. Un tercio de las vistas de la página ahora tardan al menos 120 ms, aunque cada servicio individual cumple su propia meta de latencia. El reparto convierte a las rezagadas raras en el caso común. Dean y Barroso llaman a este efecto «the tail at scale» (la cola a escala).
+Una llamada lenta de cada cien suena inofensiva. Pero la página espera las 40 llamadas, así que la página es lenta cada vez que cualquiera de ellas es lenta. La probabilidad de que las 40 eviten la cola del 1 % es 0,99 elevado a la 40, más o menos 67 %. Un tercio de las vistas de la página ahora tardan al menos 120 ms, aunque cada servicio individual cumple su propia meta de latencia. El reparto convierte a las rezagadas raras en el caso común. Dean y Barroso llaman a este efecto «the tail at scale» (la cola a escala).
 
-No puedes arreglar esto haciendo que cada servidor sea más rápido en la cola. Las pausas vienen del hardware compartido, el trabajo de mantenimiento, el encolamiento y el sistema operativo; puedes reducirlas, pero nunca eliminarlas. Lo que sí puedes aprovechar es que la lentitud normalmente es local y temporal. La réplica que está atorada en una pausa de recolección de basura en este momento es una mala opción, mientras que otra réplica con los mismos datos probablemente está bien.
+No puedes arreglar esto haciendo que cada servidor sea más rápido en la cola. Las pausas vienen del hardware compartido, el trabajo de mantenimiento, el encolamiento y el sistema operativo; puedes reducirlas, pero nunca eliminarlas. Lo que sí puedes aprovechar es que la lentitud normalmente es local y temporal. La réplica que está atascada en una pausa de recolección de basura en este momento es una mala opción, mientras que otra réplica con los mismos datos probablemente está bien.
 
 Un simple [Tiempo de espera](../tiempo-de-espera/) seguido de un [Reintento](../reintento/) no ayuda mucho. Si el tiempo de espera es corto, abandonas solicitudes que estaban por terminar y duplicas el trabajo. Si es largo, ya esperaste la mayor parte de la cola antes de que el reintento siquiera empiece.
 
 ## Contexto y fuerzas
 
-- **La latencia de cola domina el reparto.** Mientras más llamadas dependen de una solicitud, más decide la más lenta la experiencia de la persona usuaria.
+- **La latencia de cola domina el reparto.** Cuantas más llamadas dependen de una solicitud, más decide la más lenta la experiencia de la persona usuaria.
 - **La variabilidad es mayormente transitoria.** Una réplica dada es lenta durante milisegundos o segundos, no para siempre, y distintas réplicas rara vez son lentas en el mismo momento.
 - **El trabajo redundante cuesta capacidad.** Cada copia extra consume CPU, red y tiempo de base de datos. Enviados sin cuidado, los duplicados pueden duplicar la carga y crear la misma lentitud que intentabas evitar.
 - **Solo algunas operaciones se pueden duplicar de forma segura.** Las lecturas normalmente son inofensivas de ejecutar dos veces. Las escrituras, los cargos y cualquier cosa con efectos secundarios no, a menos que lleven una [Clave de idempotencia](../clave-de-idempotencia/).
@@ -63,17 +63,17 @@ Un simple [Tiempo de espera](../tiempo-de-espera/) seguido de un [Reintento](../
 
 Emite la solicitud a una réplica e inicia un temporizador. Si la respuesta llega antes de que se dispare el temporizador, terminaste y no se envió trabajo extra. Si el temporizador se dispara primero, envía una segunda copia a una réplica distinta. Usa la respuesta que llegue primero y cancela la otra. Opcionalmente repite para una tercera copia, aunque dos bastan en la mayoría de los sistemas.
 
-El retraso es el parámetro clave. Dean y Barroso sugieren diferir la cobertura hasta que la primera solicitud lleve pendiente más que la latencia esperada del percentil 95 para esa clase de solicitud. Eso limita la carga extra a más o menos el 5% de las solicitudes mientras corta la mayor parte de la cola. En el benchmark de su artículo, leyendo 1,000 claves repartidas en 100 servidores, cubrir después de un retraso de 10 ms redujo la latencia del percentil 99.9 de 1,800 ms a 74 ms enviando solo un 2% más de solicitudes.
+El retraso es el parámetro clave. Dean y Barroso sugieren diferir la cobertura hasta que la primera solicitud lleve pendiente más que la latencia esperada del percentil 95 para esa clase de solicitud. Eso limita la carga extra a más o menos el 5 % de las solicitudes mientras corta la mayor parte de la cola. En el benchmark de su artículo, leyendo 1000 claves repartidas en 100 servidores, cubrir después de un retraso de 10 ms redujo la latencia del percentil 99,9 de 1800 ms a 74 ms enviando solo un 2 % más de solicitudes.
 
 Los participantes son:
 
 - **Cliente**: necesita una respuesta y no le importa qué réplica la dé.
-- **Política de cobertura**: guarda el retraso (a menudo adaptativo, derivado de las latencias recientes), el número máximo de copias y la regla de qué fallas disparan un intento extra inmediato.
+- **Política de cobertura**: guarda el retraso (a menudo adaptativo, derivado de las latencias recientes), el número máximo de copias y la regla de qué fallos disparan un intento extra inmediato.
 - **Conjunto de réplicas**: dos o más servidores que pueden responder cada uno la solicitud de forma equivalente.
 - **Presupuesto de cobertura**: un limitador que acota las coberturas a una fracción pequeña del tráfico total, para que la cobertura se apague sola cuando todo el sistema es lento y no solo una réplica.
 - **Canal de cancelación**: cómo les dice el cliente a los intentos perdedores que se detengan, como un `AbortSignal`, un `RST_STREAM` de HTTP/2 o una cancelación de gRPC.
 
-El presupuesto merece énfasis. Cuando una réplica es lenta, una cobertura rescata la solicitud. Cuando todas las réplicas son lentas porque el sistema está sobrecargado, cubrir cada solicitud duplica la carga y empeora las cosas. Un presupuesto que permite coberturas para, digamos, el 5% de las solicitudes mantiene útil el patrón en el primer caso e inofensivo en el segundo.
+El presupuesto merece énfasis. Cuando una réplica es lenta, una cobertura rescata la solicitud. Cuando todas las réplicas son lentas porque el sistema está sobrecargado, cubrir cada solicitud duplica la carga y empeora las cosas. Un presupuesto que permite coberturas para, digamos, el 5 % de las solicitudes mantiene útil el patrón en el primer caso e inofensivo en el segundo.
 
 ## Estructura
 
@@ -93,7 +93,7 @@ sequenceDiagram
     H-)A: cancel attempt 1
 ```
 
-El cliente llama a la política de cobertura, que reenvía la solicitud a la réplica A y espera. La réplica A está atorada, así que después del retraso de cobertura la política revisa el presupuesto y envía la misma solicitud a la réplica B. B responde primero; la política le devuelve al cliente la respuesta de B y cancela el intento pendiente en A. Si A hubiera respondido dentro del retraso, nunca se habría contactado a B.
+El cliente llama a la política de cobertura, que reenvía la solicitud a la réplica A y espera. La réplica A está atascada, así que después del retraso de cobertura la política revisa el presupuesto y envía la misma solicitud a la réplica B. B responde primero; la política le devuelve al cliente la respuesta de B y cancela el intento pendiente en A. Si A hubiera respondido dentro del retraso, nunca se habría contactado a B.
 
 ## Ejemplo
 
@@ -255,7 +255,7 @@ const product = await getProduct("SKU-4417", AbortSignal.timeout(300));
 console.log(`${product.name}: ${product.stock} in stock`);
 ```
 
-Unos cuantos detalles importan. La operación es una lectura, así que ejecutarla dos veces es inofensivo. `maxAttempts: 2` significa a lo más una cobertura por llamada. El presupuesto se rellena al 5% de las solicitudes, así que una lentitud de toda la flota lo agota rápido y la cobertura se detiene sola. Y el tiempo de espera por intento más la señal de quien llama significan que ninguna copia puede sobrevivir al interés de quien llama en la respuesta.
+Unos cuantos detalles importan. La operación es una lectura, así que ejecutarla dos veces es inofensivo. `maxAttempts: 2` significa como mucho una cobertura por llamada. El presupuesto se rellena al 5 % de las solicitudes, así que una lentitud de toda la flota lo agota rápido y la cobertura se detiene sola. Y el tiempo de espera por intento más la señal de quien llama significan que ninguna copia puede sobrevivir al interés de quien llama en la respuesta.
 
 ## Cuándo usarlo
 
@@ -280,22 +280,22 @@ Unos cuantos detalles importan. La operación es una lectura, así que ejecutarl
 | --- | --- |
 | Corta de forma dramática la latencia de cola por una cantidad pequeña y acotada de carga extra | Agrega carga, lo que puede amplificar una sobrecarga si no tiene presupuesto |
 | Esquiva la lentitud transitoria y local sin necesidad de diagnosticarla | Solo es segura para operaciones idempotentes |
-| Funciona desde el lado del cliente, sin cambiar los servidores | El rastreo de latencias, los presupuestos y la cancelación agregan una complejidad real |
-| Se combina bien con la replicación que ya tienes por durabilidad | Las copias perdedoras pueden terminar de todos modos si no se respeta la cancelación |
-| Da una perilla directa y ajustable para la latencia p99 | Oculta las réplicas lentas, lo que puede retrasar el arreglo de la causa raíz |
+| Funciona desde el lado del cliente, sin cambiar los servidores | El seguimiento de latencias, los presupuestos y la cancelación agregan una complejidad real |
+| Se combina bien con la replicación que ya tienes por durabilidad | Las copias perdedoras pueden terminar igualmente si no se respeta la cancelación |
+| Da una perilla directa y ajustable para la latencia p99 | Oculta las réplicas lentas, lo que puede retrasar la corrección de la causa raíz |
 
-La tensión central está entre la latencia y la carga. Un retraso de cobertura corto rescata más solicitudes pero envía más duplicados; uno largo es más barato pero rescata menos. Empieza con el percentil 95, acota las coberturas con un presupuesto y mide tanto la mejora de latencia como las solicitudes extra. La cobertura vale la pena cuando unos cuantos puntos porcentuales más de tráfico compran un gran recorte en el percentil 99 o 99.9, y no cuando las copias extra empiezan a subir la mediana.
+La tensión central está entre la latencia y la carga. Un retraso de cobertura corto rescata más solicitudes pero envía más duplicados; uno largo es más barato pero rescata menos. Empieza con el percentil 95, acota las coberturas con un presupuesto y mide tanto la mejora de latencia como las solicitudes extra. La cobertura vale la pena cuando unos cuantos puntos porcentuales más de tráfico compran un gran recorte en el percentil 99 o 99,9, y no cuando las copias extra empiezan a subir la mediana.
 
 ## Notas de implementación
 
-- **Cubre ante el retraso, reintenta ante la falla.** Son disparadores distintos. Un reintento se ejecuta después de que un intento falló; una cobertura se ejecuta mientras el primer intento todavía está en vuelo. El ejemplo hace ambas cosas: cubre después del retraso y lanza el siguiente intento de inmediato si un intento falla rápido.
+- **Cubre ante el retraso, reintenta ante el fallo.** Son disparadores distintos. Un reintento se ejecuta después de que un intento falló; una cobertura se ejecuta mientras el primer intento todavía está en vuelo. El ejemplo hace ambas cosas: cubre después del retraso y lanza el siguiente intento de inmediato si un intento falla rápido.
 - **Elige una réplica distinta.** Una cobertura al mismo servidor sobrecargado no sirve de nada. Rota, o pídele al balanceador de carga que excluya la réplica que ya se intentó.
-- **Mide la latencia sin sesgo.** Registrar solo los intentos ganadores sesga el percentil hacia abajo. Rastrea por separado la latencia de los primeros intentos cuando puedas, y mantén rastreadores separados por clase de solicitud, porque «obtener un producto» y «buscar» tienen distribuciones muy distintas.
+- **Mide la latencia sin sesgo.** Registrar solo los intentos ganadores sesga el percentil hacia abajo. Mide por separado la latencia de los primeros intentos cuando puedas, y mantén medidores separados por clase de solicitud, porque «obtener un producto» y «buscar» tienen distribuciones muy distintas.
 - **Ata las copias en el servidor.** Las solicitudes atadas de Dean y Barroso permiten que cada servidor le diga al otro: «Ya empecé esto; descarta la tuya». Esto evita el trabajo duplicado cuando ambas copias llegan a las colas al mismo tiempo.
 - **Propaga la cancelación.** Pasa la señal del intento hasta el driver de la base de datos, para que una cobertura cancelada de verdad se detenga. Consulta [Propagación de plazos](../propagación-de-plazos/).
 - **No la confundas con la fusión.** La [Fusión de solicitudes](../fusión-de-solicitudes/) une solicitudes idénticas concurrentes en una sola llamada; la cobertura duplica a propósito una solicitud. Pueden coexistir: primero fusiona, luego cubre la única llamada que queda.
 - **Vigila la tasa de cobertura.** Emite una métrica de las coberturas enviadas y de las que ganaron. Una tasa de cobertura creciente es una advertencia temprana de que una réplica se está degradando.
-- **Prueba con retrasos inyectados.** Haz que una réplica falsa duerma 500 ms en el 2% de las llamadas, y verifica que el percentil 99 se desplome mientras la tasa de solicitudes extra se mantiene cerca del presupuesto.
+- **Prueba con retrasos inyectados.** Haz que una réplica falsa duerma 500 ms en el 2 % de las llamadas, y verifica que el percentil 99 se desplome mientras la tasa de solicitudes extra se mantiene cerca del presupuesto.
 
 ## Usos conocidos
 
@@ -307,7 +307,7 @@ La tensión central está entre la latencia y la carga. Un retraso de cobertura 
 
 ## Patrones relacionados
 
-- [Reintento](../reintento/): repite después de una falla; una cobertura duplica antes de cualquier falla, disparada por el retraso.
+- [Reintento](../reintento/): repite después de un fallo; una cobertura duplica antes de cualquier fallo, disparada por el retraso.
 - [Tiempo de espera](../tiempo-de-espera/): acota cada intento, incluidas las copias de cobertura.
 - [Propagación de plazos](../propagación-de-plazos/): asegura que las coberturas canceladas y las solicitudes expiradas dejen de hacer trabajo río abajo.
 - [Fusión de solicitudes](../fusión-de-solicitudes/): el movimiento opuesto, que une solicitudes duplicadas para reducir la carga en lugar de agregar una copia para reducir la latencia.

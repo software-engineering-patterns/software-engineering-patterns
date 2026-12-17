@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-La optimización prematura consiste en gastar esfuerzo de diseño y complejidad de código en el rendimiento antes de saber dónde están los problemas de rendimiento. Aparece como cachés hechas a mano, manipulación de bits, pools de objetos, datos desnormalizados y estructuras de datos ingeniosas en código que nunca fue lento, mientras el cuello de botella real se queda intacto en otro lugar. La frase viene del artículo de Donald Knuth de 1974, y la oración completa es más equilibrada que el eslogan: «We should forget about small efficiencies, say about 97% of the time: premature optimization is the root of all evil. Yet we should not pass up our opportunities in that critical 3%» (deberíamos olvidarnos de las pequeñas eficiencias, digamos el 97% del tiempo: la optimización prematura es la raíz de todos los males; sin embargo, no deberíamos dejar pasar nuestras oportunidades en ese 3% crítico). El antipatrón es la medición que falta, no la optimización.
+La optimización prematura consiste en gastar esfuerzo de diseño y complejidad de código en el rendimiento antes de saber dónde están los problemas de rendimiento. Aparece como cachés hechas a mano, manipulación de bits, pools de objetos, datos desnormalizados y estructuras de datos ingeniosas en código que nunca fue lento, mientras el cuello de botella real se queda intacto en otro lugar. La frase viene del artículo de Donald Knuth de 1974, y la frase completa es más equilibrada que el eslogan: «We should forget about small efficiencies, say about 97% of the time: premature optimization is the root of all evil. Yet we should not pass up our opportunities in that critical 3%» (deberíamos olvidarnos de las pequeñas eficiencias, digamos el 97 % del tiempo: la optimización prematura es la raíz de todos los males; sin embargo, no deberíamos dejar pasar nuestras oportunidades en ese 3 % crítico). El antipatrón es la medición que falta, no la optimización.
 
 ## También conocido como
 
@@ -35,9 +35,9 @@ Optimizar sin medir, microoptimización, «velocidad por la velocidad misma». T
 
 ## Síntomas
 
-- **Código ingenioso sin un benchmark que lo respalde.** Desplazamientos de bits en lugar de divisiones, desenrollado manual de ciclos o análisis sintáctico escrito a mano, y ningún perfil ni prueba que muestre que la versión simple era demasiado lenta.
+- **Código ingenioso sin un benchmark que lo respalde.** Desplazamientos de bits en lugar de divisiones, desenrollado manual de bucles o análisis sintáctico escrito a mano, y ningún perfil ni prueba que muestre que la versión simple era demasiado lenta.
 - **Cachés sin tasa de aciertos.** Una capa de [Memoización](../memoización/) o una caché en proceso que nadie midió, sin una historia de invalidación y sin una métrica que muestre que ayuda.
-- **Pools de objetos y reutilización de buffers en lenguajes con recolección de basura** para objetos que son baratos de asignar, lo que agrega bugs de ciclo de vida para ahorrar microsegundos.
+- **Pools de objetos y reutilización de buffers en lenguajes con recolección de basura** para objetos que son baratos de asignar, lo que añade bugs de ciclo de vida para ahorrar microsegundos.
 - **Datos desnormalizados «por velocidad»** en un sistema con unos cuantos miles de filas, que ahora necesita lógica de sincronización para mantenerse consistente.
 - **Discusiones de diseño que empiezan por el rendimiento.** La primera pregunta sobre una funcionalidad nueva es «¿pero es rápida?» en lugar de «¿es correcta, y alguien la necesita?».
 - **Comentarios como «así es más rápido».** Afirmaciones de velocidad sin ningún número.
@@ -45,7 +45,7 @@ Optimizar sin medir, microoptimización, «velocidad por la velocidad misma». T
 
 ## Causas
 
-- **La intuición sobre el rendimiento no es confiable.** Las reglas de programación de Rob Pike abren con la observación de que no puedes saber dónde va a pasar su tiempo un programa, porque los cuellos de botella aparecen en lugares sorprendentes. Sin un perfilador, la gente optimiza lo que parece caro, no lo que lo es.
+- **La intuición sobre el rendimiento no es fiable.** Las reglas de programación de Rob Pike abren con la observación de que no puedes saber dónde va a pasar su tiempo un programa, porque los cuellos de botella aparecen en lugares sorprendentes. Sin un perfilador, la gente optimiza lo que parece caro, no lo que lo es.
 - **Optimizar es divertido y visible.** Recortar microsegundos es un acertijo satisfactorio con un marcador claro, más gratificante de inmediato que aclarar un modelo de dominio.
 - **Hábitos de otros contextos.** Las técnicas que importaban en C embebido, en motores de videojuegos o en el trading de alta frecuencia se llevan a un servicio web donde el viaje de ida y vuelta a la base de datos domina todo.
 - **Miedo a la escala futura.** «¿Y si tenemos un millón de usuarios?» lleva a complejidad para una carga que quizá nunca llegue, la forma de rendimiento de [No vas a necesitarlo](../no-vas-a-necesitarlo/).
@@ -54,12 +54,12 @@ Optimizar sin medir, microoptimización, «velocidad por la velocidad misma». T
 
 ## Consecuencias
 
-- **Código más difícil sin beneficio.** El código ingenioso es más difícil de leer, revisar y cambiar. El costo se paga cada vez que alguien lo toca; la ganancia de velocidad puede ser cero.
-- **Bugs nuevos.** Las cachés sirven datos viejos, los pools tienen fugas o reutilizan objetos que todavía estaban referenciados, y los trucos manuales se rompen en los casos límite (números negativos, Unicode, desbordamiento).
-- **El cuello de botella real sobrevive.** El esfuerzo gastado en una función que corre durante microsegundos es esfuerzo que no se gasta en la consulta que corre durante segundos.
-- **Diseños atrapados.** Las optimizaciones estructurales como las tablas desnormalizadas o los formatos binarios hechos a la medida son caras de deshacer cuando cambian los requisitos.
+- **Código más difícil sin beneficio.** El código ingenioso es más difícil de leer, revisar y cambiar. El coste se paga cada vez que alguien lo toca; la ganancia de velocidad puede ser cero.
+- **Bugs nuevos.** Las cachés sirven datos obsoletos, los pools tienen fugas o reutilizan objetos que todavía estaban referenciados, y los trucos manuales se rompen en los casos límite (números negativos, Unicode, desbordamiento).
+- **El cuello de botella real sobrevive.** El esfuerzo gastado en una función que se ejecuta durante microsegundos es esfuerzo que no se gasta en la consulta que se ejecuta durante segundos.
+- **Diseños encorsetados.** Las optimizaciones estructurales como las tablas desnormalizadas o los formatos binarios hechos a medida son caras de deshacer cuando cambian los requisitos.
 - **Confianza engañosa.** El equipo cree que el sistema «ya está optimizado» y deja de buscar.
-- **La falla opuesta también es real.** Ignorar el rendimiento en decisiones que son caras de cambiar después, como los patrones de acceso a datos, la granularidad de las API y la complejidad algorítmica con entradas grandes, no es evitar la optimización prematura; es un error de diseño.
+- **El fallo opuesto también es real.** Ignorar el rendimiento en decisiones que son caras de cambiar después, como los patrones de acceso a datos, la granularidad de las API y la complejidad algorítmica con entradas grandes, no es evitar la optimización prematura; es un error de diseño.
 
 ## Ejemplo
 
@@ -96,11 +96,11 @@ export async function orderHistory(db: Db, customerId: string) {
 }
 ```
 
-El formateador ahora tiene tres bugs: no tiene separadores de miles, da una salida equivocada para los reembolsos como `-5` centavos (imprime `$0.0-5`) y tiene una caché que crece sin límite en un servidor de larga ejecución. Y la página no es más rápida, porque dar formato a 200 números toma microsegundos mientras que el ciclo emite 201 consultas secuenciales a la base de datos, el [Problema de consultas N+1](../problema-de-consultas-n-1/). Un vistazo de diez minutos a una traza lo habría mostrado.
+El formateador ahora tiene tres bugs: no tiene separadores de miles, da una salida equivocada para los reembolsos como `-5` céntimos (imprime `$0.0-5`) y tiene una caché que crece sin límite en un servidor de larga ejecución. Y la página no es más rápida, porque dar formato a 200 números lleva microsegundos mientras que el bucle emite 201 consultas secuenciales a la base de datos, el [Problema de consultas N+1](../problema-de-consultas-n-1/). Un vistazo de diez minutos a una traza lo habría mostrado.
 
 ## Solución refactorizada
 
-Escribe primero la versión clara, mide a dónde se va el tiempo y optimiza solo la parte a la que apuntan las mediciones. Luego conserva la medición, como un benchmark o una métrica de producción, para que la optimización siga justificada.
+Escribe primero la versión clara, mide a dónde se va el tiempo y optimiza solo la parte a la que apuntan las mediciones. Después conserva la medición, como un benchmark o una métrica de producción, para que la optimización siga justificada.
 
 ```typescript
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -138,25 +138,25 @@ const fakeDb: BatchDb = {
 orderHistory(fakeDb, "c-1", (label, ms) => console.log(`${label} ${ms.toFixed(1)}ms`)).then((rows) => console.log(rows));
 ```
 
-El formateador ahora es una línea, correcta para los negativos, los separadores y las configuraciones regionales, y todavía demasiado rápida para importar en esta página. La corrección real es la consulta por lotes: dos viajes de ida y vuelta en lugar de 201. Los hooks de medición de tiempo se quedan en su lugar, así que si la página vuelve a hacerse lenta, los datos dicen dónde.
+El formateador ahora es una línea, correcta para los negativos, los separadores y las configuraciones regionales, y todavía demasiado rápida para importar en esta página. La corrección real es la consulta por lotes: dos viajes de ida y vuelta en lugar de 201. Los hooks de medición de tiempo se quedan en su lugar, así que si la página vuelve a ser lenta, los datos dicen dónde.
 
 Un método de trabajo para el rendimiento:
 
-1. **Fija una meta.** «La página de historial de pedidos responde en menos de 300 ms en el percentil 95» es algo que puedes probar. «Rápido» no lo es.
+1. **Fija un objetivo.** «La página de historial de pedidos responde en menos de 300 ms en el percentil 95» es algo que puedes probar. «Rápido» no lo es.
 2. **Mide antes de cambiar nada.** Usa un [perfilador](https://en.wikipedia.org/wiki/Profiling_(computer_programming)), trazas distribuidas o [Métricas de aplicación](../métricas-de-aplicación/) con datos realistas.
-3. **Corrige primero el mayor costo.** La [ley de Amdahl](https://en.wikipedia.org/wiki/Amdahl%27s_law) dice que acelerar una parte que toma el 1 por ciento del tiempo nunca puede ahorrar más del 1 por ciento.
+3. **Corrige primero el mayor coste.** La [ley de Amdahl](https://en.wikipedia.org/wiki/Amdahl%27s_law) dice que acelerar una parte que ocupa el 1 % del tiempo nunca puede ahorrar más del 1 %.
 4. **Prefiere las correcciones estructurales a los trucos.** Menos viajes de ida y vuelta, mejores índices, el algoritmo correcto o una caché en la capa correcta con [Caché lateral](../caché-lateral/) por lo general le ganan a las microoptimizaciones.
-5. **Vuelve a medir,** y conserva un benchmark o una alerta para atrapar las regresiones.
+5. **Vuelve a medir,** y conserva un benchmark o una alerta para detectar las regresiones.
 6. **Deja claro el resto.** El código que no está en la ruta caliente se debería optimizar para quien lo lee.
 
 ## Cuándo usarlo
 
-Optimizar pronto a veces es correcto, porque el «3% crítico» se conoce de antemano:
+Optimizar pronto a veces es correcto, porque el «3 % crítico» se conoce de antemano:
 
 - **Complejidad algorítmica con entradas grandes conocidas.** Elegir un enfoque O(n log n) en lugar de O(n²) para un conjunto de datos que sabes que va a tener millones de registros es diseño, no optimización prematura.
 - **Decisiones que son caras de revertir.** Los patrones de acceso a datos, la granularidad de las API, la disposición del almacenamiento y la topología de red son difíciles de cambiar después; pensar un poco pronto en el rendimiento es un seguro barato.
 - **El rendimiento es el producto.** Los motores de videojuegos, los sistemas de trading, las bases de datos, los compiladores y los sistemas de control en tiempo real tienen requisitos de rendimiento desde el primer día, y los equipos ahí perfilan constantemente.
-- **Límites estrictos de recursos.** Los dispositivos embebidos, los presupuestos de batería en móviles o los topes de costo en serverless hacen de la eficiencia un requisito funcional.
+- **Límites estrictos de recursos.** Los dispositivos embebidos, los presupuestos de batería en móviles o los topes de coste en serverless hacen de la eficiencia un requisito funcional.
 - **Rutas calientes conocidas de sistemas anteriores.** Si ya mediste la misma carga de trabajo antes, no estás adivinando.
 
 ## Cuándo no usarlo
@@ -165,7 +165,7 @@ Optimizar pronto a veces es correcto, porque el «3% crítico» se conoce de ant
 - **Cuando el código no está en una ruta caliente.** La carga de configuración, las pantallas de administración y los scripts únicos rara vez merecen código ingenioso.
 - **Cuando la optimización perjudica la corrección o la claridad** y la ganancia es pequeña o desconocida.
 - **Cuando los requisitos siguen moviéndose.** Las estructuras optimizadas encarecen el cambio justo cuando el cambio es más probable.
-- **Cuando existe una corrección estructural más simple.** Agrupa las consultas, agrega el índice o pon en caché la respuesta antes de ajustar el ciclo.
+- **Cuando existe una corrección estructural más simple.** Agrupa las consultas, añade el índice o pon en caché la respuesta antes de ajustar el bucle.
 
 ## Patrones relacionados
 
@@ -173,7 +173,7 @@ Optimizar pronto a veces es correcto, porque el «3% crítico» se conoce de ant
 - [No vas a necesitarlo](../no-vas-a-necesitarlo/): construir para una carga que no tienes es un caso específico de construir lo que no necesitas.
 - [Problema de consultas N+1](../problema-de-consultas-n-1/): un cuello de botella real y común que la microoptimización prematura pasa por alto.
 - [Memoización](../memoización/) y [Caché lateral](../caché-lateral/): optimizaciones legítimas cuando las mediciones las justifican y se entiende la invalidación.
-- [Chapado en oro](../chapado-en-oro/): agregar funcionalidades no solicitadas; la optimización prematura es agregar velocidad no solicitada. Ambos gastan esfuerzo en un valor que nadie pidió.
+- [Chapado en oro](../chapado-en-oro/): añadir funcionalidades no solicitadas; la optimización prematura es añadir velocidad no solicitada. Ambos gastan esfuerzo en un valor que nadie pidió.
 - [Métricas de aplicación](../métricas-de-aplicación/): las mediciones que convierten una suposición en una decisión.
 - [Martillo de oro](../martillo-de-oro/): recurrir a una técnica de rendimiento favorita lo pida o no el problema.
 

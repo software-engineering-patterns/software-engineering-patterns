@@ -3,7 +3,7 @@ title: Métricas de aplicación
 slug: métricas-de-aplicación
 category: devops
 kind: pattern
-summary: Instrumenta los servicios para registrar mediciones numéricas como conteos de peticiones, distribuciones de latencia y resultados del negocio, y agrégalas como series de tiempo para tableros y alertas.
+summary: Instrumenta los servicios para registrar mediciones numéricas como recuentos de peticiones, distribuciones de latencia y resultados del negocio, y agrégalas como series temporales para paneles y alertas.
 aliases:
   - Métricas de servicio
   - Instrumentación
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Las métricas de aplicación son mediciones numéricas que un servicio registra sobre su propio comportamiento, como cuántas peticiones manejó, cuánto tardaron, cuántas fallaron y cuántos pedidos colocó, agregadas en memoria y exportadas como [series de tiempo](https://en.wikipedia.org/wiki/Time_series_database). Como una métrica resume miles de eventos en unos cuantos números por intervalo, es barata de guardar, rápida de consultar e ideal para tableros y alertas. Las métricas te dicen que algo cambió y cuánto; luego los logs y los traces te dicen por qué.
+Las métricas de aplicación son mediciones numéricas que un servicio registra sobre su propio comportamiento, como cuántas peticiones gestionó, cuánto tardaron, cuántas fallaron y cuántos pedidos colocó, agregadas en memoria y exportadas como [series de tiempo](https://en.wikipedia.org/wiki/Time_series_database). Como una métrica resume miles de eventos en unos cuantos números por intervalo, es barata de guardar, rápida de consultar e ideal para paneles y alertas. Las métricas te dicen que algo cambió y cuánto; después los logs y los traces te dicen por qué.
 
 ## También conocido como
 
@@ -37,11 +37,11 @@ Métricas de servicio (Service metrics), instrumentación (Instrumentation) o m�
 
 ## Intención
 
-Darles a quienes operan y a quienes desarrollan una vista cuantitativa, continua y de bajo costo de la salud y del comportamiento de negocio de cada servicio, adecuada para el análisis de tendencias, la planeación de capacidad y las alertas.
+Darles a quienes operan y a quienes desarrollan una vista cuantitativa, continua y de bajo coste de la salud y del comportamiento de negocio de cada servicio, adecuada para el análisis de tendencias, la planificación de capacidad y las alertas.
 
 ## Problema
 
-Un servicio de pagos maneja 1,500 peticiones por segundo en 12 instancias. El equipo se entera de los problemas por los clientes: el martes pasado, un cambio de proveedor hizo que los rechazos de tarjetas subieran de 4% a 19% durante tres horas antes de que alguien lo notara. El servicio registró cada rechazo, pero nadie se queda mirando un flujo de logs, y calcular una proporción de rechazos a partir de los logs significa recorrer millones de líneas.
+Un servicio de pagos gestiona 1500 peticiones por segundo en 12 instancias. El equipo se entera de los problemas por los clientes: el martes pasado, un cambio de proveedor hizo que los rechazos de tarjetas subieran del 4 % al 19 % durante tres horas antes de que alguien lo notara. El servicio registró cada rechazo, pero nadie se queda mirando un flujo de logs, y calcular una proporción de rechazos a partir de los logs significa recorrer millones de líneas.
 
 Cuando alguien sí investigó, no pudo responder rápido preguntas básicas. ¿La latencia estaba peor que la semana pasada? ¿Qué ruta estaba lenta? ¿Todas las instancias estaban afectadas o solo una? ¿El pool de hilos estaba saturado? Cada pregunta significaba una consulta de logs lenta y cara, y algunas (como la saturación del pool) ni siquiera se registraban.
 
@@ -51,23 +51,23 @@ Lo que le faltaba al equipo era un conjunto de números mantenidos de forma cont
 
 - **Volumen.** Registrar cada evento con detalle es caro; resumirlos dentro del proceso es barato.
 - **Las preguntas son sobre todo de tasas y distribuciones.** «Peticiones por segundo», «proporción de errores» y «latencia en el percentil 99» guían la mayoría de las decisiones operativas.
-- **Las alertas necesitan consultas rápidas y confiables.** Una regla de alerta evaluada cada 30 segundos no puede recorrer logs en bruto.
+- **Las alertas necesitan consultas rápidas y fiables.** Una regla de alerta evaluada cada 30 segundos no puede recorrer logs en bruto.
 - **Los promedios mienten.** La latencia media esconde la cola lenta que las personas usuarias de verdad sienten; necesitas distribuciones.
-- **Las dimensiones ayudan hasta que explotan.** Desglosar las métricas por ruta, estado y región es valioso; desglosarlas por ID de usuario crea millones de series y puede tumbar el sistema de monitoreo.
+- **Las dimensiones ayudan hasta que explotan.** Desglosar las métricas por ruta, estado y región es valioso; desglosarlas por ID de usuario crea millones de series y puede tumbar el sistema de monitorización.
 - **Las instancias van y vienen.** Las métricas deben agregarse entre instancias y sobrevivir de forma ordenada a los reinicios.
 
 ## Solución
 
-Instrumenta la aplicación para mantener en memoria un conjunto pequeño de objetos de métricas y exponer o empujar periódicamente sus valores actuales a un backend de métricas, que los guarda como series de tiempo y soporta consultas, tableros y reglas de alerta.
+Instrumenta la aplicación para mantener en memoria un conjunto pequeño de objetos de métricas y exponer o empujar periódicamente sus valores actuales a un backend de métricas, que los guarda como series temporales y admite consultas, paneles y reglas de alerta.
 
 Usa los tipos de métricas estándar:
 
-- **Counter** (contador): un valor que solo aumenta, como las peticiones manejadas o los pagos rechazados. El backend deriva tasas a partir de él. Los contadores se reinician al reiniciar el proceso, y las funciones de tasa lo toman en cuenta.
+- **Counter** (contador): un valor que solo aumenta, como las peticiones gestionadas o los pagos rechazados. El backend deriva tasas a partir de él. Los contadores se reinician al reiniciar el proceso, y las funciones de tasa lo toman en cuenta.
 - **Gauge** (medidor): un valor que sube y baja, como las peticiones en curso, la profundidad de una cola o las conexiones del pool en uso.
-- **Histogram** (histograma): conteos de observaciones en cubetas configurables, más su suma y su conteo, como las duraciones de las peticiones. Los histogramas se pueden agregar entre instancias y usar para estimar [percentiles](https://en.wikipedia.org/wiki/Percentile).
+- **Histogram** (histograma): recuentos de observaciones en cubos configurables, más su suma y su recuento, como las duraciones de las peticiones. Los histogramas se pueden agregar entre instancias y usar para estimar [percentiles](https://en.wikipedia.org/wiki/Percentile).
 - **Summary** (resumen): cuantiles calculados en el cliente. Más baratos de consultar, pero los cuantiles de distintas instancias no se pueden combinar con sentido, así que prefiere los histogramas para los servicios que escalan horizontalmente.
 
-Cada métrica tiene un nombre y un conjunto de **etiquetas** (también llamadas atributos o dimensiones) con conjuntos de valores acotados, como `route`, `method`, `status_code` u `outcome`. Cada combinación única de valores de etiquetas es una serie de tiempo aparte, así que el número de combinaciones posibles, la cardinalidad, es el principal factor de costo.
+Cada métrica tiene un nombre y un conjunto de **etiquetas** (también llamadas atributos o dimensiones) con conjuntos de valores acotados, como `route`, `method`, `status_code` u `outcome`. Cada combinación única de valores de etiquetas es una serie temporal aparte, así que el número de combinaciones posibles, la cardinalidad, es el principal factor de coste.
 
 Instrumenta en tres niveles:
 
@@ -75,7 +75,7 @@ Instrumenta en tres niveles:
 2. **Nivel de recurso**: utilización, saturación y errores de los pools, las colas y los runtimes (el método USE), más las métricas del runtime como las pausas de recolección de basura y el retraso del event loop.
 3. **Nivel de negocio**: pagos capturados, rechazos por razón, pedidos colocados, registros. Estos a menudo detectan problemas que las métricas técnicas no ven.
 
-Los participantes son el **código instrumentado**, la **biblioteca de métricas** (dueña del registro en memoria y de los tipos de métricas), el **mecanismo de exposición o exportación** (un endpoint de pull que el backend raspa, o un push a un recolector), el **backend de series de tiempo** y los **tableros y reglas de alerta** que lo consumen.
+Los participantes son el **código instrumentado**, la **biblioteca de métricas** (dueña del registro en memoria y de los tipos de métricas), el **mecanismo de exposición o exportación** (un endpoint de pull que el backend raspa, o un push a un colector), el **backend de series temporales** y los **paneles y reglas de alerta** que lo consumen.
 
 ## Estructura
 
@@ -96,7 +96,7 @@ flowchart LR
     ALERT --> PAGE[On-call notification]
 ```
 
-El código de la aplicación actualiza objetos de métricas en un registro local, lo que cuesta unos cuantos nanosegundos por actualización y nunca se bloquea en la red. En el modelo de pull que se muestra aquí, el backend descubre las instancias y raspa el endpoint de cada una en un intervalo fijo, guardando una muestra por serie en cada raspado. Las consultas agregan entre instancias, y las reglas de alerta evalúan esas consultas de forma continua. En el modelo de push, la aplicación o un recolector local envía en su lugar los mismos datos al backend; OpenTelemetry soporta ambos.
+El código de la aplicación actualiza objetos de métricas en un registro local, lo que cuesta unos cuantos nanosegundos por actualización y nunca se bloquea en la red. En el modelo de pull que se muestra aquí, el backend descubre las instancias y raspa el endpoint de cada una en un intervalo fijo, guardando una muestra por serie en cada raspado. Las consultas agregan entre instancias, y las reglas de alerta evalúan esas consultas de forma continua. En el modelo de push, la aplicación o un colector local envía en su lugar los mismos datos al backend; OpenTelemetry admite ambos.
 
 ## Ejemplo
 
@@ -205,7 +205,7 @@ const server = createServer(async (request, response) => {
 server.listen(8080);
 ```
 
-Con estas métricas raspadas en Prometheus, las preguntas del Problema se vuelven consultas cortas de PromQL que pueden alimentar tableros y alertas:
+Con estas métricas raspadas en Prometheus, las preguntas del Problema se convierten en consultas cortas de PromQL que pueden alimentar paneles y alertas:
 
 ```text
 # 99th-percentile latency per route over 5 minutes, across all instances
@@ -218,13 +218,13 @@ sum(rate(payments_total{outcome="declined"}[5m])) / sum(rate(payments_total[5m])
 max by (instance) (http_server_requests_in_flight)
 ```
 
-Una alerta cuando la proporción de rechazos supere, digamos, el doble de su nivel semanal habitual durante diez minutos habría llamado a alguien a los pocos minutos del cambio de proveedor del martes pasado. Luego, el desglose de `declinesTotal` por razón muestra de inmediato si el aumento es `do_not_honor` de un proveedor o `insufficient_funds` en todos.
+Una alerta cuando la proporción de rechazos supere, digamos, el doble de su nivel semanal habitual durante diez minutos habría llamado a alguien a los pocos minutos del cambio de proveedor del martes pasado. Después, el desglose de `declinesTotal` por razón muestra de inmediato si el aumento es `do_not_honor` de un proveedor o `insufficient_funds` en todos.
 
 ## Cuándo usarlo
 
 - Operas cualquier servicio en producción y necesitas saber si está sano sin esperar a que te lo digan las personas usuarias.
 - Quieres alertas sobre tasas, proporciones y percentiles de latencia, incluidas alertas atadas a un [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/).
-- Necesitas datos de planeación de capacidad y de tendencias a lo largo de semanas y meses, de forma barata.
+- Necesitas datos de planificación de capacidad y de tendencias a lo largo de semanas y meses, de forma barata.
 - Quieres vigilar los resultados del negocio (pagos capturados, registros, rechazos) junto a la salud técnica.
 - Operas muchas instancias y necesitas una vista de toda la flota que las agregue correctamente.
 
@@ -239,18 +239,18 @@ Una alerta cuando la proporción de rechazos supere, digamos, el doble de su niv
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Muy baratas por evento; el costo es por serie, no por petición | La agregación descarta el detalle de los eventos individuales |
-| Las consultas rápidas hacen posibles alertas confiables y de baja latencia | Hay que administrar la cardinalidad o el backend sufre |
-| Retención larga para tendencias y planeación de capacidad | Los percentiles de los histogramas son estimaciones limitadas por la elección de cubetas |
-| Se agregan correctamente entre muchas instancias (contadores, histogramas) | Los modelos de pull necesitan descubrimiento de servicios; los de push necesitan recolectores |
-| La salud del negocio y la técnica en un solo tablero | La instrumentación debe diseñarse por adelantado para responder preguntas futuras |
+| Muy baratas por evento; el coste es por serie, no por petición | La agregación descarta el detalle de los eventos individuales |
+| Las consultas rápidas hacen posibles alertas fiables y de baja latencia | Hay que gestionar la cardinalidad o el backend sufre |
+| Retención larga para tendencias y planificación de capacidad | Los percentiles de los histogramas son estimaciones limitadas por la elección de cubos |
+| Se agregan correctamente entre muchas instancias (contadores, histogramas) | Los modelos de pull necesitan descubrimiento de servicios; los de push necesitan colectores |
+| La salud del negocio y la técnica en un solo panel | La instrumentación debe diseñarse por adelantado para responder preguntas futuras |
 
-La tensión central está entre la dimensionalidad y el costo. Cada etiqueta que agregas hace las métricas más útiles para rebanar y diagnosticar, y multiplica el número de series que el backend guarda y consulta. Una métrica con etiquetas para 20 rutas, 5 métodos y 40 códigos de estado en 50 instancias ya puede significar decenas de miles de series. Mantén acotados y significativos los valores de las etiquetas, lleva el contexto de alta cardinalidad a los traces y los logs, y usa exemplars (trace IDs adjuntos a las muestras de los histogramas) para tender un puente entre un pico agregado y una petición de ejemplo.
+La tensión central está entre la dimensionalidad y el coste. Cada etiqueta que añades hace las métricas más útiles para rebanar y diagnosticar, y multiplica el número de series que el backend guarda y consulta. Una métrica con etiquetas para 20 rutas, 5 métodos y 40 códigos de estado en 50 instancias ya puede significar decenas de miles de series. Mantén acotados y significativos los valores de las etiquetas, lleva el contexto de alta cardinalidad a los traces y los logs, y usa exemplars (trace IDs adjuntos a las muestras de los histogramas) para tender un puente entre un pico agregado y una petición de ejemplo.
 
 ## Notas de implementación
 
-- **Prefiere los histogramas sobre los resúmenes** cuando las instancias escalan horizontalmente, porque las cubetas de los histogramas se pueden sumar entre instancias antes de calcular los cuantiles.
-- **Elige las cubetas alrededor de tus objetivos.** Si tu objetivo de latencia es de 300 milisegundos, asegúrate de que haya un límite de cubeta cerca, o la estimación del percentil será burda justo donde importa.
+- **Prefiere los histogramas sobre los resúmenes** cuando las instancias escalan horizontalmente, porque los cubos de los histogramas se pueden sumar entre instancias antes de calcular los cuantiles.
+- **Elige los cubos alrededor de tus objetivos.** Si tu objetivo de latencia es de 300 milisegundos, asegúrate de que haya un límite de cubo cerca, o la estimación del percentil será burda justo donde importa.
 - **Nombra las métricas de forma consistente.** Las convenciones de Prometheus usan unidades base (`_seconds`, `_bytes`) y un sufijo `_total` para los contadores. Las convenciones semánticas de OpenTelemetry definen nombres estándar como `http.server.request.duration`.
 - **Inicializa las combinaciones de etiquetas sobre las que alertas.** Un contador que nunca se ha incrementado no produce ninguna serie, así que una alerta basada en una tasa no puede dispararse. Algunas bibliotecas te permiten crear las series de antemano con valores en cero.
 - **Instrumenta también las dependencias.** Registra la duración y los errores de cada llamada saliente; una dependencia lenta aparece ahí antes de aparecer en la latencia de tus propios endpoints.
@@ -261,21 +261,21 @@ La tensión central está entre la dimensionalidad y el costo. Cada etiqueta que
 ## Usos conocidos
 
 - Prometheus, desarrollado originalmente en SoundCloud y el segundo proyecto en unirse a la Cloud Native Computing Foundation después de Kubernetes, popularizó las métricas de aplicación basadas en pull y orientadas a etiquetas.
-- StatsD, liberado por Etsy, y Graphite introdujeron a muchos equipos a los contadores y temporizadores basados en push.
+- StatsD, publicado por Etsy, y Graphite introdujeron a muchos equipos a los contadores y temporizadores basados en push.
 - Dropwizard Metrics para Java y Micrometer (que usa Spring Boot) ofrecen registros de métricas con backends intercambiables.
 - OpenTelemetry Metrics ofrece instrumentos neutrales respecto al proveedor (contadores, contadores de subida y bajada, histogramas, medidores) y el protocolo de exportación OTLP.
-- Los backends administrados incluyen Amazon CloudWatch, Azure Monitor Metrics, Google Cloud Monitoring, Datadog y Grafana Cloud.
+- Los backends gestionados incluyen Amazon CloudWatch, Azure Monitor Metrics, Google Cloud Monitoring, Datadog y Grafana Cloud.
 
 ## Patrones relacionados
 
 - [Señales doradas](../señales-doradas/): decide qué métricas importan más; este patrón es cómo las produces.
-- [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): convierte las métricas en objetivos de confiabilidad explícitos.
-- [Presupuesto de errores](../presupuesto-de-errores/): usa las métricas de los SLO para decidir entre entregar funcionalidades e invertir en confiabilidad.
+- [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): convierte las métricas en objetivos de fiabilidad explícitos.
+- [Presupuesto de errores](../presupuesto-de-errores/): usa las métricas de los SLO para decidir entre entregar funcionalidades e invertir en fiabilidad.
 - [Rastreo distribuido](../rastreo-distribuido/): explica los valores atípicos individuales que revelan las métricas; los exemplars enlazan ambos.
 - [Agregación de registros](../agregación-de-registros/): guarda los eventos detallados que las métricas resumen.
-- [Registro estructurado](../registro-estructurado/): el lugar correcto para los campos de alta cardinalidad que no deben volverse etiquetas de métricas.
+- [Registro estructurado](../registro-estructurado/): el lugar correcto para los campos de alta cardinalidad que no deben convertirse en etiquetas de métricas.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): una verificación binaria de vitalidad o disponibilidad, complementaria a las mediciones continuas.
-- [Monitoreo sintético](../monitoreo-sintético/): mide el servicio desde fuera, atrapando fallas que las métricas internas no pueden ver.
+- [Monitoreo sintético](../monitoreo-sintético/): mide el servicio desde fuera, detectando fallos que las métricas internas no pueden ver.
 
 ## Referencias y lecturas adicionales
 

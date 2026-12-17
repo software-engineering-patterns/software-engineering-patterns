@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El servicio por contenedor empaca cada servicio, con su entorno de ejecución y sus dependencias, en una imagen de contenedor, y ejecuta cada instancia del servicio como un contenedor. Los contenedores usan la [virtualización a nivel del sistema operativo](https://en.wikipedia.org/wiki/OS-level_virtualization) para aislar las instancias entre sí mientras comparten el kernel del host, así que obtienes la mayor parte del aislamiento de los hosts dedicados por una fracción del costo y del tiempo de arranque. Un orquestador como Kubernetes decide dónde se ejecutan los contenedores.
+El servicio por contenedor empaqueta cada servicio, con su entorno de ejecución y sus dependencias, en una imagen de contenedor, y ejecuta cada instancia del servicio como un contenedor. Los contenedores usan la [virtualización a nivel del sistema operativo](https://en.wikipedia.org/wiki/OS-level_virtualization) para aislar las instancias entre sí mientras comparten el kernel del host, así que obtienes la mayor parte del aislamiento de los hosts dedicados por una fracción del coste y del tiempo de arranque. Un orquestador como Kubernetes decide dónde se ejecutan los contenedores.
 
 ## También conocido como
 
@@ -37,7 +37,7 @@ Instancia de servicio por contenedor (Service Instance per Container). Las guía
 
 ## Intención
 
-Hacer de cada instancia de servicio una unidad autocontenida, inmutable y de arranque rápido con sus propios límites de recursos declarados, para que los servicios puedan empacarse densamente en hosts compartidos sin interferir entre sí.
+Hacer de cada instancia de servicio una unidad autocontenida, inmutable y de arranque rápido con sus propios límites de recursos declarados, para que los servicios puedan empaquetarse densamente en hosts compartidos sin interferir entre sí.
 
 ## Problema
 
@@ -67,7 +67,7 @@ Los participantes son:
 - **Orquestador de contenedores**: coloca los contenedores en los hosts (un [problema de empaquetado en contenedores](https://en.wikipedia.org/wiki/Bin_packing_problem)), reinicia los que fallan, realiza actualizaciones progresivas y sondea la salud.
 - **Código del servicio**: escrito para ser un buen ciudadano de contenedor: configuración desde el entorno, registros a la salida estándar, arranque rápido, apagado ordenado ante `SIGTERM` y respeto de sus límites de recursos.
 
-«Un servicio por contenedor» no prohíbe otros contenedores a su lado. Kubernetes agrupa los contenedores en pods, y un pod puede tener un contenedor de servicio más un [Sidecar](../sidecar/) para hacer de proxy o enviar registros. La regla es que cada contenedor tiene un solo trabajo y el servicio en sí nunca se empaca con otro servicio en el mismo contenedor.
+«Un servicio por contenedor» no prohíbe otros contenedores a su lado. Kubernetes agrupa los contenedores en pods, y un pod puede tener un contenedor de servicio más un [Sidecar](../sidecar/) para hacer de proxy o enviar registros. La regla es que cada contenedor tiene un solo trabajo y el servicio en sí nunca se empaqueta con otro servicio en el mismo contenedor.
 
 ## Estructura
 
@@ -199,11 +199,11 @@ La infraestructura alrededor es declarativa. Un Dockerfile de varias etapas comp
 
 ## Cuándo usarlo
 
-- Operas muchos servicios, sobre todo pequeños, y quieres empacarlos densamente en hosts compartidos.
+- Operas muchos servicios, sobre todo pequeños, y quieres empaquetarlos densamente en hosts compartidos.
 - Quieres despliegues rápidos y repetibles y un escalado automático medido en segundos.
 - Los servicios usan distintos lenguajes, entornos de ejecución o versiones de bibliotecas que no deben entrar en conflicto.
 - Quieres un artefacto inmutable que se ejecute igual en un portátil, en CI y en producción.
-- Puedes invertir en, o comprar, una plataforma de contenedores administrada.
+- Puedes invertir en, o comprar, una plataforma de contenedores gestionada.
 
 ## Cuándo no usarlo
 
@@ -211,19 +211,19 @@ La infraestructura alrededor es declarativa. Un Dockerfile de varias etapas comp
 - Las cargas de trabajo son raras, irregulares y de vida corta. Una [Arquitectura sin servidor](../arquitectura-sin-servidor/) puede eliminar por completo el trabajo de la plataforma.
 - Tienes dos servicios y ninguna experiencia con contenedores. Una plataforma como servicio o máquinas virtuales simples pueden costar menos atención.
 - El servicio es una base de datos con estado y necesidades exigentes de almacenamiento y conmutación por error, y tu equipo no tiene experiencia operándola en un orquestador.
-- Te tienta poner varios servicios en un contenedor para ahorrar esfuerzo. Eso pierde el escalamiento, el despliegue y el aislamiento de fallas independientes, que son todo el punto.
+- Te tienta poner varios servicios en un contenedor para ahorrar esfuerzo. Eso pierde el escalamiento, el despliegue y el aislamiento de fallos independientes, que son todo el punto.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Aislamiento de dependencias, sistemas de archivos y recursos | El kernel compartido da un aislamiento más débil que las máquinas virtuales |
-| Alta densidad y menor costo de infraestructura | Los orquestadores son plataformas complejas de operar y aprender |
+| Alta densidad y menor coste de infraestructura | Los orquestadores son plataformas complejas de operar y aprender |
 | Arranca en segundos; permite escalamiento y despliegues rápidos | Los límites de recursos deben fijarse y afinarse por servicio |
 | La misma imagen inmutable del desarrollo a producción | Las imágenes necesitan parches y escaneo de vulnerabilidades continuos |
 | Unidad de despliegue agnóstica del lenguaje y del entorno de ejecución | Las redes, el almacenamiento y la depuración ganan capas nuevas |
 
-La tensión central es la eficiencia contra la fuerza del aislamiento y la complejidad de la plataforma. Los contenedores te dan la mayor parte del aislamiento de los hosts dedicados con mucha mejor densidad y velocidad, por eso se volvieron la unidad de despliegue por defecto para los microservicios. El costo se mueve de las máquinas ociosas a una plataforma sofisticada que alguien debe operar, asegurar y entender. Usa un orquestador administrado cuando puedas, y reserva las máquinas virtuales dedicadas para las pocas cargas de trabajo que necesitan muros más fuertes.
+La tensión central es la eficiencia contra la fuerza del aislamiento y la complejidad de la plataforma. Los contenedores te dan la mayor parte del aislamiento de los hosts dedicados con mucha mejor densidad y velocidad, por eso se volvieron la unidad de despliegue por defecto para los microservicios. El coste se mueve de las máquinas ociosas a una plataforma sofisticada que alguien debe operar, asegurar y entender. Usa un orquestador gestionado cuando puedas, y reserva las máquinas virtuales dedicadas para las pocas cargas de trabajo que necesitan muros más fuertes.
 
 ## Notas de implementación
 
@@ -238,7 +238,7 @@ La tensión central es la eficiencia contra la fuerza del aislamiento y la compl
 ## Usos conocidos
 
 - Kubernetes, que surgió de la experiencia de Google con el gestor de clústeres Borg, ejecuta los servicios como contenedores agrupados en pods.
-- Amazon Elastic Container Service, Google Cloud Run y Azure Container Apps ejecutan cada instancia de servicio como un contenedor sobre infraestructura administrada.
+- Amazon Elastic Container Service, Google Cloud Run y Azure Container Apps ejecutan cada instancia de servicio como un contenedor sobre infraestructura gestionada.
 - Google ha descrito que ejecutó sus cargas de trabajo internas en contenedores bajo Borg durante más de una década antes de Kubernetes.
 - Docker popularizó la imagen de contenedor como el formato de empaquetado estándar, después estandarizado por la Open Container Initiative.
 

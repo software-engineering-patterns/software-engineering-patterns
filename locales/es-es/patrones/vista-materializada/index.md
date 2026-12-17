@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Una vista materializada es una copia de los datos que se reorganizó por adelantado para un tipo particular de consulta. En lugar de unir, filtrar y agregar en el momento de la lectura, haces ese trabajo una vez cuando cambian los datos de origen y guardas el resultado. Las lecturas se vuelven búsquedas baratas; el costo se mueve al camino de escritura y a mantener la vista al día.
+Una vista materializada es una copia de los datos que se reorganizó por adelantado para un tipo particular de consulta. En lugar de unir, filtrar y agregar en el momento de la lectura, haces ese trabajo una vez cuando cambian los datos de origen y guardas el resultado. Las lecturas se vuelven búsquedas baratas; el coste se mueve al camino de escritura y a mantener la vista al día.
 
 ## También conocido como
 
@@ -40,16 +40,16 @@ Atender una consulta específica, frecuente o costosa desde un almacenamiento qu
 
 ## Problema
 
-Imagina una tienda en línea cuyos pedidos viven en una base de datos de documentos. Cada documento de pedido guarda el ID del cliente, los artículos, los precios y el estatus. Ese modelo es excelente para levantar y actualizar un pedido: un documento, una escritura, sin joins.
+Imagina una tienda en línea cuyos pedidos viven en una base de datos de documentos. Cada documento de pedido guarda el ID del cliente, los artículos, los precios y el estado. Ese modelo es excelente para levantar y actualizar un pedido: un documento, una escritura, sin joins.
 
-Ahora la página de la cuenta necesita mostrarle a cada cliente un resumen: cuántos pedidos ha hecho, cuánto ha gastado este año, cuál fue su pedido más reciente y cuántos pedidos siguen en tránsito. Con el modelo actual, cada vista de la página carga cada pedido de ese cliente y suma las cosas. Para un cliente con tres pedidos eso está bien. Para una cuenta empresarial con 40,000 pedidos tarda segundos, lee megabytes y se ejecuta en cada carga de página. El tablero de soporte tiene el mismo problema para todos los clientes, y el equipo de finanzas quiere los ingresos por producto por día, lo que significa escanear cada pedido jamás hecho.
+Ahora la página de la cuenta necesita mostrarle a cada cliente un resumen: cuántos pedidos ha hecho, cuánto ha gastado este año, cuál fue su pedido más reciente y cuántos pedidos siguen en tránsito. Con el modelo actual, cada vista de la página carga cada pedido de ese cliente y suma las cosas. Para un cliente con tres pedidos eso está bien. Para una cuenta empresarial con 40 000 pedidos tarda segundos, lee megabytes y se ejecuta en cada carga de página. El panel de soporte tiene el mismo problema para todos los clientes, y el equipo de finanzas quiere los ingresos por producto por día, lo que significa escanear cada pedido jamás hecho.
 
-Podrías cambiar el esquema de los pedidos para que se adapte a esas consultas, pero entonces el camino de escritura empeora, y la siguiente consulta querrá otra forma de todos modos. Podrías agregar una caché, pero una caché guarda el resultado de la consulta lenta después de los hechos; la primera lectura sigue siendo lenta, y todavía necesitas saber cuándo tirar el valor en caché. El problema de fondo es que los datos están guardados con la forma que le conviene al escritor, y el lector quiere otra forma.
+Podrías cambiar el esquema de los pedidos para que se adapte a esas consultas, pero entonces el camino de escritura empeora, y la siguiente consulta querrá otra forma igualmente. Podrías agregar una caché, pero una caché guarda el resultado de la consulta lenta después de los hechos; la primera lectura sigue siendo lenta, y todavía necesitas saber cuándo descartar el valor en caché. El problema de fondo es que los datos están guardados con la forma que le conviene al escritor, y el lector quiere otra forma.
 
 ## Contexto y fuerzas
 
 - **Los modelos de escritura y los de lectura quieren formas distintas.** El almacenamiento normalizado u orientado a agregados hace las actualizaciones seguras y simples; las consultas quieren los datos ya unidos, filtrados y agregados.
-- **Algunas consultas se ejecutan mucho con más frecuencia de lo que cambian los datos.** Pagar el costo completo en cada lectura es un desperdicio cuando la respuesta cambia rara vez.
+- **Algunas consultas se ejecutan mucho con más frecuencia de lo que cambian los datos.** Pagar el coste completo en cada lectura es un desperdicio cuando la respuesta cambia rara vez.
 - **Los datos de origen pueden estar repartidos entre almacenes o servicios.** Una consulta que necesita datos de pedidos, clientes y envíos no puede unir tres bases de datos de forma barata, o no puede en absoluto.
 - **Algunos almacenes no pueden ejecutar la consulta.** Los almacenes clave-valor, el almacenamiento de blobs y muchas bases de datos NoSQL ofrecen capacidades de consulta limitadas.
 - **La frescura importa, pero rara vez al milisegundo.** Muchas pantallas de lectura toleran una vista que va un segundo o un minuto atrás del origen.
@@ -57,12 +57,12 @@ Podrías cambiar el esquema de los pedidos para que se adapte a esas consultas, 
 
 ## Solución
 
-Construye un conjunto de datos separado, con la forma de la consulta, a partir de los datos de origen y mantenlo al día conforme cambia el origen. La vista nunca es el sistema de registro: siempre se puede tirar y reconstruir desde el origen. Las escrituras van al origen; las lecturas que necesitan la forma precalculada van a la vista.
+Construye un conjunto de datos separado, con la forma de la consulta, a partir de los datos de origen y mantenlo al día conforme cambia el origen. La vista nunca es el sistema de registro: siempre se puede descartar y reconstruir desde el origen. Las escrituras van al origen; las lecturas que necesitan la forma precalculada van a la vista.
 
 Hay dos formas generales de mantener la vista al día:
 
 - **Actualización incremental.** Cada cambio en el origen (un evento de dominio, un registro de [Captura de datos de cambios](../captura-de-datos-de-cambios/), un mensaje) se aplica a la vista conforme ocurre. Esto mantiene bajo el retraso y el trabajo proporcional al cambio.
-- **Refresco completo o periódico.** Un proceso recalcula toda la vista según un horario o bajo demanda. Esto es más simple y se corrige solo, pero la vista está tan desactualizada como el tiempo desde el último refresco, y el costo del refresco crece con los datos.
+- **Refresco completo o periódico.** Un proceso recalcula toda la vista según un horario o bajo demanda. Esto es más simple y se corrige solo, pero la vista está tan desactualizada como el tiempo desde el último refresco, y el coste del refresco crece con los datos.
 
 Muchos sistemas usan ambas: actualizaciones incrementales para la frescura, y una reconstrucción completa ocasional para reparar desviaciones y aplicar cambios en la propia lógica de la vista.
 
@@ -74,7 +74,7 @@ Los participantes son:
 - **Almacén de la vista**: guarda los datos precalculados. Puede ser una tabla en la misma base de datos, una base de datos distinta, un índice de búsqueda o una caché.
 - **Lado de consulta**: el código de aplicación que lee solo de la vista.
 
-La idea es vieja y está bien estudiada: las bases de datos relacionales han ofrecido una funcionalidad de [vista materializada](https://en.wikipedia.org/wiki/Materialized_view) durante décadas. El patrón en la nube la generaliza a los casos donde el origen y la vista viven en almacenes distintos, a menudo de servicios distintos, y donde es la aplicación, y no el motor de la base de datos, la que mantiene la vista al día.
+La idea es antigua y está bien estudiada: las bases de datos relacionales han ofrecido una funcionalidad de [vista materializada](https://en.wikipedia.org/wiki/Materialized_view) durante décadas. El patrón en la nube la generaliza a los casos donde el origen y la vista viven en almacenes distintos, a menudo de servicios distintos, y donde es la aplicación, y no el motor de la base de datos, la que mantiene la vista al día.
 
 ## Estructura
 
@@ -90,7 +90,7 @@ flowchart LR
     Rebuild[Rebuild job] -.->|replays source| Projector
 ```
 
-Los comandos van al servicio de pedidos, que escribe en el almacén de pedidos y publica un cambio por cada transición de estado. El proyector consume esos cambios y actualiza una fila por cliente en la vista de resumen. La página de la cuenta lee solo esa fila. Cuando cambia la lógica del proyector o un error corrompe la vista, un proceso de reconstrucción vuelve a pasar los datos de origen por el mismo proyector hacia una vista nueva, que luego reemplaza a la vieja.
+Los comandos van al servicio de pedidos, que escribe en el almacén de pedidos y publica un cambio por cada transición de estado. El proyector consume esos cambios y actualiza una fila por cliente en la vista de resumen. La página de la cuenta lee solo esa fila. Cuando cambia la lógica del proyector o un error corrompe la vista, un proceso de reconstrucción vuelve a pasar los datos de origen por el mismo proyector hacia una vista nueva, que luego reemplaza a la antigua.
 
 ## Ejemplo
 
@@ -229,7 +229,7 @@ Tres detalles cargan el peso aquí. La revisión de la secuencia por pedido hace
 - Los lectores necesitan datos estrictamente actuales justo después de una escritura, como un saldo de cuenta usado para autorizar un retiro. Una vista atrasada mentirá en el peor momento.
 - Los datos cambian mucho con más frecuencia de lo que se leen. Gastarías la mayor parte de tu capacidad actualizando una vista que nadie mira.
 - El resultado de una consulta lenta solo necesita reutilizarse por un rato. La [Caché lateral](../caché-lateral/) es más simple: calcula bajo demanda y expira, sin un flujo de cambios que operar.
-- No tienes un flujo de cambios confiable ni una forma de reconstruir. Una vista que no puedes reparar se desviará en silencio.
+- No tienes un flujo de cambios fiable ni una forma de reconstruir. Una vista que no puedes reparar se desviará en silencio.
 
 ## Ventajas y desventajas
 
@@ -238,16 +238,16 @@ Tres detalles cargan el peso aquí. La revisión de la secuencia por pedido hace
 | Las lecturas se vuelven búsquedas baratas con exactamente la forma que necesita la consulta | Las escrituras hacen trabajo extra, ya sea en línea o en un proyector que debes operar |
 | El modelo de escritura se mantiene optimizado para la consistencia y la simplicidad | La vista va atrás del origen; los lectores ven [consistencia eventual](https://en.wikipedia.org/wiki/Eventual_consistency) |
 | Funciona entre almacenes y servicios que no se pueden unir | Más almacenamiento, más copias de datos que asegurar y gobernar |
-| Cada consumidor puede tener su propia vista a la medida | Los proyectores deben manejar duplicados, reordenamientos y cambios de esquema |
+| Cada consumidor puede tener su propia vista a la medida | Los proyectores deben gestionar duplicados, reordenamientos y cambios de esquema |
 | Las vistas son desechables: arregla la lógica y reconstruye | Las reconstrucciones de vistas grandes toman tiempo y capacidad, y necesitan un plan de cambio |
 
-La tensión central está entre la velocidad de lectura y la frescura, pagada en complejidad operativa. Una vista materializada hace rápidas las lecturas haciendo el trabajo temprano, y «temprano» significa que la respuesta puede estar desactualizada. Decide por pantalla cuánto retraso es aceptable, mide el retraso real (el tiempo entre un cambio en el origen y su aparición en la vista) y alerta sobre él. Cuando una persona usuaria deba ver su propia escritura de inmediato, maneja ese caso de forma explícita, por ejemplo, devolviendo el estado nuevo desde el comando o leyendo el origen para esa única solicitud, en lugar de abandonar la vista para todos.
+La tensión central está entre la velocidad de lectura y la frescura, pagada en complejidad operativa. Una vista materializada hace rápidas las lecturas haciendo el trabajo temprano, y «temprano» significa que la respuesta puede estar desactualizada. Decide por pantalla cuánto retraso es aceptable, mide el retraso real (el tiempo entre un cambio en el origen y su aparición en la vista) y alerta sobre él. Cuando una persona usuaria deba ver su propia escritura de inmediato, gestiona ese caso de forma explícita, por ejemplo, devolviendo el estado nuevo desde el comando o leyendo el origen para esa única solicitud, en lugar de abandonar la vista para todos.
 
 ## Notas de implementación
 
 - **Haz el proyector idempotente y consciente del orden.** Rastrea la última posición aplicada por entidad o por partición. Sin eso, un «OrderPlaced» entregado de nuevo duplica el gasto de un cliente.
-- **Publica los cambios de forma confiable.** Si el servicio escribe el pedido y luego publica un evento en un paso separado, una caída entre los dos pierde el evento para siempre. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o la [Captura de datos de cambios](../captura-de-datos-de-cambios/) para que el flujo de cambios no pueda perder una escritura confirmada.
-- **Planea las reconstrucciones desde el primer día.** Construye la vista nueva junto a la vieja, déjala ponerse al día, luego cambia a los lectores y borra la vista vieja. Este enfoque azul-verde también maneja los cambios de esquema en la vista.
+- **Publica los cambios de forma fiable.** Si el servicio escribe el pedido y luego publica un evento en un paso separado, una caída entre los dos pierde el evento para siempre. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o la [Captura de datos de cambios](../captura-de-datos-de-cambios/) para que el flujo de cambios no pueda perder una escritura confirmada.
+- **Planifica las reconstrucciones desde el primer día.** Construye la vista nueva junto a la antigua, déjala ponerse al día, luego cambia a los lectores y borra la vista antigua. Este enfoque azul-verde también gestiona los cambios de esquema en la vista.
 - **Guarda lo que necesita la consulta, y poco más.** Una vista que copia registros de origen completos invita a la gente a tratarla como una segunda fuente de verdad.
 - **Expón la desactualización.** Guarda la posición o la marca de tiempo del origen que refleja cada fila, para que la UI pueda decir «actualizado hace 30 segundos» y las personas operadoras puedan medir el retraso.
 - **Conoce las opciones de tu motor.** En una sola base de datos relacional, una vista materializada nativa puede bastar. PostgreSQL refresca sus vistas materializadas bajo demanda con `REFRESH MATERIALIZED VIEW`, y la opción `CONCURRENTLY` permite que las lecturas continúen durante el refresco. Las vistas nativas no abarcan varias bases de datos ni servicios, que es donde entra el patrón a nivel de aplicación.
@@ -267,7 +267,7 @@ La tensión central está entre la velocidad de lectura y la frescura, pagada en
 - [Tabla de índices](../tabla-de-índices/): un índice secundario estrecho sobre un almacén que no lo tiene; una vista materializada es un resultado completo reorganizado, no solo un camino de búsqueda.
 - [Caché lateral](../caché-lateral/): guarda en caché los resultados de las consultas bajo demanda y los expira; una vista materializada se calcula por adelantado a partir de los cambios.
 - [Desnormalización](../desnormalización/): duplica datos dentro de un esquema para acelerar las lecturas; una vista materializada son datos desnormalizados mantenidos como un artefacto separado y reconstruible.
-- [Captura de datos de cambios](../captura-de-datos-de-cambios/): una fuente confiable de eventos de cambio para los proyectores.
+- [Captura de datos de cambios](../captura-de-datos-de-cambios/): una fuente fiable de eventos de cambio para los proyectores.
 - [Transferencia de estado transportada por eventos](../transferencia-de-estado-transportada-por-eventos/): permite que otro servicio construya su propia vista local a partir de los datos en los eventos.
 
 ## Referencias y lecturas adicionales

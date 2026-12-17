@@ -42,11 +42,11 @@ Eliminar los días de trabajo de configuración que vienen antes de la primera l
 
 ## Problema
 
-Un equipo en una empresa de logística necesita un nuevo servicio de Precios de Rutas. Antes de poder escribir código de precios, alguien debe crear un repositorio, elegir una estructura de directorios, configurar el compilador de TypeScript y el linter, preparar las pruebas unitarias y de contratos, escribir un Dockerfile, crear un pipeline de CI, registrar el servicio en el sistema de despliegue, agregar tableros y alertas, y conectar el registro, las métricas y las revisiones de salud.
+Un equipo en una empresa de logística necesita un nuevo servicio de Precios de Rutas. Antes de poder escribir código de precios, alguien debe crear un repositorio, elegir una estructura de directorios, configurar el compilador de TypeScript y el linter, preparar las pruebas unitarias y de contratos, escribir un Dockerfile, crear un pipeline de CI, registrar el servicio en el sistema de despliegue, agregar paneles y alertas, y conectar el registro, las métricas y las revisiones de salud.
 
-La persona ingeniera que hace esto normalmente copia el servicio más reciente en el que trabajó. Ese servicio tiene una imagen base desactualizada, una regla de lint que todos desactivaron, un puerto fijo en el código y un experimento a medio quitar con otro ejecutor de pruebas. Esas rarezas también se copian. Un mes después, el servicio nuevo falla un escaneo de seguridad por la imagen base y sus alertas no se disparan porque los nombres de las métricas difieren de los tableros.
+La persona ingeniera que hace esto normalmente copia el servicio más reciente en el que trabajó. Ese servicio tiene una imagen base desactualizada, una regla de lint que todos desactivaron, un puerto fijo en el código y un experimento a medio quitar con otro ejecutor de pruebas. Esas rarezas también se copian. Un mes después, el servicio nuevo falla un escaneo de seguridad por la imagen base y sus alertas no se disparan porque los nombres de las métricas difieren de los paneles.
 
-Copiar es el instinto correcto. Copiar un servicio cualquiera es el problema. La organización no tiene un lugar único que diga «así es como se ve hoy un servicio nuevo correcto».
+Copiar es el instinto correcto. Copiar un servicio cualquiera es el problema. La organización no tiene un lugar único que diga «así es hoy un servicio nuevo correcto».
 
 ## Contexto y fuerzas
 
@@ -189,7 +189,7 @@ await startService<{{ServiceName}}Config>({
 });
 ```
 
-La plantilla también lleva un Dockerfile, una definición de pipeline que llama a los pasos de CI compartidos de la organización, un descriptor de catálogo que nombra al equipo dueño y tableros iniciales. Nada de eso es TypeScript, pero de todo eso viene el ahorro de tiempo.
+La plantilla también lleva un Dockerfile, una definición de pipeline que llama a los pasos de CI compartidos de la organización, un descriptor de catálogo que nombra al equipo dueño y paneles iniciales. Nada de eso es TypeScript, pero de todo eso viene el ahorro de tiempo.
 
 ## Cuándo usarlo
 
@@ -215,7 +215,7 @@ La plantilla también lleva un Dockerfile, una definición de pipeline que llama
 | Cada servicio nuevo empieza con los estándares actuales | La plantilla debe mantenerse y probarse como un producto |
 | Codifica las convenciones para que los equipos no tengan que redescubrirlas | Una plantilla por pila multiplica el mantenimiento |
 | Baja la barrera para separar un servicio nuevo | Puede animar a crear servicios que debieron ser módulos |
-| Los equipos son dueños del resultado y pueden cambiar cualquier cosa | Las correcciones a los archivos de la plantilla deben llevarse a mano a los servicios viejos |
+| Los equipos son dueños del resultado y pueden cambiar cualquier cosa | Las correcciones a los archivos de la plantilla deben llevarse a mano a los servicios antiguos |
 
 La tensión central está entre un buen comienzo y la alineación continua. Una plantilla le da a cada servicio nuevo un primer día correcto, y luego lo suelta: desde el momento de la copia, el servicio y la plantilla evolucionan por separado. Eso es una ventaja, ya que los equipos necesitan propiedad, pero significa que una plantilla por sí sola no puede mantener consistente una flota. Combínala con dependencias que puedan actualizarse (el chasis, los pasos de CI compartidos, las imágenes base) y mantén la parte copiada lo más delgada posible.
 

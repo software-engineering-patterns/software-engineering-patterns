@@ -29,19 +29,19 @@ related:
 
 ## Resumen
 
-La degradación elegante significa que un sistema pierde capacidades en un orden planeado en lugar de fallar todo a la vez. Cuando una dependencia se rompe o la carga excede la capacidad, el sistema apaga o simplifica sus funcionalidades menos importantes, para que el trabajo central (recibir pedidos, reproducir vídeo, enviar mensajes) siga funcionando. Es una decisión de diseño tomada de antemano, entre ingenieros y personas dueñas del producto, y no una reacción improvisada durante un incidente.
+La degradación elegante significa que un sistema pierde capacidades en un orden planificado en lugar de fallar todo a la vez. Cuando una dependencia se rompe o la carga excede la capacidad, el sistema apaga o simplifica sus funcionalidades menos importantes, para que el trabajo central (recibir pedidos, reproducir vídeo, enviar mensajes) siga funcionando. Es una decisión de diseño tomada de antemano, entre ingenieros y personas dueñas del producto, y no una reacción improvisada durante un incidente.
 
 ## También conocido como
 
-Modo degradado (degraded mode), modo de funcionalidad reducida. Cuando lo dispara la carga en lugar de una falla, a menudo se le llama brownout (apagón parcial), por el [término eléctrico](https://en.wikipedia.org/wiki/Brownout_(electricity)) para una reducción deliberada del voltaje que evita un apagón total.
+Modo degradado (degraded mode), modo de funcionalidad reducida. Cuando lo dispara la carga en lugar de un fallo, a menudo se le llama brownout (apagón parcial), por el [término eléctrico](https://en.wikipedia.org/wiki/Brownout_(electricity)) para una reducción deliberada del voltaje que evita un apagón total.
 
 ## Intención
 
-Preservar el servicio esencial bajo una falla parcial o una sobrecarga clasificando las funcionalidades por importancia, definiendo cómo se ve cada una en una forma reducida, y cambiando entre niveles de servicio de forma deliberada y observable.
+Preservar el servicio esencial bajo un fallo parcial o una sobrecarga clasificando las funcionalidades por importancia, definiendo cómo es cada una en una forma reducida, y cambiando entre niveles de servicio de forma deliberada y observable.
 
 ## Problema
 
-Un sitio de entradas vende asientos para un concierto popular. La venta abre a las 10:00, y el tráfico sube a veinte veces su nivel normal en un minuto. Cada página hace mucho: sugerencias personalizadas de eventos, un mapa de asientos en vivo, eventos vistos recientemente, una caja de búsqueda con un ranking tolerante a errores de escritura y un panel de mercancía relacionada. Cada funcionalidad hace consultas a la base de datos y llamadas a servicios.
+Un sitio de entradas vende asientos para un concierto popular. La venta abre a las 10:00, y el tráfico sube a veinte veces su nivel normal en un minuto. Cada página hace mucho: sugerencias personalizadas de eventos, un mapa de asientos en vivo, eventos vistos recientemente, una caja de búsqueda con un ranking tolerante a errores tipográficos y un panel de mercancía relacionada. Cada funcionalidad hace consultas a la base de datos y llamadas a servicios.
 
 A las 10:01 se satura el clúster de búsqueda, luego el servicio de recomendaciones, luego la base de datos compartida. Todas las funcionalidades se hacen lentas juntas, porque cada una compite por los mismos recursos. Para las 10:03 nadie puede completar una compra. Las funcionalidades que generan dinero y las que decoran la página fallaron como una sola unidad, porque el sistema no tenía noción de que algunas importan más.
 
@@ -50,8 +50,8 @@ Si el equipo hubiera decidido de antemano que durante una venta el sitio solo ne
 ## Contexto y fuerzas
 
 - **Las funcionalidades tienen distinto valor.** El checkout es esencial; las recomendaciones son algo bueno de tener. El sistema debería conocer la diferencia.
-- **Las fallas son parciales.** En un sistema distribuido, normalmente algún componente está degradado. El comportamiento de todo o nada convierte fallas pequeñas en interrupciones totales.
-- **La sobrecarga es una falla de capacidad.** Reducir el costo de cada solicitud puede rescatar un servicio con la misma eficacia que agregar máquinas, y mucho más rápido.
+- **Los fallos son parciales.** En un sistema distribuido, normalmente algún componente está degradado. El comportamiento de todo o nada convierte fallos pequeños en interrupciones totales.
+- **La sobrecarga es un fallo de capacidad.** Reducir el coste de cada solicitud puede rescatar un servicio con la misma eficacia que agregar máquinas, y mucho más rápido.
 - **Los modos degradados rara vez se usan.** Los caminos de código que rara vez se ejercitan son propensos a errores, así que un plan de degradación que nunca se prueba puede no funcionar.
 - **Las personas usuarias lo notan.** Una experiencia degradada debería ser honesta y coherente, no una página con widgets rotos e indicadores de carga que nunca se detienen.
 - **Alguien tiene que decidir.** Apagar funcionalidades tiene implicaciones de producto, de ingresos y legales; los ingenieros por sí solos no deberían inventar el orden de prioridad durante un incidente.
@@ -72,9 +72,9 @@ Los participantes son:
 - **Señales**: mediciones de salud y de carga que impulsan los cambios automáticos.
 - **Políticas de funcionalidad**: reglas por funcionalidad que asignan cada nivel a un comportamiento.
 - **Alternativas de respaldo**: los mecanismos por llamada que producen resultados reducidos, descritos en [Alternativa de respaldo](../alternativa-de-respaldo/).
-- **Controles de operación**: una forma de forzar un nivel durante incidentes o eventos planeados.
+- **Controles de operación**: una forma de forzar un nivel durante incidentes o eventos planificados.
 
-La degradación elegante está por encima de varios otros patrones. Una [Alternativa de respaldo](../alternativa-de-respaldo/) maneja una llamada fallida; la degradación elegante decide, para todo el sistema, qué funcionalidades pueden reducirse y en qué orden. El [Descarte de carga](../descarte-de-carga/) rechaza solicitudes completas cuando el servicio está sobrecargado; la degradación elegante reduce el costo de cada solicitud para que haya que rechazar menos. La [Mejora progresiva](../mejora-progresiva/) es la contraparte en la interfaz de usuario que parte de una experiencia básica y agrega funcionalidades cuando el navegador las admite, mientras que la degradación elegante parte de la experiencia completa y quita funcionalidades cuando el sistema no puede costearlas.
+La degradación elegante está por encima de varios otros patrones. Una [Alternativa de respaldo](../alternativa-de-respaldo/) gestiona una llamada fallida; la degradación elegante decide, para todo el sistema, qué funcionalidades pueden reducirse y en qué orden. El [Descarte de carga](../descarte-de-carga/) rechaza solicitudes completas cuando el servicio está sobrecargado; la degradación elegante reduce el coste de cada solicitud para que haya que rechazar menos. La [Mejora progresiva](../mejora-progresiva/) es la contraparte en la interfaz de usuario que parte de una experiencia básica y agrega funcionalidades cuando el navegador las admite, mientras que la degradación elegante parte de la experiencia completa y quita funcionalidades cuando el sistema no puede costearlas.
 
 ## Estructura
 
@@ -253,7 +253,7 @@ La página degradada es coherente: muestra un aviso claro, las funcionalidades r
 
 ## Cuándo no usarlo
 
-- Cuando cada función es esencial y una respuesta parcial es incorrecta, como en un sistema de compensación de pagos o un controlador de seguridad; ahí, falla con claridad o conmuta a otro lado.
+- Cuando cada función es esencial y una respuesta parcial es incorrecta, como en un sistema de compensación de pagos o un controlador de seguridad; ahí, falla con claridad o conmuta a otro sitio.
 - Cuando un modo reducido violaría obligaciones legales, contractuales o de seguridad, como saltarse las revisiones de fraude o el registro de auditoría para ahorrar capacidad.
 - En sistemas pequeños con una o dos funcionalidades, donde una [Alternativa de respaldo](../alternativa-de-respaldo/) en la única dependencia opcional basta y un controlador de niveles es una carga extra.
 - Cuando el equipo no puede probar ni ensayar los modos degradados. Un plan de degradación sin probar puede fallar peor que no tener plan.
@@ -262,11 +262,11 @@ La página degradada es coherente: muestra un aviso claro, las funcionalidades r
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Mantiene disponible la función central del negocio ante fallas y sobrecargas | Requiere decisiones de producto y un acuerdo continuo sobre las prioridades |
+| Mantiene disponible la función central del negocio ante fallos y sobrecargas | Requiere decisiones de producto y un acuerdo continuo sobre las prioridades |
 | Libera capacidad mucho más rápido que escalar horizontalmente | Los modos degradados son caminos de código que necesitan pruebas, simulacros y mantenimiento |
 | Les da a las personas operadoras una palanca segura y ensayada durante los incidentes | Las personas usuarias ven un producto menor, lo que puede costar participación o ingresos |
 | Hace explícitas y visibles las prioridades de las funcionalidades | Los disparadores automáticos pueden oscilar o degradar sin necesidad si están mal ajustados |
-| Contiene las fallas parciales en lugar de amplificarlas | Las interacciones entre niveles y funcionalidades pueden ser difíciles de razonar |
+| Contiene los fallos parciales en lugar de amplificarlas | Las interacciones entre niveles y funcionalidades pueden ser difíciles de razonar |
 
 La tensión central está entre la riqueza y la resiliencia. Cada funcionalidad que puedes apagar es una funcionalidad que debe funcionar en dos modos, y cada nivel que agregas es un estado más que probar. Mantén pequeño el número de niveles, clasifica las funcionalidades con las personas dueñas del producto antes del incidente y no durante él, y ensaya las transiciones. Un plan de degradación que se ejercitó en un [Día de simulacro](../día-de-simulacro/) vale mucho más que uno elaborado que solo existe en un documento de diseño.
 
@@ -284,18 +284,18 @@ La tensión central está entre la riqueza y la resiliencia. Cada funcionalidad 
 - El libro de SRE de Google describe atender resultados degradados, como buscar en una porción más pequeña de un índice o usar datos en caché, como respuesta a la sobrecarga.
 - Netflix diseña sus servicios para que la personalización y otras funcionalidades no esenciales puedan fallar sin detener la reproducción, usando alternativas de respaldo e interruptores automáticos.
 - El AWS Well-Architected Framework recomienda convertir las dependencias duras en dependencias suaves mediante la degradación elegante.
-- El Azure Well-Architected Framework de Microsoft incluye la degradación elegante entre sus estrategias de autopreservación para la confiabilidad.
-- Muchos sitios de comercio y de entradas ejecutan modos «lite» planeados durante los eventos de venta pico, apagando funcionalidades no esenciales mediante feature flags.
+- El Azure Well-Architected Framework de Microsoft incluye la degradación elegante entre sus estrategias de autopreservación para la fiabilidad.
+- Muchos sitios de comercio y de entradas ejecutan modos «lite» planificados durante los eventos de venta pico, apagando funcionalidades no esenciales mediante feature flags.
 
 ## Patrones relacionados
 
 - [Alternativa de respaldo](../alternativa-de-respaldo/): el mecanismo por llamada que produce resultados reducidos para funcionalidades individuales.
-- [Descarte de carga](../descarte-de-carga/): rechaza solicitudes completas cuando reducir su costo no basta.
+- [Descarte de carga](../descarte-de-carga/): rechaza solicitudes completas cuando reducir su coste no basta.
 - [Interruptor automático](../interruptor-automático/): detecta las dependencias que fallan y proporciona una señal para cambiar de nivel.
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): el mecanismo que usan las personas operadoras para apagar funcionalidades rápido.
 - [Estabilidad estática](../estabilidad-estática/): sigue funcionando con el estado existente cuando fallan los sistemas de control.
 - [Mejora progresiva](../mejora-progresiva/): la contraparte en la interfaz de usuario que construye a partir de una experiencia básica.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): reporta el estado degradado sin sacar la instancia de servicio.
+- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): notifica el estado degradado sin sacar la instancia de servicio.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): define qué recorridos deben mantenerse disponibles, lo que guía el orden de prioridad.
 
 ## Referencias y lecturas adicionales

@@ -64,7 +64,7 @@ Los pasos siempre fueron ideas separadas. El código simplemente no tenía forma
 
 - **Las transformaciones se descomponen de forma natural en pasos.** Analizar, normalizar, validar, enriquecer y dar formato son asuntos separados con razones separadas para cambiar.
 - **Los pasos se reutilizan en distintas combinaciones.** El formulario web y la importación del CSV comparten la mayoría de los pasos, pero no todos.
-- **El orden de lectura importa.** Un pipeline que se lee de arriba abajo es más fácil de seguir que llamadas anidadas que se leen de adentro hacia afuera.
+- **El orden de lectura importa.** Un pipeline que se lee de arriba abajo es más fácil de seguir que llamadas anidadas que se leen de dentro hacia fuera.
 - **Los tipos deben alinearse.** La salida de cada paso debe ser una entrada válida para el siguiente, y quieres que el compilador lo revise, no un error en tiempo de ejecución.
 - **No todos los pasos son funciones simples de valor a valor.** Algunos pueden fallar, algunos son asíncronos y algunos necesitan configuración.
 - **La descomposición excesiva lastima.** Doce funciones de una línea con nombres ingeniosos pueden ser más difíciles de leer que seis líneas honestas.
@@ -85,7 +85,7 @@ Los participantes son:
 - **Función compuesta**: la función nueva, que nombras y llamas como cualquier otra.
 - **Adaptadores**: pequeñas funciones que reacomodan las salidas o fijan argumentos extra (a menudo mediante la [Aplicación parcial](../aplicación-parcial/) o la [Currificación](../currificación/)) para que los pasos encajen.
 
-La composición difiere de [Tuberías y filtros](../tuberías-y-filtros/), el patrón arquitectónico, en escala y en mecanismo: tuberías y filtros conecta componentes independientes, a menudo procesos, mediante flujos o colas, mientras que la composición de funciones ocurre dentro de un proceso mediante llamadas a funciones ordinarias. La idea es la misma; el costo y los modos de falla son muy distintos.
+La composición difiere de [Tuberías y filtros](../tuberías-y-filtros/), el patrón arquitectónico, en escala y en mecanismo: tuberías y filtros conecta componentes independientes, a menudo procesos, mediante flujos o colas, mientras que la composición de funciones ocurre dentro de un proceso mediante llamadas a funciones ordinarias. La idea es la misma; el coste y los modos de fallo son muy distintos.
 
 ## Estructura
 
@@ -199,7 +199,7 @@ Si olvidas `map(normalize)` en el pipeline del CSV, `pipe` no pasa la verificaci
 - Una transformación es por naturaleza una secuencia de pasos: analizar, normalizar, validar, enriquecer, dar formato, serializar.
 - Los mismos pasos aparecen en varios flujos en distintas combinaciones.
 - Quieres que cada paso se pueda probar como una pequeña [Función pura](../función-pura/) y que el flujo completo se lea como una lista.
-- Procesamiento de datos sobre colecciones, donde una cadena de `map`, `filter` y `reduce` reemplaza un ciclo con acumuladores enredados (consulta [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/)).
+- Procesamiento de datos sobre colecciones, donde una cadena de `map`, `filter` y `reduce` reemplaza un bucle con acumuladores enredados (consulta [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/)).
 - Envolver funciones con comportamiento transversal: `pipe` sobre funciones envoltorio aplica varias capas al estilo del [Decorador](../decorador/) en un orden claro.
 
 ## Cuándo no usarlo
@@ -214,7 +214,7 @@ Si olvidas `map(normalize)` en el pipeline del CSV, `pipe` no pasa la verificaci
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Cada paso es pequeño, tiene nombre y se puede probar solo | Indirección: el flujo está en una lista, la lógica está en otro lado |
+| Cada paso es pequeño, tiene nombre y se puede probar solo | Indirección: el flujo está en una lista, la lógica está en otro sitio |
 | Los pipelines son fáciles de leer, reordenar y reutilizar | La inferencia de tipos batalla con los pasos genéricos; puedes necesitar anotaciones |
 | La asociatividad te permite agrupar pasos en sub-pipelines con nombre con libertad | Depurar es más difícil: no hay variables locales que inspeccionar entre pasos |
 | El compilador revisa cada conexión entre pasos | Los errores y los pasos asíncronos necesitan maquinaria extra (`Result`, pipe asíncrono) |
@@ -227,7 +227,7 @@ La tensión central está entre la claridad declarativa y la transparencia opera
 - **Prefiere de izquierda a derecha.** `pipe` y `flow` se leen en el orden de ejecución, que a la mayoría de los equipos les resulta más fácil que el `compose` matemático.
 - **Mantén unarios los pasos.** La composición funciona sobre funciones de un argumento. Usa la [Aplicación parcial](../aplicación-parcial/) o una fábrica como `enrichWith(catalog)` para fijar la configuración de antemano.
 - **Composición asíncrona.** Para los pasos que devuelven promesas, escribe un pipe asíncrono que espere cada paso, o usa una biblioteca como Effect o fp-ts que modele los efectos de forma explícita. Mezclar pasos síncronos y asíncronos en un `pipe` síncrono pasa promesas en silencio.
-- **Manejo de errores.** O dejas que las excepciones se propaguen (simple, pero cualquier paso puede lanzar) o usas `Result` y auxiliares como `andThen` y `map` para que las fallas sean valores. No mezcles ambos dentro de un pipeline.
+- **Manejo de errores.** O dejas que las excepciones se propaguen (simple, pero cualquier paso puede lanzar) o usas `Result` y auxiliares como `andThen` y `map` para que los fallos sean valores. No mezcles ambos dentro de un pipeline.
 - **Atento al operador pipeline.** La propuesta del operador pipeline de TC39 (`|>`) haría de la composición sintaxis en lugar de código de biblioteca. Todavía no es parte del lenguaje, así que no dependas de ella sin un transpilador.
 - **Depura con `tap`.** `const tap = <T>(fn: (x: T) => void) => (x: T): T => { fn(x); return x; };` te permite registrar entre pasos sin romper la cadena.
 
@@ -247,7 +247,7 @@ La tensión central está entre la claridad declarativa y la transparencia opera
 - [Tuberías y filtros](../tuberías-y-filtros/): la contraparte arquitectónica, que compone componentes independientes mediante flujos.
 - [Programación orientada a rieles](../programación-orientada-a-rieles/): componer pasos que pueden fallar desviando los errores alrededor de los pasos restantes.
 - [Decorador](../decorador/): componer envoltorios es la forma funcional de apilar decoradores.
-- [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/): la refactorización que convierte los ciclos en operaciones de colecciones compuestas.
+- [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/): la refactorización que convierte los bucles en operaciones de colecciones compuestas.
 - [Monoide](../monoide/): el álgebra que explica por qué agrupar pasos compuestos no cambia el comportamiento.
 
 ## Referencias y lecturas adicionales

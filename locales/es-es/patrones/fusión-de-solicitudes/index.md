@@ -38,13 +38,13 @@ Colapso de solicitudes (request collapsing, el término habitual en las redes de
 
 ## Intención
 
-Asegurar que, para cualquier clave dada, haya a lo más un cálculo caro o una llamada al backend en curso a la vez, y que cada solicitante concurrente para esa clave comparta su resultado, para que la carga en el backend dependa del número de claves distintas en lugar del número de solicitantes.
+Asegurar que, para cualquier clave dada, haya como mucho un cálculo caro o una llamada al backend en curso a la vez, y que cada solicitante concurrente para esa clave comparta su resultado, para que la carga en el backend dependa del número de claves distintas en lugar del número de solicitantes.
 
 ## Problema
 
-Una tienda en línea guarda en caché el precio y las existencias de cada producto durante 30 segundos. La página de inicio destaca un artículo de oferta relámpago, y 2,000 solicitudes por segundo lo piden. Mientras la entrada está en caché, la base de datos nunca ve esas solicitudes.
+Una tienda en línea guarda en caché el precio y las existencias de cada producto durante 30 segundos. La página de inicio destaca un artículo de oferta relámpago, y 2000 solicitudes por segundo lo piden. Mientras la entrada está en caché, la base de datos nunca ve esas solicitudes.
 
-Luego la entrada expira. En los 80 ms que tarda consultar la base de datos y volver a llenar la caché, llegan unas 160 solicitudes, encuentran la caché vacía, y cada una consulta la base de datos por la misma fila. La base de datos, dimensionada para el goteo habitual de fallos de caché, de pronto tiene 160 consultas idénticas para la fila más caliente del sistema. Compiten por los mismos candados y páginas, así que cada una tarda más de 80 ms, lo que significa que llegan más solicitudes durante el hueco, lo que significa más consultas idénticas. Este ciclo de retroalimentación es una clásica [manada atronadora](https://en.wikipedia.org/wiki/Thundering_herd_problem).
+Luego la entrada expira. En los 80 ms que tarda consultar la base de datos y volver a llenar la caché, llegan unas 160 solicitudes, encuentran la caché vacía, y cada una consulta la base de datos por la misma fila. La base de datos, dimensionada para el goteo habitual de fallos de caché, de pronto tiene 160 consultas idénticas para la fila más caliente del sistema. Compiten por los mismos candados y páginas, así que cada una tarda más de 80 ms, lo que significa que llegan más solicitudes durante el hueco, lo que significa más consultas idénticas. Este bucle de retroalimentación es una clásica [manada atronadora](https://en.wikipedia.org/wiki/Thundering_herd_problem).
 
 Lo mismo pasa sin una caché. Un servicio que acaba de reiniciarse, un archivo de configuración que cada worker obtiene al arrancar, un token de autenticación que cada solicitud refresca cuando expira: siempre que muchos solicitantes concurrentes quieren el mismo resultado caro al mismo tiempo, hacer el trabajo una vez por solicitante es, en el mejor caso, un desperdicio y, en el peor, una interrupción.
 
@@ -54,7 +54,7 @@ Lo mismo pasa sin una caché. Un servicio que acaba de reiniciarse, un archivo d
 - **Los backends se dimensionan para los promedios.** Las cachés ocultan la carga de lectura real, y el backend no puede absorberla cuando la caché deja de ayudar.
 - **Los resultados para la misma clave son intercambiables.** Si dos solicitantes piden el producto 42 dentro de los mismos pocos milisegundos, cualquiera de ellos quedaría satisfecho con la respuesta del otro.
 - **Esperar es más barato que duplicar.** A un solicitante que espera 80 ms por un resultado en vuelo le va mejor que a uno que inicia su propia consulta de 200 ms contra una base de datos en problemas.
-- **Las fallas también se comparten.** Si la única llamada falla, cada solicitante en espera falla con ella, a menos que lo planees de otra forma.
+- **Los fallos también se comparten.** Si la única llamada falla, cada solicitante en espera falla con ella, a menos que lo planifiques de otra forma.
 - **Los solicitantes tienen distintos plazos y cancelaciones.** Un solicitante impaciente no debería cancelar el trabajo compartido para todos los demás.
 
 ## Solución
@@ -102,7 +102,7 @@ El solicitante 1 no encuentra nada en vuelo para `price:42`, así que el fusiona
 
 ## Ejemplo
 
-Este fusionador en TypeScript mantiene un mapa de promesas pendientes. Permite que cada solicitante aplique su propio `AbortSignal` sin cancelar el trabajo compartido, y reporta si un resultado se compartió, lo que es útil para las métricas.
+Este fusionador en TypeScript mantiene un mapa de promesas pendientes. Permite que cada solicitante aplique su propio `AbortSignal` sin cancelar el trabajo compartido, e indica si un resultado se compartió, lo que es útil para las métricas.
 
 ```typescript
 export interface CoalescedResult<T> {
@@ -212,7 +212,7 @@ const quotes = await Promise.all(
 console.log(quotes[0]?.priceCents);
 ```
 
-Vale la pena señalar tres decisiones. La clave incluye una versión (`price:v2`) para que un cambio de esquema no mezcle formas viejas y nuevas. El cargador escribe la caché dentro de la sección fusionada, así que el rellenado también ocurre una sola vez. Y el TTL tiene fluctuación, lo que reparte las expiraciones de las claves calientes y hace menos probables los fallos simultáneos desde el principio.
+Vale la pena señalar tres decisiones. La clave incluye una versión (`price:v2`) para que un cambio de esquema no mezcle formas antiguas y nuevas. El cargador escribe la caché dentro de la sección fusionada, así que el rellenado también ocurre una sola vez. Y el TTL tiene fluctuación, lo que reparte las expiraciones de las claves calientes y hace menos probables los fallos simultáneos desde el principio.
 
 ## Cuándo usarlo
 
@@ -226,7 +226,7 @@ Vale la pena señalar tres decisiones. La clave incluye una versión (`price:v2`
 
 - Escrituras u otras operaciones con efectos secundarios. Dos llamadas de «crear pedido» con el mismo cuerpo son dos pedidos, no uno.
 - Cuando las solicitudes que se parecen en realidad no son intercambiables, por ejemplo, las respuestas que dependen de los permisos, el idioma o la sesión de quien llama. Si a la clave le falta una dimensión, las personas usuarias ven los datos de otras.
-- Cuando la concurrencia por clave es baja. Si las solicitudes idénticas casi nunca se traslapan, la tabla en vuelo agrega complejidad sin ahorros.
+- Cuando la concurrencia por clave es baja. Si las solicitudes idénticas casi nunca se solapan, la tabla en vuelo agrega complejidad sin ahorros.
 - Cuando los solicitantes necesitan resultados garantizados como frescos que empiecen después de su propia solicitud. Un solicitante en espera podría recibir un resultado que empezó a cargarse justo antes de una escritura que hizo.
 - Como la única protección contra la sobrecarga. La fusión ayuda con las claves duplicadas, no con muchas claves distintas; para eso, usa el [Descarte de carga](../descarte-de-carga/) o el [Mamparo](../mamparo/).
 
@@ -234,19 +234,19 @@ Vale la pena señalar tres decisiones. La clave incluye una versión (`price:v2`
 
 | Ventajas | Desventajas |
 | --- | --- |
-| La carga del backend escala con las claves distintas, no con los solicitantes concurrentes | Una falla se entrega a cada solicitante en espera a la vez |
+| La carga del backend escala con las claves distintas, no con los solicitantes concurrentes | Un fallo se entrega a cada solicitante en espera a la vez |
 | Evita las estampidas de caché y las manadas atronadoras | Un cargador lento hace lentos a todos los que esperan; un cuelgue bloquea a muchos |
 | Simple de implementar en un solo proceso | Las claves equivocadas filtran datos entre personas usuarias o devuelven respuestas equivocadas |
 | Reduce la latencia de cola para los que esperan durante los rellenados de la caché | La fusión en toda la flota necesita candados distribuidos o arrendamientos |
 | Se compone limpiamente con cualquier estrategia de caché | Los resultados pueden estar un poco más desactualizados de lo que devolvería una llamada dedicada |
 
-La tensión central está entre compartir y aislar. Compartir un resultado en vuelo ahorra cantidades enormes de trabajo, pero ata el destino de muchos solicitantes a una sola operación. Si esa operación se cuelga, cada solicitante en espera se cuelga; si falla, cada uno falla. Protege la llamada compartida con un [Tiempo de espera](../tiempo-de-espera/) dentro del cargador, deja que cada solicitante haga cumplir su propio plazo fuera de la promesa compartida (como hace `raceAbort`) y decide a propósito si una falla debería guardarse brevemente en caché o si el siguiente solicitante debería reintentarla.
+La tensión central está entre compartir y aislar. Compartir un resultado en vuelo ahorra cantidades enormes de trabajo, pero ata el destino de muchos solicitantes a una sola operación. Si esa operación se cuelga, cada solicitante en espera se cuelga; si falla, cada uno falla. Protege la llamada compartida con un [Tiempo de espera](../tiempo-de-espera/) dentro del cargador, deja que cada solicitante haga cumplir su propio plazo fuera de la promesa compartida (como hace `raceAbort`) y decide a propósito si un fallo debería guardarse brevemente en caché o si el siguiente solicitante debería reintentarla.
 
 ## Notas de implementación
 
-- **Quita la entrada ante la falla además de ante el éxito.** Usar `finally` garantiza que el siguiente solicitante reintente en lugar de recibir un rechazo viejo para siempre.
+- **Quita la entrada ante el fallo además de ante el éxito.** Usar `finally` garantiza que el siguiente solicitante reintente en lugar de recibir un rechazo antiguo para siempre.
 - **Acota la llamada compartida.** Pon un tiempo de espera dentro del cargador. De lo contrario, una consulta colgada a la base de datos retiene a cada solicitante de esa clave.
-- **Separa la cancelación del solicitante de la cancelación compartida.** Que un solicitante aborte debería detener su propia espera, no el trabajo del que dependen otros solicitantes. Cancela el trabajo compartido solo cuando se vaya el último solicitante en espera, si implementas conteo de referencias.
+- **Separa la cancelación del solicitante de la cancelación compartida.** Que un solicitante aborte debería detener su propia espera, no el trabajo del que dependen otros solicitantes. Cancela el trabajo compartido solo cuando se vaya el último solicitante en espera, si implementas recuento de referencias.
 - **Elige las claves con cuidado.** Incluye todo lo que afecte el resultado: inquilino, idioma, versión de la API, permisos de la persona usuaria. En caso de duda, fusiona menos.
 - **Considera atender datos desactualizados durante el refresco.** Una variante popular es stale-while-revalidate: sigue atendiendo el valor expirado mientras se ejecuta un refresco en segundo plano. Las cachés HTTP lo admiten mediante la extensión de Cache-Control `stale-while-revalidate`.
 - **Considera la expiración temprana probabilística.** Vattani, Chierichetti y Lowenstein muestran cómo refrescar una clave con una probabilidad creciente a medida que se acerca a su expiración, para que normalmente una solicitud la refresque antes de que alguien vea un fallo.

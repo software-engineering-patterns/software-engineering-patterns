@@ -3,7 +3,7 @@ title: Seguimiento de excepciones
 slug: seguimiento-de-excepciones
 category: devops
 kind: pattern
-summary: Reporta cada excepción no manejada o inesperada a un servicio central que agrupa los duplicados, conserva el contexto necesario para depurarlas y le avisa al equipo dueño cuando algo nuevo se rompe.
+summary: Informa de cada excepción no gestionada o inesperada a un servicio central que agrupa los duplicados, conserva el contexto necesario para depurarlas y le avisa al equipo dueño cuando algo nuevo se rompe.
 aliases:
   - Seguimiento de errores
   - Informe de fallos
@@ -33,43 +33,43 @@ El seguimiento de excepciones envía cada excepción inesperada, con su stack tr
 
 ## También conocido como
 
-Seguimiento de errores (Error Tracking), y informe de fallos (Crash Reporting) cuando el código corre en un cliente como una app móvil, una app de escritorio o un navegador.
+Seguimiento de errores (Error Tracking), y informe de fallos (Crash Reporting) cuando el código se ejecuta en un cliente como una app móvil, una app de escritorio o un navegador.
 
 ## Intención
 
-Hacer que cada falla inesperada en producción sea visible, esté deduplicada, se pueda atribuir a una entrega y a un responsable, y se pueda depurar sin reproducirla, para que los equipos corrijan errores de los que de otra forma nunca se enterarían.
+Hacer que cada fallo inesperado en producción sea visible, esté deduplicado, se pueda atribuir a una entrega y a un responsable, y se pueda depurar sin reproducirla, para que los equipos corrijan errores de los que de otra forma nunca se enterarían.
 
 ## Problema
 
 Un supermercado en línea opera una docena de servicios detrás de su checkout. Cada servicio registra los errores con una línea como `ERROR failed to apply promotion` seguida de un stack trace, y esos logs van a un sistema de [Agregación de registros](../agregación-de-registros/). Un sábado de mucho movimiento, una entrega nueva del servicio de promociones lanza un `TypeError` cada vez que un carrito contiene un descuento por paquete y una tarjeta de regalo al mismo tiempo. Los clientes ven una página genérica de «algo salió mal» y algunos se van.
 
-Nadie lo nota durante dos días. El error es real, pero es una línea entre millones. La búsqueda en los logs que lo encontraría tiene que escribirla alguien que ya lo sospeche. La tasa general de errores casi no se mueve, porque la combinación es rara, así que los tableros construidos sobre las [Métricas de aplicación](../métricas-de-aplicación/) siguen en verde. Cuando por fin le llega un ticket de soporte al equipo, la persona ingeniera de guardia tiene la descripción de un cliente y una marca de tiempo, y pasa una hora correlacionando logs entre servicios para encontrar el stack trace, la entrega y el contenido del carrito que lo dispararon.
+Nadie lo nota durante dos días. El error es real, pero es una línea entre millones. La búsqueda en los logs que lo encontraría tiene que escribirla alguien que ya lo sospeche. La tasa general de errores casi no se mueve, porque la combinación es rara, así que los paneles construidos sobre las [Métricas de aplicación](../métricas-de-aplicación/) siguen en verde. Cuando por fin le llega un ticket de soporte al equipo, la persona ingeniera de guardia tiene la descripción de un cliente y una marca de tiempo, y pasa una hora correlacionando logs entre servicios para encontrar el stack trace, la entrega y el contenido del carrito que lo dispararon.
 
 La misma semana, otro servicio lleva un año lanzando la misma advertencia inofensiva `ECONNRESET` cuarenta mil veces al día. Todos aprendieron a ignorarla, y eso es parte de por qué el error nuevo pasó desapercibido. El problema tiene dos mitades: las excepciones importantes son invisibles, y las que no importan hacen tanto ruido que la gente deja de mirar.
 
 ## Contexto y fuerzas
 
-- **Las excepciones son señales de alto valor.** Una excepción no atrapada casi siempre significa que el código hizo algo que su autor no esperaba. Cada una distinta merece una decisión: corregirla, manejarla o ignorarla de forma explícita.
+- **Las excepciones son señales de alto valor.** Una excepción no capturada casi siempre significa que el código hizo algo que su autor no esperaba. Cada una distinta merece una decisión: corregirla, gestionarla o ignorarla de forma explícita.
 - **El volumen esconde la novedad.** Un solo bug puede lanzar la misma excepción un millón de veces, y un millón de líneas de log no te dicen si detrás hay un bug o cincuenta.
 - **El contexto se degrada rápido.** La petición, la persona usuaria, la entrega y las acciones recientes que explican un error son fáciles de capturar en el momento en que ocurre y caras de reconstruir después.
 - **La propiedad está distribuida.** En un sistema de muchos servicios y equipos, un error necesita llegar a las personas que lo pueden corregir, no a un canal compartido que todos silencian.
 - **El código de producción a menudo está transformado.** El JavaScript minificado, el TypeScript transpilado y los binarios nativos sin símbolos producen stack traces ilegibles sin [source maps](https://en.wikipedia.org/wiki/Source_map) o símbolos de depuración.
 - **Los datos del error pueden filtrar información.** Los cuerpos de las peticiones, los encabezados y las variables locales pueden contener contraseñas, tokens o [datos personales](https://en.wikipedia.org/wiki/Personal_data).
-- **Reportar nunca debe empeorar las cosas.** El rastreador no debe bloquear peticiones, tumbar el proceso ni inundar la red durante un incidente.
+- **Informar nunca debe empeorar las cosas.** El rastreador no debe bloquear peticiones, tumbar el proceso ni inundar la red durante un incidente.
 
 ## Solución
 
-Cada servicio reporta las excepciones a un servicio central de seguimiento de excepciones. Chris Richardson lo describe en su catálogo de patrones de microservicios: los servicios reportan las excepciones a un servicio central que las deduplica, las registra y les avisa a quienes desarrollan. La idea clave es que la unidad de trabajo es el **issue** (un grupo de excepciones idénticas), no el evento individual.
+Cada servicio informa de las excepciones a un servicio central de seguimiento de excepciones. Chris Richardson lo describe en su catálogo de patrones de microservicios: los servicios informan de las excepciones a un servicio central que las deduplica, las registra y les avisa a quienes desarrollan. La idea clave es que la unidad de trabajo es el **issue** (un grupo de excepciones idénticas), no el evento individual.
 
 Los participantes son:
 
-- **Cliente de seguimiento (SDK)**: una biblioteca dentro de cada servicio o app cliente. Se engancha al [manejo de excepciones](https://en.wikipedia.org/wiki/Exception_handling) global del runtime (excepciones no atrapadas, rechazos de promesas no manejados, middleware de errores del framework), permite que el código informe de forma explícita los errores manejados pero inesperados y adjunta contexto: entrega, ambiente, petición, identificador de la persona usuaria, identificador del trace y migajas recientes (breadcrumbs).
+- **Cliente de seguimiento (SDK)**: una biblioteca dentro de cada servicio o app cliente. Se engancha a la [gestión de excepciones](https://en.wikipedia.org/wiki/Exception_handling) global del runtime (excepciones no capturadas, rechazos de promesas no gestionados, middleware de errores del framework), permite que el código informe de forma explícita de los errores gestionados pero inesperados y adjunta contexto: entrega, entorno, petición, identificador de la persona usuaria, identificador del trace y migajas recientes (breadcrumbs).
 - **Depurador de datos**: quita los secretos y los datos personales antes de que un evento salga del proceso.
 - **Endpoint de ingesta**: acepta los eventos, aplica límites de tasa y muestreo, y los encola para procesarlos.
 - **Motor de agrupación**: calcula una huella para cada evento, por lo general a partir del tipo de excepción y del [stack trace](https://en.wikipedia.org/wiki/Stack_trace) normalizado, y adjunta el evento a un issue existente o abre uno nuevo.
 - **Simbolización**: hace corresponder los frames minificados o compilados con los archivos y las líneas del código fuente usando los source maps o los símbolos de depuración subidos.
-- **Almacén de issues y flujo de trabajo**: registra la primera y la última ocurrencia de cada issue, su conteo, las personas usuarias afectadas, las entregas, la persona asignada y el estado (sin resolver, resuelto, ignorado).
-- **Notificador**: alerta al equipo dueño sobre los issues nuevos, las regresiones (un issue resuelto que devuelve) y los picos.
+- **Almacén de issues y flujo de trabajo**: registra la primera y la última ocurrencia de cada issue, su recuento, las personas usuarias afectadas, las entregas, la persona asignada y el estado (sin resolver, resuelto, ignorado).
+- **Notificador**: alerta al equipo dueño sobre los issues nuevos, las regresiones (un issue resuelto que vuelve a aparecer) y los picos.
 
 ## Estructura
 
@@ -89,11 +89,11 @@ flowchart LR
     Notify --> Team[Owning team]
 ```
 
-El código de la aplicación lanza una excepción (y un manejador global la atrapa) o la reporta de forma explícita. El cliente agrega el contexto, depura los campos sensibles y envía los eventos en segundo plano. El servicio de seguimiento calcula la huella de cada evento, lo integra a un issue y le avisa al equipo solo cuando algo cambia: un issue nuevo, una regresión o un pico inusual. Quienes ingenian empiezan desde el issue, que enlaza al stack trace, a la entrega, a peticiones de ejemplo y al trace en el [Rastreo distribuido](../rastreo-distribuido/).
+El código de la aplicación lanza una excepción (y un gestor global la captura) o informa de ella de forma explícita. El cliente añade el contexto, depura los campos sensibles y envía los eventos en segundo plano. El servicio de seguimiento calcula la huella de cada evento, lo integra a un issue y le avisa al equipo solo cuando algo cambia: un issue nuevo, una regresión o un pico inusual. Las personas ingenieras empiezan desde el issue, que enlaza al stack trace, a la entrega, a peticiones de ejemplo y al trace en el [Rastreo distribuido](../rastreo-distribuido/).
 
 ## Ejemplo
 
-La mayoría de los equipos usan un rastreador hospedado o de código abierto con su propio SDK. El boceto de abajo muestra lo que hace un cliente así, en TypeScript simple para Node.js, para que las piezas en movimiento sean visibles: la huella, el depurado de datos, la limitación por issue, el envío por lotes y los ganchos globales.
+La mayoría de los equipos usan un rastreador alojado o de código abierto con su propio SDK. El boceto de abajo muestra lo que hace un cliente así, en TypeScript simple para Node.js, para que las piezas en movimiento sean visibles: la huella, el depurado de datos, la limitación por issue, el envío por lotes y los ganchos globales.
 
 ```typescript
 import { createHash } from "node:crypto";
@@ -213,7 +213,7 @@ export class ExceptionTracker {
 }
 ```
 
-El servicio conecta el rastreador una sola vez al arrancar, y los manejadores reportan los errores que no esperaban mientras siguen devolviéndole una respuesta sensata a quien llama. Los resultados esperados, como una tarjeta rechazada, no son excepciones que rastrear.
+El servicio conecta el rastreador una sola vez al arrancar, y los gestores informan de los errores que no esperaban mientras siguen devolviéndole una respuesta sensata a quien llama. Los resultados esperados, como una tarjeta rechazada, no son excepciones que rastrear.
 
 ```typescript
 class PaymentDeclinedError extends Error {
@@ -256,29 +256,29 @@ La clave `paymentToken` coincide con el patrón del depurador, así que nunca sa
 
 ## Cuándo usarlo
 
-- Corres código en producción al que no puedes conectarle un depurador: servidores, funciones serverless, navegadores, apps móviles.
+- Ejecutas código en producción al que no puedes conectarle un depurador: servidores, funciones serverless, navegadores, apps móviles.
 - Varios servicios o equipos comparten una plataforma, y los errores necesitan llegar automáticamente al responsable correcto.
-- Despliegas seguido y quieres saber en minutos si una entrega introdujo una excepción nueva, por ejemplo durante un [Lanzamiento canario](../lanzamiento-canario/).
-- Las fallas raras importan: un bug que afecta un checkout de cada diez mil es invisible en las métricas agregadas pero cuesta dinero real.
-- Entregas código del lado del cliente (apps de una sola página, apps móviles) donde la única evidencia de un fallo es lo que reporta el cliente.
+- Despliegas a menudo y quieres saber en minutos si una entrega introdujo una excepción nueva, por ejemplo durante un [Lanzamiento canario](../lanzamiento-canario/).
+- Los fallos raros importan: un bug que afecta un checkout de cada diez mil es invisible en las métricas agregadas pero cuesta dinero real.
+- Entregas código del lado del cliente (apps de una sola página, apps móviles) donde la única evidencia de un fallo es lo que comunica el cliente.
 
 ## Cuándo no usarlo
 
 - Como reemplazo de las métricas y las alertas sobre la salud de cara a las personas usuarias. Un rastreador te dice qué se rompió; un [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/) te dice si las personas usuarias están sufriendo lo suficiente para actuar ya.
-- Para los resultados esperados: fallas de validación, pagos rechazados, `404 Not Found` para recursos desconocidos. Reportarlos entierra los bugs reales y entrena a la gente a ignorar el rastreador.
-- Como tu sistema de logs. Los eventos de excepción son muestras de fallas, no un registro completo de lo que hizo el sistema; conserva el [Registro estructurado](../registro-estructurado/) para eso.
-- En ambientes regulados donde no puedes garantizar el depurado y el rastreador guardaría datos sensibles fuera de los límites aprobados. Hospédalo tú mismo, o restringe lo que envías, antes de activarlo.
-- Para scripts internos diminutos donde la persona que corre el script lee de todos modos el stack trace en la terminal.
+- Para los resultados esperados: fallos de validación, pagos rechazados, `404 Not Found` para recursos desconocidos. Informar de ellos entierra los bugs reales y entrena a la gente a ignorar el rastreador.
+- Como tu sistema de logs. Los eventos de excepción son muestras de fallos, no un registro completo de lo que hizo el sistema; conserva el [Registro estructurado](../registro-estructurado/) para eso.
+- En entornos regulados donde no puedes garantizar el depurado y el rastreador guardaría datos sensibles fuera de los límites aprobados. Alójalo tú mismo, o restringe lo que envías, antes de activarlo.
+- Para scripts internos diminutos donde la persona que ejecuta el script lee de todos modos el stack trace en la terminal.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Convierte millones de líneas de error en una lista corta de issues distintos | Las heurísticas de agrupación a veces mezclan bugs distintos o parten un bug en muchos issues |
-| Captura el contexto de depuración en el momento de la falla | Otro sistema que operar o pagar, con costos por evento a escala |
+| Captura el contexto de depuración en el momento del fallo | Otro sistema que operar o pagar, con costes por evento a escala |
 | Ata cada issue a la entrega que lo introdujo | Riesgo de filtrar secretos o datos personales si el depurado está incompleto |
 | Detecta automáticamente las regresiones y los issues nuevos después de los despliegues | Los servicios ruidosos pueden agotar las cuotas y ahogar los issues reales |
-| Dirige los errores a los equipos dueños en lugar de a un canal compartido | Necesita disciplina de triaje; un rastreador sin triaje se vuelve otra bandeja ignorada |
+| Dirige los errores a los equipos dueños en lugar de a un canal compartido | Necesita disciplina de triaje; un rastreador sin triaje se convierte en otra bandeja ignorada |
 
 La tensión central está entre la completitud y la atención. Quieres capturar cada excepción inesperada, porque la rara a menudo es la cara. Pero cada issue en el rastreador compite por la atención de una persona, y una bandeja con tres mil issues sin resolver no es mejor que un archivo de log. Resuélvelo siendo estricto sobre lo que cuenta como excepción (los resultados esperados del negocio no cuentan), haciendo triaje de los issues nuevos como haces con los bugs e ignorando de forma explícita, con una razón, los que decidas tolerar.
 
@@ -286,33 +286,33 @@ La tensión central está entre la completitud y la atención. Quieres capturar 
 
 - **Sube los source maps y los símbolos en el build.** Haz que el [Pipeline de despliegue](../pipeline-de-despliegue/) suba los source maps o los símbolos de depuración etiquetados con el identificador de la entrega. Los stack traces ilegibles son la razón más común por la que los equipos abandonan un rastreador.
 - **Etiqueta cada evento con la entrega.** Usa el SHA del commit o el número de build, el mismo identificador que usa tu sistema de despliegue. Esto habilita «nuevo en esta entrega» y la detección de regresiones.
-- **Personaliza la agrupación cuando se porte mal.** Las excepciones lanzadas desde una función auxiliar compartida (un cliente HTTP genérico, por ejemplo) a menudo se agrupan juntas aunque sus causas difieran. La mayoría de los rastreadores te permiten agregar partes personalizadas a la huella, como el nombre del servicio de arriba.
-- **Enlaza a los traces y a los logs.** Pon el identificador del trace en cada evento, y el identificador del issue en la línea de log, para que quienes ingenian puedan moverse entre herramientas.
-- **Sal después de las excepciones no atrapadas.** En Node.js, la documentación de `process.on("uncaughtException")` advierte que después el proceso queda en un estado indefinido. Reporta, vacía el búfer y sal; deja que tu administrador de procesos lo reinicie.
-- **Limita la tasa en el cliente y en el servidor.** Un ciclo cerrado que lanza excepciones no debe saturar la red ni tu cuota. El ejemplo pone un tope de eventos por issue por minuto; el servidor también debería hacer cumplir sus propios límites.
-- **Depura por omisión.** Usa una lista de exclusión para las claves obvias, y prefiere una lista de permitidos para los cuerpos de las peticiones. Revisa lo que de verdad llega al rastreador, porque aparecen campos nuevos sin que nadie decida enviarlos.
+- **Personaliza la agrupación cuando se porte mal.** Las excepciones lanzadas desde una función auxiliar compartida (un cliente HTTP genérico, por ejemplo) a menudo se agrupan juntas aunque sus causas difieran. La mayoría de los rastreadores te permiten añadir partes personalizadas a la huella, como el nombre del servicio de arriba.
+- **Enlaza a los traces y a los logs.** Pon el identificador del trace en cada evento, y el identificador del issue en la línea de log, para que las personas ingenieras puedan moverse entre herramientas.
+- **Sal después de las excepciones no capturadas.** En Node.js, la documentación de `process.on("uncaughtException")` advierte que después el proceso queda en un estado indefinido. Informa, vacía el búfer y sal; deja que tu gestor de procesos lo reinicie.
+- **Limita la tasa en el cliente y en el servidor.** Un bucle cerrado que lanza excepciones no debe saturar la red ni tu cuota. El ejemplo pone un tope de eventos por issue por minuto; el servidor también debería hacer cumplir sus propios límites.
+- **Depura por omisión.** Usa una lista de exclusión para las claves obvias, y prefiere una lista de permitidos para los cuerpos de las peticiones. Comprueba lo que de verdad llega al rastreador, porque aparecen campos nuevos sin que nadie decida enviarlos.
 - **Dirige por propiedad.** Asocia servicios, rutas de código o prefijos de URL con equipos para que los issues se asignen automáticamente.
-- **Prueba la integración.** Agrega un endpoint oculto o un comando que lance una excepción conocida en cada ambiente, y revisa que llegue agrupada, simbolizada y depurada.
-- **Alimenta el ciclo de aprendizaje.** Los incidentes grandes a menudo empiezan como un issue del rastreador; enlaza el issue en el [Postmortem sin culpa](../postmortem-sin-culpa/).
+- **Prueba la integración.** Añade un endpoint oculto o un comando que lance una excepción conocida en cada entorno, y comprueba que llegue agrupada, simbolizada y depurada.
+- **Alimenta el bucle de aprendizaje.** Los incidentes grandes a menudo empiezan como un issue del rastreador; enlaza el issue en el [Postmortem sin culpa](../postmortem-sin-culpa/).
 
 ## Usos conocidos
 
-- Sentry, un rastreador de errores de código abierto y hospedado con SDKs para la mayoría de los lenguajes, agrupa los eventos en issues por huella y soporta la subida de source maps.
-- Rollbar, Bugsnag, Honeybadger y Airbrake ofrecen seguimiento de excepciones hospedado para aplicaciones web, de servidor y móviles.
+- Sentry, un rastreador de errores de código abierto y alojado con SDKs para la mayoría de los lenguajes, agrupa los eventos en issues por huella y admite la subida de source maps.
+- Rollbar, Bugsnag, Honeybadger y Airbrake ofrecen seguimiento de excepciones alojado para aplicaciones web, de servidor y móviles.
 - Firebase Crashlytics ofrece informe de fallos para apps de Android e iOS.
-- Microsoft Application Insights (parte de Azure Monitor) recolecta y agrupa las excepciones de las aplicaciones instrumentadas.
+- Microsoft Application Insights (parte de Azure Monitor) recopila y agrupa las excepciones de las aplicaciones instrumentadas.
 - OpenTelemetry define convenciones semánticas para registrar las excepciones en spans y logs, para que el seguimiento pueda construirse sobre instrumentación neutral respecto al proveedor.
-- Los sistemas operativos de escritorio traen [reporteros de fallos](https://en.wikipedia.org/wiki/Crash_reporter), como Windows Error Reporting, que recolectan y clasifican los fallos de millones de máquinas.
+- Los sistemas operativos de escritorio incluyen [informadores de fallos](https://en.wikipedia.org/wiki/Crash_reporter), como Windows Error Reporting, que recopilan y clasifican los fallos de millones de máquinas.
 
 ## Patrones relacionados
 
-- [Agregación de registros](../agregación-de-registros/): guarda todo lo que dice el sistema; el seguimiento de excepciones extrae y agrupa las fallas que necesitan a una persona.
+- [Agregación de registros](../agregación-de-registros/): guarda todo lo que dice el sistema; el seguimiento de excepciones extrae y agrupa los fallos que necesitan a una persona.
 - [Registro estructurado](../registro-estructurado/): hace consultables las líneas de log; un evento del rastreador es un registro más rico y deduplicado de una clase de línea de log.
 - [Métricas de aplicación](../métricas-de-aplicación/): cuentan los errores en conjunto; el rastreador explica qué errores y por qué.
 - [Rastreo distribuido](../rastreo-distribuido/): muestra el camino de la petición que falló; enlaza los issues y los traces en ambas direcciones.
 - [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/): decide si los errores están afectando a las personas usuarias lo suficiente para llamar a alguien; el rastreador ayuda a encontrar la causa.
 - [Lanzamiento canario](../lanzamiento-canario/): los issues nuevos en el grupo canario son una señal fuerte para detener un despliegue.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): reporta si una instancia está viva; el rastreador reporta qué salió mal dentro de ella.
+- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): informa de si una instancia está viva; el rastreador informa de qué salió mal dentro de ella.
 - [Postmortem sin culpa](../postmortem-sin-culpa/): usa los datos del rastreador para reconstruir qué pasó y cuándo.
 
 ## Referencias y lecturas adicionales

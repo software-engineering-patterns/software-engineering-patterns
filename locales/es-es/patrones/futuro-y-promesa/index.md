@@ -46,17 +46,17 @@ Separar el inicio de un cómputo del consumo de su resultado, para que quien lla
 
 ## Problema
 
-Imagina una página de checkout que necesita tres cosas antes de poder renderizarse: una cotización de precio del servicio de precios, los niveles de existencias del inventario y una estimación de envío. Cada llamada tarda unos 150 ms. Con [callbacks](https://en.wikipedia.org/wiki/Callback_(computer_programming)), la forma natural de escribirlo es anidarlos: llamar a precios, y en su callback llamar a inventario, y en ese callback llamar a envíos. La página ahora tarda 450 ms en lugar de 150 ms, porque nada se ejecuta en paralelo. El manejo de errores se copia en cada callback. Y cuando la gerente de producto pide «espera a los tres, pero muestra la página sin envío si ese falla», el anidamiento se convierte en una máquina de estados hecha a mano con contadores y banderas. Así es como las bases de código caen en el [Infierno de callbacks](../infierno-de-callbacks/).
+Imagina una página de checkout que necesita tres cosas antes de poder renderizarse: una cotización de precio del servicio de precios, los niveles de existencias del inventario y una estimación de envío. Cada llamada tarda unos 150 ms. Con [callbacks](https://en.wikipedia.org/wiki/Callback_(computer_programming)), la forma natural de escribirlo es anidarlos: llamar a precios, y en su callback llamar a inventario, y en ese callback llamar a envíos. La página ahora tarda 450 ms en lugar de 150 ms, porque nada se ejecuta en paralelo. La gestión de errores se copia en cada callback. Y cuando la gerente de producto pide «espera a los tres, pero muestra la página sin envío si ese falla», el anidamiento se convierte en una máquina de estados hecha a mano con contadores y banderas. Así es como las bases de código caen en el [Infierno de callbacks](../infierno-de-callbacks/).
 
 El enfoque opuesto, bloquear un hilo por llamada, se lee bien pero cuesta una pila de hilo por cada solicitud en curso y ni siquiera existe en un entorno de ejecución de un solo hilo como Node.js o el navegador.
 
-Un segundo problema, más silencioso, está debajo. Supón que a estos servicios se llega mediante una sola conexión WebSocket que multiplexa las solicitudes. Las respuestas devuelven en un solo manejador `message`, en cualquier orden. El código que envió «cotiza el SKU 42» en algún lugar profundo del flujo de checkout necesita *su* respuesta, no la siguiente respuesta. Sin un descriptor de primera clase para «la respuesta a esta solicitud en particular», cada quien que llama tiene que registrar una continuación en alguna tabla compartida, y la lógica de tiempos de espera y conexiones caídas se dispersa entre todos ellos.
+Un segundo problema, más silencioso, está debajo. Supón que a estos servicios se llega mediante una sola conexión WebSocket que multiplexa las solicitudes. Las respuestas vuelven en un solo manejador `message`, en cualquier orden. El código que envió «cotiza el SKU 42» en algún lugar profundo del flujo de checkout necesita *su* respuesta, no la siguiente respuesta. Sin un descriptor de primera clase para «la respuesta a esta solicitud en particular», cada quien que llama tiene que registrar una continuación en alguna tabla compartida, y la lógica de tiempos de espera y conexiones caídas se dispersa entre todos ellos.
 
 ## Contexto y fuerzas
 
 - **La espera domina.** La mayor parte del tiempo transcurrido en el código de servicios se gasta esperando la red o el disco, no calculando.
-- **Quienes llaman quieren traslapar el trabajo.** Arrancar tres llamadas independientes a la vez debería ser tan fácil como arrancar una.
-- **Los errores deben viajar con los resultados.** Una falla en un cómputo en segundo plano tiene que llegar al código que quería el valor, con su pila y su contexto, no desaparecer en un registro.
+- **Quienes llaman quieren solapar el trabajo.** Arrancar tres llamadas independientes a la vez debería ser tan fácil como arrancar una.
+- **Los errores deben viajar con los resultados.** Un fallo en un cómputo en segundo plano tiene que llegar al código que quería el valor, con su pila y su contexto, no desaparecer en un registro.
 - **Un resultado se produce una vez.** Una respuesta, una fila de base de datos o un precio calculado llega una sola vez; los intentos posteriores de sobrescribirlo son errores.
 - **El código de apariencia secuencial es más fácil de leer.** Las personas desarrolladoras razonan mejor sobre «obtén el precio, luego revisa las existencias» que sobre una red de callbacks.
 - **El tiempo no es gratis.** Necesitas tiempos de espera y cancelación, y la abstracción básica no los proporciona.
@@ -81,7 +81,7 @@ Los participantes son:
 - **Consumidor**: espera el futuro o le adjunta continuaciones.
 - **Combinadores**: funciones que construyen futuros nuevos a partir de los existentes.
 
-La idea es vieja. Daniel Friedman y David Wise usaron el término «promise» en 1976, Henry Baker y Carl Hewitt describieron los «futures» en 1977, y Robert Halstead los integró en Multilisp en 1985. El artículo de 1988 de Barbara Liskov y Liuba Shrira introdujo las promesas con tipos para las llamadas remotas asíncronas y mostró cómo permiten que un programa envíe muchas llamadas en flujo sin esperar cada respuesta, que todavía es la razón por la que el patrón importa en los sistemas distribuidos.
+La idea es antigua. Daniel Friedman y David Wise usaron el término «promise» en 1976, Henry Baker y Carl Hewitt describieron los «futures» en 1977, y Robert Halstead los integró en Multilisp en 1985. El artículo de 1988 de Barbara Liskov y Liuba Shrira introdujo las promesas con tipos para las llamadas remotas asíncronas y mostró cómo permiten que un programa envíe muchas llamadas en flujo sin esperar cada respuesta, que todavía es la razón por la que el patrón importa en los sistemas distribuidos.
 
 ## Estructura
 
@@ -99,7 +99,7 @@ sequenceDiagram
     P-->>C: future fulfilled, continuation runs
 ```
 
-El consumidor recibe un futuro de inmediato, antes de que el servicio remoto haya hecho nada. Puede arrancar más trabajo o pasar el futuro a otro lado. Cuando llega la respuesta con el identificador correspondiente, el productor busca el resolvedor de ese identificador y lo asienta, y la continuación del consumidor se ejecuta en el siguiente turno del [Bucle de eventos](../bucle-de-eventos/). El identificador que se usa para encontrar el resolvedor correcto es un [Token de finalización asíncrona](../token-de-finalización-asíncrona/).
+El consumidor recibe un futuro de inmediato, antes de que el servicio remoto haya hecho nada. Puede arrancar más trabajo o pasar el futuro a otro sitio. Cuando llega la respuesta con el identificador correspondiente, el productor busca el resolvedor de ese identificador y lo asienta, y la continuación del consumidor se ejecuta en el siguiente turno del [Bucle de eventos](../bucle-de-eventos/). El identificador que se usa para encontrar el resolvedor correcto es un [Token de finalización asíncrona](../token-de-finalización-asíncrona/).
 
 ## Ejemplo
 
@@ -163,7 +163,7 @@ export class RpcClient {
 }
 ```
 
-El código del checkout arranca las tres llamadas antes de esperar cualquiera de ellas. El precio y las existencias son obligatorios, así que falla rápido si cualquiera de los dos falla. El envío es opcional, así que su resultado se recolecta con `allSettled`, y ese manejador se adjunta de inmediato para que una falla de envío nunca pueda aparecer como un rechazo no manejado mientras el código todavía espera los otros dos.
+El código del checkout arranca las tres llamadas antes de esperar cualquiera de ellas. El precio y las existencias son obligatorios, así que falla rápido si cualquiera de los dos falla. El envío es opcional, así que su resultado se recolecta con `allSettled`, y ese manejador se adjunta de inmediato para que un fallo de envío nunca pueda aparecer como un rechazo no gestionado mientras el código todavía espera los otros dos.
 
 ```typescript
 interface PriceQuote { sku: string; unitPriceCents: number }
@@ -231,8 +231,8 @@ function quoteOnce(rpc: RpcClient, sku: string): Promise<PriceQuote> {
 
 ## Cuándo usarlo
 
-- Llamas a servicios remotos, bases de datos o sistemas de archivos y quieres traslapar las esperas en lugar de serializarlas.
-- Necesitas combinar varios resultados asíncronos: todos, el primero o cada resultado sin importar las fallas.
+- Llamas a servicios remotos, bases de datos o sistemas de archivos y quieres solapar las esperas en lugar de serializarlas.
+- Necesitas combinar varios resultados asíncronos: todos, el primero o cada resultado sin importar los fallos.
 - Las respuestas llegan por un canal compartido y deben enrutarse de vuelta a quien preguntó, como en RPC sobre WebSockets, colas de mensajes o worker threads.
 - Le entregas trabajo a otro hilo, a un worker o a un [Objeto activo](../objeto-activo/) y quieres un descriptor de su respuesta final.
 - Quieres eliminar duplicados en las solicitudes concurrentes por la misma clave compartiendo un resultado en curso.
@@ -244,16 +244,16 @@ function quoteOnce(rpc: RpcClient, sku: string): Promise<PriceQuote> {
 - El trabajo es rápido, síncrono y limitado por CPU. Envolverlo en una promesa agrega un salto de microtarea y ningún paralelismo.
 - Necesitas la cancelación como una operación de primera clase. Un futuro simple no puede detener el trabajo detrás de él; combínalo con un `AbortSignal` o con un alcance de la [Concurrencia estructurada](../concurrencia-estructurada/), o elige una biblioteca cuyas tareas se puedan cancelar.
 - Quien llama no debe esperar en absoluto y no le importa el resultado. Disparar y olvidar a través de una cola dice eso con más honestidad que un futuro que nadie lee.
-- El «después» está a minutos u horas y debe sobrevivir a un reinicio. Los futuros en memoria mueren con el proceso; usa la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/) con un extremo de estatus o un flujo de trabajo durable.
+- El «después» está a minutos u horas y debe sobrevivir a un reinicio. Los futuros en memoria mueren con el proceso; usa la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/) con un extremo de estado o un flujo de trabajo durable.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Arrancar y combinar trabajo paralelo es corto y legible | Es fácil serializar el trabajo por accidente con un `await` temprano |
-| Los errores se propagan a lo largo de la cadena como excepciones | Los futuros olvidados convierten las fallas en rechazos no manejados o pérdidas silenciosas |
+| Los errores se propagan a lo largo de la cadena como excepciones | Los futuros olvidados convierten los fallos en rechazos no gestionados o pérdidas silenciosas |
 | La semántica de escribir una sola vez elimina las carreras de suscribirse antes o después | No hay cancelación integrada; el trabajo abandonado sigue ejecutándose |
-| Los futuros son valores: se pueden guardar en caché, almacenar y pasar | Esconde el costo de lo que se ejecuta detrás; un `await` de apariencia barata puede ser un viaje redondo por la red |
+| Los futuros son valores: se pueden guardar en caché, almacenar y pasar | Esconde el coste de lo que se ejecuta detrás; un `await` de apariencia barata puede ser un viaje redondo por la red |
 | `async`/`await` hace que el código asíncrono se lea como código secuencial | Coloreado de funciones: en cuanto una función devuelve un futuro, quienes la llaman normalmente también deben hacerlo |
 
 La tensión central está entre la conveniencia y la visibilidad. Los futuros hacen que la concurrencia se vea como código secuencial ordinario, que es su gran regalo, y esa misma suavidad esconde dónde ocurren las esperas, qué trabajo se ejecuta en paralelo y qué pasa con el trabajo que ya nadie espera. Conserva el regalo y recupera la visibilidad arrancando juntas a propósito las llamadas independientes, dándole a cada futuro un dueño que lo espere o lo ignore de forma explícita, y adjuntando un tiempo de espera o una señal de aborto a todo lo que cruce una red.
@@ -261,7 +261,7 @@ La tensión central está entre la conveniencia y la visibilidad. Los futuros ha
 ## Notas de implementación
 
 - **Ansioso contra perezoso.** Las promesas de JavaScript y `CompletableFuture` de Java arrancan el trabajo al crearse. Los futuros de Rust y muchas bibliotecas de efectos son perezosos y no hacen nada hasta que se sondean o se ejecutan. Sabe cuál tienes antes de construir una lista de ellos «para después».
-- **Nunca dejes un rechazo sin observar.** Node.js termina el proceso ante un rechazo no manejado por defecto. Adjunta los manejadores en cuanto crees un futuro que planeas esperar después, como hace la llamada `allSettled` de arriba.
+- **Nunca dejes un rechazo sin observar.** Node.js termina el proceso ante un rechazo no gestionado por defecto. Adjunta los manejadores en cuanto crees un futuro que piensas esperar después, como hace la llamada `allSettled` de arriba.
 - **Asienta exactamente una vez.** Si escribes tu propia lógica de resolvedor, protégete contra el doble asentamiento; la promesa integrada lo ignora en silencio, lo que puede esconder un error donde dos caminos de código creen ambos ser dueños del resultado.
 - **Los tiempos de espera van en el punto de llamada.** Envuelve las llamadas remotas con una fecha límite (`AbortSignal.timeout` para `fetch`) y consulta [Propagación de plazos](../propagación-de-plazos/) para pasar el presupuesto restante río abajo.
 - **Limpia en cada camino.** En el ejemplo, un tiempo de espera borra la entrada pendiente y una respuesta limpia el temporizador. Las entradas fugadas en una tabla de correlación son una fuga de memoria lenta.
@@ -282,7 +282,7 @@ La tensión central está entre la conveniencia y la visibilidad. Los futuros ha
 
 - [Infierno de callbacks](../infierno-de-callbacks/): el antipatrón del que en gran parte se inventaron los futuros para escapar.
 - [Token de finalización asíncrona](../token-de-finalización-asíncrona/): el identificador que enruta una respuesta al resolvedor correcto, como los IDs de solicitud del ejemplo.
-- [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/): la misma idea a través de fronteras entre servicios y duraciones largas, con un recurso de estatus durable en lugar de una celda en memoria.
+- [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/): la misma idea a través de fronteras entre servicios y duraciones largas, con un recurso de estado durable en lugar de una celda en memoria.
 - [Bucle de eventos](../bucle-de-eventos/): el planificador que ejecuta las continuaciones de las promesas en JavaScript.
 - [Objeto activo](../objeto-activo/): devuelve futuros para las llamadas a métodos ejecutadas en su propio hilo.
 - [Concurrencia estructurada](../concurrencia-estructurada/): les da dueños y alcances a los futuros para que ninguno quede abandonado ni se siga ejecutando.

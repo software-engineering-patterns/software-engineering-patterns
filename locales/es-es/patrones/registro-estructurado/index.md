@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-El registro estructurado escribe cada evento de log como un registro de campos de clave y valor, por lo general un objeto JSON por línea, en lugar de una oración formateada. El mensaje se queda corto y constante («payment declined»), y los detalles variables se vuelven campos con nombre y con tipo (`order.id`, `amount_cents`, `decline_code`, `trace_id`). Así, las máquinas pueden filtrar, agrupar y agregar los logs de forma confiable, y las personas siguen teniendo un mensaje legible.
+El registro estructurado escribe cada evento de log como un registro de campos de clave y valor, por lo general un objeto JSON por línea, en lugar de una oración formateada. El mensaje se queda corto y constante («payment declined»), y los detalles variables pasan a ser campos con nombre y con tipo (`order.id`, `amount_cents`, `decline_code`, `trace_id`). Así, las máquinas pueden filtrar, agrupar y agregar los logs de forma fiable, y las personas siguen teniendo un mensaje legible.
 
 ## También conocido como
 
@@ -47,17 +47,17 @@ Un servicio de pedidos registra así:
 2026-11-03 14:05:13 INFO Placed order #81724 for c-9012 in 182ms
 ```
 
-Una gerente de producto pregunta cuántos pedidos fallaron ayer por fondos insuficientes, desglosados por número de líneas. Escribes una expresión regular para sacar de la primera línea el ID del pedido, el cliente, el número de líneas y la razón. Funciona hasta que alguien cambia el mensaje a «Order 81725 could not be placed», o hasta que el equipo de pagos registra «declined (insufficient_funds)» en otro servicio. La segunda línea usa `#` antes del ID del pedido y pone la duración al final, así que la misma pregunta sobre la latencia necesita otra expresión regular. Las marcas de tiempo no tienen zona horaria.
+Una responsable de producto pregunta cuántos pedidos fallaron ayer por fondos insuficientes, desglosados por número de líneas. Escribes una expresión regular para sacar de la primera línea el ID del pedido, el cliente, el número de líneas y la razón. Funciona hasta que alguien cambia el mensaje a «Order 81725 could not be placed», o hasta que el equipo de pagos registra «declined (insufficient_funds)» en otro servicio. La segunda línea usa `#` antes del ID del pedido y pone la duración al final, así que la misma pregunta sobre la latencia necesita otra expresión regular. Las marcas de tiempo no tienen zona horaria.
 
-Cada pregunta se vuelve un proyecto de análisis de texto, y cada cambio de redacción rompe en silencio los tableros y las alertas que dependen del texto. Mientras tanto, el sistema de [Agregación de registros](../agregación-de-registros/) por el que pagas solo puede ofrecer búsqueda de texto completo sobre oraciones.
+Cada pregunta se convierte en un proyecto de análisis de texto, y cada cambio de redacción rompe en silencio los paneles y las alertas que dependen del texto. Mientras tanto, el sistema de [Agregación de registros](../agregación-de-registros/) por el que pagas solo puede ofrecer búsqueda de texto completo sobre oraciones.
 
 ## Contexto y fuerzas
 
 - **Tanto las personas como las máquinas leen los logs.** Las personas quieren un mensaje legible durante un incidente; las herramientas quieren campos estables para filtrar y contar.
 - **Las instrucciones de log cambian constantemente.** Quienes desarrollan reescriben los mensajes con libertad, lo que rompe cualquier cosa que los analice.
-- **El contexto está disperso.** El manejador de la petición conoce el trace ID y al usuario; el repositorio tres llamadas más abajo conoce el tiempo del SQL. Cada línea de log debería llevar ambas cosas sin pasar parámetros por todos lados.
+- **El contexto está disperso.** El gestor de la petición conoce el trace ID y al usuario; el repositorio tres llamadas más abajo conoce el tiempo del SQL. Cada línea de log debería llevar ambas cosas sin pasar parámetros por todas partes.
 - **La consistencia abarca equipos.** `orderId`, `order_id` y `order.id` en tres servicios hacen miserables las consultas entre servicios.
-- **El volumen y el costo importan.** Agregar campos aumenta los bytes; dejarlos fuera obliga después a adivinar de forma cara.
+- **El volumen y el coste importan.** Añadir campos aumenta los bytes; dejarlos fuera obliga después a adivinar de forma cara.
 - **Los datos sensibles se esconden en el contexto.** Los enfoques genéricos de «registra todo sobre la petición» capturan contraseñas, tokens y [datos personales](https://en.wikipedia.org/wiki/Personal_data).
 
 ## Solución
@@ -68,7 +68,7 @@ Trata un evento de log como datos, no como prosa. Cada evento tiene:
 - **Una marca de tiempo** en UTC con precisión de fracciones de segundo, y **una severidad** con un nombre y un número.
 - **Atributos**: campos con nombre y con tipo para todo lo variable del evento.
 - **Contexto**: campos heredados del ámbito que lo rodea, como los IDs de trace y de span del [Rastreo distribuido](../rastreo-distribuido/), el ID de la petición, el tenant y la operación.
-- **Recurso**: campos que describen al emisor, como el nombre del servicio, la versión, el ambiente y el host.
+- **Recurso**: campos que describen al emisor, como el nombre del servicio, la versión, el entorno y el host.
 
 El Logs Data Model de OpenTelemetry formaliza esta forma con campos llamados Timestamp, SeverityText, SeverityNumber, Body, Attributes, Resource, TraceId y SpanId. Adoptarlo, o un esquema como el Elastic Common Schema, te da un vocabulario compartido entre lenguajes y equipos.
 
@@ -77,7 +77,7 @@ Los participantes son:
 - **Logger**: la API a la que llama el código de la aplicación, que acepta un mensaje y un mapa de campos.
 - **Contexto ligado**: campos adjuntos a una instancia de logger (un «logger hijo») o a la ejecución asíncrona actual, que se mezclan automáticamente en cada evento.
 - **Serializador**: convierte los errores, las fechas y los objetos del dominio en formas de campo estables, y oculta las claves sensibles.
-- **Destino**: escribe el registro codificado, por lo general una línea JSON en la salida estándar, para que un agente lo recolecte.
+- **Destino**: escribe el registro codificado, por lo general una línea JSON en la salida estándar, para que un agente lo recoja.
 - **Esquema**: los nombres y los tipos de campos acordados, que se hacen cumplir por convención, revisión de código o reglas de lint.
 
 El registro estructurado trata de la forma de cada evento en el origen. La [Agregación de registros](../agregación-de-registros/) trata de a dónde van los eventos y cómo se guardan. Son independientes, pero cada uno hace al otro mucho más valioso.
@@ -98,7 +98,7 @@ flowchart LR
     OUT --> AGG[Collector and log store]
 ```
 
-El manejador de la petición liga una sola vez los campos del ámbito de la petición al contexto asíncrono. Cada componente crea un logger hijo con sus propios campos estáticos. Cuando cualquier código registra, el constructor de eventos mezcla los campos del recurso, los del contexto, los del logger y los atributos del sitio de llamada, serializa los errores en una forma estándar y escribe una línea JSON. Las herramientas de más adelante nunca analizan una oración; leen campos.
+El gestor de la petición liga una sola vez los campos del ámbito de la petición al contexto asíncrono. Cada componente crea un logger hijo con sus propios campos estáticos. Cuando cualquier código registra, el constructor de eventos mezcla los campos del recurso, los del contexto, los del logger y los atributos del sitio de llamada, serializa los errores en una forma estándar y escribe una línea JSON. Las herramientas de más adelante nunca analizan una oración; leen campos.
 
 ## Ejemplo
 
@@ -170,7 +170,7 @@ export class Logger {
 }
 ```
 
-El servicio de pedidos crea un logger raíz al arrancar, liga el contexto de la petición en el manejador y registra desde cualquier lugar debajo de él:
+El servicio de pedidos crea un logger raíz al arrancar, liga el contexto de la petición en el gestor y registra desde cualquier lugar debajo de él:
 
 ```typescript
 interface OrderLine { sku: string; quantity: number }
@@ -235,19 +235,19 @@ Ahora un pago rechazado produce una línea como esta (partida aquí para leerla 
  "message":"order placement failed"}
 ```
 
-La pregunta de la gerente de producto se vuelve una consulta: `message = "order placement failed" AND decline_code = "insufficient_funds"`, agrupada por `order.line_count`. Reescribir el mensaje en el código ahora es un cambio visible a una constante, y los campos de los que dependen las consultas se quedan en su lugar. Fíjate en cómo `reserveInventory` registró `trace_id` y `order.id` sin recibirlos como parámetros; el contexto asíncrono los llevó.
+La pregunta de la responsable de producto pasa a ser una consulta: `message = "order placement failed" AND decline_code = "insufficient_funds"`, agrupada por `order.line_count`. Reescribir el mensaje en el código ahora es un cambio visible a una constante, y los campos de los que dependen las consultas se quedan en su lugar. Fíjate en cómo `reserveInventory` registró `trace_id` y `order.id` sin recibirlos como parámetros; el contexto asíncrono los llevó.
 
 ## Cuándo usarlo
 
 - Los logs se envían a un almacén central y las herramientas los buscan, filtran o agregan, en lugar de solo leerse en una terminal.
 - Registra más de un servicio o equipo, y quieres que funcionen las consultas entre servicios.
 - Quieres pasar de un trace, una alerta o un informe de error a los eventos de log exactos de esa petición.
-- Derivas conteos, tableros o alertas de los eventos de log y necesitas que sobrevivan a los cambios de redacción de los mensajes.
-- Necesitas un ocultamiento confiable, porque los campos sensibles son más fáciles de quitar por clave que buscando patrones en oraciones.
+- Derivas recuentos, paneles o alertas de los eventos de log y necesitas que sobrevivan a los cambios de redacción de los mensajes.
+- Necesitas un ocultamiento fiable, porque los campos sensibles son más fáciles de quitar por clave que buscando patrones en oraciones.
 
 ## Cuándo no usarlo
 
-- Para una herramienta de línea de comandos de vida corta cuya única lectora es la persona que la corre; el texto simple y amigable es mejor, aunque una bandera `--json` es un buen extra.
+- Para una herramienta de línea de comandos de vida corta cuya única lectora es la persona que la ejecuta; el texto simple y amigable es mejor, aunque un flag `--json` es un buen extra.
 - Cuando te serviría mejor una métrica. Si solo vas a contar un evento, un contador de las [Métricas de aplicación](../métricas-de-aplicación/) es más barato que millones de registros estructurados.
 - Como sustituto de una [Pista de auditoría](../pista-de-auditoría/). Los logs estructurados son cómodos para preguntas parecidas a las de auditoría, pero les faltan las garantías de durabilidad, integridad y retención que necesita el cumplimiento.
 - Para volcar cuerpos completos de peticiones o respuestas «por si acaso». La estructura no hace que registrar en masa sea barato ni seguro.
@@ -256,40 +256,40 @@ La pregunta de la gerente de producto se vuelve una consulta: `message = "order 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Filtrado, agrupación y agregación confiables por campo | La salida en bruto es menos agradable de leer sin un formateador |
-| Cambiar la redacción de un mensaje ya no rompe los tableros | Requiere ponerse de acuerdo en los nombres de los campos entre equipos |
+| Filtrado, agrupación y agregación fiables por campo | La salida en bruto es menos agradable de leer sin un formateador |
+| Cambiar la redacción de un mensaje ya no rompe los paneles | Requiere ponerse de acuerdo en los nombres de los campos entre equipos |
 | El contexto (trace ID, tenant) se adjunta automáticamente | Los registros son más grandes que las líneas de texto escuetas |
 | Saltos limpios entre logs, traces y errores | Es fácil registrar de más campos de alta cardinalidad o sensibles |
-| El ocultamiento por clave es sencillo y confiable | La serialización agrega algo de costo de CPU en los caminos calientes |
+| El ocultamiento por clave es sencillo y fiable | La serialización añade algo de coste de CPU en los caminos calientes |
 
-La tensión central está entre la riqueza y la disciplina. El registro estructurado te tienta a adjuntarlo todo, y los eventos anchos con muchos campos a menudo son justo lo que necesitas para depurar una falla desconocida. Pero los campos sin disciplina producen nombres inconsistentes, almacenamiento que se infla y datos personales filtrados. La resolución es un esquema compartido pequeño para los campos comunes (servicio, trace, petición, usuario o tenant, error), el hábito de revisar los campos nuevos, el ocultamiento aplicado en el logger mismo y libertad para que los equipos agreguen campos de dominio bajo su propio espacio de nombres.
+La tensión central está entre la riqueza y la disciplina. El registro estructurado te tienta a adjuntarlo todo, y los eventos anchos con muchos campos a menudo son justo lo que necesitas para depurar un fallo desconocido. Pero los campos sin disciplina producen nombres inconsistentes, almacenamiento que se infla y datos personales filtrados. La resolución es un esquema compartido pequeño para los campos comunes (servicio, trace, petición, usuario o tenant, error), el hábito de revisar los campos nuevos, el ocultamiento aplicado en el logger mismo y libertad para que los equipos añadan campos de dominio bajo su propio espacio de nombres.
 
 ## Notas de implementación
 
 - **Mantén constantes los mensajes.** Pon los datos variables en campos. Las reglas de lint pueden marcar las plantillas literales que se pasan como mensaje.
-- **Usa una biblioteca establecida.** pino, Serilog, `log/slog` de Go, structlog de Python y Logback con un codificador JSON manejan bien el rendimiento, la serialización y los niveles.
-- **Adopta una convención de nombres.** Las convenciones semánticas de OpenTelemetry usan nombres con puntos como `service.name` y `exception.message`; elige una convención y aplícala en todos lados.
-- **Lleva el contexto de forma implícita.** Usa `AsyncLocalStorage` en Node.js, los scopes en Serilog y en Microsoft.Extensions.Logging, o loggers ligados al contexto en otros lados, para que el contexto no dependa de que cada función pase un logger.
+- **Usa una biblioteca establecida.** pino, Serilog, `log/slog` de Go, structlog de Python y Logback con un codificador JSON gestionan bien el rendimiento, la serialización y los niveles.
+- **Adopta una convención de nombres.** Las convenciones semánticas de OpenTelemetry usan nombres con puntos como `service.name` y `exception.message`; elige una convención y aplícala en todas partes.
+- **Lleva el contexto de forma implícita.** Usa `AsyncLocalStorage` en Node.js, los scopes en Serilog y en Microsoft.Extensions.Logging, o loggers ligados al contexto en otros sitios, para que el contexto no dependa de que cada función pase un logger.
 - **Correlaciona con los traces.** Incluye `trace_id` y `span_id` en cada evento; los puentes de logs de OpenTelemetry pueden hacerlo automáticamente.
-- **Serializa los errores de forma consistente.** El tipo, el mensaje y el stack en campos fijos permiten que el [Seguimiento de excepciones](../seguimiento-de-excepciones/) y las consultas agrupen correctamente las fallas.
-- **Formatea bonito para las personas en local.** Emite siempre JSON, y pásalo por un formateador en desarrollo en lugar de cambiar de formato según el ambiente.
+- **Serializa los errores de forma consistente.** El tipo, el mensaje y el stack en campos fijos permiten que el [Seguimiento de excepciones](../seguimiento-de-excepciones/) y las consultas agrupen correctamente los fallos.
+- **Formatea bonito para las personas en local.** Emite siempre JSON, y pásalo por un formateador en desarrollo en lugar de cambiar de formato según el entorno.
 - **Prueba la forma.** Inyecta el destino, como lo hace el ejemplo, y haz aserciones sobre los registros analizados en pruebas unitarias para los eventos importantes.
 
 ## Usos conocidos
 
 - pino, winston y Bunyan dan registro estructurado en JSON para Node.js.
-- Serilog popularizó las plantillas de mensaje con propiedades capturadas en .NET, y Microsoft.Extensions.Logging soporta el registro estructurado mediante plantillas de mensaje y scopes.
-- Go agregó el paquete `log/slog` para el registro estructurado a su biblioteca estándar en Go 1.21.
+- Serilog popularizó las plantillas de mensaje con propiedades capturadas en .NET, y Microsoft.Extensions.Logging admite el registro estructurado mediante plantillas de mensaje y scopes.
+- Go añadió el paquete `log/slog` para el registro estructurado a su biblioteca estándar en Go 1.21.
 - structlog de Python y Logback de Java con codificadores JSON son comunes en sus ecosistemas.
 - El Logs Data Model de OpenTelemetry y el Elastic Common Schema definen esquemas de campos compartidos que usan muchos proveedores.
 - El protocolo syslog (RFC 5424) incluye un elemento STRUCTURED-DATA, una forma estandarizada temprana de campos de log estructurados.
 
 ## Patrones relacionados
 
-- [Agregación de registros](../agregación-de-registros/): junta de forma central los eventos estructurados; el registro estructurado decide cómo se ve cada evento.
+- [Agregación de registros](../agregación-de-registros/): reúne de forma central los eventos estructurados; el registro estructurado decide qué aspecto tiene cada evento.
 - [Rastreo distribuido](../rastreo-distribuido/): da los IDs de trace y de span que los eventos estructurados llevan para la correlación.
 - [Identificador de correlación](../identificador-de-correlación/): uno de los campos más importantes que ligar al contexto de registro.
-- [Métricas de aplicación](../métricas-de-aplicación/): la mejor herramienta cuando solo necesitas conteos y tasas.
+- [Métricas de aplicación](../métricas-de-aplicación/): la mejor herramienta cuando solo necesitas recuentos y tasas.
 - [Seguimiento de excepciones](../seguimiento-de-excepciones/): depende de campos de error serializados de forma consistente.
 - [Pista de auditoría](../pista-de-auditoría/): una garantía más fuerte para los registros de eventos críticos del negocio.
 - [Chasis de microservicios](../chasis-de-microservicios/): un buen lugar para estandarizar el logger, el esquema y la vinculación del contexto en cada servicio.

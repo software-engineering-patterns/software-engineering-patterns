@@ -42,7 +42,7 @@ Darle a cada evento de un sistema distribuido una marca de tiempo consistente co
 
 Considera un servicio de pedidos que se ejecuta en dos servidores detrás de un balanceador de carga, cada uno guardando el estatus de los pedidos en su propia réplica. Una persona agente de soporte marca el pedido 7731 como «en espera» y la solicitud llega al servidor 1. Un segundo después, la agente hace clic en «liberar», y el balanceador de carga envía esa solicitud al servidor 2. Durante la replicación, ambos servidores se enteran de ambas actualizaciones. ¿Cuál gana?
 
-Si cada servidor marca las escrituras con su reloj de pared, la respuesta depende de la [sincronización de relojes](https://en.wikipedia.org/wiki/Clock_synchronization). El reloj del servidor 2 va 400 milisegundos atrás del del servidor 1, así que «liberar» obtiene una marca de tiempo anterior a «en espera», y el sistema concluye que el pedido debería seguir en espera. La agente vio ocurrir la liberación y ahora la ve deshecha. Nada se perdió en el camino; el problema es que los relojes de pared no pueden expresar «esto pasó a causa de aquello».
+Si cada servidor marca las escrituras con su reloj de pared, la respuesta depende de la [sincronización de relojes](https://en.wikipedia.org/wiki/Clock_synchronization). El reloj del servidor 2 va 400 milisegundos por detrás del del servidor 1, así que «liberar» obtiene una marca de tiempo anterior a «en espera», y el sistema concluye que el pedido debería seguir en espera. La agente vio ocurrir la liberación y ahora la ve deshecha. Nada se perdió en el camino; el problema es que los relojes de pared no pueden expresar «esto pasó a causa de aquello».
 
 El segundo clic de la agente fue una consecuencia del primero: la agente vio la respuesta de «en espera» antes de hacer clic en «liberar». Esa relación es lo que Lamport llamó [ocurrió-antes](https://en.wikipedia.org/wiki/Happened-before) (happened-before). Necesitas marcas de tiempo que la respeten, sin importar lo que digan los cristales de cuarzo.
 
@@ -232,7 +232,7 @@ La replicación aquí es una llamada directa a un método para mantener corta la
 | Fácil de implementar y de verificar | La causalidad solo se captura si cada participante, incluidos los clientes, lleva la marca |
 | Se compone bien: es la base de los HLC, la difusión con orden total y la exclusión mutua | Los contadores de los nodos ocupados se adelantan a los de los inactivos, lo que puede resultar sorprendente en los logs |
 
-La tensión central está entre el costo y la información. Un solo entero es lo mínimo que puedes enviar y aun así respetar la causalidad, y compra un orden consistente casi sin costo. Lo que sacrifica es la capacidad de decir «estos dos ocurrieron de forma independiente», que es exactamente lo que un sistema necesita para detectar los conflictos en lugar de resolverlos de forma arbitraria. Si la resolución arbitraria entre escrituras concurrentes es aceptable, los relojes de Lamport son ideales. Si pierde datos que les importan a tus personas usuarias, paga por un vector de versiones.
+La tensión central está entre el coste y la información. Un solo entero es lo mínimo que puedes enviar y aun así respetar la causalidad, y compra un orden consistente casi sin coste. Lo que sacrifica es la capacidad de decir «estos dos ocurrieron de forma independiente», que es exactamente lo que un sistema necesita para detectar los conflictos en lugar de resolverlos de forma arbitraria. Si la resolución arbitraria entre escrituras concurrentes es aceptable, los relojes de Lamport son ideales. Si pierde datos que les importan a tus personas usuarias, paga por un vector de versiones.
 
 ## Notas de implementación
 
@@ -240,13 +240,13 @@ La tensión central está entre el costo y la información. Un solo entero es lo
 - **Marca antes de enviar.** El envío es un evento; avanza antes de adjuntar la marca de tiempo.
 - **Haz que los clientes lleven la marca.** Devuelve la marca de tiempo en las respuestas y haz que los clientes envíen la más alta que hayan visto. Sin esto, la causalidad de la sesión entre servidores es invisible.
 - **Usa un desempate determinista.** Los IDs de nodo deben ser únicos y compararse de la misma forma en todas partes.
-- **Cuida el desbordamiento** solo en teoría: un entero de 64 bits, o un número de JavaScript dentro de `Number.MAX_SAFE_INTEGER`, no se desbordará en la práctica, pero los pares no confiables pueden empujar el contador a valores enormes, así que valida las entradas.
+- **Cuida el desbordamiento** solo en teoría: un entero de 64 bits, o un número de JavaScript dentro de `Number.MAX_SAFE_INTEGER`, no se desbordará en la práctica, pero los pares no fiables pueden empujar el contador a valores enormes, así que valida las entradas.
 - **Prueba con calendarios desfasados y adversos.** Entrega los mensajes fuera de orden y revisa que los efectos nunca se ordenen antes que sus causas.
 
 ## Usos conocidos
 
 - El artículo de Leslie Lamport de 1978 usó estos relojes para construir un algoritmo distribuido de exclusión mutua, y la idea está en la base de la difusión con orden total.
-- El catálogo de Joshi describe el versionado con relojes de Lamport para un almacén de llave-valor en el que los clientes pasan la marca de tiempo más alta que han visto, la misma estructura que el ejemplo de arriba.
+- El catálogo de Joshi describe el versionado con relojes de Lamport para un almacén de clave-valor en el que los clientes pasan la marca de tiempo más alta que han visto, la misma estructura que el ejemplo de arriba.
 - Muchas implementaciones de CRDT y de edición colaborativa usan marcas de tiempo de Lamport (con IDs de réplica) para ordenar las operaciones, por ejemplo, en los CRDT de secuencia donde las inserciones concurrentes necesitan un orden determinista.
 - Los relojes lógicos híbridos de CockroachDB, MongoDB y YugabyteDB son relojes de Lamport con un componente de tiempo físico agregado.
 

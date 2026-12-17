@@ -3,7 +3,7 @@ title: Mitad síncrono, mitad asíncrono
 slug: mitad-síncrono-mitad-asíncrono
 category: concurrency
 kind: pattern
-summary: Divide un sistema concurrente en una capa asíncrona que maneja los eventos de E/S de forma eficiente y una capa síncrona donde código bloqueante simple hace el trabajo real, unidas por una cola.
+summary: Divide un sistema concurrente en una capa asíncrona que gestiona los eventos de E/S de forma eficiente y una capa síncrona donde código bloqueante simple hace el trabajo real, unidas por una cola.
 aliases:
   - Half-Sync/Half-Async
 tags:
@@ -42,8 +42,8 @@ Reescribir la conciliación como una cadena de pasos asíncronos diminutos que c
 
 ## Contexto y fuerzas
 
-- **La E/S es asíncrona por naturaleza.** Las tarjetas de red, los discos y los sistemas operativos entregan los eventos cuando ocurren, y el código guiado por eventos maneja muchas conexiones con pocos hilos.
-- **La lógica de negocio es más fácil de escribir de forma síncrona.** El código secuencial con variables locales, ciclos y excepciones es más fácil de escribir, revisar y depurar que las máquinas de estados o las cadenas de callbacks.
+- **La E/S es asíncrona por naturaleza.** Las tarjetas de red, los discos y los sistemas operativos entregan los eventos cuando ocurren, y el código guiado por eventos gestiona muchas conexiones con pocos hilos.
+- **La lógica de negocio es más fácil de escribir de forma síncrona.** El código secuencial con variables locales, bucles y excepciones es más fácil de escribir, revisar y depurar que las máquinas de estados o las cadenas de callbacks.
 - **Los cálculos largos bloquean los bucles de eventos.** Cualquier paso pesado en CPU o bloqueante en el lado asíncrono detiene todos los demás eventos.
 - **Los hilos no son gratis.** Un hilo por conexión cuesta memoria y [cambios de contexto](https://en.wikipedia.org/wiki/Context_switch) cuando las conexiones son muchas y casi todas están ociosas.
 - **Los dos lados corren a velocidades distintas,** así que algo tiene que absorber las ráfagas entre ellos y hacer contrapresión cuando el lado lento se queda atrás.
@@ -52,12 +52,12 @@ Reescribir la conciliación como una cadena de pasos asíncronos diminutos que c
 
 Divide el sistema en tres capas.
 
-- **Capa de servicios asíncrona**: maneja los eventos de E/S de bajo nivel sin bloquearse. En un sistema operativo son los manejadores de interrupciones; en una aplicación es un bucle de eventos de [Reactor](../reactor/) o de [Proactor](../proactor/). Hace lo mínimo: leer los bytes, validar el sobre, encolar un mensaje, acusar recibo.
+- **Capa de servicios asíncrona**: gestiona los eventos de E/S de bajo nivel sin bloquearse. En un sistema operativo son los manejadores de interrupciones; en una aplicación es un bucle de eventos de [Reactor](../reactor/) o de [Proactor](../proactor/). Hace lo mínimo: leer los bytes, validar el sobre, encolar un mensaje, acusar recibo.
 - **Capa de encolado**: un búfer entre las dos mitades. Convierte los eventos asíncronos en mensajes que los servicios síncronos pueden consumir, proporciona control de flujo cuando el lado síncrono va atrás y es el único lugar donde se tocan las dos capas.
 - **Capa de servicios síncrona**: uno o más hilos (o procesos) que ejecutan servicios de más alto nivel en un estilo bloqueante y secuencial. Cada uno toma un mensaje de la cola, lo procesa de principio a fin y puede bloquearse en una base de datos o en un archivo sin dañar a nadie más.
-- **Fuentes externas de eventos**: la red, los dispositivos o los temporizadores que producen los eventos que maneja la capa asíncrona.
+- **Fuentes externas de eventos**: la red, los dispositivos o los temporizadores que producen los eventos que gestiona la capa asíncrona.
 
-La comunicación puede fluir en ambos sentidos. Los resultados del lado síncrono devuelven mediante una segunda cola (o un mensaje de finalización) para que el lado asíncrono los escriba.
+La comunicación puede fluir en ambos sentidos. Los resultados del lado síncrono vuelven mediante una segunda cola (o un mensaje de finalización) para que el lado asíncrono los escriba.
 
 ## Estructura
 
@@ -231,7 +231,7 @@ El manejador acusa recibo con `202 Accepted` en cuanto el lote se encola. Si la 
 
 ## Cuándo usarlo
 
-- Tu sistema debe manejar de forma eficiente muchas fuentes de E/S concurrentes y además ejecutar un procesamiento sustancial por solicitud.
+- Tu sistema debe gestionar de forma eficiente muchas fuentes de E/S concurrentes y además ejecutar un procesamiento sustancial por solicitud.
 - El procesamiento es pesado en CPU o llama a bibliotecas bloqueantes (procesamiento de imágenes, generación de PDFs, drivers de bases de datos heredados, compresión) que detendrían un bucle de eventos.
 - Quieres que las personas desarrolladoras de aplicaciones escriban código secuencial sin aprender el framework guiado por eventos de abajo.
 - La entrada llega en ráfagas que el lado de procesamiento no puede absorber a toda velocidad, así que necesitas un búfer y un punto de contrapresión.
@@ -239,7 +239,7 @@ El manejador acusa recibo con `202 Accepted` en cuanto el lote se encola. Si la 
 ## Cuándo no usarlo
 
 - Cada solicitud necesita solo un poco de CPU y las bibliotecas de E/S ya son no bloqueantes. Un [Bucle de eventos](../bucle-de-eventos/) simple es más sencillo y más rápido.
-- El trabajo por mensaje es diminuto comparado con el costo del salto por la cola y de copiar datos entre hilos. El patrón entonces agrega latencia a cambio de nada.
+- El trabajo por mensaje es diminuto comparado con el coste del salto por la cola y de copiar datos entre hilos. El patrón entonces agrega latencia a cambio de nada.
 - La latencia es crítica y el traspaso extra, los fallos de caché y el cambio de contexto importan. El patrón [Líder/seguidores](../líder-seguidores/) evita la cola dejando que el hilo que detecta un evento también lo procese.
 - El trabajo debe sobrevivir a un reinicio del proceso. Una cola en memoria lo pierde todo ante una caída; usa un intermediario durable con la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) en su lugar.
 
@@ -249,11 +249,11 @@ El manejador acusa recibo con `202 Accepted` en cuanto el lote se encola. Si la 
 | --- | --- |
 | Cada capa usa el modelo de programación que le corresponde | Un salto por la cola en cada solicitud agrega latencia y copias |
 | El trabajo largo o bloqueante ya no detiene la E/S | Los datos que cruzan la frontera deben serializarse o compartirse con cuidado |
-| La lógica de negocio secuencial es fácil de escribir y probar | Más piezas móviles: tamaño del pool, límites de la cola, manejo de caídas de workers |
-| La cola da un punto natural de contrapresión y de observabilidad | Cambios de contexto y pérdida de localidad de la caché del CPU entre capas |
+| La lógica de negocio secuencial es fácil de escribir y probar | Más piezas móviles: tamaño del pool, límites de la cola, gestión de caídas de workers |
+| La cola da un punto natural de contrapresión y de observabilidad | Cambios de contexto y pérdida de localidad de la caché de la CPU entre capas |
 | Las capas pueden escalarse y afinarse de forma independiente | La depuración abarca hilos; las trazas de pila se detienen en la cola |
 
-La tensión central está entre la eficiencia y la simplicidad. Un sistema puramente asíncrono es esbelto pero difícil de programar; uno puramente síncrono es fácil de programar pero escala mal con las conexiones ociosas. Mitad síncrono, mitad asíncrono paga un costo fijo por solicitud (el traspaso) para comprar ambas cosas. Ese costo vale la pena cuando el trabajo por solicitud lo empequeñece, y es un desperdicio cuando no.
+La tensión central está entre la eficiencia y la simplicidad. Un sistema puramente asíncrono es esbelto pero difícil de programar; uno puramente síncrono es fácil de programar pero escala mal con las conexiones ociosas. Mitad síncrono, mitad asíncrono paga un coste fijo por solicitud (el traspaso) para comprar ambas cosas. Ese coste vale la pena cuando el trabajo por solicitud lo empequeñece, y es un desperdicio cuando no.
 
 ## Notas de implementación
 

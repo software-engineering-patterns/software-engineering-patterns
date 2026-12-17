@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un camino dorado es una forma recomendada, con soporte y de punta a punta de hacer una tarea de ingeniería común, como crear un servicio de backend, un sitio web o un pipeline de datos. Junta una plantilla de inicio, herramientas ya conectadas, documentación y un equipo que lo respalda. Los equipos pueden salirse del camino cuando tienen una buena razón, pero quedarse en él es tanto más fácil que la mayoría elige hacerlo.
+Un camino dorado es una forma recomendada, con soporte y de punta a punta de hacer una tarea de ingeniería común, como crear un servicio de backend, un sitio web o un pipeline de datos. Reúne una plantilla de inicio, herramientas ya conectadas, documentación y un equipo que lo respalda. Los equipos pueden salirse del camino cuando tienen una buena razón, pero quedarse en él es tanto más fácil que la mayoría elige hacerlo.
 
 ## También conocido como
 
@@ -36,20 +36,20 @@ Camino pavimentado (Paved road, el término de Netflix; Paved path). El blog de 
 
 ## Intención
 
-Reducir el costo de empezar y operar software haciendo barata y confiable una ruta muy transitada, sin prohibir las alternativas, para que la estandarización venga de la comodidad y no de una imposición.
+Reducir el coste de empezar y operar software haciendo barata y fiable una ruta muy transitada, sin prohibir las alternativas, para que la estandarización venga de la comodidad y no de una imposición.
 
 ## Problema
 
 Una empresa de viajes en línea creció de 30 a 400 ingenieros en cuatro años. Cada equipo tomó decisiones locales razonables. Hoy hay cinco frameworks web, tres formas de desplegar, cuatro bibliotecas de logging, dos sistemas de métricas y una docena de configuraciones de CI hechas a mano. Un ingeniero nuevo necesita tres semanas para entregar su primer cambio, porque cada repositorio está configurado distinto y el conocimiento de la configuración vive en la cabeza de las personas. Los ingenieros lo llaman desarrollo de «pregunta por ahí hasta que alguien sepa».
 
-Seguridad le pide a cada equipo parchar una dependencia vulnerable; toma dos meses, porque cada stack se parcha distinto. El equipo de observabilidad no puede construir tableros compartidos porque los servicios emiten métricas de formas incompatibles. Cuando un equipo se reorganiza, sus servicios quedan huérfanos y nadie más sabe cómo operarlos.
+Seguridad le pide a cada equipo parchear una dependencia vulnerable; lleva dos meses, porque cada stack se parchea de forma distinta. El equipo de observabilidad no puede construir paneles compartidos porque los servicios emiten métricas de formas incompatibles. Cuando un equipo se reorganiza, sus servicios quedan huérfanos y nadie más sabe cómo operarlos.
 
-El primer instinto de la dirección es una imposición: un framework, una herramienta de despliegue, sin excepciones. Eso falla de otra manera. El stack impuesto no le queda al equipo de datos ni al equipo móvil, el comité de revisión de excepciones se vuelve un cuello de botella y los equipos le sacan la vuelta en silencio. Lo que la empresa necesita es una forma de hacer que la elección común sea la elección fácil, dejando espacio para los casos donde no encaja.
+El primer instinto de la dirección es una imposición: un framework, una herramienta de despliegue, sin excepciones. Eso falla de otra manera. El stack impuesto no le encaja al equipo de datos ni al equipo móvil, el comité de revisión de excepciones se convierte en un cuello de botella y los equipos lo esquivan en silencio. Lo que la empresa necesita es una forma de hacer que la elección común sea la elección fácil, dejando espacio para los casos donde no encaja.
 
 ## Contexto y fuerzas
 
 - **La autonomía es valiosa.** Los equipos que eligen sus propias herramientas se mueven rápido y son dueños de sus resultados.
-- **La fragmentación es cara.** Cada stack adicional multiplica el costo de los parches de seguridad, las actualizaciones, la incorporación y las operaciones.
+- **La fragmentación es cara.** Cada stack adicional multiplica el coste de los parches de seguridad, las actualizaciones, la incorporación y las operaciones.
 - **La mayoría de las necesidades son comunes.** La mayoría de los servicios nuevos necesitan lo mismo: una construcción, un pipeline de despliegue, logging, métricas, verificaciones de salud y secretos.
 - **Las imposiciones engendran rodeos.** Una regla sin un mejor camino detrás se sigue a regañadientes y se evade en silencio.
 - **Algunas necesidades son especiales.** El aprendizaje automático, los sistemas de tiempo real y los experimentos necesitan legítimamente herramientas distintas.
@@ -57,13 +57,13 @@ El primer instinto de la dirección es una imposición: un framework, una herram
 
 ## Solución
 
-Elige los tipos de software más comunes que construye tu organización y, para cada uno, define un camino con soporte desde «necesito uno nuevo» hasta «está corriendo en producción y alguien está de guardia». Haz ese camino rápido, documentado y con dueño, y hazlo el predeterminado sin hacerlo obligatorio. En las organizaciones más grandes, los caminos dorados por lo general son la parte más visible de una [plataforma interna para desarrolladores](https://en.wikipedia.org/wiki/Internal_developer_platform).
+Elige los tipos de software más comunes que construye tu organización y, para cada uno, define un camino con soporte desde «necesito uno nuevo» hasta «se está ejecutando en producción y alguien está de guardia». Haz ese camino rápido, documentado y con dueño, y hazlo el predeterminado sin hacerlo obligatorio. En las organizaciones más grandes, los caminos dorados por lo general son la parte más visible de una [plataforma interna para desarrolladores](https://en.wikipedia.org/wiki/Internal_developer_platform).
 
 Un camino dorado por lo general incluye:
 
 - **Una plantilla o un generador** que crea un repositorio nuevo con un esqueleto que funciona: archivo de construcción, pruebas, Dockerfile, pipeline de CI, bibliotecas de logging y métricas, endpoint de salud y metadatos de propiedad. Este es el patrón [Plantilla de servicio](../plantilla-de-servicio/), a menudo construido sobre una biblioteca de [Chasis de microservicios](../chasis-de-microservicios/).
 - **Un tutorial paso a paso** que guía a un ingeniero por el camino, explicando las decisiones.
-- **Infraestructura ya conectada**: un [Pipeline de despliegue](../pipeline-de-despliegue/), ambientes, tableros y alertas que funcionan desde el primer día.
+- **Infraestructura ya conectada**: un [Pipeline de despliegue](../pipeline-de-despliegue/), entornos, paneles y alertas que funcionan desde el primer día.
 - **Un compromiso de soporte**: un equipo nombrado que mantiene el camino, responde preguntas y entrega actualizaciones.
 - **Convenciones visibles**: [Convención sobre configuración](../convención-sobre-configuración/) para que los servicios en el camino se parezcan y las herramientas puedan contar con ello.
 
@@ -73,11 +73,11 @@ Los participantes son:
 - **Equipos alineados al flujo**: los usuarios del camino. Eligen adoptarlo y dan retroalimentación sobre él.
 - **Plantilla y herramientas**: el generador, las bibliotecas y las definiciones de pipeline.
 - **Portal o catálogo para desarrolladores**: donde se descubren los caminos y donde los servicios registran sus dueños y metadatos, por ejemplo Backstage.
-- **Equipos fuera del camino**: equipos que divergen de forma deliberada. Asumen el costo extra de su elección, y sus necesidades alimentan la siguiente versión del camino.
+- **Equipos fuera del camino**: equipos que divergen de forma deliberada. Asumen el coste extra de su elección, y sus necesidades alimentan la siguiente versión del camino.
 
 Lo que hace dorado a un camino, en lugar de un estándar impuesto, es el trato que ofrece: si te quedas en él, el equipo de plataforma carga con las actualizaciones, los parches de seguridad y el soporte. Si te sales, puedes, pero cargas con ellos tú. El mismo trato mantiene honesto al camino. Si muchos equipos se salen, es una señal de que el camino no les sirve.
 
-Un camino dorado no es un [Martillo de oro](../martillo-de-oro/). El antipatrón del martillo de oro aplica una herramienta conocida a cada problema le quede o no. Un camino dorado cubre un caso común y definido, dice con claridad para qué no es, y deja abierta la salida.
+Un camino dorado no es un [Martillo de oro](../martillo-de-oro/). El antipatrón del martillo de oro aplica una herramienta conocida a cada problema le encaje o no. Un camino dorado cubre un caso común y definido, dice con claridad para qué no es, y deja abierta la salida.
 
 ## Estructura
 
@@ -95,7 +95,7 @@ flowchart LR
     OffPath -.->|requirements| Platform
 ```
 
-Un equipo que necesita un servicio nuevo encuentra el camino correspondiente en el portal para desarrolladores y corre el generador. Obtiene un repositorio que ya se construye, se prueba, se despliega y emite telemetría estándar. El equipo de plataforma mantiene la plantilla y empuja las actualizaciones; una verificación de conformidad reporta qué servicios se han desviado del camino. Los equipos que se salen del camino lo hacen de forma deliberada, y sus razones alimentan la siguiente versión del camino.
+Un equipo que necesita un servicio nuevo encuentra el camino correspondiente en el portal para desarrolladores y ejecuta el generador. Obtiene un repositorio que ya se construye, se prueba, se despliega y emite telemetría estándar. El equipo de plataforma mantiene la plantilla y empuja las actualizaciones; una verificación de conformidad informa de qué servicios se han desviado del camino. Los equipos que se salen del camino lo hacen de forma deliberada, y sus razones alimentan la siguiente versión del camino.
 
 ## Ejemplo
 
@@ -209,7 +209,7 @@ const backendService: GoldenPath = {
 };
 ```
 
-Un equipo de producto crea un servicio nuevo con un comando, y el equipo de plataforma corre cada noche la verificación de conformidad sobre todos los repositorios:
+Un equipo de producto crea un servicio nuevo con un comando, y el equipo de plataforma ejecuta cada noche la verificación de conformidad sobre todos los repositorios:
 
 ```typescript
 const created = await scaffold(backendService, { name: "fare-alerts", owner: "team-pricing", tier: "standard" }, "./fare-alerts");
@@ -229,7 +229,7 @@ console.log(report);
 // }
 ```
 
-La salida es información, no imposición. El servicio heredado de reservaciones está en una versión anterior del camino y no se ha movido al pipeline v3; el equipo de plataforma puede abrir un pull request para actualizarlo, o preguntar por qué no se ha movido. Fíjate también en la lista `notFor`: un camino dorado que dice con claridad dónde termina es mucho más confiable que uno que dice que le queda a todo.
+La salida es información, no imposición. El servicio heredado de reservas está en una versión anterior del camino y no se ha movido al pipeline v3; el equipo de plataforma puede abrir un pull request para actualizarlo, o preguntar por qué no se ha movido. Fíjate también en la lista `notFor`: un camino dorado que dice con claridad dónde termina es mucho más fiable que uno que dice que le encaja a todo.
 
 ## Cuándo usarlo
 
@@ -243,7 +243,7 @@ La salida es información, no imposición. El servicio heredado de reservaciones
 
 - La organización es lo bastante pequeña para que una página de wiki compartida y un par de conversaciones mantengan a todos alineados. Un programa completo de camino dorado es sobrecarga hasta que la fragmentación duela.
 - Nadie lo va a mantener. Una plantilla sin mantenimiento es peor que nada, porque difunde versiones y patrones obsoletos a cada servicio nuevo.
-- El trabajo es genuinamente diverso, sin una forma común entre equipos (un laboratorio de investigación, un portafolio de adquisiciones sin relación).
+- El trabajo es genuinamente diverso, sin una forma común entre equipos (un laboratorio de investigación, una cartera de adquisiciones sin relación).
 - Piensas hacer obligatorio el camino. Entonces estás diseñando un estándar, y deberías ser honesto al respecto, incluido un proceso de excepciones.
 - El «camino» codificaría las preferencias de un equipo en lugar de las necesidades de sus usuarios. Habla primero con los usuarios.
 
@@ -254,16 +254,16 @@ La salida es información, no imposición. El servicio heredado de reservaciones
 | Arranque rápido: un servicio listo para producción en minutos en lugar de semanas | Requiere un equipo financiado que construya y mantenga el camino |
 | La consistencia abarata los parches de seguridad, las actualizaciones y las operaciones | Las plantillas se copian una vez; los servicios se desvían a menos que se empujen las actualizaciones |
 | Conserva la autonomía; los equipos pueden salirse del camino | Los servicios fuera del camino siguen existiendo y siguen necesitando cuidado |
-| La incorporación y moverse entre equipos se vuelven más fáciles | Un camino que se queda atrás de las necesidades de los equipos los aleja |
-| Codifica buenas prácticas (observabilidad, seguridad, propiedad) por omisión | Riesgo de que el camino se vuelva una imposición disfrazada o un martillo de oro |
+| La incorporación y moverse entre equipos resultan más fáciles | Un camino que se queda atrás de las necesidades de los equipos los aleja |
+| Codifica buenas prácticas (observabilidad, seguridad, propiedad) por omisión | Riesgo de que el camino se convierta en una imposición disfrazada o un martillo de oro |
 
-La tensión central está entre la estandarización y la autonomía. Con muy poca estandarización, la organización paga costos de fragmentación en todas partes. Con demasiada, impuesta por reglas, paga en rodeos, resentimiento y mal ajuste. El camino dorado resuelve la tensión con incentivos: hace la elección estándar claramente más barata, y luego mide la adopción como señal de si el camino es bueno. Si los equipos se están saliendo del camino, la respuesta correcta es mejorar el camino, no prohibir salirse.
+La tensión central está entre la estandarización y la autonomía. Con muy poca estandarización, la organización paga costes de fragmentación en todas partes. Con demasiada, impuesta por reglas, paga en rodeos, resentimiento y mal ajuste. El camino dorado resuelve la tensión con incentivos: hace la elección estándar claramente más barata, y después mide la adopción como señal de si el camino es bueno. Si los equipos se están saliendo del camino, la respuesta correcta es mejorar el camino, no prohibir salirse.
 
 ## Notas de implementación
 
 - **Trata el camino como un producto.** Entrevista a los usuarios, mide el tiempo hasta el primer despliegue y publica un roadmap. El [Equipo de plataforma](../equipo-de-plataforma/) dueño de él debería comportarse como un equipo de producto.
-- **Empieza con un camino.** Elige el tipo de software más común y haz excelente su camino antes de agregar más.
-- **Resuelve la desviación.** La generación es una copia de una sola vez. Empuja las actualizaciones como pull requests automatizados, mantén la lógica compartida en bibliotecas versionadas como un [Chasis de microservicios](../chasis-de-microservicios/) y corre verificaciones de conformidad.
+- **Empieza con un camino.** Elige el tipo de software más común y haz excelente su camino antes de añadir más.
+- **Resuelve la desviación.** La generación es una copia de una sola vez. Empuja las actualizaciones como pull requests automatizados, mantén la lógica compartida en bibliotecas versionadas como un [Chasis de microservicios](../chasis-de-microservicios/) y ejecuta verificaciones de conformidad.
 - **Sé explícito con los límites.** Lista lo que cada camino no cubre y con quién hablar en su lugar.
 - **Haz que salirse sea deliberado, no punitivo.** Una nota corta en el catálogo que explique por qué un servicio está fuera del camino basta. Reúne esas razones.
 - **Acepta contribuciones.** Opera las plantillas como un proyecto de [Inner source](../inner-source/), para que los equipos que necesitan un cambio pequeño puedan proponerlo en lugar de hacer un fork.
@@ -271,7 +271,7 @@ La tensión central está entre la estandarización y la autonomía. Con muy poc
 
 ## Usos conocidos
 
-- Spotify describió sus Golden Paths en 2020, con tutoriales para trabajo de backend, web, datos y aprendizaje automático, y liberó como código abierto Backstage, su portal para desarrolladores, cuya funcionalidad Software Templates implementa la generación.
+- Spotify describió sus Golden Paths en 2020, con tutoriales para trabajo de backend, web, datos y aprendizaje automático, y publicó como código abierto Backstage, su portal para desarrolladores, cuya funcionalidad Software Templates implementa la generación.
 - Los ingenieros de Netflix llevan mucho tiempo usando el término «paved road» para las herramientas y prácticas con buen soporte que dan sus equipos centrales, con los equipos libres de salirse del camino.
 - Backstage, hoy un proyecto de la Cloud Native Computing Foundation, lo usan muchas organizaciones como portal y catálogo de sus caminos dorados.
 - El white paper de Platforms de la CNCF describe los caminos dorados y las plantillas como capacidades típicas de una plataforma interna.
@@ -279,7 +279,7 @@ La tensión central está entre la estandarización y la autonomía. Con muy poc
 ## Patrones relacionados
 
 - [Equipo de plataforma](../equipo-de-plataforma/): el tipo de equipo que por lo general construye y mantiene los caminos dorados.
-- [Plantilla de servicio](../plantilla-de-servicio/): el repositorio de inicio que genera un camino dorado; el camino agrega tutoriales, soporte y actualizaciones a su alrededor.
+- [Plantilla de servicio](../plantilla-de-servicio/): el repositorio de inicio que genera un camino dorado; el camino añade tutoriales, soporte y actualizaciones a su alrededor.
 - [Chasis de microservicios](../chasis-de-microservicios/): una biblioteca compartida que mantiene actualizables las preocupaciones transversales después de la generación.
 - [Convención sobre configuración](../convención-sobre-configuración/): el principio que hace que los servicios en el camino se parezcan.
 - [Martillo de oro](../martillo-de-oro/): el antipatrón que un camino dorado debe evitar manteniéndose opcional y acotado.

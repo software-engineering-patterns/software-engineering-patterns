@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un reactor permite que un hilo sirva a muchas conexiones. El código de aplicación registra un manejador de eventos para cada fuente que le interesa (un socket que escucha, una conexión de cliente, un temporizador). El reactor espera a que cualquiera de ellas esté lista usando una sola llamada al sistema operativo, y luego llama al manejador correspondiente, que hace una pequeña cantidad de trabajo no bloqueante y devuelve. El ciclo se repite, así que se atiende a muchos clientes de forma concurrente sin un hilo por cliente.
+Un reactor permite que un hilo sirva a muchas conexiones. El código de aplicación registra un manejador de eventos para cada fuente que le interesa (un socket que escucha, una conexión de cliente, un temporizador). El reactor espera a que cualquiera de ellas esté lista usando una sola llamada al sistema operativo, y luego llama al manejador correspondiente, que hace una pequeña cantidad de trabajo no bloqueante y retorna. El bucle se repite, así que se atiende a muchos clientes de forma concurrente sin un hilo por cliente.
 
 ## También conocido como
 
@@ -41,7 +41,7 @@ Permitir que una aplicación guiada por eventos demultiplexe y despache las soli
 
 ## Problema
 
-Un almacén opera unos cuantos cientos de escáneres de mano. Cada uno mantiene abierta una conexión TCP a un servicio de consulta de existencias y envía comandos de texto cortos: `STOCK SKU-1042`, `LOC SKU-1042`, `PING`. La mayor parte del tiempo una conexión está ociosa; una persona surtidora escanea un artículo cada pocos segundos.
+Un almacén opera unos cuantos cientos de escáneres de mano. Cada uno mantiene abierta una conexión TCP a un servicio de consulta de existencias y envía comandos de texto cortos: `STOCK SKU-1042`, `LOC SKU-1042`, `PING`. La mayor parte del tiempo una conexión está ociosa; una persona preparadora de pedidos escanea un artículo cada pocos segundos.
 
 La primera versión creaba un hilo por conexión, y cada hilo se bloqueaba en `read`. Con trescientos escáneres eso significaba trescientos hilos, cada uno con su propia pila, casi todos dormidos, y un planificador cambiando constantemente entre ellos. Peor aún, la tabla de consulta era compartida, así que cada consulta tomaba un candado. Cuando el almacén agregó un segundo turno y más dispositivos, el uso de memoria y la contención de candados subieron con el número de conexiones aunque el trabajo real seguía siendo diminuto.
 
@@ -50,14 +50,14 @@ El trabajo por solicitud son microsegundos de CPU; la parte cara es esperar. Qui
 ## Contexto y fuerzas
 
 - **Muchas conexiones, poco trabajo cada una.** La mayoría de las conexiones están ociosas la mayor parte del tiempo, así que un hilo bloqueado por conexión es sobre todo memoria desperdiciada.
-- **El sistema operativo puede esperar en muchos descriptores a la vez.** Llamadas como [select](https://en.wikipedia.org/wiki/Select_(Unix)), [epoll](https://en.wikipedia.org/wiki/Epoll) y [kqueue](https://en.wikipedia.org/wiki/Kqueue) reportan cuáles de muchos descriptores están listos.
+- **El sistema operativo puede esperar en muchos descriptores a la vez.** Llamadas como [select](https://en.wikipedia.org/wiki/Select_(Unix)), [epoll](https://en.wikipedia.org/wiki/Epoll) y [kqueue](https://en.wikipedia.org/wiki/Kqueue) indican cuáles de muchos descriptores están listos.
 - **El código de aplicación no debería depender de esa API de bajo nivel.** Los servicios deberían escribirse como manejadores de «llegó una línea» o «se conectó un cliente», y deberían ser fáciles de agregar y quitar.
 - **El código de un solo hilo es más fácil de hacer bien.** Si todos los manejadores se ejecutan en un hilo, el estado compartido no necesita candados.
 - **Un manejador lento bloquea a todos.** Lo que sea que se ejecute en el hilo del reactor debe ser corto y nunca debe bloquearse.
 
 ## Solución
 
-Separa la maquinaria genérica de espera y despacho del manejo de eventos de la aplicación.
+Separa la maquinaria genérica de espera y despacho de la gestión de eventos de la aplicación.
 
 Los participantes son:
 
@@ -92,7 +92,7 @@ sequenceDiagram
     end
 ```
 
-El programa principal registra el aceptador y arranca el ciclo. El reactor le pregunta al demultiplexor qué descriptores están listos. Cuando el socket que escucha está listo, el aceptador acepta al cliente y registra un manejador de conexión para él. Cuando un socket de cliente está listo, su manejador lee lo que esté disponible, procesa los comandos completos, escribe las respuestas y devuelve. Todo ocurre en un hilo, un manejador a la vez.
+El programa principal registra el aceptador y arranca el bucle. El reactor le pregunta al demultiplexor qué descriptores están listos. Cuando el socket que escucha está listo, el aceptador acepta al cliente y registra un manejador de conexión para él. Cuando un socket de cliente está listo, su manejador lee lo que esté disponible, procesa los comandos completos, escribe las respuestas y retorna. Todo ocurre en un hilo, un manejador a la vez.
 
 ## Ejemplo
 
@@ -267,12 +267,12 @@ process.on("SIGTERM", () => {
 await reactor.run();
 ```
 
-Fíjate en que el mapa de existencias lo comparten todas las conexiones sin un candado, porque cada manejador se ejecuta en el hilo del reactor, uno a la vez. Fíjate también en lo que los manejadores no deben hacer: una lectura síncrona de archivo, una expresión regular lenta o un ciclo ocupado dentro de `handleInput` congelaría cada escáner del almacén.
+Fíjate en que el mapa de existencias lo comparten todas las conexiones sin un candado, porque cada manejador se ejecuta en el hilo del reactor, uno a la vez. Fíjate también en lo que los manejadores no deben hacer: una lectura síncrona de archivo, una expresión regular lenta o un bucle ocupado dentro de `handleInput` congelaría cada escáner del almacén.
 
 ## Cuándo usarlo
 
-- Un servidor maneja muchas conexiones que están ociosas la mayor parte del tiempo, y el trabajo por evento es corto.
-- Quieres evitar el costo de memoria y de planificación de un hilo por conexión, en el espíritu del [problema C10k](https://en.wikipedia.org/wiki/C10k_problem).
+- Un servidor atiende muchas conexiones que están ociosas la mayor parte del tiempo, y el trabajo por evento es corto.
+- Quieres evitar el coste de memoria y de planificación de un hilo por conexión, en el espíritu del [problema C10k](https://en.wikipedia.org/wiki/C10k_problem).
 - Quieres que los manejadores compartan estado sin candados ejecutándolos todos en un hilo.
 - El sistema operativo ofrece una API de disponibilidad eficiente (`epoll`, `kqueue`) y sockets no bloqueantes.
 - Necesitas agregar, quitar y reemplazar servicios en tiempo de ejecución registrando y quitando manejadores.
@@ -292,16 +292,16 @@ Fíjate en que el mapa de existencias lo comparten todas las conexiones sin un c
 | No se necesitan candados para el estado compartido entre manejadores | Usa un núcleo a menos que ejecutes varios reactores |
 | Separación limpia entre el despacho genérico y los servicios de la aplicación | Los manejadores deben escribirse como máquinas de estados no bloqueantes que guardan la entrada parcial |
 | Los manejadores pueden registrarse y quitarse en tiempo de ejecución | El flujo de control está invertido y es más difícil de seguir en un depurador |
-| Costo extra por evento predecible y bajo | La equidad depende de que los manejadores hagan una cantidad acotada de trabajo por llamada |
+| Coste extra por evento predecible y bajo | La equidad depende de que los manejadores hagan una cantidad acotada de trabajo por llamada |
 
 La tensión central está entre la escalabilidad y la disciplina que exige. El reactor escala porque nunca espera a ningún cliente en particular, y se mantiene correcto solo mientras ningún manejador espere tampoco. Cada llamada a una biblioteca dentro de un manejador tiene que revisarse en busca de bloqueos escondidos. Cuando esa disciplina es demasiado costosa para una parte del trabajo, empuja ese trabajo a una capa separada en lugar de relajar la regla.
 
 ## Notas de implementación
 
-- **Lee hasta que el socket se bloquearía, y luego devuelve.** Con demultiplexores disparados por flanco (`EPOLLET`), parar antes significa que puede que no se te notifique de nuevo. El ejemplo vacía `socket.read()` hasta que devuelve `null`.
+- **Lee hasta que el socket se bloquearía, y luego retorna.** Con demultiplexores disparados por flanco (`EPOLLET`), parar antes significa que puede que no se te notifique de nuevo. El ejemplo vacía `socket.read()` hasta que devuelve `null`.
 - **Guarda la entrada parcial por conexión.** Los bytes llegan en trozos arbitrarios; un comando puede quedar dividido entre dos eventos.
-- **Acota el trabajo por despacho.** Un cliente que envía una ráfaga enorme no debería dejar sin turno a los demás. Procesa un número limitado de comandos y luego devuelve el control al ciclo.
-- **Maneja también las escrituras.** El ejemplo ignora por brevedad la contrapresión en `socket.write`. Un manejador de producción vigila la disponibilidad para escribir (en Node, el evento `'drain'`) y deja de leer cuando el búfer de salida está lleno.
+- **Acota el trabajo por despacho.** Un cliente que envía una ráfaga enorme no debería dejar sin turno a los demás. Procesa un número limitado de comandos y luego devuelve el control al bucle.
+- **Gestiona también las escrituras.** El ejemplo ignora por brevedad la contrapresión en `socket.write`. Un manejador de producción vigila la disponibilidad para escribir (en Node, el evento `'drain'`) y deja de leer cuando el búfer de salida está lleno.
 - **Quita los manejadores con cuidado.** Un manejador puede quitarse mientras todavía hay eventos para él en el lote actual; el reactor debe saltárselos, como hace `run`.
 - **Los temporizadores pertenecen al reactor.** Los reactores reales también gestionan los tiempos de espera, calculando el tiempo de espera del demultiplexor a partir del temporizador más cercano.
 - **Prueba los manejadores sin sockets.** Alimenta `handleInput` desde un socket falso que devuelve trozos guionizados, incluidas líneas divididas y fusionadas.
@@ -312,7 +312,7 @@ La tensión central está entre la escalabilidad y la disciplina que exige. El r
 - Nginx, que ejecuta un número pequeño de procesos worker, cada uno con su propio bucle de eventos.
 - Redis, que atiende a los clientes desde un bucle de eventos de un solo hilo construido sobre su propia pequeña biblioteca de eventos.
 - Netty y el `Selector` de Java NIO, donde un grupo de bucles de eventos de hilos reactor despacha a los manejadores de canal.
-- `asyncio` de Python y el framework Twisted, cuyo objeto de ciclo central se llama literalmente reactor en Twisted.
+- `asyncio` de Python y el framework Twisted, cuyo objeto de bucle central se llama literalmente reactor en Twisted.
 - El framework de C++ ACE, cuyo `ACE_Reactor` es la implementación de referencia del trabajo de Schmidt.
 
 ## Patrones relacionados

@@ -45,20 +45,20 @@ Permitir que un consumidor reciba solo los mensajes que cumplen sus criterios de
 Un minorista publica cada pedido en un tópico `orders`. Tres equipos se interesan por subconjuntos de esos pedidos:
 
 - El centro de preparación de pedidos europeo quiere los pedidos que se envían a la UE.
-- Revisión de fraude quiere los pedidos de más de 1,000 dólares y cada pedido de marketplace sin importar su valor.
+- Revisión de fraude quiere los pedidos de más de 1000 dólares y cada pedido de marketplace sin importar su valor.
 - El servicio de envoltura de regalos quiere los pedidos con opciones de regalo.
 
-El primer enfoque le dio a cada equipo una suscripción a todo. Cada servicio recibía el chorro completo de pedidos, deserializaba cada carga, revisaba unos cuantos campos y tiraba entre el 80 y el 95 por ciento de lo que recibía. El servicio europeo pagaba ancho de banda entre regiones por pedidos estadounidenses que nunca usaba. Luego un cambio de esquema en el cuerpo de los pedidos rompió el analizador del servicio de envoltura de regalos, aunque los pedidos de regalo no habían cambiado, porque tenía que analizar cada mensaje para encontrar los pocos que quería.
+El primer enfoque le dio a cada equipo una suscripción a todo. Cada servicio recibía el chorro completo de pedidos, deserializaba cada carga, revisaba unos cuantos campos y descartaba entre el 80 y el 95 por ciento de lo que recibía. El servicio europeo pagaba ancho de banda entre regiones por pedidos estadounidenses que nunca usaba. Luego un cambio de esquema en el cuerpo de los pedidos rompió el analizador del servicio de envoltura de regalos, aunque los pedidos de regalo no habían cambiado, porque tenía que analizar cada mensaje para encontrar los pocos que quería.
 
 La alternativa, crear un canal por interés (`orders-eu`, `orders-high-value`, `orders-marketplace`, `orders-gift`), le pasaba el problema al servicio de pedidos, que ahora tenía que conocer los intereses de cada consumidor y publicar cada pedido en varios lugares. Y el interés de revisión de fraude es una combinación de dos criterios, que no corresponde limpiamente a un canal.
 
 ## Contexto y fuerzas
 
 - **Los consumidores quieren subconjuntos.** Los intereses a menudo son más estrechos que cualquier canal que razonablemente crearías.
-- **Los intereses se traslapan y cambian.** Un pedido puede importarle a varios equipos, y los equipos agregan criterios sin preguntarle al productor.
+- **Los intereses se solapan y cambian.** Un pedido puede importarle a varios equipos, y los equipos agregan criterios sin preguntarle al productor.
 - **Los productores deberían seguir sin saber.** El servicio de pedidos debería publicar hechos sobre los pedidos, no mantener una lista de quién quiere qué.
 - **El desperdicio es real.** Entregar mensajes solo para descartarlos cuesta ancho de banda, CPU y, en los servicios que cobran por uso, dinero.
-- **La proliferación de canales también tiene costos.** Cada canal extra necesita nombre, permisos, monitoreo y alguien que recuerde por qué existe.
+- **La proliferación de canales también tiene costes.** Cada canal extra necesita nombre, permisos, supervisión y alguien que recuerde por qué existe.
 - **Los selectores solo ven los encabezados.** Los brokers generalmente evalúan los filtros sobre las propiedades, no sobre el cuerpo, así que los productores deben promover los campos correctos.
 
 ## Solución
@@ -179,7 +179,7 @@ Donde el broker no puede filtrar, como en Apache Kafka, todavía puedes aplicar 
 
 ## Cuándo usarlo
 
-- Varios consumidores necesitan subconjuntos distintos, posiblemente traslapados, de un flujo, y los subconjuntos pueden expresarse sobre unas cuantas propiedades.
+- Varios consumidores necesitan subconjuntos distintos, posiblemente solapados, de un flujo, y los subconjuntos pueden expresarse sobre unas cuantas propiedades.
 - Los intereses de los consumidores cambian con más frecuencia que el productor, y quieres agregar criterios sin cambiar al productor ni crear canales.
 - Entregar mensajes no deseados es caro: ancho de banda entre regiones, lecturas con cobro por uso o consumidores lentos.
 - El broker admite selectores del lado del servidor (selectores de Jakarta Messaging, reglas de Service Bus, políticas de filtro de Amazon SNS, filtros de Google Cloud Pub/Sub, vinculaciones de tópicos de RabbitMQ).
@@ -187,11 +187,11 @@ Donde el broker no puede filtrar, como en Apache Kafka, todavía puedes aplicar 
 
 ## Cuándo no usarlo
 
-- Los subconjuntos son estables, pocos y corresponden a tipos de mensaje distintos. Un [Canal por tipo de datos](../canal-por-tipo-de-datos/) por tipo es más claro y más fácil de monitorear.
+- Los subconjuntos son estables, pocos y corresponden a tipos de mensaje distintos. Un [Canal por tipo de datos](../canal-por-tipo-de-datos/) por tipo es más claro y más fácil de supervisar.
 - La selección depende del cuerpo del mensaje, de lógica compleja o de datos externos. Los brokers filtran sobre las propiedades; usa un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) o filtra en el consumidor.
 - En una cola punto a punto donde algunos valores de selección podrían no tener consumidor. Esos mensajes se acumulan sin que nadie los vea; enrútalos de forma explícita.
 - La selección es una regla de negocio central («los pedidos de alto valor van a revisión de fraude») que debería vivir en un solo lugar auditable en lugar de en la configuración de un suscriptor.
-- Necesitas que cada mensaje lo maneje con el tiempo exactamente uno de varios manejadores especializados en un proceso. Un [Despachador de mensajes](../despachador-de-mensajes/) decide después de la recepción con acceso completo al cuerpo.
+- Necesitas que cada mensaje lo procese con el tiempo exactamente uno de varios manejadores especializados en un proceso. Un [Despachador de mensajes](../despachador-de-mensajes/) decide después de la recepción con acceso completo al cuerpo.
 
 ## Ventajas y desventajas
 
@@ -200,15 +200,15 @@ Donde el broker no puede filtrar, como en Apache Kafka, todavía puedes aplicar 
 | Los consumidores reciben solo lo que quieren; menos ancho de banda y menos análisis | Los productores deben promover los valores de selección a propiedades y mantenerlos exactos |
 | Agregar un consumidor con criterios nuevos no necesita cambios en el productor ni en el canal | Los selectores son configuración dispersa entre los consumidores, más difícil de auditar |
 | Menos canales que uno por interés | El filtrado del lado del broker cuesta CPU del broker; los selectores complejos reducen el rendimiento |
-| Los intereses traslapados son naturales en los tópicos | En las colas, los mensajes sin coincidencia pueden apilarse en silencio |
+| Los intereses solapados son naturales en los tópicos | En las colas, los mensajes sin coincidencia pueden apilarse en silencio |
 | Los consumidores quedan aislados de los cambios de esquema del cuerpo en los mensajes que se saltan | Los lenguajes de selectores son específicos de cada proveedor y se limitan a las propiedades |
 
-La tensión central está entre la selección descentralizada y la visibilidad central. Los consumidores selectivos permiten que cada equipo exprese su propio interés, lo que escala a nivel organizacional y mantiene simples a los productores. El precio es que «quién recibe qué» ya no está escrito en un solo lugar, y un error de dedo en un selector descarta mensajes en silencio en lugar de levantar un error. Mantén simples los selectores, versiónalos junto con el código del consumidor y alerta sobre las suscripciones cuyos conteos de mensajes se vean mal.
+La tensión central está entre la selección descentralizada y la visibilidad central. Los consumidores selectivos permiten que cada equipo exprese su propio interés, lo que escala a nivel organizacional y mantiene simples a los productores. El precio es que «quién recibe qué» ya no está escrito en un solo lugar, y un error tipográfico en un selector descarta mensajes en silencio en lugar de levantar un error. Mantén simples los selectores, versiónalos junto con el código del consumidor y alerta sobre las suscripciones cuyos recuentos de mensajes parezcan incorrectos.
 
 ## Notas de implementación
 
 - **Promueve un conjunto pequeño y estable de propiedades.** Trátalas como parte del contrato del mensaje, documentadas junto con el esquema. Evita promover campos que puedan renombrarse.
-- **Revisa los mensajes sin coincidencia en las colas.** Si usas selectores en un canal punto a punto, agrega un consumidor que atrape todo, un tiempo de expiración o una revisión periódica de los mensajes viejos.
+- **Revisa los mensajes sin coincidencia en las colas.** Si usas selectores en un canal punto a punto, agrega un consumidor que atrape todo, un tiempo de expiración o una revisión periódica de los mensajes antiguos.
 - **Cuidado con la regla predeterminada.** Algunos brokers crean una suscripción con un filtro que acepta todo; crea el selector de forma atómica o borra de inmediato la regla predeterminada.
 - **Vigila la conversión de tipos.** Los lenguajes de selectores comparan los tipos de forma estricta o flexible según el broker. Un número enviado como cadena puede no coincidir en silencio con `totalCents >= 100000`.
 - **Prueba los selectores con muestras reales.** Conserva un conjunto de mensajes representativos y verifica a qué suscripciones llega cada uno.

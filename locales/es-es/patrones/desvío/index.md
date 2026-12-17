@@ -33,16 +33,16 @@ Permitir que quienes operan inserten pasos de procesamiento extra, como validaci
 
 ## Problema
 
-Tu servicio de precios publica mensajes `PriceChanged` que fluyen por un traductor hacia el catálogo de una tienda. Después de una liberación, un puñado de productos empieza a mostrar precios en cero. Los logs del traductor están limpios y el equipo de precios insiste en que su salida es correcta. Quieres validar cada mensaje entre los dos componentes, registrar los que fallan y retener los sospechosos para que una persona los revise.
+Tu servicio de precios publica mensajes `PriceChanged` que fluyen por un traductor hacia el catálogo de una tienda. Después de una entrega, un puñado de productos empieza a mostrar precios en cero. Los logs del traductor están limpios y el equipo de precios insiste en que su salida es correcta. Quieres validar cada mensaje entre los dos componentes, registrar los que fallan y retener los sospechosos para que una persona los revise.
 
-Podrías agregar esa validación de forma permanente, pero cuesta latencia y dinero en cada mensaje, para siempre, para resolver un problema ocasional. Podrías desplegar un traductor parchado con código de depuración, pero eso cambia justo el componente que estás investigando y toma un ciclo de liberación. Podrías conectar una [Escucha de línea](../escucha-de-línea/), pero una escucha solo copia los mensajes; no puede impedir que un precio malo llegue a la tienda.
+Podrías agregar esa validación de forma permanente, pero cuesta latencia y dinero en cada mensaje, para siempre, para resolver un problema ocasional. Podrías desplegar un traductor parcheado con código de depuración, pero eso cambia justo el componente que estás investigando y requiere un ciclo de entrega. Podrías conectar una [Escucha de línea](../escucha-de-línea/), pero una escucha solo copia los mensajes; no puede impedir que un precio malo llegue a la tienda.
 
 Lo que quieres es un bypass que puedas abrir y cerrar en tiempo de ejecución: enrutar por las revisiones extra mientras investigas, y luego volver a enrutar directo cuando termines.
 
 ## Contexto y fuerzas
 
-- **Los pasos extra cuestan algo.** La validación, el logging y el enriquecimiento agregan latencia, cómputo y a veces costo de licencias. No quieres pagar eso en cada mensaje de forma permanente.
-- **Los problemas son intermitentes.** Necesitas los pasos extra cuando algo anda mal, durante una prueba o durante un periodo riesgoso, no todo el tiempo.
+- **Los pasos extra cuestan algo.** La validación, el logging y el enriquecimiento agregan latencia, cómputo y a veces coste de licencias. No quieres pagar eso en cada mensaje de forma permanente.
+- **Los problemas son intermitentes.** Necesitas los pasos extra cuando algo anda mal, durante una prueba o durante un periodo arriesgado, no todo el tiempo.
 - **Los componentes no deberían cambiar para ser observados.** Editar al productor o al consumidor para agregar depuración cambia el comportamiento que intentas entender.
 - **Inspeccionar puede no bastar.** A veces debes bloquear o arreglar mensajes, no solo mirarlos.
 - **Cambiar debe ser rápido y seguro.** Activar o desactivar el desvío debería tomar segundos y no debe perder ni duplicar mensajes.
@@ -62,7 +62,7 @@ Los participantes son:
 - **Camino de desvío**: uno o más filtros, organizados como [Tuberías y filtros](../tuberías-y-filtros/), que realizan validación, logging, enriquecimiento o pasos de prueba.
 - **Canal de destino**: compartido por ambos caminos.
 
-El camino de desvío puede hacer todo lo que puede hacer un filtro: validar un esquema y enrutar las fallas a un canal de cuarentena, agregar encabezados de diagnóstico, hacer más lentos los mensajes para reproducir una condición de carrera o aplicar un arreglo temporal a datos que se sabe que están mal.
+El camino de desvío puede hacer todo lo que puede hacer un filtro: validar un esquema y enrutar los fallos a un canal de cuarentena, agregar encabezados de diagnóstico, hacer más lentos los mensajes para reproducir una condición de carrera o aplicar un arreglo temporal a datos que se sabe que están mal.
 
 ## Estructura
 
@@ -197,12 +197,12 @@ onControlCommand((cmd) => {
 consume("prices.raw", (message) => router.route(message));
 ```
 
-Dos detalles importan en la práctica. El interruptor expira solo, así que un desvío que alguien olvidó apagar no se vuelve una capa de validación permanente y sin dueño. Y cada mensaje que tomó el desvío lleva un encabezado `x-detour` y el nombre de quien lo activó, así que los logs posteriores dejan claro qué mensajes se manejaron de forma distinta y por qué.
+Dos detalles importan en la práctica. El interruptor expira solo, así que un desvío que alguien olvidó apagar no se vuelve una capa de validación permanente y sin dueño. Y cada mensaje que tomó el desvío lleva un encabezado `x-detour` y el nombre de quien lo activó, así que los logs posteriores dejan claro qué mensajes se procesaron de forma distinta y por qué.
 
 ## Cuándo usarlo
 
 - Necesitas investigar un problema en producción entre dos componentes sin volver a desplegar ninguno.
-- Quieres validación o saneamiento temporal durante un periodo riesgoso, como las primeras horas después de que un socio cambia su formato de mensaje.
+- Quieres validación o saneamiento temporal durante un periodo arriesgado, como las primeras horas después de que un socio cambia su formato de mensaje.
 - Ejecutas escenarios de prueba que necesitan pasos extra, como inyectar retrasos o grabar mensajes, solo mientras la prueba está activa.
 - El procesamiento extra debe poder bloquear o modificar mensajes, algo que una [Escucha de línea](../escucha-de-línea/) no puede hacer.
 - Quienes operan ya tienen un [Bus de control](../bus-de-control/) o un mecanismo similar de interruptores en tiempo de ejecución.
@@ -213,26 +213,26 @@ Dos detalles importan en la práctica. El interruptor expira solo, así que un d
 - El camino debería depender de lo que hay en el mensaje, como el tipo de pedido o la región. Eso es un [Enrutador basado en contenido](../enrutador-basado-en-contenido/), impulsado por los datos del mensaje y no por un interruptor externo.
 - Los pasos extra deberían ejecutarse siempre. Hazlos una parte permanente del pipeline en lugar de un desvío conmutable.
 - Cada mensaje debería llevar su propia lista de pasos. Eso es una [Hoja de ruta](../hoja-de-ruta/).
-- El orden importa y el camino de desvío es mucho más lento que el camino directo. Activarlo puede dejar que mensajes posteriores rebasen a los anteriores; consulta las notas de implementación.
+- El orden importa y el camino de desvío es mucho más lento que el camino directo. Activarlo puede dejar que mensajes posteriores adelanten a los anteriores; consulta las notas de implementación.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Agrega pasos de diagnóstico o de protección en tiempo de ejecución, sin volver a desplegar | El enrutador siempre está en el camino, incluso apagado, y agrega un pequeño salto |
-| Puede bloquear, arreglar o anotar mensajes, no solo observarlos | Los mensajes del desvío pueden rebasar o quedarse atrás de los mensajes del camino directo |
+| Puede bloquear, arreglar o anotar mensajes, no solo observarlos | Los mensajes del desvío pueden adelantar o quedarse atrás de los mensajes del camino directo |
 | Ni el emisor ni el receptor cambian | Un desvío olvidado se vuelve un procesamiento permanente y sin documentar |
-| Limita el costo de los pasos extra a cuando se necesitan | El comportamiento varía según un interruptor en tiempo de ejecución, lo que complica el razonamiento y las auditorías |
-| Se combina de forma natural con un bus de control para las operaciones | Los pasos del desvío se ejecutan en producción y deben ser tan confiables como el camino principal |
+| Limita el coste de los pasos extra a cuando se necesitan | El comportamiento varía según un interruptor en tiempo de ejecución, lo que complica el razonamiento y las auditorías |
+| Se combina de forma natural con un bus de control para las operaciones | Los pasos del desvío se ejecutan en producción y deben ser tan fiables como el camino principal |
 
-La tensión central está entre la flexibilidad y la previsibilidad. Un desvío les da a quienes operan una palanca poderosa: cambiar cómo procesa los mensajes producción, en vivo, sin una liberación. Esa misma palanca significa que el comportamiento del sistema depende de un estado que no está en el control de versiones. Mantén los desvíos visibles y de vida corta: dales dueños y tiempos de expiración, registra cada cambio del interruptor en un log de auditoría y anota los mensajes que tomaron el camino más largo. Si un desvío se queda encendido durante semanas, ya no es un desvío; promueve sus pasos al pipeline regular mediante una revisión de código.
+La tensión central está entre la flexibilidad y la previsibilidad. Un desvío les da a quienes operan una palanca poderosa: cambiar cómo procesa los mensajes producción, en vivo, sin una entrega. Esa misma palanca significa que el comportamiento del sistema depende de un estado que no está en el control de versiones. Mantén los desvíos visibles y de vida corta: dales dueños y tiempos de expiración, registra cada cambio del interruptor en un log de auditoría y anota los mensajes que tomaron el camino más largo. Si un desvío se queda encendido durante semanas, ya no es un desvío; promueve sus pasos al pipeline regular mediante una revisión de código.
 
 ## Notas de implementación
 
 - **El orden a través del cambio.** Cuando activas el desvío, los mensajes que ya están en el camino directo pueden llegar después de los mensajes que pasaron por el desvío, o al revés cuando lo desactivas. Si el orden importa, vacía el enrutador antes de cambiar, o pon un [Resecuenciador](../resecuenciador/) en el destino.
 - **El estado del interruptor en un enrutador distribuido.** Si varias instancias del enrutador consumen el mismo canal, todas deben ver el cambio del interruptor. Difunde el comando por un canal de control de publicación-suscripción y acepta una ventana corta en la que las instancias no coinciden.
 - **Marca los mensajes desviados.** Los mensajes en cuarentena necesitan la razón y suficiente contexto para reproducirse una vez arreglados.
-- **Mantén trivial el camino apagado.** El camino apagado debería ser un reenvío directo sin análisis, para que el enrutador agregue un costo insignificante cuando no se usa.
+- **Mantén trivial el camino apagado.** El camino apagado debería ser un reenvío directo sin análisis, para que el enrutador agregue un coste insignificante cuando no se usa.
 - **Usa un servicio de banderas de funcionalidades si tienes uno.** El interruptor no tiene que llegar por mensajería; un sistema de [Interruptor de funcionalidades](../interruptor-de-funcionalidades/) puede cumplir el mismo papel, siempre que sea rápido de cambiar y esté auditado.
 - **Prueba ambos caminos.** Pasa los mismos mensajes con el desvío encendido y apagado en las pruebas y compara la salida en el destino.
 

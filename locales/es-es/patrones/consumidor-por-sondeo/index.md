@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Un consumidor por sondeo extrae mensajes de un canal cuando decide que está listo para uno. La aplicación llama a «receive», se bloquea o espera un tiempo corto, procesa lo que obtuvo y luego vuelve a pedir. Como el consumidor conduce el ciclo, nunca recibe más trabajo del que puede manejar, y puede detenerse, ir más despacio o agrupar en lotes cuando quiera.
+Un consumidor por sondeo extrae mensajes de un canal cuando decide que está listo para uno. La aplicación llama a «receive», se bloquea o espera un tiempo corto, procesa lo que obtuvo y luego vuelve a pedir. Como el consumidor conduce el bucle, nunca recibe más trabajo del que puede gestionar, y puede detenerse, ir más despacio o agrupar en lotes cuando quiera.
 
 ## También conocido como
 
@@ -42,9 +42,9 @@ Permitir que el consumidor controle cuándo toma el siguiente mensaje, para que 
 
 ## Problema
 
-Una empresa de logística genera etiquetas de envío. Los servicios de pedidos ponen un mensaje de «crear etiqueta» en una cola por cada paquete empacado. La creación de etiquetas llama a la API de una paquetería que permite un número limitado de solicitudes por segundo y tarda hasta un segundo en responder, y la estación de trabajo de la impresora de etiquetas solo tiene unos cuantos procesos trabajadores.
+Una empresa de logística genera etiquetas de envío. Los servicios de pedidos ponen un mensaje de «crear etiqueta» en una cola por cada paquete embalado. La creación de etiquetas llama a la API de una paquetería que permite un número limitado de solicitudes por segundo y tarda hasta un segundo en responder, y la estación de trabajo de la impresora de etiquetas solo tiene unos cuantos procesos trabajadores.
 
-La primera versión registró un callback con el broker, que empujaba los mensajes al trabajador tan rápido como llegaban. A las 8 a. m., cuando se empacaron los pedidos de la noche, miles de mensajes llegaron en unos cuantos minutos. El broker se los empujó todos al trabajador, que inició cientos de llamadas concurrentes a la paquetería, chocó con el límite de tasa de la paquetería, se quedó sin memoria por retener mensajes sin acuse de recibo y se cayó. Cuando se reinició, el broker volvió a entregar todo y el ciclo se repitió.
+La primera versión registró un callback con el broker, que empujaba los mensajes al trabajador tan rápido como llegaban. A las 8 a. m., cuando se embalaron los pedidos de la noche, miles de mensajes llegaron en unos cuantos minutos. El broker se los empujó todos al trabajador, que inició cientos de llamadas concurrentes a la paquetería, chocó con el límite de tasa de la paquetería, se quedó sin memoria por retener mensajes sin acuse de recibo y se cayó. Cuando se reinició, el broker volvió a entregar todo y el bucle se repitió.
 
 El trabajo en sí estaba bien, y la cola estaba haciendo su trabajo de absorber la ráfaga. El problema era quién decidía cuándo debía procesarse el siguiente mensaje. El trabajador necesitaba decir «dame uno cuando esté libre», no «envíame todo lo que tengas».
 
@@ -59,14 +59,14 @@ El trabajo en sí estaba bien, y la cola estaba haciendo su trabajo de absorber 
 
 ## Solución
 
-Haz que el consumidor solicite mensajes de forma explícita. El consumidor ejecuta un ciclo: le pide al canal hasta N mensajes, espera un tiempo acotado si no hay ninguno disponible, procesa lo que llegó, acusa recibo de cada mensaje procesado y repite. Cuando el consumidor está ocupado, simplemente no está pidiendo, así que los mensajes se quedan seguros en el canal.
+Haz que el consumidor solicite mensajes de forma explícita. El consumidor ejecuta un bucle: le pide al canal hasta N mensajes, espera un tiempo acotado si no hay ninguno disponible, procesa lo que llegó, acusa recibo de cada mensaje procesado y repite. Cuando el consumidor está ocupado, simplemente no está pidiendo, así que los mensajes se quedan seguros en el canal.
 
 Esto es [tecnología de extracción](https://en.wikipedia.org/wiki/Pull_technology) aplicada a la mensajería. En *Enterprise Integration Patterns*, Gregor Hohpe y Bobby Woolf lo describen como un consumidor que «hace explícitamente una llamada cuando quiere recibir un mensaje», en contraste con un [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/), cuyo código lo invoca el sistema de mensajería cuando llega un mensaje.
 
 Los participantes son:
 
 - **Canal**: normalmente un [Canal punto a punto](../canal-punto-a-punto/) (una cola), aunque las suscripciones de extracción sobre tópicos funcionan igual.
-- **Sondeador**: el ciclo que llama a receive, decide cuántos mensajes pedir y cuánto tiempo esperar.
+- **Sondeador**: el bucle que llama a receive, decide cuántos mensajes pedir y cuánto tiempo esperar.
 - **Manejador**: la lógica de la aplicación que procesa un mensaje o un lote.
 - **Acusador de recibo**: confirma el procesamiento exitoso para que el broker pueda borrar el mensaje, o lo libera para que se vuelva a entregar si falla.
 
@@ -90,7 +90,7 @@ sequenceDiagram
     end
 ```
 
-Los productores escriben en la cola cuando quieren. El ciclo del consumidor pide un lote, esperando del lado del broker si la cola está vacía. Solo después de que el manejador termina, el ciclo vuelve a pedir, así que el número de mensajes en tránsito nunca supera lo que el consumidor solicitó. Los mensajes sin acuse de recibo vuelven a ser visibles después de un tiempo de espera y se vuelven a entregar.
+Los productores escriben en la cola cuando quieren. El bucle del consumidor pide un lote, esperando del lado del broker si la cola está vacía. Solo después de que el manejador termina, el bucle vuelve a pedir, así que el número de mensajes en tránsito nunca supera lo que el consumidor solicitó. Los mensajes sin acuse de recibo vuelven a ser visibles después de un tiempo de espera y se vuelven a entregar.
 
 ## Ejemplo
 
@@ -210,7 +210,7 @@ process.once("SIGTERM", () => consumer.stop());
 await consumer.run();
 ```
 
-Unos cuantos detalles sostienen el patrón. El tamaño del lote limita la concurrencia a diez llamadas a la paquetería por proceso, sin importar qué tan profunda se ponga la cola. La espera de 20 segundos significa que un consumidor inactivo hace unas tres solicitudes por minuto en lugar de miles. El tiempo de visibilidad (60 segundos) debe superar con holgura el tiempo de procesar un lote, o un mensaje lento reaparece y se procesa dos veces; la clave de idempotencia lo vuelve inofensivo. Y cuando la paquetería dice «más despacio», el consumidor simplemente espera antes de volver a pedir, que es la [Contrapresión](../contrapresión/) en su forma más simple.
+Unos cuantos detalles sostienen el patrón. El tamaño del lote limita la concurrencia a diez llamadas a la paquetería por proceso, por muy profunda que se ponga la cola. La espera de 20 segundos significa que un consumidor inactivo hace unas tres solicitudes por minuto en lugar de miles. El tiempo de visibilidad (60 segundos) debe superar con holgura el tiempo de procesar un lote, o un mensaje lento reaparece y se procesa dos veces; la clave de idempotencia lo vuelve inofensivo. Y cuando la paquetería dice «más despacio», el consumidor simplemente espera antes de volver a pedir, que es la [Contrapresión](../contrapresión/) en su forma más simple.
 
 ## Cuándo usarlo
 
@@ -223,36 +223,36 @@ Unos cuantos detalles sostienen el patrón. El tamaño del lote limita la concur
 ## Cuándo no usarlo
 
 - La latencia debe ser muy baja y el tráfico es estable; un [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/) basado en empuje evita el viaje de ida y vuelta del sondeo.
-- Estarías sondeando con tiempos de espera cortos porque el broker no tiene sondeo largo. Los ciclos de sondeo apretados desperdician CPU y, en los servicios que cobran por solicitud, dinero.
-- El framework que ya usas ofrece un contenedor de listeners gestionado con límites de precarga. Escribir tu propio ciclo duplica un trabajo que ya hace bien.
+- Estarías sondeando con tiempos de espera cortos porque el broker no tiene sondeo largo. Los bucles de sondeo apretados desperdician CPU y, en los servicios que cobran por solicitud, dinero.
+- El framework que ya usas ofrece un contenedor de listeners gestionado con límites de precarga. Escribir tu propio bucle duplica un trabajo que ya hace bien.
 - La fuente no es un canal de mensajes en absoluto, por ejemplo, una tabla de base de datos que sondeas en busca de cambios. Considera la [Captura de datos de cambios](../captura-de-datos-de-cambios/) en lugar de sondear una tabla.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El consumidor controla el rendimiento; es imposible que lo rebasen | Agrega latencia entre la llegada y el procesamiento, hasta el intervalo de sondeo |
+| El consumidor controla el rendimiento; es imposible que lo desborden | Agrega latencia entre la llegada y el procesamiento, hasta el intervalo de sondeo |
 | Agrupación en lotes natural y control de flujo simple | Los sondeos vacíos cuestan solicitudes, CPU y a veces dinero |
-| Fácil de pausar, detener o ejecutar con un calendario | El ciclo, el retroceso y la lógica de apagado son tu responsabilidad |
+| Fácil de pausar, detener o ejecutar con un calendario | El bucle, el retroceso y la lógica de apagado son tu responsabilidad |
 | Funciona con procesos de vida corta y funciones serverless | Un receive bloqueante ocupa un hilo o una conexión mientras espera |
-| Modelo mental simple: un ciclo, un lugar donde razonar sobre la concurrencia | Los tiempos de espera mal elegidos causan procesamiento duplicado o una recuperación lenta |
+| Modelo mental simple: un bucle, un lugar donde razonar sobre la concurrencia | Los tiempos de espera mal elegidos causan procesamiento duplicado o una recuperación lenta |
 
-La tensión central está entre la capacidad de respuesta y la eficiencia. Sondea seguido y reaccionas rápido pero pagas muchas solicitudes vacías; sondea poco y ahorras recursos pero dejas mensajes esperando. El sondeo largo quita la mayor parte de esa tensión, porque el broker mantiene abierta la solicitud hasta que aparece un mensaje, así que prefiérelo donde el broker lo admita. Lo que queda es elegir el tamaño del lote: los lotes más grandes mejoran el rendimiento y amortizan el costo adicional, mientras que los lotes más pequeños reducen la latencia y el radio de impacto de un lote fallido.
+La tensión central está entre la capacidad de respuesta y la eficiencia. Sondea a menudo y reaccionas rápido pero pagas muchas solicitudes vacías; sondea poco y ahorras recursos pero dejas mensajes esperando. El sondeo largo quita la mayor parte de esa tensión, porque el broker mantiene abierta la solicitud hasta que aparece un mensaje, así que prefiérelo donde el broker lo admita. Lo que queda es elegir el tamaño del lote: los lotes más grandes mejoran el rendimiento y amortizan el coste adicional, mientras que los lotes más pequeños reducen la latencia y el radio de impacto de un lote fallido.
 
 ## Notas de implementación
 
-- **Fija siempre un tiempo de espera.** Un receive sin espera sobre una cola vacía devuelve al instante; en un ciclo, eso se vuelve un giro de [espera activa](https://en.wikipedia.org/wiki/Busy_waiting). Si el broker no tiene sondeo largo, duerme con retroceso después de los sondeos vacíos.
+- **Fija siempre un tiempo de espera.** Un receive sin espera sobre una cola vacía devuelve al instante; en un bucle, eso se vuelve un giro de [espera activa](https://en.wikipedia.org/wiki/Busy_waiting). Si el broker no tiene sondeo largo, duerme con retroceso después de los sondeos vacíos.
 - **Dimensiona el tiempo de visibilidad o de bloqueo según el trabajo.** El tiempo de espera debe superar el lote realista más lento. Para los trabajos largos, extiéndelo mientras trabajas (`ChangeMessageVisibility` de SQS, la renovación del bloqueo de Azure Service Bus).
 - **Acusa recibo después de procesar, nunca antes.** Acusar recibo primero convierte cualquier caída en un mensaje perdido. Acusar recibo después significa entrega al menos una vez, así que combina el consumidor con un [Receptor idempotente](../receptor-idempotente/).
-- **Maneja los mensajes envenenados.** Un mensaje que siempre falla reaparecerá para siempre. Cuenta las entregas y muévelo a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) después de unos cuantos intentos; la mayoría de los brokers pueden hacerlo por ti.
+- **Gestiona los mensajes envenenados.** Un mensaje que siempre falla reaparecerá para siempre. Cuenta las entregas y muévelo a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) después de unos cuantos intentos; la mayoría de los brokers pueden hacerlo por ti.
 - **Apágalo de forma ordenada.** Deja de sondear, deja que los mensajes en tránsito terminen o libéralos, y luego termina. Aborta un sondeo largo pendiente en lugar de esperar hasta 20 segundos.
 - **Escala agregando sondeadores.** Varios consumidores por sondeo sobre la misma cola se vuelven [Consumidores en competencia](../consumidores-en-competencia/), y la cola reparte el trabajo entre ellos de forma automática.
-- **Prueba el ciclo con un canal falso.** Inyecta el cliente para que las pruebas puedan devolver lotes guionizados, sondeos vacíos y errores, y verifica los acuses de recibo.
+- **Prueba el bucle con un canal falso.** Inyecta el cliente para que las pruebas puedan devolver lotes guionizados, sondeos vacíos y errores, y verifica los acuses de recibo.
 
 ## Usos conocidos
 
 - Amazon SQS expone solo una API de extracción (`ReceiveMessage` con sondeo largo de hasta 20 segundos); incluso la integración de AWS Lambda con SQS es un sondeador gestionado que la llama en tu nombre.
-- El consumidor de Apache Kafka se basa en la extracción: las aplicaciones llaman a `poll()` en un ciclo, y la documentación de diseño de Kafka explica por qué se eligió la extracción en lugar del empuje.
+- El consumidor de Apache Kafka se basa en la extracción: las aplicaciones llaman a `poll()` en un bucle, y la documentación de diseño de Kafka explica por qué se eligió la extracción en lugar del empuje.
 - Google Cloud Pub/Sub ofrece suscripciones de extracción junto con las de empuje y la extracción en streaming.
 - Spring Integration ofrece un extremo `PollingConsumer` impulsado por un sondeador configurable.
 - Jakarta Messaging (antes JMS) ofrece `receive()` y `receive(timeout)` síncronos en los consumidores de mensajes.

@@ -58,7 +58,7 @@ async function priceOrder(order: Order): Promise<number> {
 }
 ```
 
-La regla de negocio (un descuento de diciembre y luego un descuento por lealtad) son unas ocho líneas. Todo lo demás es enredo. El resultado depende de la base de datos, del reloj del sistema y de lo que haya dejado quien llama en `order.lines`. Muta los precios de las líneas del pedido, así que llamarla dos veces en diciembre descuenta dos veces. Incrementa una métrica, así que un reintento infla tus tableros. Para probar la regla de diciembre necesitas un fixture de base de datos, una forma de falsear la fecha y un stub de métricas, y la prueba aun así se rompe en cuanto alguien reutiliza el objeto del pedido.
+La regla de negocio (un descuento de diciembre y luego un descuento por fidelización) son unas ocho líneas. Todo lo demás es enredo. El resultado depende de la base de datos, del reloj del sistema y de lo que haya dejado quien llama en `order.lines`. Muta los precios de las líneas del pedido, así que llamarla dos veces en diciembre descuenta dos veces. Incrementa una métrica, así que un reintento infla tus paneles. Para probar la regla de diciembre necesitas un fixture de base de datos, una forma de falsear la fecha y un stub de métricas, y la prueba aun así se rompe en cuanto alguien reutiliza el objeto del pedido.
 
 Cuando un informe de error dice «a los clientes gold se les cobró de más el día 31», no puedes responder leyendo la función. Tienes que reconstruir el estado del mundo en ese momento.
 
@@ -68,8 +68,8 @@ Cuando un informe de error dice «a los clientes gold se les cobró de más el d
 - **Las reglas de negocio son las que más cambian.** La lógica de precios, de elegibilidad y de programación es donde caen la mayoría de las ediciones y de los errores, así que ese código es el que más se beneficia de ser fácil de probar.
 - **Las entradas ocultas impiden razonar.** Una función que lee el reloj, una variable global o un singleton tiene más entradas de las que admite su firma.
 - **Las salidas ocultas impiden reutilizar.** Una función que muta sus argumentos o escribe en un registro no puede llamarse de forma especulativa, dos veces o en paralelo sin consecuencias.
-- **La concurrencia multiplica el costo del estado compartido.** El código que no toca nada compartido no necesita candados.
-- **Copiar tiene un precio.** Evitar la mutación significa construir valores nuevos, lo que cuesta asignaciones y, en los ciclos calientes, tiempo medible.
+- **La concurrencia multiplica el coste del estado compartido.** El código que no toca nada compartido no necesita candados.
+- **Copiar tiene un precio.** Evitar la mutación significa construir valores nuevos, lo que cuesta asignaciones y, en los bucles calientes, tiempo medible.
 
 ## Solución
 
@@ -86,7 +86,7 @@ Los participantes son:
 - **Entradas como valores**: datos que se pasan, idealmente inmutables (consulta [Objeto inmutable](../objeto-inmutable/)), incluidas las cosas que antes estaban ocultas, como «ahora» o una semilla aleatoria.
 - **Capa impura**: el código exterior delgado que reúne las entradas (consultas, lecturas del reloj, solicitudes), llama al núcleo puro y realiza los efectos resultantes. Gary Bernhardt nombró esta disposición [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/).
 
-La pureza es una propiedad de lo que quien llama puede observar. Una función puede usar internamente un arreglo mutable local o un ciclo `for` y seguir siendo pura, siempre que nada de afuera pueda notarlo.
+La pureza es una propiedad de lo que quien llama puede observar. Una función puede usar internamente un array mutable local o un bucle `for` y seguir siendo pura, siempre que nada de fuera pueda notarlo.
 
 ## Estructura
 
@@ -218,7 +218,7 @@ assert.deepEqual(priceOrder(order, gold, new Date("2026-06-15T12:00:00Z")), june
 assert.equal(order.lines[0].unitPriceCents, 1_250);
 ```
 
-El informe de error de «cobrados de más el día 31» ahora es una prueba de una línea: pasa el cliente, el pedido y la marca de tiempo del registro. Fíjate también en que la prueba expone una pregunta real que el código viejo escondía: ¿la revisión de diciembre debería usar UTC o la zona horaria del cliente? Como `now` es un argumento explícito, la decisión es visible en la firma en lugar de estar enterrada en una llamada a `new Date()`.
+El informe de error de «cobrados de más el día 31» ahora es una prueba de una línea: pasa el cliente, el pedido y la marca de tiempo del registro. Fíjate también en que la prueba expone una pregunta real que el código antiguo escondía: ¿la revisión de diciembre debería usar UTC o la zona horaria del cliente? Como `now` es un argumento explícito, la decisión es visible en la firma en lugar de estar enterrada en una llamada a `new Date()`.
 
 ## Cuándo usarlo
 
@@ -232,7 +232,7 @@ El informe de error de «cobrados de más el día 31» ahora es una prueba de un
 ## Cuándo no usarlo
 
 - El trabajo es el efecto mismo: escribir en una base de datos, enviar un correo, publicar un mensaje. Envolver ese código en una seudopureza solo mueve el efecto a algún lugar más difícil de ver. Mantenlo en la capa, pequeño y obvio.
-- Ciclos calientes sobre datos grandes donde asignar arreglos u objetos nuevos en cada paso domina el tiempo de ejecución y el perfilado lo demuestra. La mutación local y contenida dentro de una función que sigue siendo pura en su frontera suele ser el compromiso correcto.
+- Bucles calientes sobre datos grandes donde asignar arrays u objetos nuevos en cada paso domina el tiempo de ejecución y el perfilado lo demuestra. La mutación local y contenida dentro de una función que sigue siendo pura en su frontera suele ser el compromiso correcto.
 - Código de pegamento delgado sin decisiones. Dividir un manejador de tres líneas en una parte pura y una impura agrega nombres sin agregar claridad.
 - Cuando pasar un valor a través de muchas capas (un reloj, un logger) distorsionaría cada firma. Inyecta una dependencia en la capa, o usa una [Clausura](../clausura/) o la [Aplicación parcial](../aplicación-parcial/) para atarlo una vez, en lugar de pasarlo a través de veinte funciones.
 
@@ -246,13 +246,13 @@ El informe de error de «cobrados de más el día 31» ahora es una prueba de un
 | Fáciles de componer en funciones más grandes con comportamiento predecible | Empujar los efectos a los bordes puede significar reestructurar bastante el código existente |
 | Quienes leen pueden entender una función solo con su firma y su cuerpo | Las actualizaciones inmutables profundamente anidadas se vuelven verbosas sin auxiliares como una [Lente](../lente/) |
 
-La tensión central está entre la honestidad y la conveniencia. Leer `new Date()` o una configuración global en lo profundo de una función es conveniente: una línea, sin plomería. Hacer explícitas esas entradas es honesto: la firma ahora dice la verdad sobre de qué depende la función, y cada quien que llama paga un pequeño costo por aportarlas. Paga ese costo donde viven las reglas, porque es ahí donde vas a depurar, y deja que la capa exterior se mantenga abiertamente impura.
+La tensión central está entre la honestidad y la conveniencia. Leer `new Date()` o una configuración global en lo profundo de una función es conveniente: una línea, sin plomería. Hacer explícitas esas entradas es honesto: la firma ahora dice la verdad sobre de qué depende la función, y cada quien que llama paga un pequeño coste por aportarlas. Paga ese coste donde viven las reglas, porque es ahí donde vas a depurar, y deja que la capa exterior se mantenga abiertamente impura.
 
 ## Notas de implementación
 
 - **TypeScript no hace cumplir la pureza.** Usa propiedades `readonly` y `ReadonlyArray` para que la mutación accidental sea un error de compilación, y reglas de lint (por ejemplo, reglas de ESLint contra la reasignación de parámetros) para atrapar el resto.
 - **La impureza oculta se esconde en llamadas ordinarias.** `Date.now()`, `Math.random()`, `crypto.randomUUID()`, `process.env`, `Array.prototype.sort` (que ordena en el lugar) y leer una variable mutable del módulo rompen todos la pureza. Prefiere `toSorted`, `toReversed` y copias con spread.
-- **Las excepciones son una zona gris.** Lanzar una excepción por un error de programación (un estado imposible) suele aceptarse. Para las fallas esperadas, devolver un valor como el [Tipo resultado](../tipo-resultado/) mantiene visible en el tipo el desenlace de la función.
+- **Las excepciones son una zona gris.** Lanzar una excepción por un error de programación (un estado imposible) suele aceptarse. Para los fallos esperados, devolver un valor como el [Tipo resultado](../tipo-resultado/) mantiene visible en el tipo el desenlace de la función.
 - **Registrar es un efecto.** Si necesitas diagnósticos de una función pura, devuélvelos como parte del resultado, o registra en la capa antes y después de la llamada.
 - **La pureza se trata de lo observable.** Las cachés internas de memoización y los acumuladores mutables locales están bien cuando ningún quien llama puede observarlos.
 - **Las funciones puras hacen pareja con la [Separación de comandos y consultas](../separación-de-comandos-y-consultas/).** Las consultas que devuelven valores sin cambiar el estado son candidatas naturales a la pureza; los comandos pertenecen a la capa.
@@ -263,7 +263,7 @@ La tensión central está entre la honestidad y la conveniencia. Leer `new Date(
 - Haskell hace cumplir la pureza en el sistema de tipos: las funciones que hacen E/S deben decirlo en su tipo mediante el tipo `IO`.
 - Redux exige que los reductores sean funciones puras del estado anterior y una acción; su página «Three Principles» lo dice explícitamente.
 - React pide que los componentes y las funciones que se pasan a los actualizadores de estado sean puros, y su Strict Mode llama a algunos de ellos dos veces en desarrollo para sacar a la luz la impureza.
-- Elm hace pura cada función y empuja los efectos a comandos y suscripciones que maneja el entorno de ejecución.
+- Elm hace pura cada función y empuja los efectos a comandos y suscripciones que gestiona el entorno de ejecución.
 - Los sistemas de compilación como Bazel dependen de acciones de compilación deterministas y herméticas para poder guardar en caché y reutilizar las salidas.
 
 ## Patrones relacionados

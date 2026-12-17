@@ -3,7 +3,7 @@ title: Candado distribuido
 slug: candado-distribuido
 category: distributed-systems
 kind: pattern
-summary: Usa un servicio de candados compartido y tolerante a fallas para que solo un proceso entre muchas máquinas realice una pieza de trabajo dada a la vez.
+summary: Usa un servicio de candados compartido y tolerante a fallos para que solo un proceso entre muchas máquinas realice una pieza de trabajo dada a la vez.
 aliases:
   - Mutex distribuido
   - Candado de clúster
@@ -36,7 +36,7 @@ Mutex distribuido (distributed mutex), candado de clúster (cluster lock). Los s
 
 ## Intención
 
-Asegurar que a lo más un proceso a la vez realice una operación que no debe ejecutarse de forma concurrente, incluso cuando los procesos se ejecutan en distintas máquinas y cualquiera de ellos puede fallar.
+Asegurar que como mucho un proceso a la vez realice una operación que no debe ejecutarse de forma concurrente, incluso cuando los procesos se ejecutan en distintas máquinas y cualquiera de ellos puede fallar.
 
 ## Problema
 
@@ -51,13 +51,13 @@ La misma forma de problema aparece en todas partes: solo una instancia debería 
 - **Sin memoria compartida.** Los procesos se coordinan solo mediante mensajes o un almacén compartido.
 - **Los titulares fallan.** Un proceso puede caerse mientras tiene el candado, así que el candado debe liberarse solo en algún momento.
 - **Los titulares se detienen.** Una pausa de recolección de basura, una página enviada al swap o una máquina virtual congelada pueden detener un proceso durante segundos sin que lo note. Cuando se reanuda, puede creer que todavía tiene un candado que ya expiró.
-- **Los relojes no son confiables.** La expiración depende del tiempo, y el [desfase de reloj](https://en.wikipedia.org/wiki/Clock_skew) entre máquinas rompe la lógica ingenua de expiración.
+- **Los relojes no son fiables.** La expiración depende del tiempo, y el [desfase de reloj](https://en.wikipedia.org/wiki/Clock_skew) entre máquinas rompe la lógica ingenua de expiración.
 - **Eficiencia contra corrección.** A veces un candado solo evita trabajo duplicado (molesto pero inofensivo); a veces evita la corrupción (inaceptable). Los dos necesitan una fuerza muy distinta.
 - **El servicio de candados también puede fallar.** Un candado guardado en un solo nodo desaparece con él o, después de una conmutación por error a una réplica desactualizada, puede otorgarse dos veces.
 
 ## Solución
 
-Guarda el estado del candado en un servicio compartido y adquiérelo con una escritura condicional atómica: «pon esta clave con mi ID de dueño único solo si no existe», con un tiempo de vida (TTL). El titular hace su trabajo, renueva el TTL periódicamente si el trabajo es largo y libera el candado con otra operación condicional: «borra esta clave solo si todavía tiene mi ID de dueño». La revisión del ID de dueño evita que un proceso cuyo candado expiró borre el candado de alguien más.
+Guarda el estado del candado en un servicio compartido y adquiérelo con una escritura condicional atómica: «pon esta clave con mi ID de dueño único solo si no existe», con un tiempo de vida (TTL). El titular hace su trabajo, renueva el TTL periódicamente si el trabajo es largo y libera el candado con otra operación condicional: «borra esta clave solo si todavía tiene mi ID de dueño». La revisión del ID de dueño evita que un proceso cuyo candado expiró borre el candado de otro proceso.
 
 El análisis de Martin Kleppmann separa dos propósitos, y deberías saber cuál tienes:
 
@@ -181,13 +181,13 @@ export async function runNightlyInvoicing(period: string): Promise<void> {
 }
 ```
 
-Fíjate en el comentario sobre `generateInvoice`. La revisión de aborto reduce la ventana en la que dos workers se traslapan, pero no puede cerrarla: un worker puede pausarse justo después de que `throwIfAborted` devuelve, su candado puede expirar y otro worker puede empezar. Por eso este candado se combina con una operación idempotente (una restricción única sobre el cliente y el periodo). Si no puedes hacer idempotente la operación, emite un token de cercado al adquirir y haz que la base de datos rechace los tokens desactualizados; consulta [Token de cercado](../token-de-cercado/).
+Fíjate en el comentario sobre `generateInvoice`. La revisión de aborto reduce la ventana en la que dos workers se solapan, pero no puede cerrarla: un worker puede pausarse justo después de que `throwIfAborted` devuelve, su candado puede expirar y otro worker puede empezar. Por eso este candado se combina con una operación idempotente (una restricción única sobre el cliente y el periodo). Si no puedes hacer idempotente la operación, emite un token de cercado al adquirir y haz que la base de datos rechace los tokens desactualizados; consulta [Token de cercado](../token-de-cercado/).
 
 ## Cuándo usarlo
 
 - Varias instancias de un servicio podrían ejecutar el mismo proceso programado, y quieres que lo haga una.
 - Exactamente un proceso a la vez debería realizar una migración, una reconstrucción de caché, una rotación de credenciales o una compactación.
-- Un recurso externo compartido (un archivo, una cuenta de terceros, un sistema heredado) no puede manejar escritores concurrentes y no ofrece transacciones propias.
+- Un recurso externo compartido (un archivo, una cuenta de terceros, un sistema heredado) no puede gestionar escritores concurrentes y no ofrece transacciones propias.
 - Necesitas una sección crítica corta entre servicios, y también puedes cercar o hacer idempotentes las escrituras que protege.
 
 ## Cuándo no usarlo
@@ -205,18 +205,18 @@ Fíjate en el comentario sobre `generateInvoice`. La revisión de aborto reduce 
 | Modelo mental simple: adquirir, trabajar, liberar | No puede garantizar la exclusión por sí solo; las pausas y los problemas de reloj lo rompen |
 | Funciona entre lenguajes, hosts y servicios | Agrega una dependencia de la disponibilidad del servicio de candados |
 | La expiración evita que los titulares caídos bloqueen para siempre | Ajustar el TTL es un equilibrio entre el tiempo de recuperación y la expiración falsa |
-| Los servicios basados en consenso dan garantías fuertes | Los servicios basados en consenso agregan latencia y costo operativo |
+| Los servicios basados en consenso dan garantías fuertes | Los servicios basados en consenso agregan latencia y coste operativo |
 | Barato de agregar para los casos de uso de eficiencia | Es fácil confundir un candado de eficiencia con un candado de corrección |
 
-La tensión central está entre la vivacidad y la seguridad. Un candado que nunca expira es seguro mientras su titular vive y bloquea el sistema para siempre cuando muere. Un candado que expira mantiene el sistema en movimiento, pero permite, con una sincronización poco común, dos titulares. Ningún valor de TTL elimina esa ventana, porque un proceso no puede detectar su propia pausa. La resolución honesta es decidir qué tipo de candado necesitas: acepta un traslape poco común y haz idempotente el trabajo, o haz que el recurso protegido haga cumplir la exclusión con tokens de cercado.
+La tensión central está entre la vivacidad y la seguridad. Un candado que nunca expira es seguro mientras su titular vive y bloquea el sistema para siempre cuando muere. Un candado que expira mantiene el sistema en movimiento, pero permite, con una sincronización poco común, dos titulares. Ningún valor de TTL elimina esa ventana, porque un proceso no puede detectar su propia pausa. La resolución honesta es decidir qué tipo de candado necesitas: acepta un solape poco común y haz idempotente el trabajo, o haz que el recurso protegido haga cumplir la exclusión con tokens de cercado.
 
 ## Notas de implementación
 
 - **Un dueño único por adquisición.** Usa un valor aleatorio por cada adquisición, no un nombre de host, para que un proceso reiniciado no pueda liberar un candado que ya no tiene.
 - **Libera solo si eres el dueño.** Un `DEL` simple después de la expiración borra el candado de otro proceso. Siempre compara y borra de forma atómica.
 - **Renueva a una fracción del TTL.** Renovar a un tercio deja espacio para una renovación perdida. Detén el trabajo cuando falle la renovación.
-- **Elige el TTL a propósito.** Es tu tiempo de recuperación en el peor caso después de una caída, y también la pausa mínima que causa traslape.
-- **Conoce el modelo de fallas de tu servicio de candados.** Redis con replicación asíncrona puede perder un candado en una conmutación por error. El algoritmo Redlock, que adquiere una mayoría de nodos independientes de Redis, se debatió a fondo entre Kleppmann y el autor de Redis, Salvatore Sanfilippo; lee ambas posturas antes de depender de él para la corrección.
+- **Elige el TTL a propósito.** Es tu tiempo de recuperación en el peor caso después de una caída, y también la pausa mínima que causa solape.
+- **Conoce el modelo de fallos de tu servicio de candados.** Redis con replicación asíncrona puede perder un candado en una conmutación por error. El algoritmo Redlock, que adquiere una mayoría de nodos independientes de Redis, se debatió a fondo entre Kleppmann y el autor de Redis, Salvatore Sanfilippo; lee ambas posturas antes de depender de él para la corrección.
 - **Prefiere los servicios de consenso para la corrección.** Los znodes secuenciales efímeros de ZooKeeper, los leases de etcd con la API `Lock` y las sesiones de Consul están hechos para esto, y exponen revisiones que crecen de forma monotónica que puedes usar como tokens de cercado.
 - **Evita retener el candado durante E/S lenta** cuando puedas; las secciones críticas más cortas dejan menos espacio para las pausas.
 
@@ -237,7 +237,7 @@ La tensión central está entre la vivacidad y la seguridad. Un candado que nunc
 - [Bloqueo pesimista fuera de línea](../bloqueo-pesimista-fuera-de-línea/): bloquea registros de negocio entre sesiones de personas usuarias dentro de la base de datos de una aplicación.
 - [Control de concurrencia optimista](../control-de-concurrencia-optimista/): detecta las escrituras en conflicto al confirmar en lugar de evitarlas; a menudo encaja mejor cuando el recurso es una base de datos.
 - [Latido](../latido/): cómo se enteran los servicios de candados de que un titular sigue vivo y conservan su arrendamiento.
-- [Quórum](../quórum/): el acuerdo de mayoría que hace seguros los servicios de candados basados en consenso ante las fallas de nodos.
+- [Quórum](../quórum/): el acuerdo de mayoría que hace seguros los servicios de candados basados en consenso ante los fallos de nodos.
 
 ## Referencias y lecturas adicionales
 

@@ -43,9 +43,9 @@ Mantener las escrituras rápidas y disponibles en cada ubicación, incluso cuand
 
 ## Problema
 
-Una empresa de logística opera un sistema de despacho para almacenes en Fráncfort, Chicago y Singapur. Con la [Replicación primario-réplica](../replicación-primario-réplica/), el primario está en Chicago. Una persona despachadora en Singapur que reasigna un camión espera unos 200 milisegundos por cada escritura que cruza el Pacífico de ida y vuelta, y una pantalla que guarda diez campos se siente lenta. Peor aún, cuando el enlace transpacífico se degrada, Singapur no puede escribir en absoluto, y los camiones se quedan parados.
+Una empresa de logística opera un sistema de despacho para almacenes en Fráncfort, Chicago y Singapur. Con la [Replicación primario-réplica](../replicación-primario-réplica/), el primario está en Chicago. Una persona despachadora en Singapur que reasigna un camión espera unos 200 milisegundos por cada escritura que cruza el Pacífico de ida y vuelta, y una pantalla que guarda diez campos resulta lenta. Peor aún, cuando el enlace transpacífico se degrada, Singapur no puede escribir en absoluto, y los camiones se quedan parados.
 
-La empresa quiere que cada región escriba de forma local con latencia local, y que siga trabajando cuando otra región sea inalcanzable. Eso significa que cada región necesita su propio líder. El costo aparece el día en que una persona despachadora de Fráncfort y otra de Chicago editan el envío 4417 en el mismo segundo: una fija la ventana de entrega en martes, la otra cambia el transportista. Ambas escrituras tienen éxito de forma local. Cuando los cambios se cruzan, cada región tiene una versión distinta, y algo tiene que decidir cómo queda el envío.
+La empresa quiere que cada región escriba de forma local con latencia local, y que siga trabajando cuando otra región sea inalcanzable. Eso significa que cada región necesita su propio líder. El coste aparece el día en que una persona despachadora de Fráncfort y otra de Chicago editan el envío 4417 en el mismo segundo: una fija la ventana de entrega en martes, la otra cambia el transportista. Ambas escrituras tienen éxito de forma local. Cuando los cambios se cruzan, cada región tiene una versión distinta, y algo tiene que decidir cómo queda el envío.
 
 ## Contexto y fuerzas
 
@@ -54,7 +54,7 @@ La empresa quiere que cada región escriba de forma local con latencia local, y 
 - **Los conflictos son inevitables.** Si dos líderes aceptan escrituras a la misma clave sin coordinarse, a veces no coincidirán. La única pregunta es cómo lo resuelves.
 - **Algunas invariantes necesitan coordinación.** «Cada asiento se vende una vez» no puede garantizarse con líderes que no hablan antes de confirmar.
 - **Los relojes se desvían.** Resolver los conflictos por la marca de tiempo del reloj de pared es tentador y pierde datos en silencio cuando los relojes no coinciden.
-- **Complejidad operativa.** Las topologías de replicación, los ciclos, los cambios de esquema y el monitoreo de conflictos se vuelven tu problema.
+- **Complejidad operativa.** Las topologías de replicación, los ciclos, los cambios de esquema y la supervisión de conflictos se vuelven tu problema.
 
 ## Solución
 
@@ -64,7 +64,7 @@ Detectar los conflictos necesita metadatos causales. Un [vector de versiones](ht
 
 Resolver los conflictos tiene un menú de opciones, de lo burdo a lo cuidadoso:
 
-- **Evitarlos.** Enruta todas las escrituras de un registro dado a un líder «de origen» (por ejemplo, la región de origen de un cliente). Esta es la estrategia más efectiva, y solo falla cuando el origen cambia o es inalcanzable.
+- **Evitarlos.** Enruta todas las escrituras de un registro dado a un líder «de origen» (por ejemplo, la región de origen de un cliente). Esta es la estrategia más eficaz, y solo falla cuando el origen cambia o es inalcanzable.
 - **Gana el último escritor (LWW).** Elige la versión con la marca de tiempo más alta y descarta la otra. Simple y convergente, pero descarta en silencio las escrituras concurrentes.
 - **Fusión a nivel de campo.** Fusiona los campos del registro de forma independiente, para que tanto el cambio de transportista como el cambio de la ventana de entrega sobrevivan.
 - **Fusión a nivel de tipo de datos.** Usa un [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/) cuya fusión está definida para ser correcta para ese tipo de valor, como un conjunto o un contador.
@@ -206,10 +206,10 @@ Dos detalles importan. El líder local incrementa su propia entrada en el vector
 ## Cuándo no usarlo
 
 - Necesitas invariantes que abarcan a varios escritores, como nombres de usuario únicos, saldos no negativos o el inventario de asientos. Los líderes que no se coordinan no pueden hacerlas cumplir; usa un solo líder o consenso para esos datos.
-- Todas las personas usuarias están en una región. La [Replicación primario-réplica](../replicación-primario-réplica/) te da disponibilidad sin nada del manejo de conflictos.
+- Todas las personas usuarias están en una región. La [Replicación primario-réplica](../replicación-primario-réplica/) te da disponibilidad sin nada de la gestión de conflictos.
 - Resolverías cada conflicto con gana el último escritor y nadie ha aceptado que algunas escrituras se perderán.
-- El soporte multilíder de tu base de datos es un complemento que el equipo nunca ha operado; los modos de falla son sutiles y las herramientas a menudo son débiles.
-- Quieres disponibilidad durante las fallas de nodos dentro de una región. La [Replicación sin líder](../replicación-sin-líder/) o la replicación basada en consenso lo manejan con menos piezas móviles.
+- El soporte multilíder de tu base de datos es un complemento que el equipo nunca ha operado; los modos de fallo son sutiles y las herramientas a menudo son débiles.
+- Quieres disponibilidad durante los fallos de nodos dentro de una región. La [Replicación sin líder](../replicación-sin-líder/) o la replicación basada en consenso lo gestionan con menos piezas móviles.
 
 ## Ventajas y desventajas
 
@@ -221,13 +221,13 @@ Dos detalles importan. El líder local incrementa su propia entrada en el vector
 | Admite clientes sin conexión y edición colaborativa | La topología de replicación, los ciclos y los cambios de esquema agregan carga operativa |
 | Los cambios se propagan en segundo plano, desacoplando las regiones | Quienes leen en distintas regiones ven datos distintos por un rato |
 
-La tensión central está entre la disponibilidad y el acuerdo. Cada líder confirma las escrituras sin preguntarles a los demás, que es exactamente lo que hace que el sistema sea rápido y tolerante a las particiones, y exactamente por qué nunca puede prometer que todos estén de acuerdo en este momento. Compras disponibilidad con conflictos. Mantén pequeña la cuenta evitando los conflictos con el enrutamiento por región de origen, reduciendo lo que puede entrar en conflicto a campos independientes y usando tipos de datos cuyas fusiones son correctas por construcción.
+La tensión central está entre la disponibilidad y el acuerdo. Cada líder confirma las escrituras sin preguntarles a los demás, que es exactamente lo que hace que el sistema sea rápido y tolerante a las particiones, y exactamente por qué nunca puede prometer que todos estén de acuerdo en este momento. Compras disponibilidad con conflictos. Mantén pequeño el recuento evitando los conflictos con el enrutamiento por región de origen, reduciendo lo que puede entrar en conflicto a campos independientes y usando tipos de datos cuyas fusiones son correctas por construcción.
 
 ## Notas de implementación
 
 - **Prefiere evitar los conflictos.** Enrutar las escrituras de cada registro a su líder de origen elimina la mayoría de los conflictos; las escrituras multilíder verdaderas entonces solo ocurren durante la conmutación por error.
-- **Evita gana el último escritor con el reloj de pared.** El desfase de los relojes entre líderes puede hacer que gane una escritura más vieja. Usa un [Reloj lógico híbrido](../reloj-lógico-híbrido/) o un [Reloj de Lamport](../reloj-de-lamport/) más un desempate si debes elegir un ganador.
-- **Rastrea la causalidad por registro.** Un [Vector de versiones](../vector-de-versiones/) por registro es lo que separa «más nuevo» de «concurrente».
+- **Evita gana el último escritor con el reloj de pared.** El desfase de los relojes entre líderes puede hacer que gane una escritura más antigua. Usa un [Reloj lógico híbrido](../reloj-lógico-híbrido/) o un [Reloj de Lamport](../reloj-de-lamport/) más un desempate si debes elegir un ganador.
+- **Registra la causalidad por registro.** Un [Vector de versiones](../vector-de-versiones/) por registro es lo que separa «más nuevo» de «concurrente».
 - **Evita los ciclos de replicación.** En las topologías circulares o de todos contra todos, etiqueta cada cambio con su origen y los líderes por los que ha pasado, para que ningún líder aplique o reenvíe el mismo cambio dos veces.
 - **Los borrados necesitan lápidas.** Si quitas un registro por completo, una actualización concurrente tardía puede resucitarlo. Conserva una lápida hasta que cada líder haya visto el borrado.
 - **Cuenta los conflictos.** Registra cada fusión automática. Una tasa de conflictos en aumento a menudo significa que un error de enrutamiento envía las escrituras de un cliente a la región equivocada.
@@ -244,7 +244,7 @@ La tensión central está entre la disponibilidad y el acuerdo. Cada líder conf
 ## Patrones relacionados
 
 - [Replicación primario-réplica](../replicación-primario-réplica/): un líder ordena cada escritura, así que no hay conflictos; la opción predeterminada.
-- [Replicación sin líder](../replicación-sin-líder/): ningún líder en absoluto; los clientes escriben en un quórum, y los conflictos se manejan con metadatos causales similares.
+- [Replicación sin líder](../replicación-sin-líder/): ningún líder en absoluto; los clientes escriben en un quórum, y los conflictos se gestionan con metadatos causales similares.
 - [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/): tipos de datos cuyas fusiones siempre convergen, ideales para datos multilíder.
 - [Vector de versiones](../vector-de-versiones/): los metadatos causales que distinguen las escrituras concurrentes de las secuenciales.
 - [Reloj lógico híbrido](../reloj-lógico-híbrido/): marcas de tiempo que respetan la causalidad mientras se mantienen cerca del reloj de pared, para desempates deterministas.

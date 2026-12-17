@@ -27,7 +27,7 @@ related:
 
 ## Resumen
 
-Un modelo de dominio anémico parece un modelo de dominio visto de lejos: hay clases llamadas `Order`, `Customer` e `Invoice`, conectadas con asociaciones y mapeadas a una base de datos. De cerca, las clases son bolsas de getters y setters, y cada regla de negocio vive en clases de «servicio» que leen campos, calculan y vuelven a escribir los resultados. Martin Fowler le puso nombre en 2003 y resumió el problema: incurre en todos los costos de un modelo de dominio sin rendir ninguno de sus beneficios.
+Un modelo de dominio anémico parece un modelo de dominio visto de lejos: hay clases llamadas `Order`, `Customer` e `Invoice`, conectadas con asociaciones y mapeadas a una base de datos. De cerca, las clases son bolsas de getters y setters, y cada regla de negocio vive en clases de «servicio» que leen campos, calculan y vuelven a escribir los resultados. Martin Fowler le puso nombre en 2003 y resumió el problema: incurre en todos los costes de un modelo de dominio sin rendir ninguno de sus beneficios.
 
 ## También conocido como
 
@@ -40,25 +40,25 @@ Modelo anémico. Algunos equipos describen la misma estructura como «el patrón
 - **Reglas duplicadas entre servicios.** La verificación «un pedido enviado no se puede modificar» aparece en `OrderService`, en `RefundService` y en un controlador de administración, cada una escrita de forma ligeramente distinta.
 - **Es fácil crear estados inválidos.** Cualquier código puede llamar a `order.setStatus("SHIPPED")` en un pedido sin líneas y sin pago. Nada en el objeto lo impide.
 - **[Envidia de funcionalidad](../envidia-de-funcionalidad/) por todas partes.** Los métodos de servicio llaman a `order.getX()`, `order.getY()`, `order.getZ()`, calculan algo y llaman a `order.setW()`. La lógica trata del pedido pero vive fuera de él.
-- **Las pruebas construyen los objetos campo por campo**, luego llaman a un servicio y luego verifican los campos. Las reglas de negocio no se pueden probar sin el servicio y sus dependencias.
+- **Las pruebas construyen los objetos campo por campo**, después llaman a un servicio y después verifican los campos. Las reglas de negocio no se pueden probar sin el servicio y sus dependencias.
 - **Cada clase es una [Clase de datos](../clase-de-datos/).** Una clase de datos es un olor; un modelo completo de ellas es este antipatrón.
 
 ## Causas
 
-- **Los valores predeterminados de los frameworks.** Muchos frameworks de persistencia y serialización históricamente requerían un constructor sin argumentos y setters públicos para cada campo. Los equipos tomaron esos requisitos como una regla de diseño y mantuvieron toda la lógica en otro lado.
+- **Los valores predeterminados de los frameworks.** Muchos frameworks de persistencia y serialización históricamente requerían un constructor sin argumentos y setters públicos para cada campo. Los equipos tomaron esos requisitos como una regla de diseño y mantuvieron toda la lógica en otro sitio.
 - **Capas mal entendidas.** «Mantén la lógica de negocio fuera de la capa de persistencia» se lee como «mantén la lógica de negocio fuera de las entidades». Fowler y Eric Evans señalan que una [Capa de servicio](../capa-de-servicio/) delgada encima de un dominio rico en comportamiento es la forma recomendada; la capa de servicio coordina, el dominio decide.
 - **Hábitos procedimentales.** Los desarrolladores acostumbrados a los procedimientos almacenados o a los scripts piensan en los datos y el comportamiento como separados por naturaleza, y escriben código procedimental con sintaxis de objetos.
 - **Diseño que parte de los datos.** El modelo se generó a partir del esquema de la base de datos, así que las clases reflejan las tablas y el comportamiento no tiene un lugar obvio a donde ir.
 - **Miedo a las entidades «gordas».** Los equipos que alguna vez sufrieron un [Objeto dios](../objeto-dios/) se van al extremo opuesto y prohíben por completo la lógica en las entidades.
-- **Compartir entidades a través de fronteras.** Cuando las mismas clases sirven como cargas útiles de la API, mapeos del ORM (mapeo objeto-relacional) y objetos de dominio, agregarles comportamiento se siente mal, así que nadie lo hace.
+- **Compartir entidades a través de fronteras.** Cuando las mismas clases sirven como cargas útiles de la API, mapeos del ORM (mapeo objeto-relacional) y objetos de dominio, añadirles comportamiento parece incorrecto, así que nadie lo hace.
 
 ## Consecuencias
 
 - **Los invariantes no están protegidos.** El [encapsulamiento](https://en.wikipedia.org/wiki/Encapsulation_(computer_programming)) es la herramienta principal que te da un objeto para mantener los datos consistentes. Con setters públicos en todo, cada llamador debe recordar cada regla, y con el tiempo alguno no lo hará.
-- **La lógica se duplica y se desvía.** La misma regla implementada en tres servicios se vuelve tres reglas sutilmente distintas.
+- **La lógica se duplica y se desvía.** La misma regla implementada en tres servicios se convierte en tres reglas sutilmente distintas.
 - **El cambio está disperso.** Una regla nueva sobre los pedidos requiere encontrar cada servicio que toca pedidos, que es el olor de [Cirugía de escopeta](../cirugía-de-escopeta/).
-- **Los servicios crecen hasta volverse objetos dios.** El comportamiento tiene que vivir en algún lugar. Sin un hogar en la entidad, se acumula en unos cuantos servicios grandes que lo saben todo.
-- **Pagas por el mapeo y no recibes nada a cambio.** Como señala Fowler, el costo principal de un modelo de dominio es el mapeo incómodo entre los objetos y una base de datos relacional. Vale la pena pagar ese costo solo si usas técnicas orientadas a objetos para organizar lógica compleja. Un modelo anémico lo paga y luego escribe código al estilo de [Guion de transacción](../guion-de-transacción/) de todos modos.
+- **Los servicios crecen hasta convertirse en objetos dios.** El comportamiento tiene que vivir en algún lugar. Sin un hogar en la entidad, se acumula en unos cuantos servicios grandes que lo saben todo.
+- **Pagas por el mapeo y no recibes nada a cambio.** Como señala Fowler, el coste principal de un modelo de dominio es el mapeo incómodo entre los objetos y una base de datos relacional. Vale la pena pagar ese coste solo si usas técnicas orientadas a objetos para organizar lógica compleja. Un modelo anémico lo paga y después escribe código al estilo de [Guion de transacción](../guion-de-transacción/) de todos modos.
 - **El lenguaje del negocio desaparece del código.** El [lenguaje ubicuo](https://en.wikipedia.org/wiki/Domain-driven_design) de Evans vive en nombres de métodos como `order.submit()`. Con solo setters, el código habla de campos, no de lo que hace el negocio.
 
 ## Ejemplo
@@ -139,7 +139,7 @@ async function forceShip(orders: OrderRepository, id: string): Promise<void> {
 }
 ```
 
-Cada regla sobre los pedidos está fuera de `Order`. `applyDiscount` olvidó la verificación de borrador que tiene `addLine`. `forceShip` mueve un borrador directamente a enviado. `totalCents` es un campo almacenado al que cualquier código le puede asignar cualquier número, y es correcto solo si cada escritor se acuerda de llamar a `computeTotal`. Probar que «los descuentos no pueden exceder el 30%» significa construir un repositorio falso y llamar a un servicio, aunque la regla no involucra ninguna E/S (entrada/salida). Nada de esto es un bug en una sola línea; es un diseño que hace normales estos bugs.
+Cada regla sobre los pedidos está fuera de `Order`. `applyDiscount` olvidó la verificación de borrador que tiene `addLine`. `forceShip` mueve un borrador directamente a enviado. `totalCents` es un campo almacenado al que cualquier código le puede asignar cualquier número, y es correcto solo si cada escritor se acuerda de llamar a `computeTotal`. Probar que «los descuentos no pueden exceder el 30 %» significa construir un repositorio falso y llamar a un servicio, aunque la regla no involucra ninguna E/S (entrada/salida). Nada de esto es un bug en una sola línea; es un diseño que hace normales estos bugs.
 
 ## Solución refactorizada
 
@@ -235,7 +235,7 @@ Una ruta de migración segura para una base de código existente:
 5. **Reemplaza los campos derivados almacenados** como `totalCents` con getters calculados, usando [Reemplazar variable derivada con consulta](../reemplazar-variable-derivada-con-consulta/).
 6. **Repite** con el siguiente agregado. No intentes convertir todo el modelo en una sola publicación.
 
-Cuidado con la falla opuesta. Meter la persistencia, el correo y las llamadas HTTP dentro de `Order` no cura la anemia; crea un [Objeto dios](../objeto-dios/). Los objetos de dominio deberían ser dueños de las reglas de dominio (validaciones, cálculos, transiciones de estado), no de la infraestructura.
+Cuidado con el fallo opuesto. Meter la persistencia, el correo y las llamadas HTTP dentro de `Order` no cura la anemia; crea un [Objeto dios](../objeto-dios/). Los objetos de dominio deberían ser dueños de las reglas de dominio (validaciones, cálculos, transiciones de estado), no de la infraestructura.
 
 ## Cuándo usarlo
 
@@ -248,16 +248,16 @@ Un modelo de registros simples con la lógica en servicios es una elección razo
 
 ## Cuándo no usarlo
 
-- **Cuando las reglas de negocio son complejas y cambian seguido.** Ese es exactamente el momento en que un [Modelo de dominio](../modelo-de-dominio/) rinde frutos y en que la anemia cuesta más.
+- **Cuando las reglas de negocio son complejas y cambian a menudo.** Ese es exactamente el momento en que un [Modelo de dominio](../modelo-de-dominio/) rinde frutos y en que la anemia cuesta más.
 - **Cuando la misma regla se impone en varios servicios.** La duplicación es la señal más clara de que la regla pertenece al objeto.
 - **Cuando siguen apareciendo estados inválidos en los datos de producción.** Los setters públicos están dejando que los llamadores se salten reglas que el objeto debería imponer.
-- **Cuando ya pagas por un modelo de objetos mapeado con un ORM.** Si cargas con el costo del mapeo, aprovecha el beneficio de poner comportamiento en los objetos.
+- **Cuando ya pagas por un modelo de objetos mapeado con un ORM.** Si cargas con el coste del mapeo, aprovecha el beneficio de poner comportamiento en los objetos.
 - **Cuando practicas el diseño guiado por el dominio.** Los agregados existen para proteger los invariantes; un agregado con setters públicos no protege nada.
 
 ## Patrones relacionados
 
 - [Modelo de dominio](../modelo-de-dominio/): el patrón que un modelo anémico no logra ser; objetos que combinan datos y comportamiento.
-- [Guion de transacción](../guion-de-transacción/): la alternativa honesta. Si la lógica procedimental se ajusta al problema, úsala a propósito y sáltate el costo de mapeo del modelo de dominio.
+- [Guion de transacción](../guion-de-transacción/): la alternativa honesta. Si la lógica procedimental se ajusta al problema, úsala a propósito y sáltate el coste de mapeo del modelo de dominio.
 - [Capa de servicio](../capa-de-servicio/): legítima cuando es delgada y coordina; la anemia aparece cuando guarda las reglas de negocio.
 - [Ordena, no preguntes](../ordena-no-preguntes/): el principio que rompe el código anémico al pedirles datos a los objetos y decidir en su nombre.
 - [Experto en información](../experto-en-información/): la heurística de GRASP (General Responsibility Assignment Software Patterns) que dice que el comportamiento va con los datos.

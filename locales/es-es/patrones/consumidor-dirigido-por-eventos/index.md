@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un consumidor dirigido por eventos registra un callback con el sistema de mensajería y luego no hace nada hasta que llega un mensaje. El cliente de mensajería llama al manejador con cada mensaje a medida que se entrega, así que la aplicación reacciona de inmediato sin ejecutar su propio ciclo de recepción. Es la contraparte basada en el empuje del [Consumidor por sondeo](../consumidor-por-sondeo/), y el estilo predeterminado de la mayoría de las APIs de listeners de mensajes.
+Un consumidor dirigido por eventos registra un callback con el sistema de mensajería y luego no hace nada hasta que llega un mensaje. El cliente de mensajería llama al manejador con cada mensaje a medida que se entrega, así que la aplicación reacciona de inmediato sin ejecutar su propio bucle de recepción. Es la contraparte basada en el empuje del [Consumidor por sondeo](../consumidor-por-sondeo/), y el estilo predeterminado de la mayoría de las APIs de listeners de mensajes.
 
 ## También conocido como
 
@@ -43,26 +43,26 @@ Procesar los mensajes en cuanto están disponibles, dejando que el sistema de me
 
 ## Problema
 
-Una plataforma de pagos publica un mensaje de «pago capturado» cada vez que un cargo a tarjeta tiene éxito. El servicio de pedidos debe marcar el pedido como pagado y liberarlo al almacén en cuestión de segundos, porque los clientes miran la página del pedido y el almacén surte casi en tiempo real.
+Una plataforma de pagos publica un mensaje de «pago capturado» cada vez que un cargo a tarjeta tiene éxito. El servicio de pedidos debe marcar el pedido como pagado y liberarlo al almacén en cuestión de segundos, porque los clientes miran la página del pedido y el almacén prepara los pedidos casi en tiempo real.
 
-La primera implementación era un ciclo que llamaba a `receive()` con un tiempo de espera de un segundo. Funcionaba, pero cada instancia tenía todo el día un hilo bloqueado en esa llamada, la mayor parte del tiempo sobre una cola vacía. Cuando el equipo agregó una segunda cola para los reembolsos y una tercera para los contracargos, tenían tres ciclos por instancia, tres juegos de lógica de tiempo de espera y de apagado, y aún hasta un segundo de latencia extra cada vez que llegaba un mensaje justo después de que un sondeo se rendía. El código que de verdad importaba, «marcar el pedido como pagado», estaba enterrado dentro de una plomería que no tenía nada que ver con los pedidos.
+La primera implementación era un bucle que llamaba a `receive()` con un tiempo de espera de un segundo. Funcionaba, pero cada instancia tenía todo el día un hilo bloqueado en esa llamada, la mayor parte del tiempo sobre una cola vacía. Cuando el equipo agregó una segunda cola para los reembolsos y una tercera para los contracargos, tenían tres bucles por instancia, tres juegos de lógica de tiempo de espera y de apagado, y aún hasta un segundo de latencia extra cada vez que llegaba un mensaje justo después de que un sondeo se rendía. El código que de verdad importaba, «marcar el pedido como pagado», estaba enterrado dentro de una fontanería que no tenía nada que ver con los pedidos.
 
 Lo que el equipo quería era decir «cuando llegue un mensaje de pago capturado, llama a esta función» y dejar que el cliente de mensajería se preocupara por las conexiones, los hilos y la espera.
 
 ## Contexto y fuerzas
 
-- **Latencia.** Los mensajes deberían manejarse en el momento en que llegan, sin un intervalo de sondeo de por medio.
-- **Costo en inactividad.** La mayor parte del tiempo no hay nada que hacer; un consumidor no debería quemar un hilo ni una solicitud de red esperando.
-- **Separación de responsabilidades.** Los manejadores de negocio no deberían contener ciclos de recepción, tiempos de espera ni lógica de reconexión.
+- **Latencia.** Los mensajes deberían procesarse en el momento en que llegan, sin un intervalo de sondeo de por medio.
+- **Coste en inactividad.** La mayor parte del tiempo no hay nada que hacer; un consumidor no debería quemar un hilo ni una solicitud de red esperando.
+- **Separación de responsabilidades.** Los manejadores de negocio no deberían contener bucles de recepción, tiempos de espera ni lógica de reconexión.
 - **Control de flujo.** Un sistema basado en el empuje puede entregar más rápido de lo que el manejador puede procesar, así que algo debe limitar cuánto hay en tránsito.
 - **Concurrencia.** Los callbacks pueden llegar en hilos (o turnos del ciclo de eventos) que la aplicación no creó, lo que afecta el orden y el estado compartido.
-- **Manejo de errores.** Cuando el sistema de mensajería te llama, también necesita enterarse de si tuviste éxito, para que las fallas puedan reintentarse o mandarse a mensajes muertos.
+- **Gestión de errores.** Cuando el sistema de mensajería te llama, también necesita enterarse de si tuviste éxito, para que los fallos puedan reintentarse o mandarse a mensajes muertos.
 
 ## Solución
 
 Dale un manejador al cliente de mensajería y deja que te llame. La aplicación se suscribe a un canal con un callback y devuelve. La biblioteca cliente (o el broker, mediante el cliente) entrega cada mensaje invocando el callback. Cuando el manejador termina, acusa recibo del mensaje; cuando falla, lo rechaza para que el broker pueda volver a entregarlo o enrutarlo a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/).
 
-Hohpe y Woolf lo describen como un consumidor «al que se le entregan automáticamente los mensajes a medida que se entregan en el canal». También señalan que la forma en que el sistema de mensajería obtiene el mensaje es un detalle de implementación. Eso importa en la práctica: muchos listeners «dirigidos por eventos» son un ciclo de sondeo del framework que invoca tu callback, lo que sigue siendo este patrón desde el punto de vista de la aplicación. La propiedad que lo define es la inversión de control, el [callback](https://en.wikipedia.org/wiki/Callback_(computer_programming)), y no el protocolo de transmisión.
+Hohpe y Woolf lo describen como un consumidor «al que se le entregan automáticamente los mensajes a medida que se entregan en el canal». También señalan que la forma en que el sistema de mensajería obtiene el mensaje es un detalle de implementación. Eso importa en la práctica: muchos listeners «dirigidos por eventos» son un bucle de sondeo del framework que invoca tu callback, lo que sigue siendo este patrón desde el punto de vista de la aplicación. La propiedad que lo define es la inversión de control, el [callback](https://en.wikipedia.org/wiki/Callback_(computer_programming)), y no el protocolo de transmisión.
 
 Los participantes son:
 
@@ -193,14 +193,14 @@ process.once("SIGTERM", async () => {
 });
 ```
 
-Observa lo que la aplicación no contiene: ningún ciclo, ningún tiempo de espera de recepción, ningún sueño. El manejador se ejecuta solo cuando hay trabajo. La llamada `prefetch(20)` es la línea crucial. Sin ella, RabbitMQ empuja tantos mensajes como tenga la cola, y una ráfaga puede abrumar al proceso. Con ella, hay como máximo 20 mensajes sin acuse de recibo en tránsito por canal, lo que le da a un consumidor de empuje la misma [Contrapresión](../contrapresión/) que un consumidor por sondeo obtiene gratis. El apagado primero cancela la suscripción, para que el broker deje de entregar, y luego espera a que los manejadores en tránsito terminen y acusen recibo.
+Observa lo que la aplicación no contiene: ningún bucle, ningún tiempo de espera de recepción, ningún sueño. El manejador se ejecuta solo cuando hay trabajo. La llamada `prefetch(20)` es la línea crucial. Sin ella, RabbitMQ empuja tantos mensajes como tenga la cola, y una ráfaga puede abrumar al proceso. Con ella, hay como máximo 20 mensajes sin acuse de recibo en tránsito por canal, lo que le da a un consumidor de empuje la misma [Contrapresión](../contrapresión/) que un consumidor por sondeo obtiene gratis. El apagado primero cancela la suscripción, para que el broker deje de entregar, y luego espera a que los manejadores en tránsito terminen y acusen recibo.
 
 ## Cuándo usarlo
 
-- Los mensajes deberían manejarse con una latencia mínima, y el tiempo entre la llegada y el procesamiento les importa a las personas usuarias.
+- Los mensajes deberían procesarse con una latencia mínima, y el tiempo entre la llegada y el procesamiento les importa a las personas usuarias.
 - El tráfico es irregular y no quieres hilos ni solicitudes gastados esperando en colas vacías.
 - Quieres que los manejadores contengan solo lógica de negocio, y que la gestión de conexiones y de hilos se le deje a una biblioteca cliente o a un contenedor.
-- Un proceso consume de varios canales; registrar varios callbacks es más simple que ejecutar varios ciclos de recepción.
+- Un proceso consume de varios canales; registrar varios callbacks es más simple que ejecutar varios bucles de recepción.
 - Tu entorno de ejecución ya es dirigido por eventos, como Node.js con su [ciclo de eventos](https://en.wikipedia.org/wiki/Event_loop), donde las llamadas de recepción bloqueantes no serían naturales.
 
 ## Cuándo no usarlo
@@ -214,21 +214,21 @@ Observa lo que la aplicación no contiene: ningún ciclo, ningún tiempo de espe
 
 | Ventajas | Desventajas |
 | --- | --- |
-| La latencia más baja desde la llegada hasta el manejo | El flujo de control está invertido; el cliente decide cuándo se ejecuta tu código |
+| La latencia más baja desde la llegada hasta el procesamiento | El flujo de control está invertido; el cliente decide cuándo se ejecuta tu código |
 | Sin hilos inactivos ni sondeos vacíos en el código de la aplicación | Necesita control de flujo explícito (prefetch, límites de concurrencia) para evitar la sobrecarga |
-| Los manejadores de negocio se mantienen pequeños y libres de plomería | Los hilos de callback o los manejadores concurrentes complican el orden y el estado compartido |
+| Los manejadores de negocio se mantienen pequeños y libres de fontanería | Los hilos de callback o los manejadores concurrentes complican el orden y el estado compartido |
 | Pueden consumirse muchos canales con poco código | Los errores en los callbacks son fáciles de tragarse; los rechazos no manejados pueden perder acuses de recibo |
-| Encaja con los entornos de ciclo de eventos y los contenedores de listeners | Es más difícil de pausar o agrupar que un ciclo del que eres dueño |
+| Encaja con los entornos de ciclo de eventos y los contenedores de listeners | Es más difícil de pausar o agrupar que un bucle del que eres dueño |
 
-La tensión central está entre la capacidad de respuesta y el control. La entrega por empuje es rápida y mantiene limpio el código de la aplicación, pero le entrega a alguien más el control de cuándo se ejecuta tu código. Recuperas el control mediante la configuración: un límite de prefetch o de concurrencia decide cuánto trabajo puede estar en tránsito, un modo de acuse de recibo decide cuándo cuenta un mensaje como terminado, y un apagado de cancelar y luego vaciar decide cómo detenerse. Haz bien esas tres cosas y un consumidor dirigido por eventos es el tipo más fácil con el cual convivir; déjalas en sus valores predeterminados y es el tipo más fácil de sobrecargar.
+La tensión central está entre la capacidad de respuesta y el control. La entrega por empuje es rápida y mantiene limpio el código de la aplicación, pero le entrega a otra persona el control de cuándo se ejecuta tu código. Recuperas el control mediante la configuración: un límite de prefetch o de concurrencia decide cuánto trabajo puede estar en tránsito, un modo de acuse de recibo decide cuándo cuenta un mensaje como terminado, y un apagado de cancelar y luego vaciar decide cómo detenerse. Haz bien esas tres cosas y un consumidor dirigido por eventos es el tipo más fácil con el cual convivir; déjalas en sus valores predeterminados y es el tipo más fácil de sobrecargar.
 
 ## Notas de implementación
 
-- **Fija un límite de prefetch o de concurrencia.** En RabbitMQ usa `basic.qos` (prefetch); en Azure Service Bus fija `maxConcurrentCalls`; en Spring fija la concurrencia del contenedor de listeners. El empuje sin límites es la falla más común de este patrón.
+- **Fija un límite de prefetch o de concurrencia.** En RabbitMQ usa `basic.qos` (prefetch); en Azure Service Bus fija `maxConcurrentCalls`; en Spring fija la concurrencia del contenedor de listeners. El empuje sin límites es el fallo más común de este patrón.
 - **Usa el acuse de recibo manual.** El acuse de recibo automático al entregar significa que una caída a la mitad del manejador pierde el mensaje. Acusa recibo después de que el trabajo se confirme, y haz del manejador un [Receptor idempotente](../receptor-idempotente/) porque las reentregas van a ocurrir.
 - **Nunca dejes que un manejador falle en silencio.** En Node.js, un callback asíncrono que lanza una excepción produce un rechazo no manejado y del mensaje nunca se acusa recibo ni se rechaza. Atrapa cada error dentro del manejador y decide de forma explícita.
-- **Distingue los mensajes envenenados de las fallas transitorias.** Los datos mal formados deberían ir de inmediato a un destino de mensajes muertos; un tiempo de espera agotado de la base de datos merece un reintento, idealmente con un retraso.
-- **Vigila la vida del consumidor.** Los brokers pueden cancelar consumidores (cola borrada, conmutación por error de un nodo). Maneja la notificación de cancelación y reconéctate, o deja que el proceso termine y se reinicie.
+- **Distingue los mensajes envenenados de los fallos transitorios.** Los datos mal formados deberían ir de inmediato a un destino de mensajes muertos; un tiempo de espera agotado de la base de datos merece un reintento, idealmente con un retraso.
+- **Vigila la vida del consumidor.** Los brokers pueden cancelar consumidores (cola borrada, conmutación por error de un nodo). Gestiona la notificación de cancelación y reconéctate, o deja que el proceso termine y se reinicie.
 - **Mantén delgados los manejadores.** Convierte el mensaje, llama a un servicio de dominio, acusa recibo. Esto mantiene la lógica de dominio comprobable sin un broker.
 - **Prueba sin un broker.** Llama al manejador directamente con un mensaje falso y un canal falso, y verifica las llamadas a `ack` y `nack`.
 
@@ -236,7 +236,7 @@ La tensión central está entre la capacidad de respuesta y el control. La entre
 
 - La interfaz `MessageListener` de Jakarta Messaging y los beans dirigidos por mensajes de Jakarta EE son la forma clásica del patrón.
 - Los consumidores de RabbitMQ registrados con `basic.consume` reciben entregas empujadas; la documentación de RabbitMQ recomienda esto en lugar de sondear con `basic.get`.
-- Las anotaciones `@JmsListener`, `@RabbitListener` y `@KafkaListener` de Spring ocultan el ciclo de recepción dentro de un contenedor de listeners e invocan tu método por mensaje. Spring Integration expone la misma idea como un extremo `EventDrivenConsumer`.
+- Las anotaciones `@JmsListener`, `@RabbitListener` y `@KafkaListener` de Spring ocultan el bucle de recepción dentro de un contenedor de listeners e invocan tu método por mensaje. Spring Integration expone la misma idea como un extremo `EventDrivenConsumer`.
 - Los SDKs de Azure Service Bus ofrecen un procesador que invoca un manejador de mensajes con concurrencia configurable.
 - Google Cloud Pub/Sub admite suscripciones de empuje, donde el servicio llama a un extremo HTTPS por cada mensaje.
 

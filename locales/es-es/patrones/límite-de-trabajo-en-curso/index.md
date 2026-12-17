@@ -3,7 +3,7 @@ title: Límite de trabajo en curso
 slug: límite-de-trabajo-en-curso
 category: organizational
 kind: pattern
-summary: Pon un tope a cuántos elementos de trabajo puede haber a la vez en cada etapa de un flujo de trabajo, para que el equipo termine el trabajo antes de empezar más y el flujo se vuelva más rápido y predecible.
+summary: Pon un tope a cuántos elementos de trabajo puede haber a la vez en cada etapa de un flujo de trabajo, para que el equipo termine el trabajo antes de empezar más y el flujo sea más rápido y predecible.
 aliases:
   - Límite de WIP
   - Límite de Kanban
@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un límite de trabajo en curso (WIP, work in progress) es un tope explícito al número de elementos permitidos a la vez en una etapa de un flujo de trabajo, o en todo el flujo. Cuando una etapa está llena, nadie extrae trabajo nuevo a ella; la gente ayuda a terminar o a desbloquear lo que ya está ahí. Los límites de WIP son la práctica que define el [método Kanban](https://en.wikipedia.org/wiki/Kanban_(development)) para el trabajo del conocimiento, y convierten un sistema de empuje, donde el trabajo se asigna en cuanto llega, en un sistema de jalón, donde el trabajo se empieza solo cuando hay capacidad para terminarlo.
+Un límite de trabajo en curso (WIP, work in progress) es un tope explícito al número de elementos permitidos a la vez en una etapa de un flujo de trabajo, o en todo el flujo. Cuando una etapa está llena, nadie extrae trabajo nuevo a ella; la gente ayuda a terminar o a desbloquear lo que ya está ahí. Los límites de WIP son la práctica que define el [método Kanban](https://en.wikipedia.org/wiki/Kanban_(development)) para el trabajo del conocimiento, y convierten un sistema de empuje, donde el trabajo se asigna en cuanto llega, en un sistema pull (de arrastre), donde el trabajo se empieza solo cuando hay capacidad para terminarlo.
 
 ## También conocido como
 
@@ -45,36 +45,36 @@ Acortar el tiempo de entrega, exponer los cuellos de botella y mejorar la previs
 
 Un equipo de seis desarrolladores da soporte a un sistema de gestión de almacenes. El tablero muestra 31 tarjetas «En curso», 14 «En revisión» y 9 «Listas para QA». Cada desarrollador tiene cuatro o cinco cosas abiertas. Cuando se pregunta cuándo se entregará una corrección específica, nadie puede decirlo; la respuesta honesta es «entre tres días y seis semanas».
 
-Los síntomas son conocidos. Las revisiones de código esperan días porque todos están ocupados empezando trabajo nuevo. Los pull requests se quedan viejos y chocan entre sí. El cambio de contexto se come horas: un desarrollador vuelve a una rama después de una semana y pasa la mañana recordando para qué era. La única tester está enterrada, así que el código terminado se apila sin probar frente a ella, mientras los desarrolladores siguen produciendo más. Los elementos urgentes se saltan la fila, lo que empuja todo lo demás más atrás. Cada persona está ocupada al máximo, y aun así el equipo entrega despacio.
+Los síntomas son conocidos. Las revisiones de código esperan días porque todos están ocupados empezando trabajo nuevo. Los pull requests se quedan obsoletos y chocan entre sí. El cambio de contexto se come horas: un desarrollador vuelve a una rama después de una semana y pasa la mañana recordando para qué era. La única tester está enterrada, así que el código terminado se apila sin probar frente a ella, mientras los desarrolladores siguen produciendo más. Los elementos urgentes se saltan la cola, lo que empuja todo lo demás más atrás. Cada persona está ocupada al máximo, y aun así el equipo entrega despacio.
 
 La causa raíz no es el esfuerzo ni la habilidad. Es que el sistema admite más trabajo del que puede completar, y nada en el proceso dice «deja de empezar».
 
 ## Contexto y fuerzas
 
-- **Más trabajo concurrente significa esperas más largas.** La [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law) dice que, en un sistema estable, el trabajo en curso promedio es igual al rendimiento promedio multiplicado por el tiempo de entrega promedio. Con el rendimiento más o menos fijo, más WIP significa que cada elemento tarda más.
-- **La utilización se siente productiva.** Mantener a todos ocupados parece eficiente, pero las colas crecen de forma pronunciada conforme la utilización se acerca al 100%, como predice la [teoría de colas](https://en.wikipedia.org/wiki/Queueing_theory).
-- **Los costos de cambiar de tarea son reales.** La [multitarea humana](https://en.wikipedia.org/wiki/Human_multitasking) degrada el desempeño; cambiar entre tareas cuesta tiempo para reconstruir el contexto.
+- **Más trabajo concurrente significa esperas más largas.** La [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law) dice que, en un sistema estable, el trabajo en curso medio es igual al rendimiento medio multiplicado por el tiempo de entrega medio. Con el rendimiento más o menos fijo, más WIP significa que cada elemento tarda más.
+- **La utilización se siente productiva.** Mantener a todos ocupados parece eficiente, pero las colas crecen de forma pronunciada conforme la utilización se acerca al 100 %, como predice la [teoría de colas](https://en.wikipedia.org/wiki/Queueing_theory).
+- **Los costes de cambiar de tarea son reales.** La [multitarea humana](https://en.wikipedia.org/wiki/Human_multitasking) degrada el desempeño; cambiar entre tareas cuesta tiempo para reconstruir el contexto.
 - **Los cuellos de botella se esconden en la abundancia.** Cuando cada etapa está sobrecargada, no puedes ver cuál restringe a todo el sistema.
 - **El tiempo ocioso es incómodo.** Una etapa llena significa que algunas personas no pueden empezar trabajo nuevo, y deben encontrar otras formas de ayudar.
-- **La urgencia está repartida de forma dispareja.** Algo del trabajo de verdad tiene que acelerarse, y un límite rígido puede bloquearlo.
+- **La urgencia está repartida de forma irregular.** Algo del trabajo de verdad tiene que acelerarse, y un límite rígido puede bloquearlo.
 
 ## Solución
 
-Haz visible el flujo de trabajo como un tablero con una columna por etapa, y luego ponle un número a cada columna: el máximo de tarjetas que puede contener. El trabajo se mueve al ser *jalado* a una etapa cuando esa etapa tiene espacio, nunca empujado porque la etapa anterior terminó. Cuando una etapa está en su límite, las personas río arriba dejan de empezar trabajo nuevo y en su lugar ayudan río abajo: revisando, probando, programando en pareja en un elemento bloqueado o corrigiendo la causa del bloqueo. El trabajo terminado se define con una [Definición de terminado](../definición-de-terminado/) compartida, para que una tarjeta no pueda salir a medio terminar de una etapa para hacer espacio.
+Haz visible el flujo de trabajo como un tablero con una columna por etapa, y después ponle un número a cada columna: el máximo de tarjetas que puede contener. El trabajo se mueve al ser *arrastrado* a una etapa cuando esa etapa tiene espacio, nunca empujado porque la etapa anterior terminó. Cuando una etapa está en su límite, las personas aguas arriba dejan de empezar trabajo nuevo y en su lugar ayudan aguas abajo: revisando, probando, programando en pareja en un elemento bloqueado o corrigiendo la causa del bloqueo. El trabajo terminado se define con una [Definición de terminado](../definición-de-terminado/) compartida, para que una tarjeta no pueda salir a medio terminar de una etapa para hacer espacio.
 
-*Kanban* de David J. Anderson describe cómo equipos de Microsoft y Corbis introdujeron límites en procesos existentes y vieron bajar los tiempos de entrega y volverse predecible la entrega. El lema del método es «deja de empezar, empieza a terminar».
+*Kanban* de David J. Anderson describe cómo equipos de Microsoft y Corbis introdujeron límites en procesos existentes y vieron bajar los tiempos de entrega y hacerse predecible la entrega. El lema del método es «deja de empezar, empieza a terminar».
 
 Los participantes son:
 
 - **Las etapas del flujo de trabajo**: las columnas del tablero, que reflejan cómo fluye de verdad el trabajo hoy, no un proceso ideal.
-- **Los límites**: por etapa, por persona o para todo el sistema. Un punto de partida común es un poco arriba del número actual de personas que trabajan en esa etapa, y luego se ajusta hacia abajo.
-- **Señales de jalón**: un espacio vacío por debajo del límite es la señal de que puede entrar trabajo nuevo.
+- **Los límites**: por etapa, por persona o para todo el sistema. Un punto de partida común es un poco por encima del número actual de personas que trabajan en esa etapa, y después se ajusta hacia abajo.
+- **Señales de arrastre**: un espacio vacío por debajo del límite es la señal de que puede entrar trabajo nuevo.
 - **Clases de servicio**: políticas para distintos tipos de trabajo, como un carril urgente con un límite de uno, que dejan pasar los elementos urgentes sin abolir los límites.
 - **Métricas de flujo**: tiempo de entrega, rendimiento y WIP a lo largo del tiempo, a menudo mostrados en un [diagrama de flujo acumulado](https://en.wikipedia.org/wiki/Cumulative_flow_diagram).
 
 ### En qué se distingue de sus vecinos
 
-Un límite de WIP pone un tope a *cuántos* elementos están en vuelo; el [Tiempo acotado](../tiempo-acotado/) pone un tope a *cuánto tiempo* dura una actividad. Scrum limita el WIP de forma indirecta al fijar lo que entra a un Sprint; Kanban lo limita de forma directa, por etapa, sin iteraciones. En los sistemas de software, la misma idea aparece como el [Mamparo](../mamparo/) (un tope de concurrencia por dependencia), la [Contrapresión](../contrapresión/) (una etapa río abajo que señala que está llena para que la de río arriba baje el ritmo) y la [Limitación de tasa](../limitación-de-tasa/) (un tope a las llegadas por unidad de tiempo en lugar de a los elementos concurrentes). Un límite de WIP es el análogo en procesos humanos de la contrapresión.
+Un límite de WIP pone un tope a *cuántos* elementos están en vuelo; el [Tiempo acotado](../tiempo-acotado/) pone un tope a *cuánto tiempo* dura una actividad. Scrum limita el WIP de forma indirecta al fijar lo que entra a un Sprint; Kanban lo limita de forma directa, por etapa, sin iteraciones. En los sistemas de software, la misma idea aparece como el [Mamparo](../mamparo/) (un tope de concurrencia por dependencia), la [Contrapresión](../contrapresión/) (una etapa aguas abajo que señala que está llena para que la de aguas arriba baje el ritmo) y la [Limitación de tasa](../limitación-de-tasa/) (un tope a las llegadas por unidad de tiempo en lugar de a los elementos concurrentes). Un límite de WIP es el análogo en procesos humanos de la contrapresión.
 
 ## Estructura
 
@@ -92,7 +92,7 @@ Las tarjetas entran a Develop solo cuando tiene menos de cuatro elementos. Cuand
 
 ## Ejemplo
 
-El siguiente TypeScript modela el tablero de un equipo que hace cumplir los límites y reporta métricas de flujo. Las herramientas de tableros implementan las mismas reglas; escribirlas como código hace explícitas y comprobables las políticas.
+El siguiente TypeScript modela el tablero de un equipo que hace cumplir los límites e informa de métricas de flujo. Las herramientas de tableros implementan las mismas reglas; escribirlas como código hace explícitas y comprobables las políticas.
 
 ```typescript
 type Stage = "backlog" | "develop" | "review" | "test" | "done";
@@ -207,7 +207,7 @@ El desarrollador que tiene WMS-219 ahora revisa uno de los dos pull requests en 
 
 - El trabajo llega de forma continua, como en los equipos de mantenimiento, soporte, plataforma u operaciones, donde las iteraciones encajan mal.
 - Los tiempos de entrega son largos e impredecibles, y la gente tiene muchos elementos abiertos a la vez.
-- El trabajo se apila frente a una etapa (revisión, pruebas, aprobación de despliegue), y quieres que el cuello de botella se vuelva visible.
+- El trabajo se apila frente a una etapa (revisión, pruebas, aprobación de despliegue), y quieres que el cuello de botella se haga visible.
 - Quieres mejorar un proceso existente de forma gradual, sin reorganizar primero los papeles. El método de Anderson empieza con lo que haces hoy.
 - Los equipos que ya usan iteraciones todavía ven demasiado empezado y muy poco terminado dentro de cada iteración.
 
@@ -215,7 +215,7 @@ El desarrollador que tiene WMS-219 ahora revisa uno de los dos pull requests en 
 
 - Una sola persona trabaja sola en una cosa a la vez. El límite ya es uno; formalizarlo no aporta nada.
 - El flujo de trabajo no tiene etapas repetibles, por ejemplo un esfuerzo de investigación de una sola vez. Un enfoque de [Tiempo acotado](../tiempo-acotado/) encaja mejor.
-- La gerencia va a tratar la capacidad ociosa como desperdicio y castigar a la gente por no empezar trabajo nuevo. Los límites se van a ignorar en silencio; corrige primero esa cultura.
+- La dirección va a tratar la capacidad ociosa como desperdicio y castigar a la gente por no empezar trabajo nuevo. Los límites se van a ignorar en silencio; corrige primero esa cultura.
 - La restricción está por completo fuera del equipo, como una ventana de entregas mensual. Los límites van a mostrar la cola pero no pueden acortarla por sí solos; atiende la restricción externa, por ejemplo con la [Entrega continua](../entrega-continua/).
 - Como sustituto de decir que no. Un límite de WIP controla el flujo dentro del sistema; no decide qué debería entrar al backlog.
 
@@ -224,18 +224,18 @@ El desarrollador que tiene WMS-219 ahora revisa uno de los dos pull requests en 
 | Ventajas | Desventajas |
 | --- | --- |
 | Tiempos de entrega más cortos y predecibles | A veces la gente no tiene nada «suyo» que empezar, lo que se siente improductivo |
-| Los cuellos de botella se vuelven visibles en lugar de esconderse en colas | Los límites demasiado bajos causan inanición y ocio frecuente |
-| Menos cambio de contexto y menos ramas viejas | Los límites demasiado altos no cambian nada y dan una falsa tranquilidad |
+| Los cuellos de botella se hacen visibles en lugar de esconderse en colas | Los límites demasiado bajos causan inanición y ocio frecuente |
+| Menos cambio de contexto y menos ramas obsoletas | Los límites demasiado altos no cambian nada y dan una falsa tranquilidad |
 | Fomenta la colaboración y volcarse sobre el trabajo bloqueado | Requiere disciplina; los límites se erosionan en silencio bajo presión |
 | Hace posible el pronóstico a partir de los datos de rendimiento | Se puede abusar de las políticas de urgencia hasta que todo sea urgente |
 
-La tensión central está entre la eficiencia de recursos y la eficiencia de flujo. La gestión tradicional optimiza para mantener ocupada a cada persona, lo que maximiza la utilización local y alarga las colas. Los límites de WIP optimizan para que cada elemento de trabajo se mueva rápido de principio a fin, lo que a veces deja a una persona sin trabajo nuevo que empezar. Los equipos resuelven esto redefiniendo «ocupado»: cuando tu columna está llena, lo más productivo que puedes hacer es ayudar a terminar algo río abajo, mejorar una herramienta o eliminar la causa de un bloqueo recurrente. Aceptar algo de holgura en las personas es el precio de la velocidad en el sistema.
+La tensión central está entre la eficiencia de recursos y la eficiencia de flujo. La gestión tradicional optimiza para mantener ocupada a cada persona, lo que maximiza la utilización local y alarga las colas. Los límites de WIP optimizan para que cada elemento de trabajo se mueva rápido de principio a fin, lo que a veces deja a una persona sin trabajo nuevo que empezar. Los equipos resuelven esto redefiniendo «ocupado»: cuando tu columna está llena, lo más productivo que puedes hacer es ayudar a terminar algo aguas abajo, mejorar una herramienta o eliminar la causa de un bloqueo recurrente. Aceptar algo de holgura en las personas es el precio de la velocidad en el sistema.
 
 ## Notas de implementación
 
 - **Mapea primero el flujo de trabajo real.** Las columnas deberían reflejar cómo se mueve de verdad el trabajo hoy, incluidos los estados de espera como «listo para revisión».
-- **Empieza holgado y luego aprieta.** Empieza cerca del WIP actual y baja los límites paso a paso conforme el equipo se adapta; los primeros límites agresivos causan rebelión.
-- **Cuenta los elementos bloqueados contra el límite.** Si no, bloquear se vuelve una forma de hacer espacio, y nada empuja a nadie a desbloquear.
+- **Empieza holgado y después aprieta.** Empieza cerca del WIP actual y baja los límites paso a paso conforme el equipo se adapta; los primeros límites agresivos causan rebelión.
+- **Cuenta los elementos bloqueados contra el límite.** Si no, bloquear se convierte en una forma de hacer espacio, y nada empuja a nadie a desbloquear.
 - **Limita también las colas.** «Listo para pruebas» cuenta. Las columnas de búfer sin límite deshacen en silencio toda la práctica.
 - **Cuidado con el heroísmo.** Una sola persona cargando varios elementos para «ayudar» es señal de un patrón de [Desarrollador héroe](../desarrollador-héroe/) y anula el límite.
 - **Mide.** Sigue el tiempo de entrega, el rendimiento y un diagrama de flujo acumulado. Los límites son una hipótesis; los datos te dicen si ayudan.
@@ -244,8 +244,8 @@ La tensión central está entre la eficiencia de recursos y la eficiencia de flu
 ## Usos conocidos
 
 - El Sistema de Producción Toyota usaba tarjetas kanban físicas para limitar el inventario entre las estaciones de manufactura; la práctica de software adapta esa idea.
-- *Kanban* de Anderson reporta su aplicación en el grupo de ingeniería de mantenimiento XIT de Microsoft y en Corbis.
-- Las herramientas de tableros comunes, incluidas Jira y Azure Boards, soportan límites de WIP por columna.
+- *Kanban* de Anderson describe su aplicación en el grupo de ingeniería de mantenimiento XIT de Microsoft y en Corbis.
+- Las herramientas de tableros comunes, incluidas Jira y Azure Boards, admiten límites de WIP por columna.
 
 ## Patrones relacionados
 

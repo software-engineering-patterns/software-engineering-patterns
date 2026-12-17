@@ -44,7 +44,7 @@ Ninguno de los dos cambios rompía la compatibilidad en ningún sentido razonabl
 
 - **Los proveedores sirven a muchos consumidores.** Cada consumidor usa un subconjunto distinto de la interfaz, y el proveedor la cambia para cubrir las necesidades de todos.
 - **Las publicaciones coordinadas son caras.** Si cada adición requiere que cada consumidor actualice primero, el despliegue independiente, una promesa central de los microservicios, desaparece.
-- **La rigidez atrapa errores reales.** Un campo requerido faltante o un monto mal formado es un problema genuino que quieres detectar, no tapar.
+- **La rigidez atrapa errores reales.** Un campo requerido faltante o un importe mal formado es un problema genuino que quieres detectar, no tapar.
 - **Los enlaces generados son cómodos.** La generación de código a partir de un esquema ahorra tecleo, y tiende a atarte al esquema completo.
 - **Las malas lecturas silenciosas son peligrosas.** Tolerar todo puede convertir un error del proveedor en datos corruptos en tu sistema.
 - **Aparecerán valores desconocidos.** Los enums crecen. Si tu código no puede representar «un valor que no he visto», se caerá cuando llegue uno.
@@ -54,10 +54,10 @@ Ninguno de los dos cambios rompía la compatibilidad en ningún sentido razonabl
 Escribe el código de lectura del consumidor para que dependa de lo menos posible de la carga útil, y concentra ese código en un solo lugar.
 
 - **Lee solo lo que usas.** Extrae los campos específicos que necesita tu lógica. Ignora el resto sin quejarte, y no valides campos que nunca lees.
-- **Ignora los campos desconocidos.** Las propiedades adicionales nunca deben causar una falla.
-- **Haz supuestos estructurales mínimos.** No dependas del orden de los campos, de las posiciones en los arreglos ni de una ruta de anidamiento que no necesitas. El ejemplo original de Martin Fowler prefiere una búsqueda XPath como `//order` sobre una ruta completa como `/order-history/order-list/order`.
+- **Ignora los campos desconocidos.** Las propiedades adicionales nunca deben causar un fallo.
+- **Haz supuestos estructurales mínimos.** No dependas del orden de los campos, de las posiciones en los arrays ni de una ruta de anidamiento que no necesitas. El ejemplo original de Martin Fowler prefiere una búsqueda XPath como `//order` sobre una ruta completa como `/order-history/order-list/order`.
 - **Pon valores por defecto a lo opcional.** Cuando falta un campo opcional, usa un valor por defecto sensato elegido por el consumidor.
-- **Modela lo desconocido.** Mapea los valores de enum no reconocidos a un caso explícito `"unknown"` u `"other"` que tu lógica maneje a propósito.
+- **Modela lo desconocido.** Mapea los valores de enum no reconocidos a un caso explícito `"unknown"` u `"other"` que tu lógica gestione a propósito.
 - **Sé estricto con aquello de lo que dependes.** Si falta o está mal formado un campo que tu lógica requiere, falla de forma ruidosa para ese mensaje. La tolerancia se aplica a lo que no necesitas, no a los datos corruptos que sí necesitas.
 - **Envuélvelo en un solo lugar.** Pon el lector detrás de un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) o de una pequeña función de mapeo, para que el resto del código vea un tipo de dominio limpio y nunca toque cargas útiles en bruto.
 
@@ -217,12 +217,12 @@ La segunda carga útil contiene una categoría nueva, un campo nuevo de marketin
 - Consumes un servicio o un flujo de eventos de otro equipo que evoluciona según su propio calendario.
 - La carga útil es mucho más grande que lo que usas, porque el proveedor sirve a muchos consumidores.
 - Despliegas de forma independiente y no puedes coordinar publicaciones entre consumidores para cada cambio aditivo.
-- Lees enumeraciones que probablemente crezcan (estatus, categorías, tipos de eventos).
+- Lees enumeraciones que probablemente crezcan (estado, categorías, tipos de eventos).
 - Un proveedor está a la mitad de un cambio de [Expandir y contraer](../expandir-y-contraer/) y por un tiempo envía datos en dos formas.
 
 ## Cuándo no usarlo
 
-- Los datos son entradas sensibles para la seguridad que vienen de una parte no confiable, donde los campos inesperados pueden indicar un ataque y el rechazo estricto es el valor por defecto más seguro.
+- Los datos son entradas sensibles para la seguridad que vienen de una parte no fiable, donde los campos inesperados pueden indicar un ataque y el rechazo estricto es el valor por defecto más seguro.
 - Eres el proveedor que valida solicitudes. Los proveedores normalmente deberían rechazar con claridad las entradas mal formadas en lugar de adivinar su significado; el RFC 9413 argumenta que la tolerancia excesiva permite que los defectos se propaguen y se vuelvan permanentes.
 - Descartar datos en silencio causaría daño, por ejemplo, cuando un campo desconocido podría ser un nuevo atributo legal o financiero que tu sistema debe respetar. Prefiere un esquema con semántica explícita de «debe entenderse» y versionado.
 - Ambos lados se despliegan juntos desde un solo código, así que los cambios en la carga útil y en el lector siempre salen a la vez.
@@ -234,8 +234,8 @@ La segunda carga útil contiene una categoría nueva, un campo nuevo de marketin
 | --- | --- |
 | Los proveedores pueden agregar campos y valores sin romper a los consumidores | Los datos desconocidos se ignoran en silencio, lo que puede esconder cambios significativos |
 | Los consumidores despliegan de forma independiente de las publicaciones del proveedor | Los lectores escritos a mano cuestan más esfuerzo que los enlaces generados |
-| Todo el manejo de la carga útil vive en un lugar pequeño y fácil de probar | Los valores por defecto pueden enmascarar errores del proveedor si se eligen sin cuidado |
-| Los valores de enum desconocidos se manejan a propósito, no cayéndose | Aceptar varias formas prolonga las migraciones si nadie quita la vieja |
+| Todo el procesamiento de la carga útil vive en un lugar pequeño y fácil de probar | Los valores por defecto pueden enmascarar errores del proveedor si se eligen sin cuidado |
+| Los valores de enum desconocidos se gestionan a propósito, no cayéndose | Aceptar varias formas prolonga las migraciones si nadie quita la antigua |
 | Funciona con cualquier formato: JSON, XML, Protocol Buffers, CSV | Los proveedores pierden visibilidad de qué campos usan de verdad los consumidores |
 
 La tensión central está entre la resiliencia y la vigilancia. Ignorar lo que no necesitas te hace robusto ante el cambio, y el mismo hábito puede volverte ciego a cambios que debieron importar. Resuélvelo siendo preciso con la frontera: tolera las adiciones y los cambios de forma en los campos que no usas, sé estricto y ruidoso con los campos que sí usas, y dale al proveedor una forma de saber de qué dependes. Los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) cierran esa última brecha diciéndole al proveedor exactamente qué campos lee cada consumidor.
@@ -244,7 +244,7 @@ La tensión central está entre la resiliencia y la vigilancia. Ignorar lo que n
 
 - **Desactiva «rechazar propiedades desconocidas»** en los validadores de esquemas y los deserializadores del lado del consumidor. Muchas bibliotecas JSON en otros lenguajes fallan por defecto ante propiedades desconocidas, lo que anula el patrón.
 - **Prefiere formatos diseñados para evolucionar.** Protocol Buffers preserva y se salta los campos desconocidos por diseño, y Avro resuelve los esquemas del lector y del escritor, lo que integra la tolerancia en el formato de transmisión. Consulta la [evolución de esquemas](https://en.wikipedia.org/wiki/Schema_evolution).
-- **Nunca conviertas con laxitud el dinero ni los identificadores.** Aceptar un peso como `"1200"` o `1200` es razonable; adivinar la moneda de un monto no lo es.
+- **Nunca conviertas con laxitud el dinero ni los identificadores.** Aceptar un peso como `"1200"` o `1200` es razonable; adivinar la moneda de un importe no lo es.
 - **Manda a una cola de mensajes muertos, no te detengas.** Cuando un campo requerido es inutilizable, rechaza ese mensaje hacia una cola de mensajes muertos y sigue consumiendo.
 - **Cuenta los desconocidos.** Emite una métrica para los valores de enum desconocidos y los caminos de respaldo para que se note una proporción creciente de `"unknown"`.
 - **Quita el soporte de doble forma** una vez que el proveedor termine su migración, o el lector irá acumulando historia poco a poco.
@@ -254,7 +254,7 @@ La tensión central está entre la resiliencia y la vigilancia. Ignorar lo que n
 
 - La entrada de 2011 del bliki de Martin Fowler le dio nombre al patrón para la integración de servicios, y *Service Design Patterns* de Robert Daigneau da una descripción completa de catálogo.
 - La guía de Protocol Buffers para actualizar tipos de mensajes depende de que los lectores ignoren los campos que no conocen, que es la lectura tolerante integrada en el formato.
-- Los analizadores de HTML de los navegadores web son lectores tolerantes famosos: se saltan los elementos y atributos desconocidos, que es como las nuevas funcionalidades de HTML pueden salir sin romper los navegadores más viejos.
+- Los analizadores de HTML de los navegadores web son lectores tolerantes famosos: se saltan los elementos y atributos desconocidos, que es como las nuevas funcionalidades de HTML pueden salir sin romper los navegadores más antiguos.
 - El artículo Microservices de James Lewis y Martin Fowler recomienda los lectores tolerantes como una forma de hacer evolucionar las interfaces de los servicios sin versionado.
 
 ## Patrones relacionados

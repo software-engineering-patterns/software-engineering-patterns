@@ -3,7 +3,7 @@ title: Generación de sitios estáticos
 slug: generación-de-sitios-estáticos
 category: user-interface
 kind: pattern
-summary: Dibuja cada página como archivos HTML simples en tiempo de build, y luego sirve esos archivos desde una CDN o un servidor de archivos sin ningún dibujado por petición.
+summary: Dibuja cada página como archivos HTML simples en tiempo de build, y después sirve esos archivos desde una CDN o un servidor de archivos sin ningún dibujado por petición.
 aliases:
   - SSG
   - Renderizado estático
@@ -36,28 +36,28 @@ SSG, renderizado estático (static rendering), prerrenderizado (prerendering). L
 
 ## Intención
 
-Servir las páginas tan rápido, tan barato y de forma tan confiable como lo permite la web, haciendo todo el trabajo de dibujo una vez por cambio en lugar de una vez por visita.
+Servir las páginas tan rápido, tan barato y de forma tan fiable como lo permite la web, haciendo todo el trabajo de dibujo una vez por cambio en lugar de una vez por visita.
 
 ## Problema
 
-Una tienda de equipo para actividades al aire libre tiene una sección de «guías»: 3,000 artículos sobre cómo elegir casas de campaña, cómo abrigarse por capas para el frío y cómo darle mantenimiento a las estufas. Cada guía cambia unas cuantas veces al año. Hoy la sección corre sobre la misma aplicación con dibujado en el servidor que el checkout. Cada vista de página consulta la base de datos de contenido, dibuja plantillas y devuelve HTML, aunque la respuesta para una URL dada es idéntica para cada visitante durante meses.
+Una tienda de equipo para actividades al aire libre tiene una sección de «guías»: 3000 artículos sobre cómo elegir tiendas de campaña, cómo abrigarse por capas para el frío y cómo mantener los hornillos. Cada guía cambia unas cuantas veces al año. Hoy la sección se ejecuta sobre la misma aplicación con dibujado en el servidor que el checkout. Cada vista de página consulta la base de datos de contenido, dibuja plantillas y devuelve HTML, aunque la respuesta para una URL dada es idéntica para cada visitante durante meses.
 
-Cuando un boletín popular sobre actividades al aire libre enlaza una guía, el tráfico se multiplica por cincuenta. Los servidores de aplicación se disparan, la base de datos compartida se vuelve lenta y el checkout se vuelve lento junto con ella. El equipo agrega una caché de páginas y luego pelea con bugs de invalidación de caché. Mientras tanto, la factura de hospedaje del sitio crece con el tráfico por un contenido que nunca cambia.
+Cuando una newsletter popular sobre actividades al aire libre enlaza una guía, el tráfico se multiplica por cincuenta. Los servidores de aplicación se disparan, la base de datos compartida se ralentiza y el checkout se ralentiza junto con ella. El equipo añade una caché de páginas y después pelea con bugs de invalidación de caché. Mientras tanto, la factura de alojamiento del sitio crece con el tráfico por un contenido que nunca cambia.
 
 El desperdicio es evidente: el sistema calcula el mismo HTML millones de veces cuando podría calcularlo una sola vez.
 
 ## Contexto y fuerzas
 
-- **La mayoría de las páginas cambian mucho menos seguido de lo que se leen.** La documentación, los blogs, las páginas de marketing y los catálogos se leen órdenes de magnitud más de lo que se escriben.
+- **La mayoría de las páginas cambian mucho menos a menudo de lo que se leen.** La documentación, los blogs, las páginas de marketing y los catálogos se leen órdenes de magnitud más de lo que se escriben.
 - **Los archivos son lo más barato de servir.** Una [red de entrega de contenido](https://en.wikipedia.org/wiki/Content_delivery_network) sirve archivos estáticos desde ubicaciones en el borde cerca de las personas usuarias, con una escala casi ilimitada.
 - **Menos piezas móviles significan menos caídas.** Sin un servidor de runtime ni una base de datos en el camino de la petición, queda poco que pueda fallar o ser atacado.
 - **La frescura sigue importando.** Las personas editoras quieren los cambios en vivo en minutos, y algunos datos (precios, existencias) cambian constantemente.
-- **Los builds toman tiempo.** Dibujar 100,000 páginas en cada edición es lento y un desperdicio.
-- **Parte del contenido es personal.** Un saludo con sesión iniciada o el conteo del carrito no se pueden hornear en un archivo compartido.
+- **Los builds llevan tiempo.** Dibujar 100 000 páginas en cada edición es lento y un desperdicio.
+- **Parte del contenido es personal.** Un saludo con sesión iniciada o el recuento del carrito no se pueden hornear en un archivo compartido.
 
 ## Solución
 
-Separa el dibujado del servicio. En tiempo de build, un generador enumera cada ruta, carga los datos que cada una necesita, dibuja el HTML y lo escribe en un directorio de salida junto con los recursos. Un paso de despliegue sube ese directorio al hospedaje estático e invalida o versiona los archivos que cambiaron. Los cambios de contenido disparan un build nuevo, ya sea completo o solo para las páginas afectadas.
+Separa el dibujado del servicio. En tiempo de build, un generador enumera cada ruta, carga los datos que cada una necesita, dibuja el HTML y lo escribe en un directorio de salida junto con los recursos. Un paso de despliegue sube ese directorio al alojamiento estático e invalida o versiona los archivos que cambiaron. Los cambios de contenido disparan un build nuevo, ya sea completo o solo para las páginas afectadas.
 
 Los participantes son:
 
@@ -65,10 +65,10 @@ Los participantes son:
 - **Enumerador de rutas.** Produce la lista completa de URLs que hay que dibujar, por ejemplo una por cada slug de guía.
 - **Dibujador.** Plantillas o componentes que convierten datos en HTML, el mismo código que usarías para el [Renderizado del lado del servidor](../renderizado-del-lado-del-servidor/).
 - **Directorio de salida.** HTML, CSS, JavaScript, imágenes, un sitemap y redirecciones, listos para subirse.
-- **Hospedaje estático o CDN.** Sirve los archivos directamente, con tiempos de vida largos en caché para los recursos con hash y cortos para el HTML.
+- **Alojamiento estático o CDN.** Sirve los archivos directamente, con tiempos de vida largos en caché para los recursos con hash y cortos para el HTML.
 - **Disparador de rebuild.** Un webhook del CMS, un push de git o un horario que inicia un build completo o incremental.
 
-Todo lo que deba ser personal o en vivo se pone encima en el navegador: un script pequeño obtiene el conteo del carrito, o una isla hidrata un indicador de existencias. La página en sí sigue siendo la misma para todos.
+Todo lo que deba ser personal o en vivo se pone encima en el navegador: un script pequeño obtiene el recuento del carrito, o una isla hidrata un indicador de existencias. La página en sí sigue siendo la misma para todos.
 
 ## Estructura
 
@@ -168,7 +168,7 @@ ${guides.map((g) => `  <url><loc>${SITE}/guides/${g.slug}/</loc><lastmod>${g.upd
 }
 ```
 
-Un build completo corre en la CI en cada merge. Para los cambios editoriales, un pequeño manejador de webhook vuelve a construir solo la guía publicada y purga de la CDN solo esas URLs. Las funciones `purgeCdnPaths` y `uploadToCdn` representan la API de tu proveedor de hospedaje.
+Un build completo se ejecuta en la CI en cada merge. Para los cambios editoriales, un pequeño gestor de webhook vuelve a construir solo la guía publicada y purga de la CDN solo esas URLs. Las funciones `purgeCdnPaths` y `uploadToCdn` representan la API de tu proveedor de alojamiento.
 
 ```typescript
 // on-publish.ts, runs as a serverless function or a CI job
@@ -197,12 +197,12 @@ export async function handlePublish(event: PublishEvent): Promise<{ rebuilt: str
 }
 ```
 
-El único JavaScript que entrega la página de una guía es `cart-badge.js`, que obtiene de una API el conteo del carrito del visitante después de la carga. Todo lo demás es un archivo que cualquier CDN puede servir en milisegundos, y que sigue funcionando si el CMS, el sistema de build o la API del carrito están caídos.
+El único JavaScript que entrega la página de una guía es `cart-badge.js`, que obtiene de una API el recuento del carrito del visitante después de la carga. Todo lo demás es un archivo que cualquier CDN puede servir en milisegundos, y que sigue funcionando si el CMS, el sistema de build o la API del carrito están caídos.
 
 ## Cuándo usarlo
 
-- El contenido es el mismo para cada visitante y cambia mucho menos seguido de lo que se lee: documentación, blogs, sitios de marketing, centros de ayuda, guías, registros de cambios.
-- Necesitas sobrevivir a picos de tráfico sin escalar servidores, o quieres costos de hospedaje que casi no se muevan con el tráfico.
+- El contenido es el mismo para cada visitante y cambia mucho menos a menudo de lo que se lee: documentación, blogs, sitios de marketing, centros de ayuda, guías, registros de cambios.
+- Necesitas sobrevivir a picos de tráfico sin escalar servidores, o quieres costes de alojamiento que casi no se muevan con el tráfico.
 - Quieres una superficie de ataque mínima y una disponibilidad muy alta, sin servidor de aplicación en el camino de la petición.
 - El número de páginas está acotado y se puede enumerar en tiempo de build.
 - Las personas editoras pueden aceptar que los cambios salgan en vivo después de un build, típicamente de segundos a minutos.
@@ -218,22 +218,22 @@ El único JavaScript que entrega la página de una guía es `cart-badge.js`, que
 
 | Ventajas | Desventajas |
 | --- | --- |
-| La respuesta más rápida posible: archivos desde una caché cercana en el borde | El contenido queda viejo entre un cambio y el siguiente build |
-| Escala con el tráfico casi sin costo | El tiempo de build crece con el número de páginas; los sitios grandes necesitan builds incrementales |
-| Muy pocos puntos de falla en tiempo de ejecución y poco que atacar | Los datos personales o en vivo necesitan lógica aparte del lado del cliente o en el borde |
-| Hospedaje simple, reversión fácil volviendo a desplegar un build anterior | Cada URL posible debe conocerse en tiempo de build |
+| La respuesta más rápida posible: archivos desde una caché cercana en el borde | El contenido queda obsoleto entre un cambio y el siguiente build |
+| Escala con el tráfico casi sin coste | El tiempo de build crece con el número de páginas; los sitios grandes necesitan builds incrementales |
+| Muy pocos puntos de fallo en tiempo de ejecución y poco que atacar | Los datos personales o en vivo necesitan lógica aparte del lado del cliente o en el borde |
+| Alojamiento simple, reversión fácil volviendo a desplegar un build anterior | Cada URL posible debe conocerse en tiempo de build |
 | Las páginas funcionan sin JavaScript y son trivialmente rastreables | Borrar o renombrar páginas requiere cuidado con las redirecciones y las cachés |
 
-La tensión central está entre la frescura y el costo. Dibujar en tiempo de build hace que cada petición sea casi gratis, y significa que cada página es una instantánea de los datos en el momento del build. Los builds incrementales, la revalidación bajo demanda y las pequeñas peticiones del lado del cliente para los fragmentos en vivo te permiten cambiar un poco de complejidad por mucha frescura. Cuando la mayor parte de una página necesita estar fresca, estás peleando con el patrón y deberías dibujar por petición.
+La tensión central está entre la frescura y el coste. Dibujar en tiempo de build hace que cada petición sea casi gratis, y significa que cada página es una instantánea de los datos en el momento del build. Los builds incrementales, la revalidación bajo demanda y las pequeñas peticiones del lado del cliente para los fragmentos en vivo te permiten cambiar un poco de complejidad por mucha frescura. Cuando la mayor parte de una página necesita estar fresca, estás peleando con el patrón y deberías dibujar por petición.
 
 ## Notas de implementación
 
 - **Versiona los recursos, no el HTML.** Dales al CSS y al JavaScript nombres de archivo con un hash del contenido y tiempos de vida en caché de un año; dale al HTML tiempos de vida cortos o púrgalo al desplegar.
 - **Haz incrementales los builds.** Lleva el registro de qué contenido usa cada página, vuelve a construir solo las páginas afectadas y sáltate la escritura de la salida que no cambió, como hace el ejemplo.
 - **Considera la regeneración bajo demanda.** Incremental Static Regeneration en Next.js y funciones parecidas dibujan una página en la primera petición, la guardan en caché y la regeneran en segundo plano después de un tiempo o bajo demanda. Esto combina SSG con el comportamiento de una [Caché de lectura directa](../caché-de-lectura-directa/).
-- **Mantén atómicos los despliegues.** Sube un build completo bajo un prefijo nuevo y cambia el tráfico de una vez, para que los visitantes nunca vean una mezcla de páginas viejas y nuevas.
-- **Planea las eliminaciones.** Genera redirecciones para las páginas renombradas y una página 404; purga de la CDN las URLs eliminadas.
-- **Agrega la interactividad con moderación.** Hidrata solo las partes que la necesitan, usando la [Arquitectura de islas](../arquitectura-de-islas/) o la [Mejora progresiva](../mejora-progresiva/) simple.
+- **Mantén atómicos los despliegues.** Sube un build completo bajo un prefijo nuevo y cambia el tráfico de una vez, para que los visitantes nunca vean una mezcla de páginas antiguas y nuevas.
+- **Planifica las eliminaciones.** Genera redirecciones para las páginas renombradas y una página 404; purga de la CDN las URLs eliminadas.
+- **Añade la interactividad con moderación.** Hidrata solo las partes que la necesitan, usando la [Arquitectura de islas](../arquitectura-de-islas/) o la [Mejora progresiva](../mejora-progresiva/) simple.
 - **Haz que el build falle de forma ruidosa.** Un error de la API de contenido debería detener el despliegue, no publicar medio sitio.
 
 ## Usos conocidos
@@ -241,12 +241,12 @@ La tensión central está entre la frescura y el costo. Dibujar en tiempo de bui
 - Jekyll (el motor detrás de GitHub Pages), Hugo y Eleventy son generadores de sitios estáticos muy usados.
 - Astro, Gatsby y Next.js (con exportación estática o Incremental Static Regeneration) generan páginas estáticas a partir de componentes.
 - Docusaurus y muchas otras herramientas de documentación publican la documentación de productos como sitios estáticos.
-- GitHub Pages, Netlify, Cloudflare Pages y Amazon S3 con CloudFront son hospedajes comunes para los sitios generados.
+- GitHub Pages, Netlify, Cloudflare Pages y Amazon S3 con CloudFront son alojamientos comunes para los sitios generados.
 
 ## Patrones relacionados
 
 - [Renderizado del lado del servidor](../renderizado-del-lado-del-servidor/): el mismo dibujado hecho por petición; úsalo cuando las páginas difieren por visitante o deben estar frescas.
-- [Arquitectura de islas](../arquitectura-de-islas/): agrega regiones interactivas a las páginas estáticas sin hidratar toda la página.
+- [Arquitectura de islas](../arquitectura-de-islas/): añade regiones interactivas a las páginas estáticas sin hidratar toda la página.
 - [Mejora progresiva](../mejora-progresiva/): el HTML estático es la base que los scripts mejoran.
 - [Caché de lectura directa](../caché-de-lectura-directa/): el análogo en tiempo de ejecución de la regeneración estática bajo demanda.
 - [Caché lateral](../caché-lateral/): otra forma de evitar el trabajo de dibujo repetido, en el momento de la petición en lugar del build.

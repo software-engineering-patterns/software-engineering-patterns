@@ -40,24 +40,24 @@ Mantener plano el consumo de recursos a lo largo del tiempo, para que un sistema
 
 Un servicio de pedidos lleva ocho meses funcionando sin problemas. A las 03:12 de un sábado deja de aceptar pedidos. El volumen de la base de datos está lleno.
 
-El análisis posterior encuentra tres fugas lentas que nadie planeó. La tabla `idempotency_keys`, que registra la clave de cada solicitud para que los reintentos de los clientes sean seguros, tiene 410 millones de filas, todas inútiles salvo las del último día. La aplicación escribe una línea de registro de depuración por solicitud en el disco local y nada borra nunca los archivos. Y un mapa dentro del proceso guarda en caché los perfiles de clientes «por velocidad» sin límite de tamaño, así que la memoria del proceso crece un poco cada día hasta que el contenedor se mata y se reinicia, lo que todos habían supuesto que era un misterioso problema de la plataforma.
+El análisis posterior encuentra tres fugas lentas que nadie planificó. La tabla `idempotency_keys`, que registra la clave de cada solicitud para que los reintentos de los clientes sean seguros, tiene 410 millones de filas, todas inútiles salvo las del último día. La aplicación escribe una línea de registro de depuración por solicitud en el disco local y nada borra nunca los archivos. Y un mapa dentro del proceso guarda en caché los perfiles de clientes «por velocidad» sin límite de tamaño, así que la memoria del proceso crece un poco cada día hasta que el contenedor se mata y se reinicia, lo que todos habían supuesto que era un misterioso problema de la plataforma.
 
-Ninguno de estos era un error en el sentido habitual. Cada funcionalidad funcionaba según su diseño. Lo que faltaba era la segunda mitad de cada diseño: la parte que quita lo que agrega la primera mitad. Hasta ahora, las personas cubrían ese hueco. Alguien solía entrar por SSH y borrar los registros viejos cada pocas semanas, hasta que se cambió de equipo.
+Ninguno de estos era un error en el sentido habitual. Cada funcionalidad funcionaba según su diseño. Lo que faltaba era la segunda mitad de cada diseño: la parte que quita lo que agrega la primera mitad. Hasta ahora, las personas cubrían ese hueco. Alguien solía entrar por SSH y borrar los registros antiguos cada pocas semanas, hasta que se cambió de equipo.
 
 Nygard señala algo más aquí: cada intervención manual en un servidor de producción es un riesgo. Una persona operadora cansada que ejecuta `rm` en el directorio equivocado a las 3 a. m. también causa interrupciones. Un sistema que necesita limpieza humana regular es frágil por partida doble.
 
 ## Contexto y fuerzas
 
-- **La acumulación es invisible al principio.** Una tabla que crece 1 GB por semana se ve bien en cada prueba y cada revisión, y solo falla en producción meses después.
+- **La acumulación es invisible al principio.** Una tabla que crece 1 GB por semana parece correcta en cada prueba y cada revisión, y solo falla en producción meses después.
 - **Las pruebas duran minutos, la producción dura meses.** Las pruebas de carga rara vez duran lo suficiente para exponer el crecimiento lento.
-- **Los datos a menudo tienen valor de negocio u obligaciones legales.** No puedes simplemente borrar todo lo viejo; algunos registros deben conservarse, y algunos deben borrarse por ley.
-- **La limpieza tiene su propio costo.** Borrar 400 millones de filas de una vez bloquea tablas y satura discos, así que la purga debe ser incremental.
-- **Las cachés sin límite se sienten como rendimiento gratis.** Hasta que se vuelven una [fuga de memoria](https://en.wikipedia.org/wiki/Memory_leak) con buenas intenciones.
-- **Las personas son un mal mecanismo de reciclaje.** La limpieza manual se olvida, es inconsistente y es riesgosa en los sistemas de producción.
+- **Los datos a menudo tienen valor de negocio u obligaciones legales.** No puedes simplemente borrar todo lo antiguo; algunos registros deben conservarse, y algunos deben borrarse por ley.
+- **La limpieza tiene su propio coste.** Borrar 400 millones de filas de una vez bloquea tablas y satura discos, así que la purga debe ser incremental.
+- **Las cachés sin límite parecen rendimiento gratis.** Hasta que se vuelven una [fuga de memoria](https://en.wikipedia.org/wiki/Memory_leak) con buenas intenciones.
+- **Las personas son un mal mecanismo de reciclaje.** La limpieza manual se olvida, es inconsistente y es arriesgada en los sistemas de producción.
 
 ## Solución
 
-Haz un inventario de cada recurso que acumula el sistema y, para cada uno, decide cómo y cuándo se recicla. Luego implementa ese reciclaje como parte de la aplicación o de la plataforma, ejecutándose de forma automática y continua, con su propio monitoreo.
+Haz un inventario de cada recurso que acumula el sistema y, para cada uno, decide cómo y cuándo se recicla. Luego implementa ese reciclaje como parte de la aplicación o de la plataforma, ejecutándose de forma automática y continua, con su propia supervisión.
 
 Los acumuladores habituales y sus contrapartes:
 
@@ -73,7 +73,7 @@ Los participantes son:
 - **Acumulador**: cualquier funcionalidad que crea estado durable o de larga vida.
 - **Reciclador**: el proceso, la política o la estructura de datos que quita ese estado a un ritmo correspondiente.
 - **Política de retención**: una regla escrita sobre cuánto tiempo se conserva cada tipo de dato, acordada con los equipos de negocio y legal.
-- **Monitor**: métricas y alertas que muestran si el reciclador va al corriente, como el tamaño de las tablas, la edad de la fila más vieja, el uso del disco y el tamaño de la caché.
+- **Monitor**: métricas y alertas que muestran si el reciclador va al corriente, como el tamaño de las tablas, la edad de la fila más antigua, el uso del disco y el tamaño de la caché.
 
 La prueba clave es una pregunta simple para cada recurso: «Si este sistema se ejecutara durante un año sin que nadie lo tocara, ¿esto seguiría creciendo?». Si la respuesta es sí, el diseño no está terminado.
 
@@ -95,11 +95,11 @@ flowchart LR
     C -->|size, evictions| M
 ```
 
-Los manejadores de solicitudes agregan filas, líneas de registro y entradas de caché. Cada uno de esos flujos tiene una contraparte: un proceso conserje que borra las filas expiradas en lotes pequeños, una caché que desaloja por tamaño y edad, y un pipeline de registros que rota los archivos locales y los envía a un almacén con su propia retención. Cada reciclador reporta a las métricas, así que un reciclador que deja de funcionar en silencio aparece como un número creciente en un tablero antes de volverse una interrupción.
+Los manejadores de solicitudes agregan filas, líneas de registro y entradas de caché. Cada uno de esos flujos tiene una contraparte: un proceso conserje que borra las filas expiradas en lotes pequeños, una caché que desaloja por tamaño y edad, y un pipeline de registros que rota los archivos locales y los envía a un almacén con su propia retención. Cada reciclador informa a las métricas, así que un reciclador que deja de funcionar en silencio aparece como un número creciente en un panel antes de volverse una interrupción.
 
 ## Ejemplo
 
-Este ejemplo en TypeScript muestra dos recicladores para el servicio de pedidos: una caché acotada con TTL para los datos dentro del proceso, y un conserje que ejecuta procesos de purga por lotes sin traslaparse y reporta lo que hizo. La rotación de registros se deja a la plataforma, como se describe después del código.
+Este ejemplo en TypeScript muestra dos recicladores para el servicio de pedidos: una caché acotada con TTL para los datos dentro del proceso, y un conserje que ejecuta procesos de purga por lotes sin solaparse e informa de lo que hizo. La rotación de registros se deja a la plataforma, como se describe después del código.
 
 ```typescript
 export class BoundedTtlCache<K, V> {
@@ -179,7 +179,7 @@ export class Janitor {
 }
 ```
 
-Ahora el servicio de pedidos los conecta. La purga borra las claves de idempotencia expiradas en lotes de 5,000 con una pausa entre lotes, para que la base de datos nunca vea una sola transacción enorme, y se detiene antes cuando el servicio se apaga.
+Ahora el servicio de pedidos los conecta. La purga borra las claves de idempotencia expiradas en lotes de 5000 con una pausa entre lotes, para que la base de datos nunca vea una sola transacción enorme, y se detiene antes cuando el servicio se apaga.
 
 ```typescript
 interface Db {
@@ -240,7 +240,7 @@ setInterval(() => metrics.gauge("profile_cache.size", profileCache.size), 30_000
 process.once("SIGTERM", () => janitor.stop());
 ```
 
-Los registros se manejan fuera del código. El servicio escribe en la salida estándar, y el entorno de ejecución de contenedores acota los archivos de registro locales (por ejemplo, el driver `json-file` de Docker con las opciones `max-size` y `max-file`), mientras un enviador de registros los reenvía a un almacén central con una política de retención de 30 días. En un host tradicional, `logrotate` o los límites de tamaño del journal de systemd juegan el mismo papel. Sea cual sea el mecanismo, se configura una vez, en código o configuración bajo control de versiones, no lo recuerda una persona.
+Los registros se gestionan fuera del código. El servicio escribe en la salida estándar, y el entorno de ejecución de contenedores acota los archivos de registro locales (por ejemplo, el driver `json-file` de Docker con las opciones `max-size` y `max-file`), mientras un enviador de registros los reenvía a un almacén central con una política de retención de 30 días. En un host tradicional, `logrotate` o los límites de tamaño del journal de systemd juegan el mismo papel. Sea cual sea el mecanismo, se configura una vez, en código o configuración bajo control de versiones, no lo recuerda una persona.
 
 ## Cuándo usarlo
 
@@ -253,9 +253,9 @@ Los registros se manejan fuera del código. El servicio escribe en la salida est
 ## Cuándo no usarlo
 
 - Procesos de vida corta, como un proceso por lotes o la invocación de una función serverless, donde el entorno de ejecución descarta todo al final. Sus salidas externas aun así necesitan retención.
-- Datos que deben conservarse para siempre por diseño, como un libro contable inmutable o un almacén de eventos que es el sistema de registro. Planea el crecimiento de capacidad y niveles de archivo en lugar del borrado.
-- Cuando un servicio administrado ya hace cumplir la retención por ti (por ejemplo, un broker de mensajes con un periodo de retención configurado). No construyas una segunda purga en conflicto; solo monitorea la primera.
-- Prototipos tempranos que se tirarán. Anota los acumuladores de todos modos, para que la lista exista cuando el prototipo sobreviva.
+- Datos que deben conservarse para siempre por diseño, como un libro contable inmutable o un almacén de eventos que es el sistema de registro. Planifica el crecimiento de capacidad y niveles de archivo en lugar del borrado.
+- Cuando un servicio gestionado ya hace cumplir la retención por ti (por ejemplo, un broker de mensajes con un periodo de retención configurado). No construyas una segunda purga en conflicto; solo supervisa la primera.
+- Prototipos tempranos que se descartarán. Anota los acumuladores igualmente, para que la lista exista cuando el prototipo sobreviva.
 
 ## Ventajas y desventajas
 
@@ -264,20 +264,20 @@ Los registros se manejan fuera del código. El servicio escribe en la salida est
 | El sistema puede ejecutarse indefinidamente sin limpieza manual | Los procesos de purga agregan carga y necesitan ajuste para evitar la contención de candados |
 | Elimina una clase de interrupciones de combustión lenta (discos llenos, crecimiento de memoria) | Borrar datos es irreversible; una regla equivocada pierde información |
 | Mantiene rápidas las consultas al mantener pequeñas las tablas | Las reglas de retención necesitan el acuerdo de las personas dueñas del negocio y de lo legal |
-| Reduce el acceso humano riesgoso a producción | Más procesos en segundo plano que monitorear, probar y mantener en ejecución |
-| Hace predecible la planeación de capacidad | Las cachés acotadas tienen tasas de aciertos más bajas que las no acotadas |
+| Reduce el acceso humano arriesgado a producción | Más procesos en segundo plano que supervisar, probar y mantener en ejecución |
+| Hace predecible la planificación de capacidad | Las cachés acotadas tienen tasas de aciertos más bajas que las no acotadas |
 
-La tensión central está entre conservar los datos y mantener sano el sistema. Cada fila, línea de registro y entrada de caché se conservó porque alguien podría necesitarla; cada una también cuesta disco, memoria y tiempo de consulta para siempre. Resuélvela con políticas de retención explícitas por tipo de dato, archivando en almacenamiento más barato donde el historial importe, y con recicladores que se monitoreen con la misma seriedad que las funcionalidades que crean los datos.
+La tensión central está entre conservar los datos y mantener sano el sistema. Cada fila, línea de registro y entrada de caché se conservó porque alguien podría necesitarla; cada una también cuesta disco, memoria y tiempo de consulta para siempre. Resuélvela con políticas de retención explícitas por tipo de dato, archivando en almacenamiento más barato donde el historial importe, y con recicladores que se supervisen con la misma seriedad que las funcionalidades que crean los datos.
 
 ## Notas de implementación
 
 - **Purga en lotes pequeños.** Un solo `DELETE` enorme puede bloquear una tabla, inflar el registro de transacciones y retrasar las réplicas. Borra unos cuantos miles de filas a la vez, haz una pausa y repite.
 - **Prefiere eliminar particiones para los datos de series de tiempo.** Particionar por día o por mes convierte la purga en eliminar una partición, lo que es casi instantáneo. El particionamiento declarativo de PostgreSQL lo admite directamente.
 - **Usa la expiración integrada donde exista.** Los índices TTL de MongoDB, `EXPIRE` de Redis y las reglas de ciclo de vida del almacenamiento de objetos reciclan datos sin procesos personalizados.
-- **Monitorea el reciclador, no solo el recurso.** Rastrea la edad de la fila más vieja y el conteo de elementos purgados por ejecución. De lo contrario, un conserje que deja de ejecutarse es invisible hasta que se llena el disco.
-- **Evita las ejecuciones traslapadas.** Programa la siguiente ejecución después de que termine la anterior, como hace el ejemplo, y usa un candado distribuido o la [Elección de líder](../elección-de-líder/) si muchas instancias comparten una base de datos.
+- **Supervisa el reciclador, no solo el recurso.** Mide la edad de la fila más antigua y el recuento de elementos purgados por ejecución. De lo contrario, un conserje que deja de ejecutarse es invisible hasta que se llena el disco.
+- **Evita las ejecuciones solapadas.** Programa la siguiente ejecución después de que termine la anterior, como hace el ejemplo, y usa un candado distribuido o la [Elección de líder](../elección-de-líder/) si muchas instancias comparten una base de datos.
 - **Acota cada estructura en memoria.** Los mapas usados como cachés, las colas de reintentos y los búferes por cliente necesitan límites. Un [Mamparo](../mamparo/) limita la concurrencia; el estado estable limita el crecimiento.
-- **Prueba viajando en el tiempo.** Inyecta un reloj en las cachés y ejecuta los procesos de purga contra una base de datos sembrada con filas «viejas». Las pruebas de resistencia largas a ritmos acelerados también revelan el crecimiento.
+- **Prueba viajando en el tiempo.** Inyecta un reloj en las cachés y ejecuta los procesos de purga contra una base de datos sembrada con filas «antiguas». Las pruebas de resistencia largas a ritmos acelerados también revelan el crecimiento.
 - **Distínguelo de la estabilidad estática.** La [Estabilidad estática](../estabilidad-estática/) significa que un sistema sigue funcionando cuando falla una dependencia, sin necesidad de cambiar; el estado estable significa que sigue funcionando a medida que pasa el tiempo, sin necesidad de que lo atiendan. Ambos reducen las sorpresas, a lo largo de ejes distintos.
 
 ## Usos conocidos
@@ -290,12 +290,12 @@ La tensión central está entre conservar los datos y mantener sano el sistema. 
 
 ## Patrones relacionados
 
-- [Estabilidad estática](../estabilidad-estática/): estabilidad ante la falla de dependencias, mientras que el estado estable es estabilidad a lo largo del tiempo.
+- [Estabilidad estática](../estabilidad-estática/): estabilidad ante el fallo de dependencias, mientras que el estado estable es estabilidad a lo largo del tiempo.
 - [Mamparo](../mamparo/): acota el uso concurrente de recursos, complementando los límites del estado estable sobre los recursos acumulados.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): puede mostrar la salud del reciclador, como el retraso de la purga o el uso del disco.
 - [Caché lateral](../caché-lateral/): las cachés que introduce necesitan límites de tamaño y TTL para mantenerse estables.
 - [Clave de idempotencia](../clave-de-idempotencia/): guarda claves que deben expirar, una fuente común de crecimiento sin límite.
-- [Temporizador de vigilancia](../temporizador-de-vigilancia/): detecta los procesos que dejan de avanzar, una falla lenta distinta.
+- [Temporizador de vigilancia](../temporizador-de-vigilancia/): detecta los procesos que dejan de avanzar, un fallo lenta distinta.
 - [Descarte de carga](../descarte-de-carga/): limita el trabajo entrante, mientras que el estado estable limita el estado retenido.
 
 ## Referencias y lecturas adicionales

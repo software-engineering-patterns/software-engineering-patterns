@@ -37,13 +37,13 @@ Retransmisión de mensajes basada en el registro (Log-Based Message Relay), band
 
 ## Intención
 
-Publicar de forma confiable los mensajes que un servicio confirmó en su tabla de bandeja de salida, en orden y con baja latencia, sin agregar carga de consultas a la base de datos ni requerir que la aplicación haga nada más allá de insertar la fila en la bandeja de salida.
+Publicar de forma fiable los mensajes que un servicio confirmó en su tabla de bandeja de salida, en orden y con baja latencia, sin agregar carga de consultas a la base de datos ni requerir que la aplicación haga nada más allá de insertar la fila en la bandeja de salida.
 
 ## Problema
 
 Un servicio de pedidos escribe un pedido nuevo en PostgreSQL y debe avisarle al resto del sistema con un evento `OrderCreated` en Kafka. Escribir en la base de datos y luego publicar en Kafka es una escritura doble: si el proceso se cae entre las dos, el pedido existe y nadie se entera; si publica primero, los consumidores pueden enterarse de un pedido que se revirtió. La [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) corrige esto insertando el evento en una tabla `outbox` en la misma transacción local que el pedido. Ahora algo tiene que mover las filas de esa tabla a Kafka.
 
-El retransmisor más simple es un [Publicador por sondeo](../publicador-por-sondeo/) que consulta la tabla de bandeja de salida cada pocos cientos de milisegundos. A 3,000 pedidos por segundo, ese retransmisor se vuelve un problema. Las consultas de sondeo frecuentes compiten con la carga de trabajo de los pedidos, la latencia queda acotada por el intervalo de sondeo, y publicar en estricto orden de confirmación entre transacciones concurrentes es sorprendentemente difícil solo con consultas: una fila con un ID más bajo puede confirmarse después de una fila con un ID más alto, así que «todo lo que viene después del último ID que vi» se salta mensajes en silencio.
+El retransmisor más simple es un [Publicador por sondeo](../publicador-por-sondeo/) que consulta la tabla de bandeja de salida cada pocos cientos de milisegundos. A 3000 pedidos por segundo, ese retransmisor se vuelve un problema. Las consultas de sondeo frecuentes compiten con la carga de trabajo de los pedidos, la latencia queda acotada por el intervalo de sondeo, y publicar en estricto orden de confirmación entre transacciones concurrentes es sorprendentemente difícil solo con consultas: una fila con un ID más bajo puede confirmarse después de una fila con un ID más alto, así que «todo lo que viene después del último ID que vi» se salta mensajes en silencio.
 
 La base de datos ya mantiene un registro perfecto y ordenado de cada cambio confirmado para su propia durabilidad y replicación. Quieres leer eso en su lugar.
 
@@ -53,7 +53,7 @@ La base de datos ya mantiene un registro perfecto y ordenado de cada cambio conf
 - **Orden.** Los consumidores a menudo necesitan los eventos de un agregado en el orden en que se confirmaron.
 - **Latencia.** Los servicios posteriores quieren los eventos en milisegundos, no después del siguiente sondeo.
 - **Carga de la base de datos.** Las consultas de sondeo y el mantenimiento de índices en una tabla de bandeja de salida muy activa cuestan capacidad real.
-- **Complejidad operativa.** Los lectores del registro son específicos de cada base de datos, necesitan privilegios de replicación y deben rastrear su posición con cuidado.
+- **Complejidad operativa.** Los lectores del registro son específicos de cada base de datos, necesitan privilegios de replicación y deben seguir su posición con cuidado.
 - **Duplicados.** Cualquier retransmisor que se caiga entre publicar y registrar su avance volverá a publicar algunos mensajes.
 
 ## Solución
@@ -170,7 +170,7 @@ await kafkaProducer.connect();
 await tailer.run(await checkpoints.lastConfirmedLsn("order-outbox"));
 ```
 
-`walStream`, `kafkaProducer` y `checkpoints` se crean al arrancar. Por brevedad, el ejemplo supone un tipo de agregado por transacción; un retransmisor de producción agrupa las filas por tema. Del lado de la base de datos crearías una publicación para la tabla de bandeja de salida y un slot de replicación lógica para el seguidor, y evitarías que el slot se quede muy atrás, porque PostgreSQL retiene el WAL hasta que el slot lo confirma. Muchos equipos borran las filas de la bandeja de salida poco después de insertarlas, o particionan la tabla y eliminan las particiones viejas, ya que el registro ya las capturó.
+`walStream`, `kafkaProducer` y `checkpoints` se crean al arrancar. Por brevedad, el ejemplo supone un tipo de agregado por transacción; un retransmisor de producción agrupa las filas por tema. Del lado de la base de datos crearías una publicación para la tabla de bandeja de salida y un slot de replicación lógica para el seguidor, y evitarías que el slot se quede muy atrás, porque PostgreSQL retiene el WAL hasta que el slot lo confirma. Muchos equipos borran las filas de la bandeja de salida poco después de insertarlas, o particionan la tabla y eliminan las particiones antiguas, ya que el registro ya las capturó.
 
 ## Cuándo usarlo
 
@@ -183,9 +183,9 @@ await tailer.run(await checkpoints.lastConfirmedLsn("order-outbox"));
 ## Cuándo no usarlo
 
 - El volumen de mensajes es modesto y unos cientos de milisegundos de retraso están bien. Un [Publicador por sondeo](../publicador-por-sondeo/) es mucho más simple de construir, probar y operar.
-- No puedes obtener privilegios de replicación ni acceso al registro, lo cual es común en algunos niveles de bases de datos administradas y en entornos restringidos.
+- No puedes obtener privilegios de replicación ni acceso al registro, lo cual es común en algunos niveles de bases de datos gestionadas y en entornos restringidos.
 - La base de datos no tiene una interfaz de registro de cambios estable y documentada. Analizar un formato de registro no documentado te ata a detalles internos que cambian entre versiones.
-- Tu equipo no tiene experiencia operando slots de replicación, conectores o la retención del registro. Un slot atorado puede llenar el disco de una base de datos.
+- Tu equipo no tiene experiencia operando slots de replicación, conectores o la retención del registro. Un slot atascado puede llenar el disco de una base de datos.
 - Quieres transmitir los cambios en bruto de las tablas a otros sistemas en lugar de retransmitir mensajes deliberados. Eso es la [Captura de datos de cambios](../captura-de-datos-de-cambios/) general, con otras preocupaciones de diseño en torno al acoplamiento con el esquema.
 
 ## Ventajas y desventajas
@@ -194,21 +194,21 @@ await tailer.run(await checkpoints.lastConfirmedLsn("order-outbox"));
 | --- | --- |
 | Sin carga de sondeo en la base de datos | Específico de cada base de datos, y a menudo necesita privilegios de replicación elevados |
 | Baja latencia: los mensajes fluyen en cuanto se confirman las transacciones | Un seguidor detenido hace que la base de datos retenga segmentos del registro, lo que puede agotar el disco |
-| Publica en orden de confirmación, incluso entre transacciones concurrentes | Más infraestructura: conectores, almacenamiento de offsets, monitoreo |
-| La aplicación solo inserta filas; no hay código de publicación en el servicio | Más difícil de probar localmente que un ciclo de sondeo simple |
+| Publica en orden de confirmación, incluso entre transacciones concurrentes | Más infraestructura: conectores, almacenamiento de offsets, supervisión |
+| La aplicación solo inserta filas; no hay código de publicación en el servicio | Más difícil de probar localmente que un bucle de sondeo simple |
 | Escala a un rendimiento alto | La entrega es al menos una vez, así que los consumidores deben eliminar duplicados |
 
-La tensión central está entre la simplicidad operativa y la eficiencia. El sondeo es fácil de razonar y se ejecuta en cualquier lugar donde se ejecute SQL, pero cuesta consultas, agrega latencia y se equivoca sutilmente en el orden bajo concurrencia. El seguimiento del registro acierta en el orden y la latencia reutilizando el propio registro de la base de datos, al precio de depender de maquinaria de bajo nivel y específica de cada base de datos que debe monitorearse con cuidado. Si ya operas herramientas de CDC, el precio ya está casi pagado. Si no, empieza con el sondeo y cambia cuando puedas medir la necesidad.
+La tensión central está entre la simplicidad operativa y la eficiencia. El sondeo es fácil de razonar y se ejecuta en cualquier lugar donde se ejecute SQL, pero cuesta consultas, agrega latencia y se equivoca sutilmente en el orden bajo concurrencia. El seguimiento del registro acierta en el orden y la latencia reutilizando el propio registro de la base de datos, al precio de depender de maquinaria de bajo nivel y específica de cada base de datos que debe supervisarse con cuidado. Si ya operas herramientas de CDC, el precio ya está casi pagado. Si no, empieza con el sondeo y cambia cuando puedas medir la necesidad.
 
 ## Notas de implementación
 
 - **Guarda el punto de control después de publicar.** Confirma la posición en el registro solo después de que el intermediario dé el acuse. El orden inverso pierde mensajes ante una caída.
 - **Espera duplicados.** Incluye un ID de mensaje único en cada mensaje y haz idempotentes a los consumidores; consulta [Receptor idempotente](../receptor-idempotente/).
 - **Usa el agregado como clave.** Usa el ID del agregado como clave de partición para que los eventos de un pedido se mantengan en orden.
-- **Monitorea el retraso.** Alerta sobre la distancia entre la posición actual del registro y la posición confirmada del seguidor, y sobre el tamaño retenido del slot de replicación.
+- **Supervisa el retraso.** Alerta sobre la distancia entre la posición actual del registro y la posición confirmada del seguidor, y sobre el tamaño retenido del slot de replicación.
 - **Planea para la pérdida del slot y la conmutación por error.** Los slots de replicación pueden no sobrevivir a una conmutación por error de la base de datos en todas las configuraciones. Conoce cómo se recupera tu seguidor, y espera una ráfaga de duplicados cuando lo haga.
 - **Mantén estable el esquema de la bandeja de salida.** El seguidor depende de él. Versiona la carga útil, no la forma de la tabla.
-- **Prefiere un seguidor existente.** El outbox event router de Debezium maneja el enrutamiento, las claves y los encabezados; escribir tu propio decodificador del registro rara vez vale la pena.
+- **Prefiere un seguidor existente.** El outbox event router de Debezium gestiona el enrutamiento, las claves y los encabezados; escribir tu propio decodificador del registro rara vez vale la pena.
 
 ## Usos conocidos
 
@@ -223,9 +223,9 @@ La tensión central está entre la simplicidad operativa y la eficiencia. El son
 - [Publicador por sondeo](../publicador-por-sondeo/): el retransmisor alternativo que consulta periódicamente la tabla de bandeja de salida.
 - [Captura de datos de cambios](../captura-de-datos-de-cambios/): la técnica general; el seguimiento del registro es CDC enfocada en una bandeja de salida de mensajes deliberados.
 - [Registro de escritura anticipada](../registro-de-escritura-anticipada/): el mecanismo de la base de datos que lee el seguidor.
-- [Receptor idempotente](../receptor-idempotente/): maneja los duplicados que produce la retransmisión de al menos una vez.
+- [Receptor idempotente](../receptor-idempotente/): gestiona los duplicados que produce la retransmisión de al menos una vez.
 - [Fuente de eventos](../fuente-de-eventos/): cuando el almacén de eventos es la base de datos, seguir su registro publica los eventos.
-- [Saga](../saga/): los participantes de una saga dependen de una publicación confiable de eventos y comandos.
+- [Saga](../saga/): los participantes de una saga dependen de una publicación fiable de eventos y comandos.
 - [Intermediario de mensajes](../intermediario-de-mensajes/): el destino de los mensajes retransmitidos.
 
 ## Referencias y lecturas adicionales

@@ -52,7 +52,7 @@ Quieres que el almacén les diga a los clientes qué cambió, en cuanto cambie, 
 ## Contexto y fuerzas
 
 - **Las lecturas superan por mucho a los cambios.** La membresía y la configuración cambian rara vez, pero se leen constantemente.
-- **La desactualización tiene un costo.** Enrutar hacia un nodo muerto, o actuar con base en una configuración vieja, causa errores.
+- **La desactualización tiene un coste.** Enrutar hacia un nodo muerto, o actuar con base en una configuración antigua, causa errores.
 - **Las conexiones fallan.** Los clientes y los servidores se reinician, los balanceadores de carga cortan las conexiones inactivas y las redes se particionan. Los eventos enviados mientras un cliente está desconectado no deben desaparecer en silencio.
 - **La memoria del servidor es finita.** El servidor no puede conservar para siempre cada evento pasado para cada cliente lento.
 - **Los clientes necesitan un punto de partida consistente.** Un flujo de cambios no tiene sentido sin una instantánea a la cual aplicarlo.
@@ -66,7 +66,7 @@ Construye la vigilancia sobre un almacén en el que cada cambio recibe una revis
 2. **Vigilar.** El cliente abre una vigilancia sobre la misma clave o prefijo empezando desde esa revisión más uno. El servidor registra la vigilancia asociada a la conexión.
 3. **Transmitir.** Cada vez que cambia una clave que coincide, el servidor envía un evento (escritura o borrado, clave, valor, revisión) en orden de revisión. El cliente lo aplica a su vista local y registra la revisión.
 4. **Reanudar.** Si la conexión se cae, el cliente se reconecta, posiblemente a otro servidor, y pide vigilar desde su última revisión vista más uno. El servidor reproduce los eventos retenidos desde el historial.
-5. **Volver a listar cuando el historial ya no está.** El servidor conserva un historial acotado y compacta los eventos más viejos. Si la revisión pedida es más vieja que el punto de compactación, el servidor lo dice, y el cliente devuelve al paso 1.
+5. **Volver a listar cuando el historial ya no está.** El servidor conserva un historial acotado y compacta los eventos más antiguos. Si la revisión pedida es más antigua que el punto de compactación, el servidor lo dice, y el cliente vuelve al paso 1.
 
 El servidor debería enviar los eventos solo después de que el cambio esté confirmado (aplicado desde el registro), nunca ante una escritura tentativa, o los clientes reaccionarán a cambios que después desaparecen.
 
@@ -74,7 +74,7 @@ Los participantes son:
 
 - **Registro de vigilancias**: en el servidor, asigna los prefijos de clave a los observadores activos y a sus conexiones.
 - **Historial de eventos**: los cambios retenidos y ordenados por revisión que se usan para reproducir los eventos perdidos; se compacta después de un límite.
-- **Cliente de vigilancia**: lista, vigila, aplica los eventos a una caché local, rastrea la última revisión y maneja la reanudación y el volver a listar.
+- **Cliente de vigilancia**: lista, vigila, aplica los eventos a una caché local, registra la última revisión y gestiona la reanudación y el volver a listar.
 - **Vista local**: la copia del lado del cliente del estado vigilado que lee la aplicación.
 
 Este es el [patrón Observer](https://en.wikipedia.org/wiki/Observer_pattern) extendido a través de una red, con números de revisión agregados para lidiar con la red.
@@ -98,7 +98,7 @@ sequenceDiagram
     S-->>O: compacted, relist required
 ```
 
-El servicio de pedidos empieza con una instantánea consistente en la revisión 120, y luego vigila desde la 121. Cuando expira el arrendamiento de una instancia de inventario, el almacén borra su clave y envía el borrado en la revisión 125. Después de una desconexión breve, el cliente reanuda desde la 126 y recibe lo que se perdió. Después de una interrupción larga, la revisión pedida es más vieja que el historial del servidor, así que el cliente debe volver a listar.
+El servicio de pedidos empieza con una instantánea consistente en la revisión 120, y luego vigila desde la 121. Cuando expira el arrendamiento de una instancia de inventario, el almacén borra su clave y envía el borrado en la revisión 125. Después de una desconexión breve, el cliente reanuda desde la 126 y recibe lo que se perdió. Después de una interrupción larga, la revisión pedida es más antigua que el historial del servidor, así que el cliente debe volver a listar.
 
 ## Ejemplo
 
@@ -260,15 +260,15 @@ await sleep(10);
 inventory.stop();
 ```
 
-La aplicación lee `inventory.snapshot()` en cada solicitud; nunca espera a la red. El costo de mantenerse al día es un evento por cada cambio real, no una lectura completa por cliente por cada intervalo de sondeo.
+La aplicación lee `inventory.snapshot()` en cada solicitud; nunca espera a la red. El coste de mantenerse al día es un evento por cada cambio real, no una lectura completa por cliente por cada intervalo de sondeo.
 
 ## Cuándo usarlo
 
-- Muchos clientes necesitan rastrear un conjunto pequeño de estado compartido que cambia despacio: la membresía de servicios, la identidad del líder, la configuración, las banderas de funcionalidades, los titulares de candados.
+- Muchos clientes necesitan seguir un conjunto pequeño de estado compartido que cambia despacio: la membresía de servicios, la identidad del líder, la configuración, las banderas de funcionalidades, los titulares de candados.
 - Los clientes deben reaccionar pronto a los cambios, por ejemplo, para dejar de enrutar hacia una instancia muerta o para intentar tomar un candado en cuanto se libere.
 - Tu almacén de coordinación ya asigna revisiones a los cambios (etcd, ZooKeeper, el servidor de API de Kubernetes, Consul).
 - Sondear costaría demasiado con la frescura requerida, o se perdería los estados intermedios de vida corta.
-- Estás construyendo controladores que reconcilian el estado deseado y el real, y necesitan un flujo de cambios confiable para un subconjunto de claves.
+- Estás construyendo controladores que reconcilian el estado deseado y el real, y necesitan un flujo de cambios fiable para un subconjunto de claves.
 
 ## Cuándo no usarlo
 
@@ -288,13 +288,13 @@ La aplicación lee `inventory.snapshot()` en cada solicitud; nunca espera a la r
 | Captura cada transición confirmada, que el sondeo puede perderse | Una ráfaga de cambios se reparte a cada observador a la vez |
 | Se combina de forma natural con los arrendamientos para los registros efímeros | Los clientes pueden perderse estados intermedios si el servidor fusiona eventos |
 
-La tensión central está entre la memoria del servidor y el costo de recuperación del cliente. Un historial retenido largo permite que los clientes reanuden después de interrupciones largas sin volver a listar, pero el servidor lo paga en memoria y disco. Un historial corto mantiene ligero al servidor, pero obliga a más listados completos, que duelen más justo cuando muchos clientes se reconectan a la vez después de una interrupción. Dimensiona el historial para tu duración típica de desconexión y haz barato volver a listar, por ejemplo, paginando los rangos grandes.
+La tensión central está entre la memoria del servidor y el coste de recuperación del cliente. Un historial retenido largo permite que los clientes reanuden después de interrupciones largas sin volver a listar, pero el servidor lo paga en memoria y disco. Un historial corto mantiene ligero al servidor, pero obliga a más listados completos, que duelen más justo cuando muchos clientes se reconectan a la vez después de una interrupción. Dimensiona el historial para tu duración típica de desconexión y haz barato volver a listar, por ejemplo, paginando los rangos grandes.
 
 ## Notas de implementación
 
 - **Nunca te saltes el listado.** Una vigilancia sin una instantánea que empiece en la misma revisión deja huecos. Los informers de Kubernetes y los clientes de etcd siguen listar y luego vigilar por esta razón.
 - **Deduplica por revisión.** Después de reanudar, el servidor puede reproducir eventos que el cliente ya aplicó. Ignorar cualquier evento en la última revisión aplicada o por debajo hace idempotente al cliente.
-- **Maneja la compactación de forma explícita.** etcd devuelve un error de revisión compactada y la API de Kubernetes devuelve HTTP 410 Gone con una razón «expired»; ambos significan «vuelve a listar ahora».
+- **Gestiona la compactación de forma explícita.** etcd devuelve un error de revisión compactada y la API de Kubernetes devuelve HTTP 410 Gone con una razón «expired»; ambos significan «vuelve a listar ahora».
 - **Envía notificaciones de progreso.** Si un cliente vigila un prefijo tranquilo, su última revisión se queda atrás de la del almacén y pronto se compacta. Las notificaciones de progreso de etcd y los bookmarks de Kubernetes avanzan la revisión del cliente sin un cambio real.
 - **Conoce la semántica de vigilancia de tu servidor.** Las vigilancias clásicas de ZooKeeper son de un solo disparo: se disparan una vez y deben volver a registrarse, así que el cliente vuelve a leer para no perderse cambios entre medio. Las versiones más nuevas de ZooKeeper agregan vigilancias persistentes.
 - **Vigila desde los seguidores con cuidado.** Atender las vigilancias desde réplicas seguidoras reparte la carga, pero un seguidor rezagado entrega los eventos tarde. Asegúrate de que los eventos se entreguen solo después de que la réplica los haya aplicado.

@@ -46,7 +46,7 @@ Notificar a los sistemas externos de los eventos en el momento en que ocurren, a
 
 Una tienda en línea usa un proveedor de pagos. Cuando un cliente paga por transferencia bancaria, el dinero llega horas o días después. La tienda necesita saber cuándo llega, para poder enviar el pedido.
 
-La primera integración consulta periódicamente. Cada minuto, un trabajo llama a `GET /v1/payments?status=pending` por cada uno de los 3,000 pagos pendientes de la tienda. Eso son 4.3 millones de peticiones al día, y casi todas devuelven «sigue pendiente». El proveedor le aplica límites de tasa a la tienda, así que el trabajo se atrasa, y los clientes esperan hasta una hora después de pagar antes de que se envíe su pedido. Multiplica eso por los 200,000 comercios del proveedor y el proveedor gasta la mayor parte de la capacidad de su API respondiendo «sin cambios».
+La primera integración consulta periódicamente. Cada minuto, un trabajo llama a `GET /v1/payments?status=pending` por cada uno de los 3000 pagos pendientes de la tienda. Eso son 4,3 millones de peticiones al día, y casi todas devuelven «sigue pendiente». El proveedor le aplica límites de tasa a la tienda, así que el trabajo se atrasa, y los clientes esperan hasta una hora después de pagar antes de que se envíe su pedido. Multiplica eso por los 200 000 comercios del proveedor y el proveedor gasta la mayor parte de la capacidad de su API respondiendo «sin cambios».
 
 El [sondeo](https://en.wikipedia.org/wiki/Polling_(computer_science)) pone la carga de descubrir los cambios en la parte que no sabe cuándo ocurren. El proveedor sabe el momento exacto en que se liquida una transferencia; la tienda no. El proveedor debería decirlo.
 
@@ -55,13 +55,13 @@ El [sondeo](https://en.wikipedia.org/wiki/Polling_(computer_science)) pone la ca
 - **Los eventos son escasos comparados con las consultas.** La mayoría de las peticiones de sondeo no devuelven nada nuevo, y desperdician capacidad en ambos lados.
 - **La latencia importa.** Los clientes notan cuando un pedido se envía una hora después del pago en lugar de un minuto.
 - **El consumidor está en el internet abierto.** Es otra organización, detrás de su propio firewall, con su propia disponibilidad y sin acceso al broker de mensajes del proveedor.
-- **HTTP es universal.** Toda plataforma puede recibir una petición HTTP; pocos consumidores van a correr un cliente de broker por cada proveedor que usan.
+- **HTTP es universal.** Toda plataforma puede recibir una petición HTTP; pocos consumidores van a ejecutar un cliente de broker por cada proveedor que usan.
 - **Cualquiera puede enviar una petición HTTP.** El consumidor debe poder distinguir un evento genuino de uno falsificado o repetido.
-- **Los consumidores fallan.** Los endpoints se caen, se despliegan, se quedan sin tiempo y devuelven errores. La entrega debe sobrevivir a eso sin perder eventos y sin inundar al consumidor cuando devuelve.
+- **Los consumidores fallan.** Los endpoints se caen, se despliegan, se quedan sin tiempo y devuelven errores. La entrega debe sobrevivir a eso sin perder eventos y sin inundar al consumidor cuando vuelve a estar disponible.
 
 ## Solución
 
-El proveedor ofrece una API de suscripción y un sistema de entrega. Los consumidores registran una URL de endpoint, eligen los tipos de evento y reciben un secreto de firma. Cuando ocurre un evento, el proveedor lo registra de forma duradera, luego lo entrega a cada endpoint que coincide con un `POST` HTTP, firma cada entrega y reintenta las fallas con un calendario de retroceso. Los consumidores verifican la firma, eliminan duplicados por ID de evento, confirman rápido con un estado `2xx` y procesan de forma asíncrona.
+El proveedor ofrece una API de suscripción y un sistema de entrega. Los consumidores registran una URL de endpoint, eligen los tipos de evento y reciben un secreto de firma. Cuando ocurre un evento, el proveedor lo registra de forma duradera, después lo entrega a cada endpoint que coincide con un `POST` HTTP, firma cada entrega y reintenta los fallos con un calendario de retroceso. Los consumidores verifican la firma, eliminan duplicados por ID de evento, confirman rápido con un estado `2xx` y procesan de forma asíncrona.
 
 Los participantes son:
 
@@ -71,7 +71,7 @@ Los participantes son:
 - **Intento de entrega**: una petición HTTP con encabezados de firma, su estado de respuesta y la hora del siguiente reintento.
 - **Receptor**: el endpoint del consumidor, que verifica, elimina duplicados, encola y confirma.
 
-La especificación Standard Webhooks codifica la práctica actual. Cada entrega lleva `webhook-id` (estable entre reintentos), `webhook-timestamp` (segundos Unix) y `webhook-signature`, que es un [HMAC](https://en.wikipedia.org/wiki/HMAC)-SHA256 sobre `id.timestamp.body` codificado en base64 y con un prefijo de versión, como en `v1,K5oZ...`. Firmar la marca de tiempo permite que los receptores rechacen las peticiones viejas y así bloquea los [ataques de repetición](https://en.wikipedia.org/wiki/Replay_attack).
+La especificación Standard Webhooks codifica la práctica actual. Cada entrega lleva `webhook-id` (estable entre reintentos), `webhook-timestamp` (segundos Unix) y `webhook-signature`, que es un [HMAC](https://en.wikipedia.org/wiki/HMAC)-SHA256 sobre `id.timestamp.body` codificado en base64 y con un prefijo de versión, como en `v1,K5oZ...`. Firmar la marca de tiempo permite que los receptores rechacen las peticiones antiguas y así bloquea los [ataques de repetición](https://en.wikipedia.org/wiki/Replay_attack).
 
 Jeff Lindsay acuñó el término en 2007, tomando prestado «hook» de la idea de programación de un callback que proporciona quien usa el sistema. Un webhook es simplemente ese callback, invocado a través de internet.
 
@@ -170,7 +170,7 @@ export async function deliver(endpoint: WebhookEndpoint, event: WebhookEvent, at
 }
 ```
 
-El consumidor verifica el cuerpo crudo antes de analizarlo, rechaza las marcas de tiempo viejas, ignora los duplicados y confirma antes de hacer el trabajo real:
+El consumidor verifica el cuerpo crudo antes de analizarlo, rechaza las marcas de tiempo antiguas, ignora los duplicados y confirma antes de hacer el trabajo real:
 
 ```typescript
 const TOLERANCE_SECONDS = 5 * 60;
@@ -245,7 +245,7 @@ En un sistema real, registrar el ID del evento y encolar el trabajo debería ocu
 
 - Los consumidores externos necesitan reaccionar a los eventos casi en tiempo real: pagos liquidados, pushes a repositorios, tickets actualizados, documentos firmados.
 - Los eventos son poco frecuentes comparados con la frecuencia con la que los consumidores consultarían de otro modo.
-- Los consumidores son otras organizaciones que pueden correr un endpoint HTTPS pero no se van a conectar a tu broker de mensajes.
+- Los consumidores son otras organizaciones que pueden ejecutar un endpoint HTTPS pero no se van a conectar a tu broker de mensajes.
 - Quieres anunciar la terminación de una [Operación de larga duración](../operación-de-larga-duración/) sin que los clientes la consulten.
 - Operas una plataforma donde las integraciones y la automatización (notificaciones de chat, builds de CI) son un argumento de venta.
 
@@ -261,24 +261,24 @@ En un sistema real, registrar el ID del evento y encolar el trabajo debería ocu
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Notificación casi en tiempo real sin sondeo desperdiciado | Los consumidores deben correr, asegurar y monitorear un endpoint público |
+| Notificación casi en tiempo real sin sondeo desperdiciado | Los consumidores deben ejecutar, asegurar y monitorizar un endpoint público |
 | Funciona con cualquier pila HTTP, entre organizaciones | La entrega al menos una vez obliga al consumidor a eliminar duplicados |
 | La carga del proveedor escala con los eventos, no con los consumidores por la tasa de sondeo | Sin garantía de orden; los eventos llegan tarde o fuera de orden |
-| Es sencillo empezar a consumir | Los proveedores deben construir reintentos, firmas, logs y administración de endpoints |
+| Es sencillo empezar a consumir | Los proveedores deben construir reintentos, firmas, logs y gestión de endpoints |
 | Encaje natural con las integraciones y la automatización | Las peticiones salientes a URLs que proporcionan las personas usuarias son un riesgo de seguridad para el proveedor |
 
-La tensión central está entre la simplicidad del transporte y la fuerza de las garantías. Los webhooks son atractivos porque son solo HTTP, pero HTTP simple no te da orden, ni repetición, ni contrapresión. Todo lo confiable de un buen sistema de webhooks se construye encima: bandejas de salida duraderas, reintentos, firmas, receptores idempotentes y una API de eventos para recuperar los eventos perdidos. Trata un webhook como un aviso para ir a ver, no como la fuente de verdad. Muchos consumidores robustos usan una carga delgada (tipo de evento e ID del recurso), y luego obtienen el estado actual del recurso mediante la API, lo que esquiva tanto el problema del orden como el de los datos viejos.
+La tensión central está entre la simplicidad del transporte y la fuerza de las garantías. Los webhooks son atractivos porque son solo HTTP, pero HTTP simple no te da orden, ni repetición, ni contrapresión. Todo lo fiable de un buen sistema de webhooks se construye encima: bandejas de salida duraderas, reintentos, firmas, receptores idempotentes y una API de eventos para recuperar los eventos perdidos. Trata un webhook como un aviso para ir a ver, no como la fuente de verdad. Muchos consumidores robustos usan una carga delgada (tipo de evento e ID del recurso), y después obtienen el estado actual del recurso mediante la API, lo que esquiva tanto el problema del orden como el de los datos obsoletos.
 
 ## Notas de implementación
 
 - **Protégete contra la falsificación de peticiones del lado del servidor.** Una URL que da el consumidor puede apuntar a tu red interna. Exige HTTPS, resuelve el host y rechaza las direcciones privadas, de loopback y link-local al momento de entregar (no solo al registrar), y no sigas redirecciones. Consulta [server-side request forgery](https://en.wikipedia.org/wiki/Server-side_request_forgery).
-- **Usa un secreto único por endpoint y soporta la rotación.** Firma con el secreto viejo y con el nuevo durante una ventana de rotación, y por eso el encabezado de firma puede contener varios valores.
+- **Usa un secreto único por endpoint y admite la rotación.** Firma con el secreto antiguo y con el nuevo durante una ventana de rotación, y por eso el encabezado de firma puede contener varios valores.
 - **Compara las firmas en tiempo constante.** `timingSafeEqual` evita filtrar cuántos bytes coincidieron.
-- **Reintenta y luego deshabilita.** Después de agotar el calendario de reintentos, aparta el evento (un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) para las entregas), avísale a quien es dueño del endpoint y deshabilita los endpoints que fallan durante días.
-- **Dales a los consumidores una forma de recuperarse.** Un log de entregas, un botón de «reenviar» y un endpoint para listar eventos permiten que los consumidores llenen los huecos después de una caída.
+- **Reintenta y después deshabilita.** Después de agotar el calendario de reintentos, aparta el evento (un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) para las entregas), avísale a quien es dueño del endpoint y deshabilita los endpoints que fallan durante días.
+- **Dales a los consumidores una forma de recuperarse.** Un log de entregas, un botón de «reenviar» y un endpoint para listar eventos permiten que los consumidores rellenen los huecos después de una caída.
 - **Versiona las cargas.** Las cargas de los webhooks son parte de tu contrato; fíjalas a la versión de la API del consumidor, como se describe en [Versionado de API](../versionado-de-api/).
 - **Mantén pequeñas las cargas.** Standard Webhooks recomienda cargas pequeñas; envía los datos grandes como un enlace.
-- **Facilita las pruebas locales.** Ofrece un botón de evento de prueba, una CLI que reenvíe los eventos a localhost y una biblioteca de verificación publicada, porque los bugs de firma son la falla de integración más común.
+- **Facilita las pruebas locales.** Ofrece un botón de evento de prueba, una CLI que reenvíe los eventos a localhost y una biblioteca de verificación publicada, porque los bugs de firma son el fallo de integración más común.
 - **Conoce las alternativas estándar.** La recomendación WebSub del W3C estandariza la suscripción y la verificación para los feeds de contenido usando la misma idea de callback.
 
 ## Usos conocidos
@@ -295,7 +295,7 @@ La tensión central está entre la simplicidad del transporte y la fuerza de las
 - [Canal de publicación-suscripción](../canal-de-publicación-suscripción/): el equivalente de mensajería interna, con un broker en lugar de endpoints HTTP públicos.
 - [Consumidor por sondeo](../consumidor-por-sondeo/): la alternativa basada en extraer que los webhooks reemplazan.
 - [Receptor idempotente](../receptor-idempotente/): obligatorio del lado del consumidor porque la entrega es al menos una vez.
-- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): cómo registra el proveedor los eventos de forma confiable junto con los cambios de estado.
+- [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): cómo registra el proveedor los eventos de forma fiable junto con los cambios de estado.
 - [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/): el calendario de reintentos para las entregas fallidas.
 - [Canal de mensajes muertos](../canal-de-mensajes-muertos/): a donde van las entregas después de agotar los reintentos.
 - [Versionado de API](../versionado-de-api/): las formas de las cargas necesitan versionado igual que las respuestas.

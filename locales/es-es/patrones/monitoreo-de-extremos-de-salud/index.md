@@ -3,7 +3,7 @@ title: Monitoreo de extremos de salud
 slug: monitoreo-de-extremos-de-salud
 category: resilience
 kind: pattern
-summary: Expón extremos dedicados que reporten si una instancia de servicio está viva y lista, para que los balanceadores de carga, los orquestadores y el monitoreo puedan actuar según su salud.
+summary: Expón extremos dedicados que indiquen si una instancia de servicio está viva y lista, para que los balanceadores de carga, los orquestadores y la supervisión puedan actuar según su salud.
 aliases:
   - API de revisión de salud
   - Revisión de salud
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un extremo de salud es una URL pequeña, como `/health/ready`, que un servicio expone para que algo fuera de él pueda preguntar «¿estás bien?». Los balanceadores de carga usan la respuesta para enrutar el tráfico, los orquestadores la usan para reiniciar o reemplazar instancias, y los sistemas de monitoreo la usan para levantar alertas. El patrón es simple de empezar y sorprendentemente fácil de hacer mal, porque una revisión mal diseñada puede convertir un problema pequeño en una interrupción de toda la flota.
+Un extremo de salud es una URL pequeña, como `/health/ready`, que un servicio expone para que algo fuera de él pueda preguntar «¿estás bien?». Los balanceadores de carga usan la respuesta para enrutar el tráfico, los orquestadores la usan para reiniciar o reemplazar instancias, y los sistemas de supervisión la usan para levantar alertas. El patrón es simple de empezar y sorprendentemente fácil de hacer mal, porque una revisión mal diseñada puede convertir un problema pequeño en una interrupción de toda la flota.
 
 ## También conocido como
 
@@ -41,11 +41,11 @@ Permitir que la infraestructura y las personas operadoras detecten rápido y de 
 
 ## Problema
 
-Un servicio de inventario se ejecuta como doce instancias detrás de un balanceador de carga. Una instancia pierde su pool de conexiones a la base de datos después de un tropiezo de la red: ahora cada solicitud falla después de una espera de 5 segundos, pero el proceso sigue en ejecución y el puerto sigue abierto. La revisión predeterminada del balanceador de carga es una conexión TCP, que tiene éxito, así que la instancia sigue recibiendo una doceava parte del tráfico. Alrededor del 8 por ciento de las solicitudes de inventario fallan durante dos horas hasta que alguien nota el patrón en los registros.
+Un servicio de inventario se ejecuta como doce instancias detrás de un balanceador de carga. Una instancia pierde su pool de conexiones a la base de datos después de un tropiezo de la red: ahora cada solicitud falla después de una espera de 5 segundos, pero el proceso sigue en ejecución y el puerto sigue abierto. La revisión predeterminada del balanceador de carga es una conexión TCP, que tiene éxito, así que la instancia sigue recibiendo una duodécima parte del tráfico. Alrededor del 8 por ciento de las solicitudes de inventario fallan durante dos horas hasta que alguien nota el patrón en los registros.
 
-El equipo agrega un extremo `/health` que consulta la base de datos, la caché, el servicio de precios y el broker de mensajes, y devuelve `500` si cualquiera de ellos falla. Una semana después, el servicio de precios tiene una interrupción breve. Cada instancia de inventario ahora falla su revisión de salud en el mismo momento. El balanceador de carga quita las doce, y el orquestador empieza a reiniciarlas en un ciclo. Inventario está totalmente caído porque una dependencia sin la que podría haber vivido estuvo brevemente no disponible.
+El equipo agrega un extremo `/health` que consulta la base de datos, la caché, el servicio de precios y el broker de mensajes, y devuelve `500` si cualquiera de ellos falla. Una semana después, el servicio de precios tiene una interrupción breve. Cada instancia de inventario ahora falla su revisión de salud en el mismo momento. El balanceador de carga quita las doce, y el orquestador empieza a reiniciarlas en bucle. Inventario está totalmente caído porque una dependencia sin la que podría haber vivido estuvo brevemente no disponible.
 
-Ambas fallas vienen de la misma carencia: no hay una definición clara de lo que significa «sano» para esta instancia, ni de quién debería actuar según la respuesta.
+Ambos fallos vienen de la misma carencia: no hay una definición clara de lo que significa «sano» para esta instancia, ni de quién debería actuar según la respuesta.
 
 ## Contexto y fuerzas
 
@@ -53,7 +53,7 @@ Ambas fallas vienen de la misma carencia: no hay una definición clara de lo que
 - **Distintos consumidores hacen distintas preguntas.** Un orquestador quiere saber si reiniciar el proceso. Un balanceador de carga quiere saber si enviarle tráfico. Una persona quiere detalle.
 - **Las dependencias compartidas fallan para todos a la vez.** Una revisión que incluye una dependencia compartida puede sacar de rotación a toda la flota de manera simultánea.
 - **Las revisiones se ejecutan constantemente.** Las sondas de varios balanceadores de carga cada pocos segundos agregan carga real, sobre todo si cada sonda consulta una base de datos.
-- **Las revisiones de salud pueden mentir en ambas direcciones.** Demasiado superficiales y no detectan fallas reales; demasiado profundas y reportan como rotas a instancias sanas.
+- **Las revisiones de salud pueden mentir en ambas direcciones.** Demasiado superficiales y no detectan fallos reales; demasiado profundas e informan como rotas a instancias sanas.
 - **Los datos de salud pueden filtrar información.** Los números de versión, los nombres de host y los detalles de las dependencias les son útiles a los atacantes.
 
 ## Solución
@@ -63,17 +63,17 @@ Expón extremos separados que respondan preguntas separadas, y haz que cada uno 
 - **Vida** (`/health/live`): «¿Este proceso puede avanzar?». Revisa solo condiciones dentro del proceso: el bucle de eventos responde, no se ha registrado ningún error interno fatal. Nunca revisa dependencias. Si falla, el orquestador reinicia el proceso.
 - **Preparación** (`/health/ready`): «¿Esta instancia debería recibir tráfico en este momento?». Revisa lo que esta instancia necesita para atender solicitudes: el arranque terminó, la configuración se cargó, sus propios pools de conexiones se pueden usar, no se está apagando. Revisa las dependencias duras y locales de la instancia y evita las compartidas y suaves. Si falla, el balanceador de carga deja de enrutar a la instancia, pero nada la reinicia.
 - **Arranque** (opcional): «¿Terminó la inicialización?». Les da tiempo a los servicios que arrancan despacio antes de que empiecen las revisiones de vida.
-- **Salud detallada** (`/health`, protegido): un informe completo de cada componente y dependencia, para tableros y personas, que nunca se usa para decisiones de enrutamiento.
+- **Salud detallada** (`/health`, protegido): un informe completo de cada componente y dependencia, para paneles y personas, que nunca se usa para decisiones de enrutamiento.
 
 Los participantes son:
 
 - **Instancia de servicio**: aloja los extremos y las revisiones.
 - **Revisiones de salud**: pequeñas funciones que prueban un componente cada una, con un tiempo de espera y un resultado de pass, warn o fail.
-- **Agregador de salud**: ejecuta las revisiones, guarda brevemente los resultados en caché y los combina en un estatus general.
-- **Sondeadores**: los balanceadores de carga, los orquestadores como Kubernetes y el monitoreo externo.
+- **Agregador de salud**: ejecuta las revisiones, guarda brevemente los resultados en caché y los combina en un estado general.
+- **Sondeadores**: los balanceadores de carga, los orquestadores como Kubernetes y la supervisión externa.
 - **Respondedores**: los sistemas que actúan según el resultado enrutando, reiniciando o alertando.
 
-Este patrón trata de una instancia que reporta su propio estado cuando se le pregunta. Un [Latido](../latido/) es el pariente basado en envío, donde un nodo anuncia periódicamente que está vivo. El [Monitoreo sintético](../monitoreo-sintético/) ejecuta recorridos realistas de personas usuarias desde fuera, probando todo el sistema en lugar de una instancia. Un [Temporizador de vigilancia](../temporizador-de-vigilancia/) reinicia un componente que deja de señalar su avance, que es lo que logra una sonda de vida más un orquestador.
+Este patrón trata de una instancia que informa de su propio estado cuando se le pregunta. Un [Latido](../latido/) es el pariente basado en envío, donde un nodo anuncia periódicamente que está vivo. El [Monitoreo sintético](../monitoreo-sintético/) ejecuta recorridos realistas de personas usuarias desde fuera, probando todo el sistema en lugar de una instancia. Un [Temporizador de vigilancia](../temporizador-de-vigilancia/) reinicia un componente que deja de señalar su avance, que es lo que logra una sonda de vida más un orquestador.
 
 ## Estructura
 
@@ -89,7 +89,7 @@ flowchart LR
     A --> C4[Pricing service check]
 ```
 
-Cada sondeador hace su propia pregunta. El agregador ejecuta las revisiones en segundo plano o bajo demanda con una caché corta, así que las sondas son baratas. La vida mira solo el estado dentro del proceso. La preparación agrega el propio pool de la base de datos de la instancia. El extremo detallado incluye todo, incluido el servicio de precios, y lo reporta como una advertencia, no como una falla, porque inventario puede atender solicitudes sin precios frescos.
+Cada sondeador hace su propia pregunta. El agregador ejecuta las revisiones en segundo plano o bajo demanda con una caché corta, así que las sondas son baratas. La vida mira solo el estado dentro del proceso. La preparación agrega el propio pool de la base de datos de la instancia. El extremo detallado incluye todo, incluido el servicio de precios, y lo notifica como una advertencia, no como un fallo, porque inventario puede atender solicitudes sin precios frescos.
 
 ## Ejemplo
 
@@ -245,23 +245,23 @@ process.on("SIGTERM", () => {
 declare const db: { query(sql: string): Promise<unknown>; idleCount: number };
 ```
 
-Unos cuantos detalles sostienen el diseño. Una interrupción de precios cambia el informe detallado a `warn` pero nunca toca la preparación, así que la flota se mantiene en rotación. Los extremos públicos de las sondas devuelven solo un estatus, mientras que el informe completo requiere un token. Y al apagarse, la preparación falla primero mientras la vida sigue en verde, así que el balanceador de carga drena las conexiones antes de que el proceso termine.
+Unos cuantos detalles sostienen el diseño. Una interrupción de precios cambia el informe detallado a `warn` pero nunca toca la preparación, así que la flota se mantiene en rotación. Los extremos públicos de las sondas devuelven solo un estado, mientras que el informe completo requiere un token. Y al apagarse, la preparación falla primero mientras la vida sigue en verde, así que el balanceador de carga drena las conexiones antes de que el proceso termine.
 
-En Kubernetes, apuntas un `livenessProbe` a `/health/live` con un umbral de fallas generoso y un `readinessProbe` a `/health/ready` con uno más estrecho. Los balanceadores de carga en la nube toman la ruta de preparación como su revisión de salud objetivo.
+En Kubernetes, apuntas un `livenessProbe` a `/health/live` con un umbral de fallos generoso y un `readinessProbe` a `/health/ready` con uno más estrecho. Los balanceadores de carga en la nube toman la ruta de preparación como su revisión de salud objetivo.
 
 ## Cuándo usarlo
 
 - Las instancias se ejecutan detrás de un balanceador de carga o una malla de servicios que puede enrutar alrededor de las no sanas.
-- Un orquestador administra tus procesos y puede reiniciarlos o reemplazarlos.
+- Un orquestador gestiona tus procesos y puede reiniciarlos o reemplazarlos.
 - Un proceso puede estar vivo pero incapaz de atender, por ejemplo, después de perder un pool de conexiones o de entrar en un interbloqueo.
-- Necesitas una vista consistente y legible por máquinas de la salud de las instancias y las dependencias para tableros y alertas.
+- Necesitas una vista consistente y legible por máquinas de la salud de las instancias y las dependencias para paneles y alertas.
 - Despliegas con estrategias graduales o azul-verde que esperan a que las instancias nuevas estén listas.
 
 ## Cuándo no usarlo
 
-- Como tu único monitoreo. Los extremos de salud ven una instancia desde dentro; el [Monitoreo sintético](../monitoreo-sintético/) y las [Señales doradas](../señales-doradas/) muestran lo que experimentan las personas usuarias.
+- Como tu única supervisión. Los extremos de salud ven una instancia desde dentro; el [Monitoreo sintético](../monitoreo-sintético/) y las [Señales doradas](../señales-doradas/) muestran lo que experimentan las personas usuarias.
 - Para revisar dependencias compartidas y suaves desde las sondas de preparación o de vida. Eso convierte un tropiezo de una dependencia en una interrupción de toda la flota.
-- Para procesos por lotes de vida corta o funciones serverless donde la plataforma ya rastrea el éxito de las invocaciones y no hay tráfico que enrutar.
+- Para procesos por lotes de vida corta o funciones serverless donde la plataforma ya registra el éxito de las invocaciones y no hay tráfico que enrutar.
 - Con revisiones caras en cada sonda, como ejecutar una consulta real contra una tabla grande. Guarda los resultados en caché o revisa sustitutos más baratos.
 
 ## Ventajas y desventajas
@@ -269,22 +269,22 @@ En Kubernetes, apuntas un `livenessProbe` a `/health/live` con un umbral de fall
 | Ventajas | Desventajas |
 | --- | --- |
 | Las instancias no sanas se quitan o se reinician de forma automática | Las revisiones mal delimitadas pueden quitar instancias sanas, o todas a la vez |
-| Permite despliegues graduales seguros y un apagado elegante | Las sondas agregan carga y pueden ser en sí mismas una fuente de fallas |
-| Da una vista estándar y legible por máquinas de la salud | Las revisiones superficiales pueden reportar salud mientras las personas usuarias ven errores |
+| Permite despliegues graduales seguros y un apagado elegante | Las sondas agregan carga y pueden ser en sí mismas una fuente de fallos |
+| Da una vista estándar y legible por máquinas de la salud | Las revisiones superficiales pueden indicar salud mientras las personas usuarias ven errores |
 | Separa «reiníciame» de «no me envíes tráfico» | Los extremos detallados pueden filtrar información interna si se exponen públicamente |
 | Barato de agregar con soporte del framework | Ajustar los intervalos y los umbrales requiere cuidado e incidentes reales |
 
-La tensión central está entre la profundidad y el radio de impacto. Una revisión profunda detecta más problemas reales, y cada dependencia que incluye es una razón más para que toda la flota falle sus revisiones a la vez. La guía de Amazon es fallar abierto: cuando cada instancia de un grupo se ve no sana, el balanceador de carga debería seguir enrutando a todas en lugar de a ninguna, porque una falla universal es más probablemente una mala revisión que una interrupción universal. Mantén las decisiones de enrutamiento sobre señales locales y específicas de la instancia, y lleva la salud de las dependencias a los tableros y las alertas, donde una persona o un [Interruptor automático](../interruptor-automático/) puede actuar con más contexto.
+La tensión central está entre la profundidad y el radio de impacto. Una revisión profunda detecta más problemas reales, y cada dependencia que incluye es una razón más para que toda la flota falle sus revisiones a la vez. La guía de Amazon es fallar abierto: cuando cada instancia de un grupo parece no sana, el balanceador de carga debería seguir enrutando a todas en lugar de a ninguna, porque un fallo universal es más probablemente una mala revisión que una interrupción universal. Mantén las decisiones de enrutamiento sobre señales locales y específicas de la instancia, y lleva la salud de las dependencias a los paneles y las alertas, donde una persona o un [Interruptor automático](../interruptor-automático/) puede actuar con más contexto.
 
 ## Notas de implementación
 
-- **Nunca reinicies por una falla de una dependencia.** Reiniciar un proceso porque su base de datos está caída solo agrega carga de arranque a la base de datos.
+- **Nunca reinicies por un fallo de una dependencia.** Reiniciar un proceso porque su base de datos está caída solo agrega carga de arranque a la base de datos.
 - **Usa umbrales de vida generosos.** Un proceso ocupado bajo carga no está muerto. Reiniciarlo durante un pico reduce la capacidad cuando más la necesitas, y puede propagarse en cascada.
-- **Mantén las sondas fuera del descarte de carga.** Trata las solicitudes de las sondas como críticas en el [Descarte de carga](../descarte-de-carga/), o atiéndelas en un puerto separado, para que una instancia ocupada no se vea muerta.
-- **Reporta la degradación por separado.** Un servicio en un modo de [Degradación elegante](../degradación-elegante/) sigue atendiendo; reporta `warn`, no `fail`.
+- **Mantén las sondas fuera del descarte de carga.** Trata las solicitudes de las sondas como críticas en el [Descarte de carga](../descarte-de-carga/), o atiéndelas en un puerto separado, para que una instancia ocupada no parezca muerta.
+- **Notifica la degradación por separado.** Un servicio en un modo de [Degradación elegante](../degradación-elegante/) sigue atendiendo; notifica `warn`, no `fail`.
 - **Guarda en caché y acota las revisiones.** Dale a cada revisión un tiempo de espera y guarda los resultados en caché durante uno o dos segundos.
 - **Protege el extremo detallado.** Exige autenticación o vincúlalo a una red interna.
-- **Prueba los escenarios de falla.** Rompe una dependencia en staging y confirma qué extremos cambian y qué hace la infraestructura después.
+- **Prueba los escenarios de fallo.** Rompe una dependencia en staging y confirma qué extremos cambian y qué hace la infraestructura después.
 
 ## Usos conocidos
 
@@ -298,8 +298,8 @@ La tensión central está entre la profundidad y el radio de impacto. Una revisi
 
 - [Latido](../latido/): señales de vida basadas en envío, a menudo usadas dentro de los clústeres en lugar de sondear.
 - [Monitoreo sintético](../monitoreo-sintético/): prueba recorridos de personas usuarias desde fuera, complementando las revisiones a nivel de instancia.
-- [Interruptor automático](../interruptor-automático/): reacciona a la falla de una dependencia en el momento de la llamada; publica su estado en el informe detallado.
-- [Degradación elegante](../degradación-elegante/): las instancias degradadas deberían reportar `warn` y mantenerse en rotación.
+- [Interruptor automático](../interruptor-automático/): reacciona al fallo de una dependencia en el momento de la llamada; publica su estado en el informe detallado.
+- [Degradación elegante](../degradación-elegante/): las instancias degradadas deberían notificar `warn` y mantenerse en rotación.
 - [Descarte de carga](../descarte-de-carga/): no debe descartar las sondas que mantienen la instancia en rotación.
 - [Conmutación por error](../conmutación-por-error/): las revisiones de salud normalmente son lo que la dispara.
 - [Temporizador de vigilancia](../temporizador-de-vigilancia/): reinicia un componente que deja de avanzar, el papel que juega una sonda de vida.

@@ -3,7 +3,7 @@ title: Ley de Conway
 slug: ley-de-conway
 category: organizational
 kind: pattern
-summary: Los sistemas que diseña una organización tienden a reflejar la estructura de comunicación de los equipos que los diseñan, así que las fronteras entre equipos se vuelven fronteras del software, lo planees o no.
+summary: Los sistemas que diseña una organización tienden a reflejar la estructura de comunicación de los equipos que los diseñan, así que las fronteras entre equipos se convierten en fronteras del software, lo planees o no.
 aliases:
   - Hipótesis del reflejo
   - Fuerza homomórfica
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La ley de Conway observa que la estructura de un sistema refleja la estructura de comunicación de la organización que lo construyó. Si tres equipos construyen un producto, tiendes a obtener tres componentes principales, unidos donde los equipos hablan entre sí. Trátala como una fuerza de diseño: puedes trabajar con ella, trabajar contra ella con un costo o llevarte una sorpresa con ella.
+La ley de Conway observa que la estructura de un sistema refleja la estructura de comunicación de la organización que lo construyó. Si tres equipos construyen un producto, tiendes a obtener tres componentes principales, unidos donde los equipos hablan entre sí. Trátala como una fuerza de diseño: puedes trabajar con ella, trabajar contra ella con un coste o llevarte una sorpresa con ella.
 
 ## También conocido como
 
@@ -37,21 +37,21 @@ La [hipótesis del reflejo](https://en.wikipedia.org/wiki/Mirroring_hypothesis) 
 
 ## Intención
 
-Reconocer que la forma en que se agrupa a las personas y la forma en que se comunican restringen los diseños que pueden producir, y usar ese conocimiento al elegir las fronteras entre equipos, al leer una arquitectura existente o al planear un cambio en cualquiera de las dos.
+Reconocer que la forma en que se agrupa a las personas y la forma en que se comunican restringen los diseños que pueden producir, y usar ese conocimiento al elegir las fronteras entre equipos, al leer una arquitectura existente o al planificar un cambio en cualquiera de las dos.
 
 ## Problema
 
-Imagina una tienda en línea con un equipo web, un equipo móvil, un equipo de «backend» y un grupo de administración de bases de datos (DBA). Producto quiere una funcionalidad de «guardar para después» en el carrito. El equipo web construye el botón, el equipo móvil construye su propio botón, el equipo de backend agrega un endpoint y el grupo de DBA agrega una tabla y un procedimiento almacenado, porque en esta empresa todos los cambios de esquema pasan por ellos.
+Imagina una tienda en línea con un equipo web, un equipo móvil, un equipo de «backend» y un grupo de administración de bases de datos (DBA). Producto quiere una funcionalidad de «guardar para después» en el carrito. El equipo web construye el botón, el equipo móvil construye su propio botón, el equipo de backend añade un endpoint y el grupo de DBA añade una tabla y un procedimiento almacenado, porque en esta empresa todos los cambios de esquema pasan por ellos.
 
 Seis meses después, el diagrama de arquitectura se parece al organigrama. Hay un cliente web, un cliente móvil con reglas de negocio un poco distintas, un backend grande y compartido por el que pasa cada funcionalidad y una sola base de datos compartida cuyos procedimientos almacenados guardan lógica que nadie más se atreve a tocar. Cada funcionalidad necesita cuatro equipos, cuatro backlogs y un tren de entregas para coordinarlos. Nadie eligió este diseño en una revisión de arquitectura. Creció a partir de quién se sentaba junto a quién y quién tenía que levantar tickets con quién.
 
-Luego la empresa decide «pasarse a microservicios». Un arquitecto dibuja doce servicios alrededor de las capacidades del negocio. Los cuatro equipos se quedan como están. Un año después los doce servicios existen, pero se despliegan juntos, comparten la base de datos, y un cambio al checkout todavía toca al equipo web, al equipo móvil, al equipo de backend y a los DBA. La organización produjo un [Monolito distribuido](../monolito-distribuido/), porque la estructura de comunicación nunca cambió.
+Después la empresa decide «pasarse a microservicios». Un arquitecto dibuja doce servicios alrededor de las capacidades del negocio. Los cuatro equipos se quedan como están. Un año después los doce servicios existen, pero se despliegan juntos, comparten la base de datos, y un cambio al checkout todavía toca al equipo web, al equipo móvil, al equipo de backend y a los DBA. La organización produjo un [Monolito distribuido](../monolito-distribuido/), porque la estructura de comunicación nunca cambió.
 
 ## Contexto y fuerzas
 
 - **La comunicación es cara a través de las fronteras.** Las personas dentro de un equipo hablan constantemente y de forma barata. Entre equipos usan tickets, reuniones y documentos, que son lentos.
 - **Las interfaces siguen los caminos de comunicación.** Donde dos grupos deben ponerse de acuerdo, negocian una interfaz. Donde un solo grupo es dueño de ambos lados, la frontera se disuelve.
-- **Los diseños los hacen las personas disponibles.** Un diseño que necesita una colaboración que la organización no soporta se va a degradar hacia uno que sí soporta.
+- **Los diseños los hacen las personas disponibles.** Un diseño que necesita una colaboración que la organización no admite se va a degradar hacia uno que sí admite.
 - **Las organizaciones cambian por razones que no tienen que ver con el software.** Los presupuestos, las líneas de informe, las adquisiciones y las ubicaciones de las oficinas mueven las fronteras entre equipos, y el software deriva tras ellas.
 - **La arquitectura sobrevive a las reorganizaciones.** El código moldeado por los equipos del año pasado restringe a los equipos de este año.
 - **La coordinación crece más rápido que el número de personas.** El número de caminos de comunicación posibles en un grupo de _n_ personas es _n(n-1)/2_, que es la aritmética detrás de las observaciones de Fred Brooks en [The Mythical Man-Month](https://en.wikipedia.org/wiki/The_Mythical_Man-Month).
@@ -99,11 +99,11 @@ flowchart LR
     API --> DB
 ```
 
-Las líneas punteadas son caminos de comunicación entre equipos, sobre todo tickets y reuniones. Las líneas continuas de la derecha son dependencias en tiempo de ejecución. Tienen la misma forma. Cada equipo se vuelve una capa, y cada entrega de trabajo entre equipos se vuelve una interfaz entre capas. Si quieres que el sistema de la derecha se vea distinto, primero la organización de la izquierda tiene que verse distinta.
+Las líneas punteadas son caminos de comunicación entre equipos, sobre todo tickets y reuniones. Las líneas continuas de la derecha son dependencias en tiempo de ejecución. Tienen la misma forma. Cada equipo se convierte en una capa, y cada entrega de trabajo entre equipos se convierte en una interfaz entre capas. Si quieres que el sistema de la derecha tenga otro aspecto, primero la organización de la izquierda tiene que cambiar.
 
 ## Ejemplo
 
-La ley de Conway trata de personas, pero la puedes observar en el código. Una práctica útil es comparar quién es dueño de cada módulo con qué módulos dependen entre sí. La investigación llama a esto congruencia sociotécnica. El script de abajo lee un mapa de propiedad (los mismos datos que guarda un archivo `CODEOWNERS`) y un grafo de importaciones, y luego reporta qué dependencias cruzan las líneas entre equipos y con qué frecuencia un cambio en el código de un equipo obliga a otro equipo a actuar.
+La ley de Conway trata de personas, pero la puedes observar en el código. Una práctica útil es comparar quién es dueño de cada módulo con qué módulos dependen entre sí. La investigación llama a esto congruencia sociotécnica. El script de abajo lee un mapa de propiedad (los mismos datos que guarda un archivo `CODEOWNERS`) y un grafo de importaciones, y después informa de qué dependencias cruzan las líneas entre equipos y con qué frecuencia un cambio en el código de un equipo obliga a otro equipo a actuar.
 
 ```typescript
 type TeamId = string;
@@ -209,13 +209,13 @@ for (const e of crossTeamCoupling(dependencies, history, owners)) {
 console.log(`congruence: ${(congruence(history, owners) * 100).toFixed(0)}%`); // 25%
 ```
 
-Solo una cuarta parte de los cambios se quedó dentro de un solo equipo. Ese número es el costo de la ley de Conway hecho visible: tres de cada cuatro cambios necesitaron una conversación entre equipos. Corre el mismo script después de reorganizar en un equipo de «carrito» dueño del componente web, el componente móvil, el endpoint y la tabla juntos, y la misma historia da casi 100%. El código no cambió; cambiaron las fronteras.
+Solo una cuarta parte de los cambios se quedó dentro de un solo equipo. Ese número es el coste de la ley de Conway hecho visible: tres de cada cuatro cambios necesitaron una conversación entre equipos. Ejecuta el mismo script después de reorganizar en un equipo de «carrito» dueño del componente web, el componente móvil, el endpoint y la tabla juntos, y la misma historia da casi el 100 %. El código no cambió; cambiaron las fronteras.
 
 ## Cuándo usarlo
 
 La ley de Conway siempre está en efecto. Úsala de forma deliberada en estas situaciones:
 
-- Estás planeando una reorganización y quieres predecir qué le va a hacer a la arquitectura.
+- Estás planificando una reorganización y quieres predecir qué le va a hacer a la arquitectura.
 - Estás diseñando un sistema nuevo y eligiendo cuántos equipos lo van a construir y cómo dividir el trabajo.
 - Estás diagnosticando por qué una funcionalidad «sencilla» necesita cuatro equipos y un tren de entregas.
 - Estás migrando a microservicios o a un [Monolito modular](../monolito-modular/) y necesitas que las fronteras de los módulos se sostengan.
@@ -237,8 +237,8 @@ La ley de Conway siempre está en efecto. Úsala de forma deliberada en estas si
 | Explica muchos problemas de arquitectura que el análisis técnico por sí solo no ve | Es fácil usarla mal como un eslogan que justifica cualquier reorganización |
 | Da una palanca (el diseño de los equipos) para cambiar la arquitectura a escala | Cambiar los equipos es más lento y más político que cambiar el código |
 | Fomenta alinear la propiedad con las fronteras, lo que reduce la coordinación | Una alineación perfecta puede endurecer fronteras que después deberían moverse |
-| Hace medibles los costos de coordinación mediante los datos de propiedad y de cambios conjuntos | Los organigramas formales a menudo difieren de la comunicación real, así que un análisis ingenuo engaña |
-| Conecta las decisiones de arquitectura con las decisiones de personal y de financiamiento | Las organizaciones cambian por razones no técnicas, así que la alineación se deteriora |
+| Hace medibles los costes de coordinación mediante los datos de propiedad y de cambios conjuntos | Los organigramas formales a menudo difieren de la comunicación real, así que un análisis ingenuo engaña |
+| Conecta las decisiones de arquitectura con las decisiones de personal y de financiación | Las organizaciones cambian por razones no técnicas, así que la alineación se deteriora |
 
 La tensión central está entre la organización que tienes y la arquitectura que quieres. Como cada una moldea a la otra, ninguna se puede diseñar por separado. Trata las fronteras entre equipos como una decisión de arquitectura, y trata las fronteras de la arquitectura como una afirmación sobre cómo se van a comunicar los equipos. Cuando discrepan, decide a propósito cuál debería moverse.
 
@@ -248,14 +248,14 @@ La tensión central está entre la organización que tienes y la arquitectura qu
 - **Mira los datos de cambios conjuntos.** La historia del control de versiones te dice qué código cambia junto. Si los módulos de distintos equipos siempre cambian juntos, o la frontera o la propiedad está mal.
 - **Cuidado con los equipos compartidos en medio.** Un solo equipo por el que tiene que pasar cada funcionalidad (un equipo de backend compartido, un grupo de DBA, un equipo de integración) se convierte en una capa y en un cuello de botella.
 - **La distancia también importa.** Conway notó que la estructura de comunicación de la organización incluye la distancia física y de zona horaria. Los equipos remotos y distribuidos se comunican de formas distintas, y las interfaces entre ellos tienden a ser más formales.
-- **No corrijas de más.** Algo de comunicación entre equipos es sana. La meta es que las conversaciones frecuentes y de mucho ancho de banda ocurran dentro de un equipo, y que las conversaciones entre equipos traten de interfaces estables.
+- **No corrijas de más.** Algo de comunicación entre equipos es sana. El objetivo es que las conversaciones frecuentes y de mucho ancho de banda ocurran dentro de un equipo, y que las conversaciones entre equipos traten de interfaces estables.
 - **Revisa después de las reorganizaciones.** Una reorganización cambia en silencio las fuerzas sobre tu arquitectura. Revisa qué servicios tienen ahora una propiedad dividida, o ningún dueño.
 
 ## Usos conocidos
 
 - Melvin Conway publicó la idea en 1968 en *Datamation*, después de que *Harvard Business Review* rechazara el artículo. Fred Brooks la llamó «Conway's Law» en *The Mythical Man-Month* (1975).
 - *The New Hacker's Dictionary* de Eric S. Raymond da una ilustración muy conocida: si cuatro grupos trabajan en un compilador, obtienes un compilador de cuatro pasadas.
-- Microsoft Research encontró que las métricas organizacionales predecían la propensión a fallas de los componentes de Windows Vista mejor que muchas métricas de código (Nagappan, Murphy y Basili, 2008).
+- Microsoft Research encontró que las métricas organizacionales predecían la propensión a fallos de los componentes de Windows Vista mejor que muchas métricas de código (Nagappan, Murphy y Basili, 2008).
 - Investigadores de Harvard Business School compararon productos comerciales y de código abierto y encontraron que las organizaciones con acoplamiento débil tendían a producir software más modular, lo que respalda la hipótesis del reflejo (MacCormack, Rusnak y Baldwin).
 - James Lewis y Martin Fowler citan la ley de Conway como una razón central por la que los microservicios se organizan alrededor de las capacidades del negocio, con equipos multifuncionales dueños de cada servicio.
 - Los equipos de dos pizzas de Amazon y su modelo de propiedad de servicios a menudo se describen como una aplicación de la ley a escala de toda la empresa.
@@ -266,7 +266,7 @@ La tensión central está entre la organización que tienes y la arquitectura qu
 - [Equipo alineado al flujo](../equipo-alineado-al-flujo/): la forma de equipo que produce sistemas alineados con el flujo del negocio.
 - [Servicio por equipo](../servicio-por-equipo/): aplica la ley directamente haciendo que la propiedad de los servicios y las fronteras entre equipos sean lo mismo.
 - [Contexto delimitado](../contexto-delimitado/): una frontera de dominio que funciona mejor cuando un solo equipo es su dueño.
-- [Arquitectura de microservicios](../arquitectura-de-microservicios/): una arquitectura que depende de empatar la estructura de los equipos para tener éxito.
+- [Arquitectura de microservicios](../arquitectura-de-microservicios/): una arquitectura que depende de hacer coincidir la estructura de los equipos para tener éxito.
 - [Monolito distribuido](../monolito-distribuido/): un resultado común de dividir los servicios sin dividir los equipos.
 - [Gran bola de lodo](../gran-bola-de-lodo/): lo que obtienes cuando nadie es dueño de las fronteras y todos cambian todo.
 - [Equipo de funcionalidad](../equipo-de-funcionalidad/): una forma de equipo que atraviesa los componentes, con efectos distintos sobre la arquitectura.

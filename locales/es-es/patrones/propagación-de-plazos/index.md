@@ -42,26 +42,26 @@ Darle a cada solicitud un solo presupuesto de tiempo compartido entre todos los 
 
 ## Problema
 
-Una app móvil llama a la API de checkout con un tiempo de espera de 2 segundos. Checkout llama a inventario con su propio tiempo de espera de 5 segundos, e inventario llama a la base de datos del almacén con un tiempo de espera de consulta de 10 segundos. Cada uno de esos números se veía razonable para el equipo que lo eligió.
+Una app móvil llama a la API de checkout con un tiempo de espera de 2 segundos. Checkout llama a inventario con su propio tiempo de espera de 5 segundos, e inventario llama a la base de datos del almacén con un tiempo de espera de consulta de 10 segundos. Cada uno de esos números parecía razonable para el equipo que lo eligió.
 
-Ahora la base de datos se hace lenta. A los 2 segundos la app se rinde y muestra «Algo salió mal, inténtalo de nuevo». Checkout, sin embargo, sigue esperando a inventario, que sigue esperando a la base de datos. La consulta termina a los 7 segundos, inventario responde a los 7.1, checkout calcula un total a los 7.2 y escribe la respuesta en un socket que se cerró cinco segundos antes. Todo ese trabajo fue desperdicio.
+Ahora la base de datos se hace lenta. A los 2 segundos la app se rinde y muestra «Algo salió mal, inténtalo de nuevo». Checkout, sin embargo, sigue esperando a inventario, que sigue esperando a la base de datos. La consulta termina a los 7 segundos, inventario responde a los 7,1, checkout calcula un total a los 7,2 y escribe la respuesta en un socket que se cerró cinco segundos antes. Todo ese trabajo fue desperdicio.
 
-Peor aún, la persona usuaria tocó «inténtalo de nuevo». Ahora hay dos solicitudes de checkout en vuelo, luego tres. Cada solicitud abandonada sigue reteniendo una conexión a la base de datos, un hilo y memoria, justo cuando la base de datos está en problemas. Los tiempos de espera independientes garantizan que el sistema siga trabajando para clientes que ya se fueron, lo que es una receta confiable para una [falla en cascada](https://en.wikipedia.org/wiki/Cascading_failure).
+Peor aún, la persona usuaria tocó «inténtalo de nuevo». Ahora hay dos solicitudes de checkout en vuelo, luego tres. Cada solicitud abandonada sigue reteniendo una conexión a la base de datos, un hilo y memoria, justo cuando la base de datos está en problemas. Los tiempos de espera independientes garantizan que el sistema siga trabajando para clientes que ya se fueron, lo que es una receta fiable para un [fallo en cascada](https://en.wikipedia.org/wiki/Cascading_failure).
 
-Hay un segundo problema, más sutil. Aunque nada sea lento, checkout no puede decirle a inventario cuánto tiempo tiene. Inventario podría empezar un reintento con un tiempo de espera nuevo de 5 segundos cuando solo quedan 300 ms de los 2 segundos originales. El reintento no puede ayudar de ninguna forma, pero de todos modos cuesta.
+Hay un segundo problema, más sutil. Aunque nada sea lento, checkout no puede decirle a inventario cuánto tiempo tiene. Inventario podría empezar un reintento con un tiempo de espera nuevo de 5 segundos cuando solo quedan 300 ms de los 2 segundos originales. El reintento no puede ayudar de ninguna forma, pero igualmente cuesta.
 
 ## Contexto y fuerzas
 
 - **Cada salto solo conoce su propio tiempo de espera.** Sin información extra, un servicio no puede saber si quien lo llama esperará 50 ms o 50 segundos.
 - **El trabajo abandonado es caro.** Las solicitudes cuyos solicitantes ya se fueron siguen consumiendo conexiones, CPU, candados y espacios en las colas.
 - **Los reintentos necesitan un presupuesto.** Un reintento solo vale la pena si queda tiempo para que tenga éxito.
-- **Los relojes no coinciden.** Los relojes de las máquinas se desvían y pueden estar a segundos de distancia, así que enviar una marca de tiempo absoluta entre hosts es riesgoso.
+- **Los relojes no coinciden.** Los relojes de las máquinas se desvían y pueden estar a segundos de distancia, así que enviar una marca de tiempo absoluta entre hosts es arriesgado.
 - **La red y el encolamiento toman tiempo.** El tiempo en tránsito o esperando en la cola de un servidor cuenta contra el presupuesto, aunque el código receptor nunca lo ve.
 - **Algún trabajo debería sobrevivir a la solicitud.** El registro de auditoría o una escritura que debe completarse por consistencia pueden ejecutarse a propósito más allá del plazo de quien llama.
 
 ## Solución
 
-Decide el plazo una vez, en el borde, como un punto absoluto en el tiempo: «esta solicitud debe responderse para las 12:00:01.500». Llévalo durante la ejecución de la solicitud, típicamente en un objeto de contexto. Cada vez que el servicio hace una llamada posterior, envía junto con la solicitud el tiempo restante, menos una pequeña reserva para su propio posprocesamiento. El servicio receptor convierte ese tiempo restante de vuelta en un plazo absoluto en su propio reloj, y el proceso se repite.
+Decide el plazo una vez, en el borde, como un punto absoluto en el tiempo: «esta solicitud debe responderse para las 12:00:01 500». Llévalo durante la ejecución de la solicitud, típicamente en un objeto de contexto. Cada vez que el servicio hace una llamada posterior, envía junto con la solicitud el tiempo restante, menos una pequeña reserva para su propio posprocesamiento. El servicio receptor convierte ese tiempo restante de vuelta en un plazo absoluto en su propio reloj, y el proceso se repite.
 
 En cada salto, el servicio también:
 
@@ -256,7 +256,7 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
 }
 ```
 
-Fíjate en las decisiones de diseño. El servicio acota los presupuestos entrantes a `maxMs`, para que quien llama no pueda pedirle que retenga recursos durante una hora. Cada llamada saliente guarda una reserva de 20 ms para que checkout todavía pueda armar y enviar un error o una respuesta. `AbortSignal.timeout` cancela el `fetch` en el plazo, lo que cierra la conexión y le dice al servicio posterior, si vigila las desconexiones, que su trabajo ya no se quiere.
+Fíjate en las decisiones de diseño. El servicio acota los presupuestos entrantes a `maxMs`, para que quien llama no pueda pedirle que retenga recursos durante una hora. Cada llamada saliente guarda una reserva de 20 ms para que checkout todavía pueda montar y enviar un error o una respuesta. `AbortSignal.timeout` cancela el `fetch` en el plazo, lo que cierra la conexión y le dice al servicio posterior, si vigila las desconexiones, que su trabajo ya no se quiere.
 
 ## Cuándo usarlo
 
@@ -278,7 +278,7 @@ Fíjate en las decisiones de diseño. El servicio acota los presupuestos entrant
 | Ventajas | Desventajas |
 | --- | --- |
 | Detiene el trabajo desperdiciado en cuanto quien llama se rinde | Cada servicio, biblioteca cliente y cola debe participar |
-| Mantiene los reintentos y las coberturas dentro de un presupuesto realista | Los plazos demasiado estrechos causan fallas espurias en lo profundo de la pila |
+| Mantiene los reintentos y las coberturas dentro de un presupuesto realista | Los plazos demasiado estrechos causan fallos espurios en lo profundo de la pila |
 | Falla rápido cuando el tiempo ya es corto, liberando recursos | Depurar «plazo excedido» necesita trazado para encontrar qué salto gastó el tiempo |
 | Elimina la necesidad de coordinar los tiempos de espera entre equipos | Quienes llaman sin ser de confianza pueden enviar presupuestos enormes a menos que los acotes |
 | Les da a las colas una regla clara para descartar las solicitudes echadas a perder | Los retrasos de red y de encolamiento no se restan, así que los presupuestos se desvían hacia tarde |
@@ -290,9 +290,9 @@ La tensión central está entre hacer el trabajo y desperdiciarlo. Un plazo prop
 - **Propaga el tiempo restante, no marcas de tiempo.** Las duraciones relativas evitan el desfase de relojes entre hosts. gRPC lo hace con el encabezado `grpc-timeout`, que codifica un valor y una unidad.
 - **Acota lo que recibes.** Trata el presupuesto entrante como un límite superior de una fuente que no es de confianza, y acótalo a tu propio máximo.
 - **Revisa a la salida de la cola.** Una solicitud que esperó 3 segundos en una cola de trabajo con un plazo de 2 segundos debería descartarse al desencolarse, no procesarse. Esta es una forma barata y eficaz de [Descarte de carga](../descarte-de-carga/).
-- **Dales a los reintentos el presupuesto restante.** Un ciclo de [Reintento](../reintento/) debería detenerse cuando el siguiente intento no puede terminar antes del plazo. Lo mismo con las coberturas: consulta [Solicitudes de cobertura](../solicitudes-de-cobertura/).
+- **Dales a los reintentos el presupuesto restante.** Un bucle de [Reintento](../reintento/) debería detenerse cuando el siguiente intento no puede terminar antes del plazo. Lo mismo con las coberturas: consulta [Solicitudes de cobertura](../solicitudes-de-cobertura/).
 - **Pasa la cancelación hasta abajo.** En Node.js, pasa la señal a `fetch` y a los drivers de base de datos que acepten una. En Go, pasa el `context.Context` a cada llamada. Un plazo que nadie revisa es decoración.
-- **Distingue los errores de plazo de las fallas.** Un «plazo excedido» de una llamada posterior normalmente significa que quien llama se quedó sin tiempo, no que la dependencia esté rota. Considera no contarlo en la tasa de fallas de un [Interruptor automático](../interruptor-automático/), o cuéntalo por separado.
+- **Distingue los errores de plazo de los fallos.** Un «plazo excedido» de una llamada posterior normalmente significa que quien llama se quedó sin tiempo, no que la dependencia esté rota. Considera no contarlo en la tasa de fallos de un [Interruptor automático](../interruptor-automático/), o cuéntalo por separado.
 - **Desprende a propósito.** Para el trabajo que debe sobrevivir a la solicitud, empiézalo con un plazo nuevo y hazlo visible en el código, no un accidente.
 - **Relaciónalo con la concurrencia estructurada.** Los plazos y la cancelación son socios naturales de la [Concurrencia estructurada](../concurrencia-estructurada/), donde las tareas hijas no pueden sobrevivir al alcance que las inició.
 - **Prueba con un presupuesto diminuto.** Envía solicitudes con `x-deadline-ms: 5` y verifica que cada servicio rechace o cancele rápido y que nada escriba en la base de datos después del plazo.
@@ -301,7 +301,7 @@ La tensión central está entre hacer el trabajo y desperdiciarlo. Un plazo prop
 
 - gRPC permite que los clientes fijen un plazo, envía el tiempo restante en el encabezado `grpc-timeout` y, en lenguajes como Go y Java, lo propaga de forma automática cuando los servidores pasan el contexto entrante a las llamadas salientes.
 - El paquete `context` de Go lleva los plazos y la cancelación a través de las cadenas de llamadas; los paquetes estándar `net/http` y `database/sql` los respetan.
-- El libro de SRE de Google describe la propagación de plazos como práctica estándar para evitar las fallas en cascada en los sistemas RPC de Google.
+- El libro de SRE de Google describe la propagación de plazos como práctica estándar para evitar los fallos en cascada en los sistemas RPC de Google.
 - Finagle, el sistema RPC de Twitter, propaga los plazos entre servicios en su contexto de solicitud.
 - Envoy y otros proxies pueden leer y ajustar encabezados de tiempo de espera, como `x-envoy-expected-rq-timeout-ms` de Envoy, que les dicen a los servicios de arriba cuánto esperará quien llama.
 
@@ -312,7 +312,7 @@ La tensión central está entre hacer el trabajo y desperdiciarlo. Un plazo prop
 - [Solicitudes de cobertura](../solicitudes-de-cobertura/): necesitan el presupuesto restante para decidir si una cobertura todavía puede ayudar.
 - [Falla rápido](../falla-rápido/): revisar el plazo antes de empezar el trabajo es una aplicación directa de fallar rápido.
 - [Descarte de carga](../descarte-de-carga/): descartar las solicitudes cuyo plazo pasó mientras estaban encoladas es una forma barata de descarte.
-- [Interruptor automático](../interruptor-automático/): debería tratar la expiración de plazos causada por quien llama de forma distinta a la falla de una dependencia.
+- [Interruptor automático](../interruptor-automático/): debería tratar la expiración de plazos causada por quien llama de forma distinta al fallo de una dependencia.
 - [Concurrencia estructurada](../concurrencia-estructurada/): delimita las tareas hijas y su cancelación de la misma forma en que los plazos delimitan el tiempo.
 
 ## Referencias y lecturas adicionales

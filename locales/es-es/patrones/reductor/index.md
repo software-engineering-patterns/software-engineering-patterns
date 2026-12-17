@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un reductor es una función con la forma `(state, action) => nextState`. Recibe el estado actual y una descripción de algo que pasó, y devuelve un estado nuevo sin mutar el viejo ni tocar el mundo exterior. Como es pura, puedes repetir una lista de acciones a través de ella, probarla con valores simples y razonar sobre cada cambio de estado en un solo lugar.
+Un reductor es una función con la forma `(state, action) => nextState`. Recibe el estado actual y una descripción de algo que pasó, y devuelve un estado nuevo sin mutar el antiguo ni tocar el mundo exterior. Como es pura, puedes repetir una lista de acciones a través de ella, probarla con valores simples y razonar sobre cada cambio de estado en un solo lugar.
 
 ## También conocido como
 
@@ -39,7 +39,7 @@ Función reductora (reducer function), función de actualización (update functi
 
 ## Intención
 
-Centralizar cada cambio a una pieza de estado en una sola [Función pura](../función-pura/) que mapea el estado viejo y una acción al estado nuevo, para que los cambios de estado sean explícitos, ordenados, deterministas y se puedan repetir.
+Centralizar cada cambio a una pieza de estado en una sola [Función pura](../función-pura/) que mapea el estado antiguo y una acción al estado nuevo, para que los cambios de estado sean explícitos, ordenados, deterministas y se puedan repetir.
 
 ## Problema
 
@@ -76,7 +76,7 @@ Los participantes son:
 - **Estado**: un valor inmutable (consulta [Objeto inmutable](../objeto-inmutable/)) que guarda todo lo que gobierna el reductor.
 - **Acción**: una descripción de lo que pasó, que se modela mejor como un [Tipo de datos algebraico](../tipo-de-datos-algebraico/) (en TypeScript, una unión discriminada) para que el compilador conozca cada caso.
 - **Reductor**: la función pura `(state, action) => state`. Normalmente un `switch` sobre el tipo de acción, que delega en pequeños auxiliares.
-- **Store o ejecutor** (opcional): la capa impura que guarda el estado actual, acepta las acciones despachadas, ejecuta el reductor y notifica a los suscriptores. En el código con fuente de eventos, el ejecutor es un ciclo sobre los eventos guardados.
+- **Store o ejecutor** (opcional): la capa impura que guarda el estado actual, acepta las acciones despachadas, ejecuta el reductor y notifica a los suscriptores. En el código con fuente de eventos, el ejecutor es un bucle sobre los eventos guardados.
 - **Manejadores de efectos** (fuera del reductor): el código que habla con la red, el almacenamiento o la pantalla, reaccionando a los cambios de estado o despachando acciones nuevas.
 
 Esta división es una pequeña instancia de [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/): el reductor es el núcleo, el store y los manejadores de efectos son la capa.
@@ -96,7 +96,7 @@ flowchart LR
     V -.->|may dispatch| D
 ```
 
-Cada fuente de cambio produce una acción y la despacha. El ejecutor le pasa el estado actual y la acción al reductor, guarda el valor devuelto como el nuevo estado actual y notifica a los suscriptores. Los suscriptores renderizan, persisten o inician efectos secundarios, y cualquier resultado que produzcan devuelve como otra acción. Los cambios, por lo tanto, fluyen en una sola dirección, y el reductor es el único lugar donde se decide la forma del estado.
+Cada fuente de cambio produce una acción y la despacha. El ejecutor le pasa el estado actual y la acción al reductor, guarda el valor devuelto como el nuevo estado actual y notifica a los suscriptores. Los suscriptores renderizan, persisten o inician efectos secundarios, y cualquier resultado que produzcan vuelve como otra acción. Los cambios, por lo tanto, fluyen en una sola dirección, y el reductor es el único lugar donde se decide la forma del estado.
 
 ## Ejemplo
 
@@ -183,7 +183,7 @@ export const orderTotalCents = (order: OrderState): number => {
 };
 ```
 
-Algunos detalles importan. El reductor devuelve la misma referencia `state` cuando una acción no aplica, lo que permite que los suscriptores se salten el trabajo con una revisión de identidad barata. La marca de tiempo de `submitted` llega en la acción, así que el reductor nunca llama a `Date.now()`. La rama `default` le pasa la acción a `assertNever`, así que agregar un tipo de acción nuevo sin manejarlo es un error de compilación. El total se deriva, lo que elimina por completo la clase de errores de «el total no coincide con las líneas».
+Algunos detalles importan. El reductor devuelve la misma referencia `state` cuando una acción no aplica, lo que permite que los suscriptores se salten el trabajo con una revisión de identidad barata. La marca de tiempo de `submitted` llega en la acción, así que el reductor nunca llama a `Date.now()`. La rama `default` le pasa la acción a `assertNever`, así que agregar un tipo de acción nuevo sin tratarlo es un error de compilación. El total se deriva, lo que elimina por completo la clase de errores de «el total no coincide con las líneas».
 
 Como el reductor es un paso de plegado, reconstruir un pedido a partir de un historial guardado es una línea:
 
@@ -271,7 +271,7 @@ function warehouseReducer(state: WarehouseState, wa: WarehouseAction): Warehouse
 
 - Varias fuentes (entrada de las personas usuarias, envíos del servidor, temporizadores) cambian la misma pieza de estado y necesitas un lugar con autoridad para las reglas.
 - Necesitas explicar, auditar o repetir cómo se llegó al estado, por ejemplo, para reproducir un error a partir de un registro de acciones grabado.
-- El estado tiene invariantes que abarcan varios campos o un ciclo de vida con transiciones legales e ilegales.
+- El estado tiene invariantes que abarcan varios campos o un bucle de vida con transiciones legales e ilegales.
 - Usas [Fuente de eventos](../fuente-de-eventos/) y necesitas reconstruir un agregado o una proyección a partir de sus eventos.
 - Construyes una interfaz de usuario con un flujo de datos unidireccional, como [Flux](../flux/), Redux, `useReducer` de React o [Modelo-vista-actualización](../modelo-vista-actualización/).
 - Quieres la lógica más importante cubierta por pruebas unitarias rápidas y deterministas sobre valores simples.
@@ -279,7 +279,7 @@ function warehouseReducer(state: WarehouseState, wa: WarehouseAction): Warehouse
 ## Cuándo no usarlo
 
 - El estado es local y trivial, como un solo interruptor o un campo de texto. Una variable simple o `useState` es más claro que un tipo de acción y un switch.
-- La mayor parte del trabajo son efectos secundarios (llamar a API, transmitir archivos) con poca lógica de estado. Un reductor sería un paso vacío y la complejidad real estaría en otro lado.
+- La mayor parte del trabajo son efectos secundarios (llamar a API, transmitir archivos) con poca lógica de estado. Un reductor sería un paso vacío y la complejidad real estaría en otro sitio.
 - El estado es muy grande y cambia con alta frecuencia, como una simulación física o una cuadrícula editable grande, donde copiar en cada cambio es medible y demasiado lento y las bibliotecas de compartición estructural no cierran la brecha.
 - El equipo enrutaría cada cambio trivial por acciones globales, produciendo código repetitivo y un [Objeto dios](../objeto-dios/) de estado. Limita los reductores a los datos que de verdad necesitan reglas centrales.
 - Necesitas un comportamiento que varía según la identidad del objeto y estado mutable encapsulado, que es el terreno propio del patrón orientado a objetos [Estado](../estado/).
@@ -292,21 +292,21 @@ function warehouseReducer(state: WarehouseState, wa: WarehouseAction): Warehouse
 | Determinista y trivial de probar unitariamente con valores simples | Las actualizaciones inmutables de estructuras profundas son verbosas sin auxiliares |
 | Los registros de acciones permiten la repetición, la depuración con viaje en el tiempo y la auditoría | Copiar el estado cuesta asignaciones; los estados grandes necesitan compartición estructural |
 | Las transiciones ilegales pueden rechazarse de forma central, y el compilador revisa la exhaustividad | Los efectos secundarios deben diseñarse por separado (middleware, efectos, suscriptores), lo que agrega conceptos |
-| Se compone: los reductores de porciones se combinan en otros más grandes | Un solo store global puede volverse un tiradero de estado no relacionado |
+| Se compone: los reductores de porciones se combinan en otros más grandes | Un solo store global puede volverse un cajón de sastre de estado no relacionado |
 
-La tensión central está entre lo explícito y lo directo. Escribir `order.lines.push(line)` es más corto y más obvio que despachar una acción y manejarla en un switch. El reductor rinde solo cuando las reglas para cambiar el estado son numerosas, se comparten entre fuentes o necesitan explicarse después. Úsalo donde se cumplan esas condiciones, mantén cada reductor pequeño y enfocado en una porción del estado, y deja el estado local simple como estado local simple.
+La tensión central está entre lo explícito y lo directo. Escribir `order.lines.push(line)` es más corto y más obvio que despachar una acción y tratarla en un switch. El reductor rinde solo cuando las reglas para cambiar el estado son numerosas, se comparten entre fuentes o necesitan explicarse después. Úsalo donde se cumplan esas condiciones, mantén cada reductor pequeño y enfocado en una porción del estado, y deja el estado local simple como estado local simple.
 
 ## Notas de implementación
 
 - **Mantén puros los reductores.** Sin `fetch`, sin `Date.now()`, sin `Math.random()`, sin registros que importen. Pasa las marcas de tiempo y los ID en la acción. Una prueba que ejecuta la misma acción dos veces y obtiene resultados distintos significa que el reductor tiene una entrada oculta.
 - **Nunca mutes.** Devuelve objetos nuevos para cada camino cambiado y reutiliza las referencias de los que no cambiaron. Mutar el estado entrante rompe las revisiones de identidad, los selectores memoizados y la repetición. Bibliotecas como Immer te permiten escribir código que parece mutar y produce resultados inmutables.
 - **Nombra las acciones como hechos.** `lineAdded` y `submitted` describen lo que pasó; el reductor decide qué significa. Los comandos como `addLine` pertenecen antes del reductor, donde ocurren la validación y los efectos (consulta [Comando](../comando/)). En el código con fuente de eventos esta distinción es obligatoria: los eventos son hechos que ya ocurrieron, así que el reductor no debe rechazarlos.
-- **Decide cómo manejar las acciones inválidas.** En un store de interfaz, ignorar una acción que no aplica (devolver `state`) suele ser lo correcto. En un modelo de dominio, valida los comandos antes de convertirlos en eventos, y mantén total el reductor de eventos.
+- **Decide cómo gestionar las acciones inválidas.** En un store de interfaz, ignorar una acción que no aplica (devolver `state`) suele ser lo correcto. En un modelo de dominio, valida los comandos antes de convertirlos en eventos, y mantén total el reductor de eventos.
 - **Modela el estado del ciclo de vida como una unión.** Los reductores se combinan de forma natural con una [Máquina de estados finitos](../máquina-de-estados-finitos/) y con [Haz irrepresentables los estados ilegales](../haz-irrepresentables-los-estados-ilegales/): un tipo de estado etiquetado hace más difícil expresar transiciones ilegales.
-- **Deriva, no dupliques.** Guarda el estado mínimo y calcula los totales, los conteos y las listas filtradas con funciones selectoras, memoizadas si son caras.
-- **Maneja los efectos afuera.** Las formas comunes son los suscriptores que reaccionan a los cambios de estado (como en el ejemplo), el middleware que intercepta las acciones (thunks y sagas de Redux) y los reductores que devuelven pares `[state, effects]` para que un entorno de ejecución los ejecute (`Cmd` de Elm). Lo último mantiene puro el reductor mientras hace de los efectos datos que se pueden probar.
+- **Deriva, no dupliques.** Guarda el estado mínimo y calcula los totales, los recuentos y las listas filtradas con funciones selectoras, memoizadas si son caras.
+- **Gestiona los efectos fuera.** Las formas comunes son los suscriptores que reaccionan a los cambios de estado (como en el ejemplo), el middleware que intercepta las acciones (thunks y sagas de Redux) y los reductores que devuelven pares `[state, effects]` para que un entorno de ejecución los ejecute (`Cmd` de Elm). Lo último mantiene puro el reductor mientras hace de los efectos datos que se pueden probar.
 - **Toma instantáneas de los historiales largos.** Repetir miles de eventos en cada carga es lento. Guarda periódicamente el estado plegado y repite solo la cola, como se describe en [Instantánea](../instantánea/).
-- **Versiona la forma del estado.** Si los estados o los registros de acciones se persisten, planea las migraciones, porque un registro viejo repetido a través de un reductor nuevo puede producir sorpresas.
+- **Versiona la forma del estado.** Si los estados o los registros de acciones se persisten, planifica las migraciones, porque un registro antiguo repetido a través de un reductor nuevo puede producir sorpresas.
 
 ## Usos conocidos
 

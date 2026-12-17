@@ -27,7 +27,7 @@ La interfaz segura para hilos divide un componente concurrente en dos capas. Los
 
 ## Intención
 
-Minimizar el costo del bloqueo y asegurar que las llamadas a métodos dentro del componente no provoquen un «interbloqueo consigo mismo» al intentar volver a adquirir un candado que el componente ya tiene.
+Minimizar el coste del bloqueo y asegurar que las llamadas a métodos dentro del componente no provoquen un «interbloqueo consigo mismo» al intentar volver a adquirir un candado que el componente ya tiene.
 
 ## Problema
 
@@ -210,7 +210,7 @@ export class ReservationLedger {
 }
 ```
 
-Usar el libro se ve como usar cualquier otro objeto. Quienes llaman nunca ven el candado:
+Usar el libro es como usar cualquier otro objeto. Quienes llaman nunca ven el candado:
 
 ```typescript
 const stockDb: StockLevels = {
@@ -260,7 +260,7 @@ La edición y la reserva que compite se ejecutan de forma concurrente, pero como
 | Ventajas | Desventajas |
 | --- | --- |
 | Elimina el interbloqueo consigo mismo en las llamadas dentro del componente | Duplica el número de métodos: un envoltorio público y un trabajador privado por cada operación |
-| Cada operación pública bloquea exactamente una vez, lo que reduce el costo | La regla de «quien llama tiene el candado» es una convención que el compilador no revisa |
+| Cada operación pública bloquea exactamente una vez, lo que reduce el coste | La regla de «quien llama tiene el candado» es una convención que el compilador no revisa |
 | Las operaciones compuestas se vuelven atómicas y fáciles de construir | Los métodos públicos no pueden reutilizarse entre sí, lo que puede sentirse incómodo |
 | Funciona con candados baratos y no reentrantes | No protege contra callbacks u otros objetos que vuelvan a entrar al componente |
 | Hace explícita y revisable la frontera de sincronización | Los candados se retienen durante todo el método público, posiblemente más de lo necesario |

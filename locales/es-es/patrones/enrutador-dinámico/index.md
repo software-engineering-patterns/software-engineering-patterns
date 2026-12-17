@@ -31,7 +31,7 @@ Un enrutador dinámico enruta cada mensaje a un destino según reglas de las que
 
 ## También conocido como
 
-Enrutador autoconfigurable (self-configuring router). En algunos frameworks, el nombre «dynamic router» se usa para una idea distinta, un enrutador que calcula el siguiente salto en tiempo de ejecución un paso a la vez; consulta las notas de implementación.
+Enrutador autoconfigurable (self-configuring router). En algunos frameworks, el nombre «dynamic router» se usa para una idea distinta, un enrutador que calcula el siguiente salto en tiempo de ejecución paso a paso; consulta las notas de implementación.
 
 ## Intención
 
@@ -43,14 +43,14 @@ Una empresa de logística calcula las tarifas de envío mediante motores de tari
 
 Eso funcionó mientras había tres motores. Ahora los equipos regionales lanzan motores en sus propios calendarios, dividen regiones («Canadá se mueve a su propio motor el próximo martes») y ejecutan motores temporales durante las migraciones. Cada cambio requiere un pull request contra el enrutador del que es dueño el equipo de plataforma, un despliegue y una sincronización cuidadosa para que el enrutador no envíe solicitudes canadienses a un motor que todavía no está en vivo, ni siga enviándolas a un motor que ya se apagó. Dos veces en un trimestre, una solicitud cayó en una cola dada de baja y se quedó ahí hasta que un cliente se quejó.
 
-El enrutador se volvió el lugar donde chocan los planes de liberación de cada región. El conocimiento de «ahora yo manejo Canadá» le pertenece al motor canadiense, pero la tabla de enrutamiento le pertenece a alguien más.
+El enrutador se volvió el lugar donde chocan los planes de entrega de cada región. El conocimiento de «ahora yo gestiono Canadá» le pertenece al motor canadiense, pero la tabla de enrutamiento le pertenece a otra persona.
 
 ## Contexto y fuerzas
 
 - **El enrutamiento central es eficiente.** Una decisión por mensaje, tomada en un solo lugar, evita que cada receptor inspeccione y descarte tráfico.
-- **El conocimiento central es un cuello de botella.** Un enrutador que debe editarse cada vez que cambia un receptor acopla a cada equipo receptor a un solo proceso de liberación.
-- **Los receptores conocen sus propias capacidades.** El equipo que construye el motor sabe qué maneja y cuándo está listo.
-- **Los receptores llegan y se van.** Los eventos de escalamiento, las migraciones y las fallas cambian el conjunto de destinos sin que nadie edite la configuración.
+- **El conocimiento central es un cuello de botella.** Un enrutador que debe editarse cada vez que cambia un receptor acopla a cada equipo receptor a un solo proceso de entrega.
+- **Los receptores conocen sus propias capacidades.** El equipo que construye el motor sabe qué gestiona y cuándo está listo.
+- **Los receptores llegan y se van.** Los eventos de escalado, las migraciones y los fallos cambian el conjunto de destinos sin que nadie edite la configuración.
 - **Las reglas pueden entrar en conflicto.** Dos receptores pueden reclamar los mismos mensajes; el enrutador necesita una política para eso.
 - **La base de reglas es estado.** Debe sobrevivir a los reinicios del enrutador y no debe seguir enrutando a receptores que murieron sin despedirse.
 
@@ -68,7 +68,7 @@ Los participantes son:
 
 Como las reglas llegan como mensajes, deben ser datos, no código: una lista de países, un valor de encabezado, una expresión en un lenguaje restringido. El enrutador las interpreta.
 
-El enrutador también necesita una política de conflictos. Las elecciones comunes son que gane la primera suscripción, que gane la regla más específica, que gane la prioridad declarada más alta, o rechazar de entrada una suscripción que se traslape. La variante de [Lista de destinatarios](../lista-de-destinatarios/) de este patrón envía a cada receptor que coincide en lugar de elegir uno, lo que evita los conflictos cuando difundir es aceptable.
+El enrutador también necesita una política de conflictos. Las elecciones comunes son que gane la primera suscripción, que gane la regla más específica, que gane la prioridad declarada más alta, o rechazar de entrada una suscripción que se solape. La variante de [Lista de destinatarios](../lista-de-destinatarios/) de este patrón envía a cada receptor que coincide en lugar de elegir uno, lo que evita los conflictos cuando difundir es aceptable.
 
 Comparado con sus vecinos: un enrutador basado en contenido tiene el mismo comportamiento de enrutamiento con una tabla de reglas fija; un [Consumidor selectivo](../consumidor-selectivo/) deja que cada receptor filtre un canal compartido, así que no hay ningún enrutador; un [Registro de servicios](../registro-de-servicios/) registra dónde viven los servicios para las llamadas de solicitud/respuesta, que es el primo síncrono de la base de reglas del enrutador dinámico.
 
@@ -91,7 +91,7 @@ sequenceDiagram
     DR->>CA: route to rates.ca (higher priority)
 ```
 
-El motor de Norteamérica se suscribe primero y recibe las solicitudes canadienses. Cuando el nuevo motor de Canadá entra en línea, se suscribe con una regla más estrecha y una prioridad más alta, y el enrutador empieza a enviarle las solicitudes canadienses sin ningún despliegue. Si el motor de Canadá cancela su suscripción o su arrendamiento se agota, el tráfico canadiense devuelve automáticamente a Norteamérica.
+El motor de Norteamérica se suscribe primero y recibe las solicitudes canadienses. Cuando el nuevo motor de Canadá entra en línea, se suscribe con una regla más estrecha y una prioridad más alta, y el enrutador empieza a enviarle las solicitudes canadienses sin ningún despliegue. Si el motor de Canadá cancela su suscripción o su arrendamiento se agota, el tráfico canadiense vuelve automáticamente a Norteamérica.
 
 ## Ejemplo
 
@@ -233,7 +233,7 @@ Enrutar por un encabezado (`destination-country`) mantiene barata la evaluación
 
 - Los receptores se agregan, se quitan o cambian de alcance con frecuencia, y sus dueños deberían poder hacerlo sin cambiar el enrutador.
 - Todavía quieres una sola decisión de enrutamiento por mensaje, en lugar de que cada receptor inspeccione un flujo compartido.
-- Los receptores pueden describir lo que manejan con criterios simples basados en datos.
+- Los receptores pueden describir lo que gestionan con criterios simples basados en datos.
 - Ejecutas migraciones o traspasos graduales donde la responsabilidad de un subconjunto de mensajes pasa de un receptor a otro.
 - Ya tienes un canal de control o un [Bus de control](../bus-de-control/) y quieres que el enrutamiento participe en él.
 
@@ -255,7 +255,7 @@ Enrutar por un encabezado (`destination-country`) mantiene barata la evaluación
 | Admite traspasos graduales mediante prioridades | Las suscripciones en conflicto necesitan una política clara y documentada |
 | Encaja de forma natural con un bus de control y el descubrimiento de servicios | El canal de control es una superficie de ataque sensible para la seguridad |
 
-La tensión central está entre la flexibilidad y la previsibilidad. Un enrutador estático puede revisarse: abres el archivo y sabes a dónde va un mensaje. El comportamiento de un enrutador dinámico depende de las suscripciones que hayan llegado más recientemente, lo cual es poderoso durante las migraciones y confuso durante los incidentes. Compénsalo con visibilidad. Expón la base de reglas actual mediante un extremo de administración, registra cada cambio de suscripción y registra qué regla enrutó cada mensaje (por ejemplo, con un [Historial de mensajes](../historial-de-mensajes/)), para que «¿por qué esto fue para allá?» tenga respuesta.
+La tensión central está entre la flexibilidad y la previsibilidad. Un enrutador estático puede revisarse: abres el archivo y sabes a dónde va un mensaje. El comportamiento de un enrutador dinámico depende de las suscripciones que hayan llegado más recientemente, lo cual es poderoso durante las migraciones y confuso durante los incidentes. Compénsalo con visibilidad. Expón la base de reglas actual mediante un extremo de administración, registra cada cambio de suscripción y registra qué regla enrutó cada mensaje (por ejemplo, con un [Historial de mensajes](../historial-de-mensajes/)), para que «¿por qué esto fue allí?» tenga respuesta.
 
 ## Notas de implementación
 

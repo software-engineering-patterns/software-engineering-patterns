@@ -39,23 +39,23 @@ Protocolo de chismes (Gossip Protocol), protocolo epidémico (Epidemic Protocol)
 
 ## Intención
 
-Permitir que cada nodo de un clúster grande conozca el estado de cada uno de los demás nodos (membresía, vida, carga, versión del esquema, propiedad de tokens) con un costo de red por nodo acotado, sin un único punto de falla y con tolerancia a los mensajes perdidos y a los pares caídos.
+Permitir que cada nodo de un clúster grande conozca el estado de cada uno de los demás nodos (membresía, vida, carga, versión del esquema, propiedad de tokens) con un coste de red por nodo acotado, sin un único punto de fallo y con tolerancia a los mensajes perdidos y a los pares caídos.
 
 ## Problema
 
 Imagina un servicio de inventario que se ejecuta en 300 nodos que se reparten los datos de existencias. Cada nodo necesita saber qué otros nodos están vivos, qué rangos de claves poseen y qué versión del esquema ejecutan, para poder enrutar las solicitudes y rechazar las escrituras durante una migración.
 
-El diseño obvio es que cada nodo envíe su estatus a cada uno de los demás. Con 300 nodos, son unos 90,000 mensajes por ronda, y la cuenta crece con el cuadrado del tamaño del clúster. La siguiente idea es enviar todo a un registro central y que los nodos lo sondeen. Eso funciona hasta que el registro está lento, queda particionado o se cae, y entonces todo el clúster queda ciego justo en el momento en que más necesita información fresca.
+El diseño obvio es que cada nodo envíe su estatus a cada uno de los demás. Con 300 nodos, son unos 90 000 mensajes por ronda, y el recuento crece con el cuadrado del tamaño del clúster. La siguiente idea es enviar todo a un registro central y que los nodos lo sondeen. Eso funciona hasta que el registro está lento, queda particionado o se cae, y entonces todo el clúster queda ciego justo en el momento en que más necesita información fresca.
 
-Quieres algo intermedio: cada nodo hace una cantidad de trabajo pequeña y constante por ronda, no hay ningún nodo especial, y una actualización de todos modos llega a todos en segundos aunque se pierdan algunos mensajes y algunos nodos estén caídos.
+Quieres algo intermedio: cada nodo hace una cantidad de trabajo pequeña y constante por ronda, no hay ningún nodo especial, y una actualización llega igualmente a todos en segundos aunque se pierdan algunos mensajes y algunos nodos estén caídos.
 
 ## Contexto y fuerzas
 
-- **El tamaño del clúster cambia las cuentas.** La mensajería de todos contra todos está bien para 5 nodos y es ruinosa para 500.
-- **Los coordinadores centrales son frágiles.** Un registro es simple de razonar, pero es un único punto de falla y un punto caliente.
+- **El tamaño del clúster cambia los números.** La mensajería de todos contra todos está bien para 5 nodos y es ruinosa para 500.
+- **Los coordinadores centrales son frágiles.** Un registro es simple de razonar, pero es un único punto de fallo y un punto caliente.
 - **Las redes pierden mensajes.** Cualquier esquema que suponga que cada mensaje llega dejará a algunos nodos desactualizados para siempre.
 - **La frescura es relativa.** Los nodos normalmente toleran ver un cambio unos segundos tarde, siempre que al final coincidan.
-- **La detección de fallas necesita evidencia de muchos lugares.** Que un nodo pierda contacto con otro puede ser un problema de su propia red, no la caída del otro nodo.
+- **La detección de fallos necesita evidencia de muchos lugares.** Que un nodo pierda contacto con otro puede ser un problema de su propia red, no la caída del otro nodo.
 - **El ancho de banda no es gratis.** Enviar el estado completo en cada ronda desperdicia capacidad cuando casi nada ha cambiado.
 
 ## Solución
@@ -73,11 +73,11 @@ Este intercambio de empuje y extracción significa que cada ronda reduce rápida
 Los participantes son:
 
 - **Estado del nodo**: una entrada por miembro del clúster, con una generación (que aumenta al reiniciar), una versión, un latido y atributos de la aplicación.
-- **Chismoso (gossiper)**: el ciclo impulsado por temporizador que elige los pares y ejecuta los intercambios.
+- **Chismoso (gossiper)**: el bucle impulsado por temporizador que elige los pares y ejecuta los intercambios.
 - **Resumen**: un resumen compacto de lo que sabe un nodo, para que los intercambios envíen solo las diferencias.
 - **Regla de fusión**: conservar la entrada con la generación más alta, y luego con la versión más alta. Como solo el dueño escribe su propia entrada, esta regla nunca pierde una actualización.
 - **Nodos semilla**: unas cuantas direcciones bien conocidas que un nodo nuevo contacta primero para unirse al clúster.
-- **Detector de fallas**: un juicio local de que un nodo es sospechoso cuando su latido no ha avanzado durante un rato. Consulta [detector de fallas](https://en.wikipedia.org/wiki/Failure_detector) para la teoría.
+- **Detector de fallos**: un juicio local de que un nodo es sospechoso cuando su latido no ha avanzado durante un rato. Consulta [detector de fallos](https://en.wikipedia.org/wiki/Failure_detector) para la teoría.
 
 Como cada entrada tiene un solo escritor y se fusiona por «gana la versión más alta», el estado se comporta como un [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/) simple. Los esquemas más ricos usan un [Vector de versiones](../vector-de-versiones/) por valor cuando varios nodos pueden actualizar la misma clave.
 
@@ -98,7 +98,7 @@ sequenceDiagram
     B->>C: push {A: v12, B: v10}
 ```
 
-La actualización del nodo A llega a B en un intercambio y a C en el siguiente, sin que A contacte nunca a C. Cada intercambio es simétrico, así que ambos lados terminan con la unión de su conocimiento. Como cada nodo ejecuta el mismo ciclo y elige pares al azar, ningún nodo es especial y perder cualquier nodo no detiene la difusión.
+La actualización del nodo A llega a B en un intercambio y a C en el siguiente, sin que A contacte nunca a C. Cada intercambio es simétrico, así que ambos lados terminan con la unión de su conocimiento. Como cada nodo ejecuta el mismo bucle y elige pares al azar, ningún nodo es especial y perder cualquier nodo no detiene la difusión.
 
 ## Ejemplo
 
@@ -255,10 +255,10 @@ En producción, cada nodo ejecutaría `gossipOnce` en un intervalo de un segundo
 ## Cuándo usarlo
 
 - Un clúster de decenas a miles de nodos necesita compartir membresía, vida o metadatos pequeños como la carga, la propiedad o las versiones.
-- No quieres un coordinador único cuya falla deje ciego al clúster.
+- No quieres un coordinador único cuyo fallo deje ciego al clúster.
 - El acuerdo eventual en segundos es aceptable, y ninguna decisión requiere que todos los nodos coincidan en un instante.
 - Los mensajes pueden perderse o los nodos pueden ser inalcanzables temporalmente, y quieres que el protocolo se repare solo.
-- Necesitas detección de fallas descentralizada, donde la evidencia sobre la salud de un nodo venga de muchos observadores.
+- Necesitas detección de fallos descentralizada, donde la evidencia sobre la salud de un nodo venga de muchos observadores.
 - Las réplicas de una base de datos necesitan una reparación en segundo plano de los datos divergentes (antientropía), como en la [Replicación sin líder](../replicación-sin-líder/).
 
 ## Cuándo no usarlo
@@ -274,9 +274,9 @@ En producción, cada nodo ejecutaría `gossipOnce` en un intervalo de un segundo
 | Ventajas | Desventajas |
 | --- | --- |
 | Trabajo constante por nodo por ronda, sin importar el tamaño del clúster | La convergencia es probabilística y toma varias rondas |
-| Sin un único punto de falla; cualquier nodo puede perderse | Los nodos ven distintas versiones del clúster durante un rato |
+| Sin un único punto de fallo; cualquier nodo puede perderse | Los nodos ven distintas versiones del clúster durante un rato |
 | Tolera de forma natural la pérdida de mensajes y los pares lentos | Depurar «quién sabía qué, y cuándo» es difícil |
-| La detección de fallas se apoya en muchos observadores | Los intercambios de estado completo desperdician ancho de banda a menos que uses resúmenes |
+| La detección de fallos se apoya en muchos observadores | Los intercambios de estado completo desperdician ancho de banda a menos que uses resúmenes |
 | Las altas y las bajas se propagan sin reconfiguración | Los datos malos (el estado de un nodo con errores) también se difunden rápido a todos |
 
 La tensión central está entre la descentralización y la inmediatez. Los chismes compran resiliencia y escala renunciando a cualquier momento en el que se garantice que todos los nodos coinciden. Ese es el intercambio correcto para los metadatos donde unos segundos de desacuerdo son inofensivos, y el equivocado para las decisiones que deben tomarse exactamente una vez. Muchos sistemas combinan ambos: chismes para la membresía y las pistas, y un pequeño grupo de consenso para los pocos hechos que deben ser autoritativos.
@@ -294,8 +294,8 @@ La tensión central está entre la descentralización y la inmediatez. Los chism
 ## Usos conocidos
 
 - Apache Cassandra usa chismes para compartir la membresía, la propiedad de tokens, las versiones del esquema y el estatus de los nodos.
-- Dynamo de Amazon, como se describe en el artículo de SOSP de 2007, usaba chismes para la membresía y la detección de fallas.
-- HashiCorp Serf y Consul usan la biblioteca memberlist, una implementación de chismes al estilo SWIM, para la membresía y la detección de fallas.
+- Dynamo de Amazon, como se describe en el artículo de SOSP de 2007, usaba chismes para la membresía y la detección de fallos.
+- HashiCorp Serf y Consul usan la biblioteca memberlist, una implementación de chismes al estilo SWIM, para la membresía y la detección de fallos.
 - Los nodos de Redis Cluster intercambian el estado del clúster mediante un bus de clúster basado en chismes.
 - Akka Cluster difunde el estado de la membresía entre nodos con un protocolo de chismes.
 
@@ -308,7 +308,7 @@ La tensión central está entre la descentralización y la inmediatez. Los chism
 - [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/): la regla de fusión que hace que el estado difundido por chismes converja sin importar el orden de los mensajes.
 - [Hashing consistente](../hashing-consistente/): el anillo del que los nodos a menudo se enteran mediante chismes.
 - [Arquitectura entre pares](../arquitectura-entre-pares/): el estilo arquitectónico en el que los chismes viven de forma natural.
-- [Canal de publicación-suscripción](../canal-de-publicación-suscripción/): difusión confiable de mensajes basada en un broker, en contraste con la difusión probabilística y sin broker de los chismes.
+- [Canal de publicación-suscripción](../canal-de-publicación-suscripción/): difusión fiable de mensajes basada en un broker, en contraste con la difusión probabilística y sin broker de los chismes.
 
 ## Referencias y lecturas adicionales
 

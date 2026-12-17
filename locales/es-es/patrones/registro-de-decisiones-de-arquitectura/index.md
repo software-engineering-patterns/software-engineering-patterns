@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un registro de decisiones de arquitectura (ADR, Architecture Decision Record) es un archivo de texto corto que captura una decisión significativa para la arquitectura: el contexto que la forzó, la elección hecha y las consecuencias que se siguen. Los ADR se numeran, se guardan en el control de versiones junto al código y nunca se reescriben una vez aceptados; en su lugar, una decisión posterior sustituye a una anterior. Juntos forman una bitácora de decisiones que explica por qué el sistema se ve como se ve.
+Un registro de decisiones de arquitectura (ADR, Architecture Decision Record) es un archivo de texto corto que recoge una decisión significativa para la arquitectura: el contexto que la forzó, la elección hecha y las consecuencias que se siguen. Los ADR se numeran, se guardan en el control de versiones junto al código y nunca se reescriben una vez aceptados; en su lugar, una decisión posterior sustituye a una anterior. Juntos forman una bitácora de decisiones que explica por qué el sistema es como es.
 
 ## También conocido como
 
@@ -41,11 +41,11 @@ Conservar el razonamiento detrás de las decisiones de diseño significativas pa
 
 ## Problema
 
-Un equipo de pagos recibe a un ingeniero nuevo, Sam. En su primera semana Sam nota que el servicio de libro mayor escribe cada cambio de saldo como un evento de solo anexado en lugar de actualizar una columna de saldo. Se ve demasiado complicado. También descubre que el servicio habla con el sistema de fraude mediante una cola de mensajes, aunque una llamada HTTP síncrona sería más sencilla, y que todos los montos de dinero son enteros en unidades menores en lugar de decimales.
+Un equipo de pagos recibe a un ingeniero nuevo, Sam. En su primera semana Sam nota que el servicio de libro mayor escribe cada cambio de saldo como un evento de solo anexado en lugar de actualizar una columna de saldo. Parece demasiado complicado. También descubre que el servicio habla con el sistema de fraude mediante una cola de mensajes, aunque una llamada HTTP síncrona sería más sencilla, y que todos los importes de dinero son enteros en unidades menores en lugar de decimales.
 
-Sam enfrenta una decisión que enfrenta cada desarrollador en un código viejo. Puede aceptar estas decisiones a ciegas, lo que significa que no podrá saber cuándo dejan de ser correctas. O puede cambiarlas, con el riesgo de deshacer algo que se hizo por una razón que nadie anotó. Pregunta por ahí. La persona que eligió el event sourcing se fue hace dos años. Alguien recuerda «algo de auditoría». La página de la wiki sobre la integración con fraude describe un diseño que se abandonó antes del lanzamiento.
+Sam enfrenta una decisión que enfrenta cada desarrollador en un código antiguo. Puede aceptar estas decisiones a ciegas, lo que significa que no podrá saber cuándo dejan de ser correctas. O puede cambiarlas, con el riesgo de deshacer algo que se hizo por una razón que nadie anotó. Pregunta por ahí. La persona que eligió el event sourcing se fue hace dos años. Alguien recuerda «algo de auditoría». La página de la wiki sobre la integración con fraude describe un diseño que se abandonó antes del lanzamiento.
 
-El equipo pasa una semana redescubriendo un requisito regulatorio de una pista de auditoría inmutable que el diseño original había resuelto a la perfección. Las decisiones no tenían nada de malo. Lo que faltaba era su razonamiento, capturado cerca del código, en una forma que perdurara.
+El equipo pasa una semana redescubriendo un requisito regulatorio de una pista de auditoría inmutable que el diseño original había resuelto a la perfección. Las decisiones no tenían nada de malo. Lo que faltaba era su razonamiento, recogido cerca del código, en una forma que perdurara.
 
 ## Contexto y fuerzas
 
@@ -54,7 +54,7 @@ El equipo pasa una semana redescubriendo un requisito regulatorio de una pista d
 - **Los documentos grandes se pudren.** Los documentos de arquitectura exhaustivos son caros de escribir y rara vez se mantienen al día.
 - **Los desarrolladores leen código, no wikis.** La documentación guardada lejos del código se descubre tarde o nunca.
 - **Las decisiones cambian.** Necesitas una forma de revisarlas sin borrar la historia.
-- **Escribir toma tiempo.** Un formato que se siente pesado se va a omitir bajo presión.
+- **Escribir lleva tiempo.** Un formato que se siente pesado se va a omitir bajo presión.
 
 ## Solución
 
@@ -64,9 +64,9 @@ Para cada [decisión significativa para la arquitectura](https://en.wikipedia.or
 - **Estado**: propuesto, aceptado, deprecado o sustituido (con un enlace al registro que lo sustituye).
 - **Contexto**: las fuerzas en juego, incluidas las restricciones técnicas, regulatorias y organizacionales, escritas de forma neutral.
 - **Decisión**: lo que el equipo va a hacer, en voz activa («Vamos a ...»).
-- **Consecuencias**: lo que se vuelve más fácil y más difícil como resultado, incluidas las desventajas.
+- **Consecuencias**: lo que resulta más fácil y más difícil como resultado, incluidas las desventajas.
 
-Una vez aceptado un registro, trátalo como inmutable. Si la decisión cambia, escribe un ADR nuevo que sustituya al viejo, y actualiza solo la línea de estado del viejo. La colección se lee entonces como la bitácora de un barco: puedes rastrear cómo evolucionó la arquitectura y por qué.
+Una vez aceptado un registro, trátalo como inmutable. Si la decisión cambia, escribe un ADR nuevo que sustituya al antiguo, y actualiza solo la línea de estado del antiguo. La colección se lee entonces como la bitácora de un barco: puedes rastrear cómo evolucionó la arquitectura y por qué.
 
 Los participantes son:
 
@@ -75,7 +75,7 @@ Los participantes son:
 - **Autor**: la persona o la pareja que propone la decisión; a menudo quien está haciendo el trabajo, no solo un arquitecto.
 - **Revisores**: las personas afectadas, que comentan mediante el mismo flujo de [Revisión de código](../revisión-de-código/) que usa el equipo para el código.
 
-Varias plantillas han crecido a partir de la original de Nygard. MADR (Markdown Any Decision Records) agrega de forma explícita las opciones consideradas y los factores de decisión. Otras agregan una fecha, quiénes decidieron y enlaces a registros relacionados. Elige una y mantenla corta.
+Varias plantillas han crecido a partir de la original de Nygard. MADR (Markdown Any Decision Records) añade de forma explícita las opciones consideradas y los factores de decisión. Otras añaden una fecha, quiénes decidieron y enlaces a registros relacionados. Elige una y mantenla corta.
 
 ## Estructura
 
@@ -91,11 +91,11 @@ stateDiagram-v2
     Rejected --> [*]
 ```
 
-Un ADR empieza como una propuesta en un pull request. Fusionarlo con el estado Aceptado lo vuelve parte del registro. Más adelante, un ADR nuevo puede sustituirlo; el viejo se queda en su lugar, marcado como Sustituido y con un enlace hacia adelante. Vale la pena conservar también las propuestas rechazadas, porque responden la pregunta recurrente «¿alguien consideró X?».
+Un ADR empieza como una propuesta en un pull request. Fusionarlo con el estado Aceptado lo convierte en parte del registro. Más adelante, un ADR nuevo puede sustituirlo; el antiguo se queda en su lugar, marcado como Sustituido y con un enlace hacia adelante. Vale la pena conservar también las propuestas rechazadas, porque responden la pregunta recurrente «¿alguien consideró X?».
 
 ## Ejemplo
 
-Un registro típico se ve así:
+Un registro típico tiene este aspecto:
 
 ```markdown
 # 7. Store monetary amounts as integer minor units
@@ -125,7 +125,7 @@ Arithmetic is exact. Each currency's minor-unit exponent must be known
 API clients sending decimals need a migration window.
 ```
 
-Los equipos por lo general agregan herramientas pequeñas para que crear y sustituir registros sea trivial. Esta herramienta de línea de comandos en TypeScript crea el siguiente ADR numerado y marca uno anterior como sustituido, manteniendo los enlaces en ambas direcciones.
+Los equipos por lo general añaden herramientas pequeñas para que crear y sustituir registros sea trivial. Esta herramienta de línea de comandos en TypeScript crea el siguiente ADR numerado y marca uno anterior como sustituido, manteniendo los enlaces en ambas direcciones.
 
 ```typescript
 import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
@@ -198,13 +198,13 @@ if (!title) {
 console.log(await newAdr(title, supersedes ? Number(supersedes) : undefined));
 ```
 
-La herramienta hace tres cosas que importan: nunca reutiliza un número, nunca borra ni reescribe el cuerpo de un registro aceptado, y mantiene bidireccionales los enlaces de sustitución para que quien llegue a un registro viejo sea enviado al actual.
+La herramienta hace tres cosas que importan: nunca reutiliza un número, nunca borra ni reescribe el cuerpo de un registro aceptado, y mantiene bidireccionales los enlaces de sustitución para que quien llegue a un registro antiguo sea enviado al actual.
 
 ## Cuándo usarlo
 
 - Una decisión es difícil de revertir: una base de datos, un estilo de mensajería, una frontera de servicio, un esquema de autenticación, una convención de API pública.
 - El equipo sigue discutiendo la misma pregunta una y otra vez, o los recién llegados siguen preguntando «¿por qué está así?».
-- Las personas rotan entre equipos seguido, o el sistema lo van a mantener personas que no lo construyeron.
+- Las personas rotan entre equipos a menudo, o el sistema lo van a mantener personas que no lo construyeron.
 - Necesitas una pista de auditoría del razonamiento de diseño para el cumplimiento o para una revisión de seguridad.
 - Una decisión se tomó mediante un [Proceso de solicitud de comentarios](../proceso-de-solicitud-de-comentarios/) y quieres un registro conciso y duradero del resultado.
 
@@ -214,7 +214,7 @@ La herramienta hace tres cosas que importan: nunca reutiliza un número, nunca b
 - La decisión ya está codificada y explicada por un estándar ampliamente entendido o por un valor predeterminado del framework que el equipo simplemente sigue.
 - El equipo escribiría ADR solo para cumplir con una lista de verificación del proceso, produciendo texto repetitivo que nadie lee. Corrige primero el incentivo.
 - Todavía estás explorando y no has decidido nada. Haz primero un [Spike](../spike/); registra la decisión cuando haya una.
-- La «decisión» es en realidad una larga discusión de diseño con muchas preguntas abiertas. Usa un RFC o un documento de diseño para la discusión, y luego destila un ADR.
+- La «decisión» es en realidad una larga discusión de diseño con muchas preguntas abiertas. Usa un RFC o un documento de diseño para la discusión, y después destila un ADR.
 
 ## Ventajas y desventajas
 
@@ -222,11 +222,11 @@ La herramienta hace tres cosas que importan: nunca reutiliza un número, nunca b
 | --- | --- |
 | Barato de escribir: una página, texto plano, en el repositorio | Solo es tan bueno como la disciplina para escribirlos en el momento de decidir |
 | Vive junto al código y se versiona con él | Los ADR retroactivos reconstruyen el contexto de forma imperfecta |
-| La historia se conserva mediante la sustitución, no se sobrescribe | Una bitácora larga se vuelve difícil de navegar sin un índice o etiquetas |
+| La historia se conserva mediante la sustitución, no se sobrescribe | Una bitácora larga se hace difícil de navegar sin un índice o etiquetas |
 | Les da a los recién llegados y a los futuros mantenedores el «por qué» | Se puede volver burocrático si cada elección pequeña requiere uno |
 | Hace revisables las decisiones mediante pull requests normales | Registra el razonamiento, no el cumplimiento; el código se puede alejar de la decisión |
 
-La tensión central está entre capturar y costar. Registra muy poco y pierdes el razonamiento; registra demasiado y nadie lee los registros, o el equipo deja de escribirlos. El punto ideal son las decisiones caras de revertir o que probablemente se van a cuestionar. Y como un ADR solo describe la intención, empareja los importantes con una [Función de aptitud de arquitectura](../función-de-aptitud-de-arquitectura/) que verifique que el código todavía los respeta.
+La tensión central está entre registrar y lo que cuesta hacerlo. Registra muy poco y pierdes el razonamiento; registra demasiado y nadie lee los registros, o el equipo deja de escribirlos. El punto ideal son las decisiones caras de revertir o que probablemente se van a cuestionar. Y como un ADR solo describe la intención, empareja los importantes con una [Función de aptitud de arquitectura](../función-de-aptitud-de-arquitectura/) que verifique que el código todavía los respeta.
 
 ## Notas de implementación
 
@@ -250,11 +250,11 @@ La tensión central está entre capturar y costar. Registra muy poco y pierdes e
 
 - [Proceso de solicitud de comentarios](../proceso-de-solicitud-de-comentarios/): la discusión antes de una decisión; un ADR es el registro conciso después de ella.
 - [Función de aptitud de arquitectura](../función-de-aptitud-de-arquitectura/): convierte una decisión registrada en una verificación automatizada.
-- [El arquitecto también implementa](../el-arquitecto-también-implementa/): los arquitectos que construyen tienden a escribir registros de decisiones más aterrizados.
+- [El arquitecto también implementa](../el-arquitecto-también-implementa/): los arquitectos que construyen tienden a escribir registros de decisiones más realistas.
 - [Revisión de código](../revisión-de-código/): el mecanismo usual para proponer y aceptar los ADR.
 - [Ley de Conway](../ley-de-conway/): muchas decisiones significativas tratan de fronteras que reflejan la estructura de los equipos, y merecen un registro.
 - [Flujo de lava](../flujo-de-lava/): el antipatrón del código sobrante sin explicación que una bitácora de decisiones ayuda a prevenir.
-- [Parálisis por análisis](../parálisis-por-análisis/): el modo de falla cuando un equipo no puede comprometerse con ninguna decisión; un ADR corto con consecuencias explícitas ayuda a los equipos a comprometerse y seguir adelante.
+- [Parálisis por análisis](../parálisis-por-análisis/): el modo de fallo cuando un equipo no puede comprometerse con ninguna decisión; un ADR corto con consecuencias explícitas ayuda a los equipos a comprometerse y seguir adelante.
 
 ## Referencias y lecturas adicionales
 

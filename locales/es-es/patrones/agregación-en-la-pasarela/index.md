@@ -41,9 +41,9 @@ Reducir el número de llamadas que debe hacer un cliente, y esconder la descompo
 
 ## Problema
 
-Considera la pantalla de detalles del pedido en la app móvil de un minorista. Para mostrarla, la app necesita el pedido en sí del servicio de pedidos, el nombre y el nivel de lealtad del cliente del servicio de clientes, el rastreo en vivo del servicio de envíos y los artículos de «también te podría gustar» del servicio de recomendaciones. Son cuatro llamadas HTTPS desde un teléfono.
+Considera la pantalla de detalles del pedido en la app móvil de un minorista. Para mostrarla, la app necesita el pedido en sí del servicio de pedidos, el nombre y el nivel de fidelización del cliente del servicio de clientes, el seguimiento en vivo del servicio de envíos y los artículos de «también te podría gustar» del servicio de recomendaciones. Son cuatro llamadas HTTPS desde un teléfono.
 
-Con una buena conexión Wi-Fi, la pantalla carga de forma aceptable. En una red móvil congestionada, cada [viaje de ida y vuelta](https://en.wikipedia.org/wiki/Round-trip_delay) cuesta entre 200 y 400 milisegundos, y la app tiene un número limitado de conexiones concurrentes con las que trabajar. Peor aún, algunas llamadas dependen unas de otras: la app no puede pedir el rastreo hasta que leyó el ID del envío del pedido. La pantalla tarda dos segundos en pintarse, agota la batería y falla de formas confusas cuando una de las cuatro llamadas agota su tiempo de espera.
+Con una buena conexión Wi-Fi, la pantalla carga de forma aceptable. En una red móvil congestionada, cada [viaje de ida y vuelta](https://en.wikipedia.org/wiki/Round-trip_delay) cuesta entre 200 y 400 milisegundos, y la app tiene un número limitado de conexiones concurrentes con las que trabajar. Peor aún, algunas llamadas dependen unas de otras: la app no puede pedir el seguimiento hasta que leyó el ID del envío del pedido. La pantalla tarda dos segundos en pintarse, agota la batería y falla de formas confusas cuando una de las cuatro llamadas agota su tiempo de espera.
 
 El equipo del backend también tiene un problema. Como la app conoce los cuatro servicios, cada vez que dividen, fusionan o renombran un servicio deben publicar una nueva versión de la app y esperar meses a que las personas usuarias actualicen. Las fronteras de los servicios se filtraron al cliente. Este es el antipatrón de la [E/S conversadora](../e-s-conversadora/) estirado a través de la internet pública.
 
@@ -52,7 +52,7 @@ El equipo del backend también tiene un problema. Como la app conoce los cuatro 
 - **La latencia de red entre el cliente y el centro de datos domina.** Las llamadas dentro del centro de datos tardan uno o dos milisegundos; las llamadas desde un teléfono tardan cientos.
 - **Los microservicios son de grano fino a propósito.** No quieres fusionar servicios solo porque una pantalla necesita datos de cuatro de ellos.
 - **Los clientes son difíciles de actualizar.** Las apps móviles, los dispositivos embebidos y las integraciones con socios cambian despacio, así que quieres que estén acoplados a un contrato estable, no a tu topología interna.
-- **La falla parcial es normal.** Con cuatro backends, la probabilidad de que al menos uno esté lento o caído en un momento dado es mucho más alta que para cualquiera por separado.
+- **El fallo parcial es normal.** Con cuatro backends, la probabilidad de que al menos uno esté lento o caído en un momento dado es mucho más alta que para cualquiera por separado.
 - **La pasarela no debe volverse un monolito.** Cada extremo de agregación es código que alguien posee; amontona suficientes en una pasarela compartida y habrás reconstruido el cuello de botella que dividiste.
 - **La distribución amplifica la carga.** Una solicitud del cliente se vuelve varias solicitudes al backend, así que un pico de tráfico se multiplica.
 
@@ -69,7 +69,7 @@ Agrega un extremo de agregación a una pasarela que se ejecuta cerca de los serv
 Los participantes son:
 
 - **Cliente**: hace una solicitud y recibe una respuesta.
-- **Pasarela de agregación**: es dueña de la distribución, la combinación y la política de fallas de cada extremo.
+- **Pasarela de agregación**: es dueña de la distribución, la combinación y la política de fallos de cada extremo.
 - **Servicios del backend**: no saben de la agregación; exponen sus APIs normales.
 
 La agregación en la pasarela trata de *combinar respuestas*. Decidir qué único backend recibe una solicitud es el [Enrutamiento en la pasarela](../enrutamiento-en-la-pasarela/), y mover a la pasarela asuntos compartidos como TLS y la autenticación es la [Descarga en la pasarela](../descarga-en-la-pasarela/). Las pasarelas reales normalmente hacen las tres cosas, pero los patrones resuelven problemas distintos.
@@ -186,7 +186,7 @@ export async function handleOrderDetails(request: Request): Promise<Response> {
 }
 ```
 
-Fíjate en la clasificación explícita de cada parte como obligatoria u opcional. Esa decisión le pertenece al producto, no al framework de la pasarela, y escribirla por extremo es la mayor parte del trabajo. La lista `degraded` permite que la app muestre «rastreo no disponible» en lugar de mostrar en silencio una caja vacía. `AbortSignal.any` requiere Node.js 20.3 o posterior.
+Fíjate en la clasificación explícita de cada parte como obligatoria u opcional. Esa decisión le pertenece al producto, no al framework de la pasarela, y escribirla por extremo es la mayor parte del trabajo. La lista `degraded` permite que la app muestre «seguimiento no disponible» en lugar de mostrar en silencio una caja vacía. `AbortSignal.any` requiere Node.js 20.3 o posterior.
 
 ## Cuándo usarlo
 
@@ -194,7 +194,7 @@ Fíjate en la clasificación explícita de cada parte como obligatoria u opciona
 - Una acción de la persona usuaria requiere llamadas a varios servicios, y quieres que esas llamadas viajen por la red interna rápida en lugar de por la externa lenta.
 - Quieres esconder de los clientes la descomposición de tus servicios para poder refactorizar los backends sin forzar publicaciones de los clientes.
 - Distintos tipos de cliente necesitan distintas combinaciones de los mismos datos; combina la agregación con [Backends para frontends](../backends-para-frontends/) para que cada cliente tenga su propio agregador.
-- Estás migrando desde un monolito y quieres mantener funcionando un extremo viejo de grano grueso mientras los datos detrás de él se mueven a servicios separados.
+- Estás migrando desde un monolito y quieres mantener funcionando un extremo antiguo de grano grueso mientras los datos detrás de él se mueven a servicios separados.
 
 ## Cuándo no usarlo
 
@@ -211,8 +211,8 @@ Fíjate en la clasificación explícita de cada parte como obligatoria u opciona
 | Un viaje de ida y vuelta del cliente en lugar de muchos | La latencia de la pasarela es la de la llamada obligatoria más lenta más la sobrecarga |
 | Las llamadas al backend corren por la red interna rápida, en paralelo | La distribución multiplica la carga del backend por solicitud del cliente |
 | Los clientes se desacoplan de las fronteras de los servicios | El código de agregación está acoplado a los contratos de varios servicios |
-| Un lugar central para la política de fallas parciales y la forma de las respuestas | Una capa de agregación compartida puede volverse un nuevo monolito |
-| Cargas útiles más pequeñas y con la forma del cliente | Los errores se vuelven más difíciles de diagnosticar sin rastreo distribuido |
+| Un lugar central para la política de fallos parciales y la forma de las respuestas | Una capa de agregación compartida puede volverse un nuevo monolito |
+| Cargas útiles más pequeñas y con la forma del cliente | Los errores se vuelven más difíciles de diagnosticar sin trazado distribuido |
 
 La tensión central está entre la simplicidad del cliente y la responsabilidad de la pasarela. Cada agregación que agregas hace a los clientes más simples y rápidos, y cada una también mueve conocimiento sobre varios servicios a un componente que debe cambiar cada vez que cualquiera de ellos cambia. Mantén delgadas las agregaciones (llamar, combinar, dar forma), asígnale a cada una un dueño claro y resiste la tentación de poner ahí reglas de negocio. Cuando la lógica empieza a tomar decisiones sobre los pedidos en lugar de solo combinarlos, pertenece a un servicio.
 
@@ -221,11 +221,11 @@ La tensión central está entre la simplicidad del cliente y la responsabilidad 
 - **Paraleliza las llamadas independientes y secuencia solo las dependencias reales.** La latencia del extremo es la longitud de la cadena de dependencias más larga, así que mantén cortas las cadenas.
 - **Dale a cada llamada al backend un tiempo de espera, más un plazo general.** Sin ellos, el servicio más lento fija la latencia de cada pantalla. Combínalo con un [Interruptor automático](../interruptor-automático/) por backend para que un servicio muerto se salte rápido.
 - **Decide obligatorio contra opcional por campo.** Devuelve resultados parciales con un marcador explícito para las partes opcionales en lugar de hacer fallar todo.
-- **Evita los reintentos dentro de un plazo apretado.** Un reintento de una llamada de 250 ms dentro de un presupuesto de 1.5 s es costeable una vez; los reintentos anidados entre capas se multiplican en una tormenta de reintentos.
+- **Evita los reintentos dentro de un plazo apretado.** Un reintento de una llamada de 250 ms dentro de un presupuesto de 1,5 s es asumible una vez; los reintentos anidados entre capas se multiplican en una tormenta de reintentos.
 - **Propaga el contexto de trazado.** Pasa los encabezados W3C Trace Context a cada backend para que una solicitud del cliente aparezca como una sola traza.
 - **Usa la caché con cuidado.** Guarda en caché en la pasarela las partes estables (datos del catálogo, nivel del cliente); nunca guardes en caché una respuesta combinada que mezcla datos por persona usuaria bajo una clave compartida.
-- **Considera GraphQL.** Un servidor GraphQL es un agregador generalizado donde el cliente describe la combinación. Cambia el código por extremo por el diseño del esquema y los controles del costo de las consultas.
-- **Prueba las combinaciones de fallas.** Usa falsos que puedan ser lentos, fallar o devolver 404 de forma independiente, y verifica la respuesta para cada combinación de fallas.
+- **Considera GraphQL.** Un servidor GraphQL es un agregador generalizado donde el cliente describe la combinación. Cambia el código por extremo por el diseño del esquema y los controles del coste de las consultas.
+- **Prueba las combinaciones de fallos.** Usa falsos que puedan ser lentos, fallar o devolver 404 de forma independiente, y verifica la respuesta para cada combinación de fallos.
 
 ## Usos conocidos
 
@@ -243,7 +243,7 @@ La tensión central está entre la simplicidad del cliente y la responsabilidad 
 - [Descarga en la pasarela](../descarga-en-la-pasarela/): mueve los asuntos compartidos a la pasarela; a menudo se despliega en el mismo componente.
 - [E/S conversadora](../e-s-conversadora/): el antipatrón que la agregación arregla en la frontera de la red.
 - [Dispersión-recolección](../dispersión-recolección/): el patrón de mensajería para difundir una solicitud y combinar las respuestas, del cual la agregación es una forma síncrona.
-- [Interruptor automático](../interruptor-automático/): protege al agregador de los backends lentos para que una falla no detenga cada respuesta.
+- [Interruptor automático](../interruptor-automático/): protege al agregador de los backends lentos para que un fallo no detenga cada respuesta.
 
 ## Referencias y lecturas adicionales
 

@@ -3,7 +3,7 @@ title: Descomposición funcional
 slug: descomposición-funcional
 category: anti-patterns
 kind: anti-pattern
-summary: Una rutina principal llama a un árbol de "clases" de un solo propósito que en realidad son procedimientos, así que una base de código orientada a objetos conserva la estructura, y los costos, de un programa procedural.
+summary: Una rutina principal llama a un árbol de «clases» de un solo propósito que en realidad son procedimientos, así que una base de código orientada a objetos conserva la estructura, y los costes, de un programa procedural.
 aliases:
   - Sin orientación a objetos
   - Diseño procedural con ropa de objetos
@@ -44,29 +44,29 @@ Brown, Malveau, McCormick y Mowbray la describen en *AntiPatterns* (1998) bajo e
 - **Los nombres de las clases son verbos o gerundios.** `ValidateOrder`, `ComputeShipping`, `InvoicePrinter`, `ReportGenerator`. Una clase del dominio nombra una cosa que existe en el negocio; una clase descompuesta funcionalmente nombra algo que haces.
 - **Un método público por clase.** A menudo llamado `run`, `execute`, `process` o `handle`. La clase tiene un constructor solo porque el lenguaje lo pide.
 - **Ningún estado significativo.** Las clases no guardan nada o guardan colaboradores inyectados. Los datos reales viajan como argumentos, por lo general un registro grande o un diccionario que cada paso lee y modifica.
-- **Una rutina principal que se lee como un script.** En algún lugar hay un coordinador que llama al paso uno, luego al paso dos, luego al paso tres, pasando el mismo registro. Cambia el orden de los pasos del negocio y editas este archivo.
-- **Ninguna herencia ni polimorfismo donde los esperarías.** Las variaciones se manejan con `if` y `switch` sobre códigos de tipo dentro de cada paso, así que agregar un nuevo tipo de cliente significa tocar cada paso al que le importa el tipo de cliente. Esto produce el olor de [Switches repetidos](../switches-repetidos/) en toda la base de código.
+- **Una rutina principal que se lee como un script.** En algún lugar hay un coordinador que llama al paso uno, después al paso dos, después al paso tres, pasando el mismo registro. Cambia el orden de los pasos del negocio y editas este archivo.
+- **Ninguna herencia ni polimorfismo donde los esperarías.** Las variaciones se gestionan con `if` y `switch` sobre códigos de tipo dentro de cada paso, así que añadir un nuevo tipo de cliente significa tocar cada paso al que le importa el tipo de cliente. Esto produce el olor de [Switches repetidos](../switches-repetidos/) en toda la base de código.
 - **Clases de datos con campos públicos.** Como cada paso necesita leer y escribir el registro compartido, nada puede ser privado. Las invariantes existen solo en la cabeza de las personas.
 - **Diagramas de clases que no dicen nada.** Intenta explicarle el diagrama de clases a una persona recién llegada: las clases no tienen más relaciones que «llama a». El diagrama es un grafo de llamadas aplanado.
 
 ## Causas
 
 - **Formación en lenguajes procedurales.** Los desarrolladores formados en C, COBOL o Fortran, o en los métodos de diseño descendente de la década de 1970, recurren a la descomposición que conocen. Brown y sus colegas señalan esta falta de comprensión de la orientación a objetos como la causa raíz principal.
-- **Requisitos escritos como procedimientos.** Si la especificación dice «el sistema deberá calcular el total, luego aplicar los descuentos, luego calcular el impuesto», un diseño literal produce una clase por oración.
+- **Requisitos escritos como procedimientos.** Si la especificación dice «el sistema deberá calcular el total, después aplicar los descuentos, después calcular el impuesto», un diseño literal produce una clase por frase.
 - **Ninguna arquitecta ni revisor sénior con experiencia en orientación a objetos.** Nadie cuestiona la primera clase verbo, y la forma se extiende por imitación.
 - **Consejos mal leídos.** El [Principio de responsabilidad única](../principio-de-responsabilidad-única/) dice que una clase debería tener una sola razón para cambiar. No dice que una clase deba tener un solo método. Los equipos que lo leen como «una función por clase» descomponen por verbo.
-- **Frameworks que fomentan los manejadores.** Los manejadores de comandos, los interactores de casos de uso y las funciones sin servidor son patrones legítimos, pero facilitan poner toda la lógica de negocio en el manejador y nada en el dominio.
+- **Frameworks que fomentan los gestores.** Los gestores de comandos, los interactores de casos de uso y las funciones sin servidor son patrones legítimos, pero facilitan poner toda la lógica de negocio en el gestor y nada en el dominio.
 - **La prisa.** Escribir un procedimiento es rápido. Encontrar el objeto correcto para que sea dueño de un comportamiento requiere una conversación sobre el dominio, y bajo la presión de las fechas límite esa conversación se omite.
 
 ## Consecuencias
 
 - **El comportamiento está lejos de sus datos.** Para entender cómo se calcula el total de una factura, lees tres clases y el registro compartido que todas modifican. Esto es lo opuesto al [Experto en información](../experto-en-información/), que dice que hay que darle una responsabilidad a la clase que tiene la información para cumplirla.
 - **Las invariantes no se hacen cumplir.** Cuando cualquier paso puede fijar `invoice.total`, nada garantiza que el total coincida con las líneas. Los bugs aparecen como datos inconsistentes mucho después del paso que los causó.
-- **Los cambios se propagan por cada paso.** Agregar un campo o una variante nueva significa tocar cada clase que lee el registro. Esto es la [Cirugía de escopeta](../cirugía-de-escopeta/) a nivel de diseño.
-- **La reutilización es baja.** Un paso como `ApplyDiscounts` supone la forma exacta del registro y el punto exacto de la secuencia en el que corre. No lo puedes usar desde un flujo distinto sin reproducir ese contexto.
-- **Probar es incómodo.** Pruebas cada paso armando a mano un registro completamente poblado, a menudo con campos irrelevantes para el paso, y luego verificando campos que los pasos posteriores sobrescribirían.
+- **Los cambios se propagan por cada paso.** Añadir un campo o una variante nueva significa tocar cada clase que lee el registro. Esto es la [Cirugía de escopeta](../cirugía-de-escopeta/) a nivel de diseño.
+- **La reutilización es baja.** Un paso como `ApplyDiscounts` supone la forma exacta del registro y el punto exacto de la secuencia en el que se ejecuta. No lo puedes usar desde un flujo distinto sin reproducir ese contexto.
+- **Probar es incómodo.** Pruebas cada paso montando a mano un registro completamente poblado, a menudo con campos irrelevantes para el paso, y después verificando campos que los pasos posteriores sobrescribirían.
 - **La sobrecarga de la orientación a objetos se queda.** Sigues teniendo constructores, inyección de dependencias, interfaces y objetos simulados, así que el código es más largo que un programa procedural honesto sin ofrecer nada del encapsulamiento que justifica la ceremonia.
-- **Crece hacia otros antipatrones.** El coordinador se vuelve un [Objeto dios](../objeto-dios/), y las clases de un método que solo pasan datos se vuelven clases [Poltergeist](../poltergeist/).
+- **Crece hacia otros antipatrones.** El coordinador se convierte en un [Objeto dios](../objeto-dios/), y las clases de un método que solo pasan datos se convierten en clases [Poltergeist](../poltergeist/).
 
 ## Ejemplo
 
@@ -154,12 +154,12 @@ export class BillingProcessor {
 }
 ```
 
-El código se ve ordenado, y cada clase es pequeña. Los problemas aparecen cuando lo cambias:
+El código parece ordenado, y cada clase es pequeña. Los problemas aparecen cuando lo cambias:
 
-- Alguien agrega un crédito a mitad del ciclo fijando `invoice.discountCents` en un paso nuevo `ApplyCredits` colocado después de `CalculateTax`. El impuesto ahora se calcula sobre la base equivocada, y nada se queja.
-- Producto agrega un cuarto tipo de cliente, «educación». Deben cambiar dos sentencias `switch` en dos archivos, y el compilador solo ayuda si alguien se acuerda de agregar verificaciones de exhaustividad.
+- Alguien añade un crédito a mitad del ciclo fijando `invoice.discountCents` en un paso nuevo `ApplyCredits` colocado después de `CalculateTax`. El impuesto ahora se calcula sobre la base equivocada, y nada se queja.
+- Producto añade un cuarto tipo de cliente, «educación». Deben cambiar dos sentencias `switch` en dos archivos, y el compilador solo ayuda si alguien se acuerda de añadir verificaciones de exhaustividad.
 - Cualquier código puede fijar `status = "issued"` en una factura cuyo total nunca se calculó, o editar las líneas después de la emisión.
-- Cada prueba arma un `InvoiceRecord` completo con nueve campos, incluso para revisar una sola regla de descuento.
+- Cada prueba monta un `InvoiceRecord` completo con nueve campos, incluso para revisar una sola regla de descuento.
 
 ## Solución refactorizada
 
@@ -258,7 +258,7 @@ invoice.issue();
 console.log(invoice.total); // 4_000 net + 19% VAT = 4_760
 ```
 
-Fíjate en lo que cambió. Los totales se derivan, así que no se pueden desincronizar de las líneas. Los créditos se aplican antes del impuesto por construcción, porque `tax` lee `discount`. Una factura emitida rechaza las ediciones. Agregar un perfil de «educación» es un objeto nuevo, y nada más cambia. Los llamadores le dicen a la factura qué hacer en lugar de pedirle sus datos, siguiendo [Ordena, no preguntes](../ordena-no-preguntes/).
+Fíjate en lo que cambió. Los totales se derivan, así que no se pueden desincronizar de las líneas. Los créditos se aplican antes del impuesto por construcción, porque `tax` lee `discount`. Una factura emitida rechaza las ediciones. Añadir un perfil de «educación» es un objeto nuevo, y nada más cambia. Los llamadores le dicen a la factura qué hacer en lugar de pedirle sus datos, siguiendo [Ordena, no preguntes](../ordena-no-preguntes/).
 
 Una secuencia práctica para una base de código real:
 
@@ -268,7 +268,7 @@ Una secuencia práctica para una base de código real:
 4. **Reemplaza los switches sobre códigos de tipo con polimorfismo** (ver [Estrategia](../estrategia/)) una vez que la variación sea visible en un solo lugar.
 5. **Borra las clases de pasos vacías** y deja que el coordinador llame directamente al dominio.
 
-Evita corregir de más hasta caer en un [Objeto dios](../objeto-dios/). La meta son varios objetos cohesivos, cada uno dueño de sus datos y sus reglas, no un objeto que absorba todos los pasos anteriores.
+Evita corregir de más hasta caer en un [Objeto dios](../objeto-dios/). El objetivo son varios objetos cohesivos, cada uno dueño de sus datos y sus reglas, no un objeto que absorba todos los pasos anteriores.
 
 ## Cuándo usarlo
 
@@ -277,7 +277,7 @@ La estructura procedural no es un pecado. Es la elección correcta en varias sit
 - **Problemas genuinamente procedurales.** Los pipelines de datos, los trabajos por lotes, los procesos de [extracción, transformación y carga](https://en.wikipedia.org/wiki/Extract,_transform,_load) y los compiladores son naturalmente secuencias de transformaciones. Modélalos como funciones o como [Tuberías y filtros](../tuberías-y-filtros/) en lugar de forzarles objetos.
 - **Lógica de negocio simple.** Cuando cada operación es un script corto con poca lógica de reglas compartida, un [Guion de transacción](../guion-de-transacción/) es más simple que un modelo de dominio, y Fowler lo recomienda exactamente para ese caso.
 - **Estilo de programación funcional.** Las funciones puras sobre tipos de datos inmutables son un diseño deliberado, no este antipatrón. La diferencia es que un diseño funcional usa los tipos para hacer irrepresentables los estados ilegales, mientras que el antipatrón usa registros compartidos mutables.
-- **Servicios de aplicación delgados.** Un manejador de comandos que carga un agregado, llama a un método y lo guarda es un coordinador, y ese es su trabajo. El antipatrón empieza cuando el manejador también guarda las reglas de negocio.
+- **Servicios de aplicación delgados.** Un gestor de comandos que carga un agregado, llama a un método y lo guarda es un coordinador, y ese es su trabajo. El antipatrón empieza cuando el gestor también guarda las reglas de negocio.
 
 ## Cuándo no usarlo
 

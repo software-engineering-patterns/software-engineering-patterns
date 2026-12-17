@@ -41,9 +41,9 @@ Hacer que las lecturas en caché se vean como lecturas simples. Sacar la lógica
 
 ## Problema
 
-Imagina un servicio de catálogo de productos para una tienda en línea. Cada página de producto, tarjeta de resultado de búsqueda y línea del carrito necesita los detalles del producto: nombre, precio, imágenes, indicador de inventario. Los detalles viven en una base de datos relacional, y una sola búsqueda de producto une cuatro tablas y tarda unos 15 ms. Las páginas de producto son calientes: unos cuantos miles de productos reciben casi todo el tráfico, y una venta relámpago puede mandar 20,000 solicitudes por segundo a un solo artículo.
+Imagina un servicio de catálogo de productos para una tienda en línea. Cada página de producto, tarjeta de resultado de búsqueda y línea del carrito necesita los detalles del producto: nombre, precio, imágenes, indicador de inventario. Los detalles viven en una base de datos relacional, y una sola búsqueda de producto une cuatro tablas y tarda unos 15 ms. Las páginas de producto son calientes: unos cuantos miles de productos reciben casi todo el tráfico, y una venta relámpago puede mandar 20 000 solicitudes por segundo a un solo artículo.
 
-El equipo agrega la caché de la forma obvia. En el controlador de productos, alguien escribe «busca en Redis, si falta consulta la base de datos, luego guárdalo en Redis». Un mes después el servicio del carrito necesita los detalles del producto, así que una segunda persona desarrolladora copia ese bloque y cambia un poco el formato de la clave. El widget de recomendaciones recibe una tercera copia con un [tiempo de vida](https://en.wikipedia.org/wiki/Time_to_live) (TTL) distinto. Ahora hay tres formatos de clave para el mismo producto, tres TTL y tres formas de manejar «producto no encontrado». Cuando empieza una venta relámpago, la entrada de caché del producto destacado expira, y 400 solicitudes concurrentes fallan en el mismo instante y ejecutan todas juntas la consulta de 15 ms. El CPU de la base de datos se dispara y la página de la venta se atora.
+El equipo agrega la caché de la forma obvia. En el controlador de productos, alguien escribe «busca en Redis, si falta consulta la base de datos, luego guárdalo en Redis». Un mes después el servicio del carrito necesita los detalles del producto, así que una segunda persona desarrolladora copia ese bloque y cambia un poco el formato de la clave. El widget de recomendaciones recibe una tercera copia con un [tiempo de vida](https://en.wikipedia.org/wiki/Time_to_live) (TTL) distinto. Ahora hay tres formatos de clave para el mismo producto, tres TTL y tres formas de gestionar «producto no encontrado». Cuando empieza una venta relámpago, la entrada de caché del producto destacado expira, y 400 solicitudes concurrentes fallan en el mismo instante y ejecutan todas juntas la consulta de 15 ms. La CPU de la base de datos se dispara y la página de la venta se atasca.
 
 Nada de esto es exótico. La lógica de la [caché](https://en.wikipedia.org/wiki/Cache_(computing)) simplemente estaba dispersa entre quienes llaman, y cada copia tenía sus propios huecos.
 
@@ -51,7 +51,7 @@ Nada de esto es exótico. La lógica de la [caché](https://en.wikipedia.org/wik
 
 - **Las lecturas superan por mucho a las escrituras.** Los detalles de productos, los perfiles de usuario, la configuración y los datos de referencia se leen miles de veces por cada cambio.
 - **La fuente es más lenta o más cara que la caché.** Una consulta a la base de datos, una llamada a una API remota o un cómputo cuestan mucho más que una búsqueda en memoria.
-- **La consistencia de la política de caché importa.** Los formatos de clave, los TTL y el manejo de los datos faltantes no deberían depender de qué persona desarrolladora escribió el punto de llamada.
+- **La consistencia de la política de caché importa.** Los formatos de clave, los TTL y la gestión de los datos faltantes no deberían depender de qué persona desarrolladora escribió el punto de llamada.
 - **Los fallos concurrentes son peligrosos.** Cuando una entrada caliente expira, muchos quienes llaman pueden fallar juntos y arrollar la fuente en estampida.
 - **Algo de desactualización es aceptable, dentro de límites.** El nombre de un producto puede tener un minuto de antigüedad; el saldo de una cuenta normalmente no.
 - **El cargador debe poder expresarse como una función de la clave.** La caché solo puede cargar lo que puede calcular a partir de la clave sola.
@@ -67,7 +67,7 @@ Los participantes son:
 - **Cargador**: la función u objeto que lee un valor del sistema de registro. Se configura una vez, cuando se construye la caché.
 - **Sistema de registro**: la base de datos o el servicio dueño de los datos.
 
-Dos refinamientos convierten una caché de lectura directa ingenua en una buena. Primero, **la fusión de cargas**: si una carga para una clave ya está en curso, quienes llaman después esperan la misma promesa en lugar de iniciar la suya. Eso es la [Fusión de solicitudes](../fusión-de-solicitudes/) aplicada dentro de la caché, y elimina la estampida del problema de arriba. Segundo, **la caché negativa**: cuando la fuente reporta «no encontrado», recuérdalo durante un tiempo corto, para que un bot que sondea ID de productos inexistentes no pueda convertir cada solicitud en una consulta a la base de datos.
+Dos refinamientos convierten una caché de lectura directa ingenua en una buena. Primero, **la fusión de cargas**: si una carga para una clave ya está en curso, quienes llaman después esperan la misma promesa en lugar de iniciar la suya. Eso es la [Fusión de solicitudes](../fusión-de-solicitudes/) aplicada dentro de la caché, y elimina la estampida del problema de arriba. Segundo, **la caché negativa**: cuando la fuente indica «no encontrado», recuérdalo durante un tiempo corto, para que un bot que sondea ID de productos inexistentes no pueda convertir cada solicitud en una consulta a la base de datos.
 
 La diferencia con la [Caché lateral](../caché-lateral/) es quién hace el trabajo. En la caché lateral, la aplicación revisa la caché, consulta la base de datos ante un fallo y escribe el resultado de vuelta. En la lectura directa, la aplicación le entrega un cargador a la caché una vez y nunca vuelve a ver el camino del fallo. El flujo de datos es el mismo; la responsabilidad se mueve.
 
@@ -223,7 +223,7 @@ export async function productPage(products: ReadThroughCache<string, Product>, i
 }
 ```
 
-Cuando empieza la venta relámpago y 400 solicitudes fallan sobre el mismo producto, `stats.loads` sube en uno, no en 400. El prefijo de clave `product:v2:` existe para que un cambio en la forma de `Product` pueda desplegarse bajo un prefijo nuevo en lugar de leer entradas viejas e incompatibles.
+Cuando empieza la venta relámpago y 400 solicitudes fallan sobre el mismo producto, `stats.loads` sube en uno, no en 400. El prefijo de clave `product:v2:` existe para que un cambio en la forma de `Product` pueda desplegarse bajo un prefijo nuevo en lugar de leer entradas antiguas e incompatibles.
 
 ## Cuándo usarlo
 
@@ -235,7 +235,7 @@ Cuando empieza la venta relámpago y 400 solicitudes fallan sobre el mismo produ
 
 ## Cuándo no usarlo
 
-- Los datos siempre deben estar al día, como los saldos de las cuentas, los conteos de inventario en el momento de la reserva o las revisiones de permisos después de una revocación.
+- Los datos siempre deben estar al día, como los saldos de las cuentas, los recuentos de inventario en el momento de la reserva o las revisiones de permisos después de una revocación.
 - Cada lectura es única (informes ad hoc, consultas de una sola vez), así que la tasa de aciertos sería casi cero.
 - Cargar necesita un contexto que la clave no lleva, como los permisos de quien llama o un filtro específico de la solicitud. Pon ese contexto en la clave o usa la lógica explícita de la [Caché lateral](../caché-lateral/).
 - La fuente ya es lo bastante rápida. Agregar una caché agrega un problema de consistencia sin ninguna ganancia de rendimiento.
@@ -246,19 +246,19 @@ Cuando empieza la venta relámpago y 400 solicitudes fallan sobre el mismo produ
 | Ventajas | Desventajas |
 | --- | --- |
 | Una sola política de caché en un solo lugar, en lugar de copias en cada punto de llamada | Las lecturas pueden devolver datos desactualizados hasta que expire el TTL o alguien invalide |
-| Quienes llaman se mantienen simples: `get(key)` y nada más | La primera solicitud de cada clave todavía paga el costo completo de la carga |
-| Hogar natural para la fusión de cargas y la caché negativa | Los errores del cargador salen a la superficie a través de la caché, lo que hace menos obvias las fallas |
+| Quienes llaman se mantienen simples: `get(key)` y nada más | La primera solicitud de cada clave todavía paga el coste completo de la carga |
+| Hogar natural para la fusión de cargas y la caché negativa | Los errores del cargador salen a la superficie a través de la caché, lo que hace menos obvias los fallos |
 | Fácil de cambiar el almacén de respaldo o agregar métricas | La caché debe poder alcanzar la fuente, lo que la acopla al código de acceso a datos |
 | Funciona bien tanto con cachés dentro del proceso como remotas | Una caché fría después de un despliegue o un reinicio manda una ráfaga de cargas a la fuente |
 
-La tensión central es la frescura contra la carga. Un TTL largo mantiene tranquila la fuente y alta la tasa de aciertos, y sirve datos más viejos. Un TTL corto mantiene frescos los datos, y manda más fallos a la base de datos. Elige el TTL por tipo de dato según qué tan desactualizado puede estar, no a partir de un valor global por defecto, y combina la lectura directa con invalidación explícita (o un camino de escritura directa) para los datos que las personas usuarias cambian y esperan ver de inmediato.
+La tensión central es la frescura contra la carga. Un TTL largo mantiene tranquila la fuente y alta la tasa de aciertos, y sirve datos más antiguos. Un TTL corto mantiene frescos los datos, y manda más fallos a la base de datos. Elige el TTL por tipo de dato según lo desactualizado que puede estar, no a partir de un valor global por defecto, y combina la lectura directa con invalidación explícita (o un camino de escritura directa) para los datos que las personas usuarias cambian y esperan ver de inmediato.
 
 ## Notas de implementación
 
 - **Fusiona las cargas.** Sin eso, una caché de lectura directa tiene el mismo problema de [estampida de caché](https://en.wikipedia.org/wiki/Cache_stampede) que la caché lateral ingenua. Las cachés remotas pueden fusionar por proceso; para protección entre procesos, agrega un candado corto o un comportamiento de «servir desactualizado mientras se revalida».
 - **Decide qué hacer cuando falla el cargador.** Normalmente no deberías guardar el error en caché. Algunos sistemas sirven la entrada expirada como una [Alternativa de respaldo](../alternativa-de-respaldo/) cuando la fuente está caída, lo que a menudo es mejor que una página de error.
-- **Guarda «no encontrado» en caché, brevemente.** Las entradas negativas con un TTL corto defienden contra la enumeración y contra los errores que piden claves faltantes en un ciclo.
-- **Versiona tus claves.** Pon una versión del esquema en la clave para que un despliegue que cambia la forma del valor no lea entradas viejas.
+- **Guarda «no encontrado» en caché, brevemente.** Las entradas negativas con un TTL corto defienden contra la enumeración y contra los errores que piden claves faltantes en un bucle.
+- **Versiona tus claves.** Pon una versión del esquema en la clave para que un despliegue que cambia la forma del valor no lea entradas antiguas.
 - **Limita el tamaño.** Una caché en memoria sin límite es una fuga de memoria con buenas intenciones. Usa el menos usado recientemente (LRU) o una política de admisión más inteligente.
 - **Vigila la tasa de aciertos.** Exporta los aciertos, los fallos y la latencia de carga. Una tasa de aciertos que cae después de un despliegue normalmente significa que cambió un formato de clave.
 - **Agrupa las cargas en lotes donde sea posible.** Bibliotecas como Caffeine permiten que un cargador implemente un `loadAll` masivo, así que una página que muestra 40 productos emite una consulta en lugar de 40.

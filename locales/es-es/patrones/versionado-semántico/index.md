@@ -26,7 +26,7 @@ related:
 
 ## Resumen
 
-El versionado semántico le da a cada entrega de una biblioteca o API un número de tres partes, MAJOR.MINOR.PATCH, y le asigna un significado fijo a cada parte: un incremento mayor rompe la compatibilidad, un incremento menor agrega funcionalidades compatibles hacia atrás y un incremento de parche corrige bugs sin cambiar la interfaz. Como el número enuncia una promesa, quienes consumen pueden declarar rangos como «cualquier 2.x igual o mayor que 2.4.0» y dejar que las herramientas tomen las correcciones y las funcionalidades sin miedo a un cambio incompatible sorpresa.
+El versionado semántico le da a cada entrega de una biblioteca o API un número de tres partes, MAJOR.MINOR.PATCH, y le asigna un significado fijo a cada parte: un incremento mayor rompe la compatibilidad, un incremento menor añade funcionalidades compatibles hacia atrás y un incremento de parche corrige bugs sin cambiar la interfaz. Como el número enuncia una promesa, quienes consumen pueden declarar rangos como «cualquier 2.x igual o mayor que 2.4.0» y dejar que las herramientas tomen las correcciones y las funcionalidades sin miedo a un cambio incompatible sorpresa.
 
 ## También conocido como
 
@@ -38,9 +38,9 @@ Hacer legible por máquinas el impacto de compatibilidad de una entrega, para qu
 
 ## Problema
 
-Supón que tu equipo publica `@acme/inventory-client`, un paquete de TypeScript que usan todos los servicios de pedidos, de preparación de pedidos y de informes para apartar inventario. Las entregas se numeran por fecha, o por lo que se sintió bien ese día: 4.7, luego 4.8, luego 5.0 porque marketing lo pidió, luego 5.0.1, que en silencio renombró `reserve()` a `reserveStock()`.
+Supón que tu equipo publica `@acme/inventory-client`, un paquete de TypeScript que usan todos los servicios de pedidos, de preparación de pedidos y de informes para reservar inventario. Las entregas se numeran por fecha, o por lo que se sintió bien ese día: 4.7, después 4.8, después 5.0 porque marketing lo pidió, después 5.0.1, que en silencio renombró `reserve()` a `reserveStock()`.
 
-Quienes consumen no pueden saber a partir del número qué actualizaciones son seguras. Algunos equipos fijan la versión exacta y nunca actualizan, así que se pierden una corrección crítica de un bug de redondeo que vende inventario de más. Otros flotan a «latest» y se rompen a las 2 a.m. cuando sale una función renombrada en lo que parecía una entrega menor. Un tercer servicio depende del cliente de forma indirecta mediante una biblioteca de informes compartida, que fijó otra versión exacta, y ahora el administrador de paquetes o instala dos copias o de plano se niega a resolver. Este enredo es el [infierno de dependencias](https://en.wikipedia.org/wiki/Dependency_hell), y empeora con cada paquete que agregas.
+Quienes consumen no pueden saber a partir del número qué actualizaciones son seguras. Algunos equipos fijan la versión exacta y nunca actualizan, así que se pierden una corrección crítica de un bug de redondeo que vende inventario de más. Otros flotan a «latest» y se rompen a las 2:00 cuando sale una función renombrada en lo que parecía una entrega menor. Un tercer servicio depende del cliente de forma indirecta mediante una biblioteca de informes compartida, que fijó otra versión exacta, y ahora el gestor de paquetes o instala dos copias o directamente se niega a resolver. Este enredo es el [infierno de dependencias](https://en.wikipedia.org/wiki/Dependency_hell), y empeora con cada paquete que añades.
 
 El problema de fondo es que un número de versión es la única señal que ven la mayoría de las herramientas, y aquí no lleva ninguna información sobre la compatibilidad.
 
@@ -49,7 +49,7 @@ El problema de fondo es que un número de versión es la única señal que ven l
 - **Quienes consumen quieren las correcciones sin esfuerzo.** Los parches de seguridad y las correcciones de bugs deberían llegar con una actualización rutinaria, no con un proyecto de migración.
 - **Quienes consumen temen más a las roturas de lo que quieren funcionalidades.** Si cualquier actualización los puede romper, dejan de actualizar por completo.
 - **Quienes producen necesitan evolucionar.** Una biblioteca congelada para siempre para no romperle nada a nadie acumula errores que nunca puede corregir.
-- **Las dependencias transitivas multiplican las restricciones.** Un administrador de paquetes debe encontrar una versión que satisfaga cada rango del grafo; fijar versiones exactas lo hace casi imposible.
+- **Las dependencias transitivas multiplican las restricciones.** Un gestor de paquetes debe encontrar una versión que satisfaga cada rango del grafo; fijar versiones exactas lo hace casi imposible.
 - **Las personas juzgan mal la compatibilidad.** Lo que cuenta como «incompatible» es sutil: quitar un campo opcional de una respuesta, restringir un tipo o cambiar un valor predeterminado pueden romperle algo a alguien.
 - **Las herramientas solo leen números.** La resolución de rangos, los bots de actualización automática y los lockfiles trabajan con cadenas de versión, así que el significado tiene que vivir en la cadena.
 
@@ -57,8 +57,8 @@ El problema de fondo es que un número de versión es la única señal que ven l
 
 Adopta la convención de [versionado de software](https://en.wikipedia.org/wiki/Software_versioning) definida por la especificación Semantic Versioning:
 
-1. **Declara una API pública.** Anota qué cubre: las funciones y los tipos exportados, los endpoints HTTP, las claves de configuración, las banderas de la CLI, los formatos de archivo. El número de versión habla solo de esta superficie.
-2. **Numera las entregas MAJOR.MINOR.PATCH.** Incrementa PATCH para las correcciones de bugs compatibles hacia atrás, MINOR para la funcionalidad nueva compatible hacia atrás (incluidas las deprecaciones) y MAJOR para cualquier cambio incompatible. Incrementar una parte vuelve a cero las partes a su derecha.
+1. **Declara una API pública.** Anota qué cubre: las funciones y los tipos exportados, los endpoints HTTP, las claves de configuración, los flags de la CLI, los formatos de archivo. El número de versión habla solo de esta superficie.
+2. **Numera las entregas MAJOR.MINOR.PATCH.** Incrementa PATCH para las correcciones de bugs compatibles hacia atrás, MINOR para la funcionalidad nueva compatible hacia atrás (incluidas las deprecaciones) y MAJOR para cualquier cambio incompatible. Incrementar una parte pone a cero las partes a su derecha.
 3. **Nunca modifiques una versión publicada.** Una vez que se publica 2.4.1, su contenido queda fijo. Corrige los errores con una entrega nueva.
 4. **Trata 0.y.z como desarrollo inicial.** Cualquier cosa puede cambiar en cualquier momento, y la API pública no debe considerarse estable. La versión 1.0.0 es el momento en que empiezas a hacer la promesa.
 5. **Usa sufijos de prerrelease y de build.** Una prerrelease como `3.0.0-rc.1` se ordena antes que `3.0.0` y señala inestabilidad. Los metadatos de build como `+sha.5114f85` son informativos y se ignoran al comparar la precedencia.
@@ -69,7 +69,7 @@ Los participantes son:
 - **Contrato de la API pública**: la superficie documentada que describe la versión.
 - **Número de versión**: la promesa codificada.
 - **Consumidor**: el código que depende del paquete y declara un rango aceptable.
-- **Resolvedor**: el administrador de paquetes o el bot de actualizaciones que elige versiones concretas que satisfagan cada rango declarado.
+- **Resolvedor**: el gestor de paquetes o el bot de actualizaciones que elige versiones concretas que satisfagan cada rango declarado.
 
 ## Estructura
 
@@ -216,7 +216,7 @@ Fíjate en que `rc.2` se ordena antes que `rc.10` porque los identificadores num
 
 ## Cuándo usarlo
 
-- Publicas una biblioteca, un SDK, una API de plugins o una CLI de la que dependen otros equipos o el público mediante un administrador de paquetes.
+- Publicas una biblioteca, un SDK, una API de plugins o una CLI de la que dependen otros equipos o el público mediante un gestor de paquetes.
 - Quienes consumen declaran rangos de versiones y dependen de un resolvedor para elegir versiones concretas.
 - Quieres que las herramientas de actualización automática fusionen con confianza las actualizaciones de parche y menores.
 - Necesitas una regla clara y aplicable sobre cuándo se requieren una guía de migración y una ventana de deprecación.
@@ -238,25 +238,25 @@ Fíjate en que `rc.2` se ordena antes que `rc.10` porque los identificadores num
 | Quienes consumen reciben las correcciones automáticamente mediante los rangos | Cada corrección de bug que cambia el comportamiento es incompatible para alguien (la ley de Hyrum) |
 | Los resolvedores pueden deduplicar las dependencias compartidas | Los incrementos mayores pueden partir un ecosistema en islas incompatibles |
 | Da un disparador claro para las guías de migración y las deprecaciones | Fomenta entregas mayores grandes y poco frecuentes que son dolorosas de adoptar |
-| Ampliamente entendido; lo soportan todos los administradores de paquetes importantes | No dice nada sobre la calidad, el rendimiento ni la seguridad de una entrega |
+| Ampliamente entendido; lo admiten todos los gestores de paquetes importantes | No dice nada sobre la calidad, el rendimiento ni la seguridad de una entrega |
 
-La tensión central está entre la honestidad y la comodidad. La ley de Hyrum observa que, con suficientes usuarios, alguien va a depender de cada comportamiento observable de tu sistema, así que una lectura estricta haría mayor casi cada cambio. Quienes incrementan la versión mayor demasiado seguido entrenan a quienes consumen a ignorar los incrementos mayores o a fijar para siempre; quienes la incrementan demasiado poco les rompen cosas a otros en entregas menores y destruyen la confianza. La resolución práctica es definir la API pública de forma estrecha y explícita, probarla con comparación automatizada de APIs y con [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/), y evolucionarla con [Expandir y contraer](../expandir-y-contraer/) para que la mayoría de los cambios sean aditivos y menores, con las eliminaciones agrupadas en versiones mayores bien anunciadas.
+La tensión central está entre la honestidad y la comodidad. La ley de Hyrum observa que, con suficientes usuarios, alguien va a depender de cada comportamiento observable de tu sistema, así que una lectura estricta haría mayor casi cada cambio. Quienes incrementan la versión mayor con demasiada frecuencia entrenan a quienes consumen a ignorar los incrementos mayores o a fijar para siempre; quienes la incrementan demasiado poco les rompen cosas a otros en entregas menores y destruyen la confianza. La resolución práctica es definir la API pública de forma estrecha y explícita, probarla con comparación automatizada de APIs y con [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/), y evolucionarla con [Expandir y contraer](../expandir-y-contraer/) para que la mayoría de los cambios sean aditivos y menores, con las eliminaciones agrupadas en versiones mayores bien anunciadas.
 
 ## Notas de implementación
 
 - **Automatiza el incremento.** Calcula la siguiente versión a partir de los mensajes de commit (Conventional Commits) o de notas por cambio (como lo hace la herramienta Changesets) en lugar de que una persona teclee un número al momento de la entrega.
 - **Compara la API pública en CI.** Las herramientas que extraen la superficie de tipos exportados de un paquete de TypeScript pueden hacer fallar un build cuando una eliminación o un cambio de firma no viene acompañado de un incremento mayor.
-- **Depreca en una menor, elimina en una mayor.** Marca la función vieja como deprecada, entrega su reemplazo y elimínala solo en la siguiente mayor. Consulta [Deprecación de API](../deprecación-de-api/).
-- **Entrega prerreleases para las mayores.** Publica `3.0.0-rc.1` bajo una etiqueta de distribución aparte para que quienes adoptan temprano puedan probar sin que todos los demás la reciban.
+- **Depreca en una menor, elimina en una mayor.** Marca la función antigua como deprecada, entrega su reemplazo y elimínala solo en la siguiente mayor. Consulta [Deprecación de API](../deprecación-de-api/).
+- **Entrega prerreleases para las mayores.** Publica `3.0.0-rc.1` bajo una etiqueta de distribución aparte para que quienes adoptan pronto puedan probar sin que todos los demás la reciban.
 - **Mantén un changelog.** Agrupa las entradas bajo Added, Changed, Deprecated, Removed, Fixed y Security para que quienes consumen puedan ver qué contiene un incremento.
-- **Vigila los cambios a nivel de tipos.** En TypeScript, restringir el tipo de un parámetro, ampliar un tipo de retorno o volver obligatoria una propiedad opcional es incompatible aunque el comportamiento en tiempo de ejecución no cambie.
+- **Vigila los cambios a nivel de tipos.** En TypeScript, restringir el tipo de un parámetro, ampliar un tipo de retorno o hacer obligatoria una propiedad opcional es incompatible aunque el comportamiento en tiempo de ejecución no cambie.
 - **Sal pronto de 0.x.** Quedarte en 0.y.z durante años mientras sistemas de producción dependen de ti no les da ninguna protección a quienes consumen. Entrega la 1.0.0 en cuanto haya usuarios reales que dependan de la API.
 - **Nunca vuelvas a publicar.** Si 2.4.1 salió rota, publica 2.4.2. La mayoría de los registros prohíben sobrescribir una versión, y deberías tratar eso como una funcionalidad.
 
 ## Usos conocidos
 
 - npm, Yarn y pnpm interpretan los rangos con caret (`^`) y con tilde (`~`) según el versionado semántico, usando la biblioteca `node-semver`.
-- Cargo, el administrador de paquetes de Rust, trata un requisito de versión sin adornos como un requisito con caret según las reglas de SemVer.
+- Cargo, el gestor de paquetes de Rust, trata un requisito de versión sin adornos como un requisito con caret según las reglas de SemVer.
 - Los módulos de Go requieren etiquetas de versión semántica, y un módulo con versión mayor 2 o superior debe incluir la versión mayor en su ruta de importación («semantic import versioning»).
 - Composer para PHP y Bundler para Ruby resuelven las restricciones de dependencias usando rangos al estilo de SemVer.
 - Los charts de Helm llevan una versión SemVer para el chart mismo.

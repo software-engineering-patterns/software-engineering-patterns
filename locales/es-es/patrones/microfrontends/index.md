@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Los microfrontends aplican a la interfaz de usuario la idea detrás de los microservicios. En lugar de una gran base de código de front end que todos los equipos editan, divides la interfaz siguiendo las líneas del negocio en aplicaciones más pequeñas que se construyen, se prueban y se despliegan de forma independiente, y luego las compones en lo que la persona usuaria ve como un solo producto. Cada equipo es dueño de una rebanada del producto, desde la base de datos hasta los píxeles.
+Los microfrontends aplican a la interfaz de usuario la idea detrás de los microservicios. En lugar de una gran base de código de front end que todos los equipos editan, divides la interfaz siguiendo las líneas del negocio en aplicaciones más pequeñas que se construyen, se prueban y se despliegan de forma independiente, y después las compones en lo que la persona usuaria ve como un solo producto. Cada equipo es dueño de una rebanada del producto, desde la base de datos hasta los píxeles.
 
 ## También conocido como
 
@@ -36,21 +36,21 @@ Micro frontends, Micro-Frontends. Algunos equipos describen un sabor específico
 
 ## Intención
 
-Permitir que varios equipos autónomos entreguen partes de un mismo producto web con sus propios tiempos y sus propias decisiones técnicas, sin que un tren de liberaciones compartido del front end se convierta en el cuello de botella.
+Permitir que varios equipos autónomos entreguen partes de un mismo producto web con sus propios tiempos y sus propias decisiones técnicas, sin que un tren de releases compartido del front end se convierta en el cuello de botella.
 
 ## Problema
 
-Imagina una tienda en línea con cinco equipos de producto: búsqueda, detalle de producto, checkout, cuenta y recomendaciones. En el back end ya corren servicios separados. En el front end comparten una sola [aplicación de página única](https://en.wikipedia.org/wiki/Single-page_application) con un repositorio, un build, un árbol de dependencias y un pipeline de despliegue.
+Imagina una tienda en línea con cinco equipos de producto: búsqueda, detalle de producto, checkout, cuenta y recomendaciones. En el back end ya se ejecutan servicios separados. En el front end comparten una sola [aplicación de página única](https://en.wikipedia.org/wiki/Single-page_application) con un repositorio, un build, un árbol de dependencias y un pipeline de despliegue.
 
-Ahora cada liberación necesita que todo el front end esté en verde. El equipo de checkout no puede liberar una corrección a un formulario de pago hasta que el equipo de búsqueda termine una refactorización a medio fusionar. Actualizar el framework de interfaz requiere un esfuerzo coordinado entre los cinco equipos. El bundle crece cada trimestre porque nadie se siente responsable del todo. La propiedad de las carpetas compartidas como `components/` y `utils/` es borrosa, así que todos las editan y nadie se atreve a borrar nada.
+Ahora cada release necesita que todo el front end esté en verde. El equipo de checkout no puede publicar una corrección a un formulario de pago hasta que el equipo de búsqueda termine una refactorización a medio fusionar. Actualizar el framework de interfaz requiere un esfuerzo coordinado entre los cinco equipos. El bundle crece cada trimestre porque nadie se siente responsable del todo. La propiedad de las carpetas compartidas como `components/` y `utils/` es borrosa, así que todos las editan y nadie se atreve a borrar nada.
 
 La división del back end les dio autonomía a los equipos, y el front end se la quitó de nuevo sin hacer ruido. Tienes un [Monolito distribuido](../monolito-distribuido/) al revés: servicios independientes detrás de una sola interfaz desplegable.
 
 ## Contexto y fuerzas
 
-- **Autonomía de los equipos frente a coherencia del producto.** Los equipos quieren elegir, construir y liberar con libertad. Las personas usuarias quieren un producto consistente con una sola apariencia, una sola navegación y un solo inicio de sesión.
+- **Autonomía de los equipos frente a coherencia del producto.** Los equipos quieren elegir, construir y publicar con libertad. Las personas usuarias quieren un producto consistente con una sola apariencia, una sola navegación y un solo inicio de sesión.
 - **La forma de la organización se filtra al software.** La [ley de Conway](https://en.wikipedia.org/wiki/Conway%27s_law) dice que el sistema reflejará la estructura de comunicación. Un front end único del que todos son dueños tiende a no tener dueño.
-- **El despliegue independiente tiene un costo en tiempo de ejecución.** Cada bundle construido por separado puede cargar su propia copia de un framework, sus propios estilos y su propia obtención de datos.
+- **El despliegue independiente tiene un coste en tiempo de ejecución.** Cada bundle construido por separado puede cargar su propia copia de un framework, sus propios estilos y su propia obtención de datos.
 - **Las cosas compartidas todavía hay que compartirlas.** Los tokens de diseño, la autenticación, la analítica y el enrutamiento atraviesan a todos los equipos.
 - **La integración puede ocurrir en tiempo de build, en el servidor, en el borde o en el navegador.** Cada punto tiene características distintas de latencia, caché y acoplamiento.
 - **La migración rara vez parte de cero.** La mayoría de los equipos adoptan el patrón para escapar de un monolito existente, así que el enfoque tiene que convivir con código heredado durante mucho tiempo.
@@ -67,7 +67,7 @@ Los participantes son:
 - **Canal de comunicación.** Una forma deliberadamente estrecha de que los microfrontends hablen entre sí: cambios de URL, eventos personalizados del DOM o un pequeño bus de publicación y suscripción. Se evita el estado mutable compartido.
 - **Sistema de diseño compartido.** Una biblioteca versionada de tokens y componentes que le da al producto una apariencia consistente sin acoplar los despliegues.
 
-La regla crucial del artículo de Cam Jackson en martinfowler.com es que los equipos se integran en tiempo de ejecución mediante contratos explícitos, no importando el código fuente de los demás en tiempo de build. La integración en tiempo de build mediante paquetes de npm te da código modular, pero trae de vuelta las liberaciones al unísono.
+La regla crucial del artículo de Cam Jackson en martinfowler.com es que los equipos se integran en tiempo de ejecución mediante contratos explícitos, no importando el código fuente de los demás en tiempo de build. La integración en tiempo de build mediante paquetes de npm te da código modular, pero trae de vuelta las releases al unísono.
 
 ## Estructura
 
@@ -85,7 +85,7 @@ flowchart TB
     Checkout -. custom events .-> Shell
 ```
 
-El navegador carga el shell, que obtiene un manifiesto con la URL actual del bundle de cada microfrontend. Al navegar, el shell decide qué microfrontend es dueño de la ruta, carga su bundle si hace falta y llama a su función `mount` con un elemento del DOM y un pequeño objeto de contexto. Cada microfrontend habla con su propio back end, a menudo mediante una capa de [Backends para frontends](../backends-para-frontends/), y anuncia hechos transversales (como «se agregó un artículo al carrito») mediante eventos personalizados que el shell u otros microfrontends pueden escuchar.
+El navegador carga el shell, que obtiene un manifiesto con la URL actual del bundle de cada microfrontend. Al navegar, el shell decide qué microfrontend es dueño de la ruta, carga su bundle si hace falta y llama a su función `mount` con un elemento del DOM y un pequeño objeto de contexto. Cada microfrontend habla con su propio back end, a menudo mediante una capa de [Backends para frontends](../backends-para-frontends/), y anuncia hechos transversales (como «se añadió un artículo al carrito») mediante eventos personalizados que el shell u otros microfrontends pueden escuchar.
 
 ## Ejemplo
 
@@ -241,13 +241,13 @@ export const mount: MicroFrontendModule["mount"] = async (element, context) => {
 };
 ```
 
-Fíjate en qué se comparte y qué no. Los equipos comparten un paquete de contrato solo con tipos y un nombre de evento del DOM. No comparten un almacén, una instancia del enrutador ni los componentes de los demás. El shell atrapa una carga fallida y degrada esa región en lugar de toda la página, que es la versión de front end de un [Mamparo](../mamparo/).
+Fíjate en qué se comparte y qué no. Los equipos comparten un paquete de contrato solo con tipos y un nombre de evento del DOM. No comparten un almacén, una instancia del enrutador ni los componentes de los demás. El shell captura una carga fallida y degrada esa región en lugar de toda la página, que es la versión de front end de un [Mamparo](../mamparo/).
 
 ## Cuándo usarlo
 
-- Varios equipos (más o menos tres o más) trabajan en un mismo producto web y se bloquean las liberaciones unos a otros.
+- Varios equipos (más o menos tres o más) trabajan en un mismo producto web y se bloquean las releases unos a otros.
 - Tu back end ya está dividido por capacidad de negocio y quieres que la propiedad del front end siga las mismas líneas.
-- Estás migrando de forma gradual un front end heredado y necesitas que el código viejo y el nuevo convivan en las mismas páginas durante meses o años.
+- Estás migrando de forma gradual un front end heredado y necesitas que el código antiguo y el nuevo convivan en las mismas páginas durante meses o años.
 - Distintas áreas del producto tienen de verdad ritmos de cambio, perfiles de riesgo o necesidades de rendimiento distintos.
 - Puedes invertir en un esfuerzo de plataforma: un shell, un manifiesto, un sistema de diseño y observabilidad a través de los bundles.
 
@@ -256,20 +256,20 @@ Fíjate en qué se comparte y qué no. Los equipos comparten un paquete de contr
 - Uno o dos equipos son dueños de todo el front end. Una sola aplicación bien estructurada con fronteras de módulos claras es más simple y más rápida.
 - El producto es pequeño, o las «áreas» que dividirías están estrechamente entretejidas en cada pantalla.
 - Los presupuestos de rendimiento son estrictos y no puedes permitirte runtimes de framework duplicados ni viajes de red extra.
-- Lo quieres principalmente para que cada equipo pueda elegir un framework distinto. La libertad tecnológica es un efecto secundario, no una meta; sin control, produce un producto inconsistente y una base de código difícil de cubrir con personal.
-- Nadie se va a encargar del shell, del sistema de diseño ni de las pruebas de integración. Sin ese trabajo de plataforma, los microfrontends se vuelven una experiencia de usuario fragmentada.
+- Lo quieres principalmente para que cada equipo pueda elegir un framework distinto. La libertad tecnológica es un efecto secundario, no un objetivo; sin control, produce un producto inconsistente y una base de código difícil de cubrir con personal.
+- Nadie se va a encargar del shell, del sistema de diseño ni de las pruebas de integración. Sin ese trabajo de plataforma, los microfrontends se convierten en una experiencia de usuario fragmentada.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Los equipos despliegan de forma independiente y revierten solo su propia rebanada | Carga total más grande cuando los bundles duplican dependencias |
-| Bases de código más pequeñas y enfocadas, más fáciles de entender | Complejidad operativa: manifiestos, versionado, varios pipelines |
+| Bases de código más pequeñas y centradas, más fáciles de entender | Complejidad operativa: manifiestos, versionado, varios pipelines |
 | La propiedad se alinea con las capacidades de negocio y los servicios de back end | Inconsistencia visual y de comportamiento a menos que se haga cumplir un sistema de diseño |
 | Migración incremental para dejar atrás un front end heredado | Las responsabilidades transversales (autenticación, analítica, enrutamiento) necesitan un diseño explícito |
-| Las fallas se pueden aislar en una región de la página | Las pruebas de extremo a extremo y el desarrollo local del producto completo son más difíciles |
+| Los fallos se pueden aislar en una región de la página | Las pruebas de extremo a extremo y el desarrollo local del producto completo son más difíciles |
 
-La tensión central está entre la autonomía de los equipos y la coherencia del producto. Cada grado de libertad que le das a un equipo (su propio framework, su propio ritmo de liberación, su propio estado) es un grado de consistencia que tienes que recuperar en otro lado, normalmente mediante un sistema de diseño compartido, un contrato estricto y un equipo de plataforma. Los microfrontends se pagan cuando la coordinación entre equipos es tu mayor costo. Cuando la coordinación es barata, el patrón agrega costo sin quitar ninguno.
+La tensión central está entre la autonomía de los equipos y la coherencia del producto. Cada grado de libertad que le das a un equipo (su propio framework, su propio ritmo de publicación, su propio estado) es un grado de consistencia que tienes que recuperar en otro sitio, normalmente mediante un sistema de diseño compartido, un contrato estricto y un equipo de plataforma. Los microfrontends compensan cuando la coordinación entre equipos es tu mayor coste. Cuando la coordinación es barata, el patrón añade coste sin quitar ninguno.
 
 ## Notas de implementación
 

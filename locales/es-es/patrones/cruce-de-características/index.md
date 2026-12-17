@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un cruce de características es una entrada nueva construida concatenando los valores de dos o más características categóricas (o numéricas agrupadas en cubetas), como `hour_of_day x day_of_week`. Cada combinación se vuelve su propia categoría, así que un modelo que solo puede sumar pesos por característica recibe un peso aparte para «viernes a las 6 p. m.» en lugar de tener que inferirlo a partir de «viernes» y «6 p. m.» por separado. Es una de las formas más antiguas y baratas de darle a un modelo lineal el poder de expresar interacciones.
+Un cruce de características es una entrada nueva construida concatenando los valores de dos o más características categóricas (o numéricas agrupadas en cubetas), como `hour_of_day x day_of_week`. Cada combinación pasa a ser su propia categoría, así que un modelo que solo puede sumar pesos por característica recibe un peso aparte para «viernes a las 18:00» en lugar de tener que inferirlo a partir de «viernes» y «18:00» por separado. Es una de las formas más antiguas y baratas de darle a un modelo lineal el poder de expresar interacciones.
 
 ## También conocido como
 
@@ -36,13 +36,13 @@ Cruce de rasgos (feature crossing), característica cruzada (crossed feature), c
 
 ## Intención
 
-Permitir que un modelo aprenda de forma explícita el efecto conjunto de las combinaciones de características, para que las relaciones que solo existen cuando dos condiciones se cumplen juntas se vuelvan fáciles de representar, rápidas de aprender y baratas de servir.
+Permitir que un modelo aprenda de forma explícita el efecto conjunto de las combinaciones de características, para que las relaciones que solo existen cuando dos condiciones se cumplen juntas pasen a ser fáciles de representar, rápidas de aprender y baratas de servir.
 
 ## Problema
 
-Operas un servicio de entrega de supermercado y predices cuántos pedidos recibirá cada zona en la siguiente hora, para que despacho pueda programar a los repartidores. El primer modelo es una [regresión logística](https://en.wikipedia.org/wiki/Logistic_regression) o un regresor lineal con entradas [one-hot](https://en.wikipedia.org/wiki/One-hot): hora del día, día de la semana y zona de recolección. Se entrena rápido, se explica solo y se equivoca exactamente en los lugares que importan.
+Operas un servicio de entrega de supermercado y predices cuántos pedidos recibirá cada zona en la siguiente hora, para que despacho pueda programar a los repartidores. El primer modelo es una [regresión logística](https://en.wikipedia.org/wiki/Logistic_regression) o un regresor lineal con entradas [one-hot](https://en.wikipedia.org/wiki/One-hot): hora del día, día de la semana y zona de recogida. Se entrena rápido, se explica solo y se equivoca exactamente en los lugares que importan.
 
-El modelo aprende que las 6 p. m. son concurridas y que el domingo es concurrido, así que predice que el domingo a las 6 p. m. es muy concurrido. En realidad las tardes de domingo son tranquilas porque la gente cocinó para el fin de semana, mientras que las 6 p. m. de un día entre semana son el pico. Un modelo lineal calcula `w_hour + w_day`: no tiene ningún término que pueda decir «esta hora es concurrida, excepto este día». El mismo problema aparece con las zonas: el barrio universitario es concurrido en la noche durante el semestre y está muerto en agosto. Ningún peso por característica puede expresar eso.
+El modelo aprende que las 18:00 son concurridas y que el domingo es concurrido, así que predice que el domingo a las 18:00 es muy concurrido. En realidad las tardes de domingo son tranquilas porque la gente cocinó para el fin de semana, mientras que las 18:00 de un día entre semana son el pico. Un modelo lineal calcula `w_hour + w_day`: no tiene ningún término que pueda decir «esta hora es concurrida, excepto este día». El mismo problema aparece con las zonas: el barrio universitario es concurrido por la noche durante el semestre y está muerto en agosto. Ningún peso por característica puede expresar eso.
 
 Podrías recurrir a una red profunda o a árboles con gradient boosting, que pueden descubrir interacciones por su cuenta. A veces esa es la respuesta correcta. Pero cuesta tiempo de entrenamiento, interpretabilidad y a menudo datos que no tienes. Y con entradas dispersas de muy alta cardinalidad (millones de IDs de personas usuarias o de productos), los modelos lineales y «anchos» siguen siendo estándar porque se entrenan y sirven barato.
 
@@ -50,15 +50,15 @@ Podrías recurrir a una red profunda o a árboles con gradient boosting, que pue
 
 - **Los modelos lineales no pueden representar interacciones.** La frontera de decisión es un hiperplano en el espacio de entrada. Patrones como el XOR, o «concurrido solo cuando se cumplen ambas condiciones», le son invisibles a menos que las entradas los codifiquen.
 - **El conocimiento del dominio es señal barata.** La gente del equipo de operaciones ya sabe que la hora y el día interactúan. Codificar ese conocimiento directamente le ahorra al modelo tener que descubrirlo.
-- **La cardinalidad se multiplica.** Cruzar 24 horas con 7 días da 168 cubetas; cruzar 2,000 zonas con 168 cubetas de tiempo da 336,000. Cada cubeta necesita suficientes ejemplos para aprender un peso confiable.
+- **La cardinalidad se multiplica.** Cruzar 24 horas con 7 días da 168 cubetas; cruzar 2000 zonas con 168 cubetas de tiempo da 336 000. Cada cubeta necesita suficientes ejemplos para aprender un peso fiable.
 - **Las combinaciones dispersas se sobreajustan.** Un cruce con pocos ejemplos por cubeta memoriza ruido. Necesitas regularización, agrupación en cubetas o hashing para mantenerlo honesto.
 - **El servicio debe coincidir con el entrenamiento.** El cruce se tiene que calcular de forma idéntica en ambos lugares, incluidas las fronteras de las cubetas y la función hash.
 
 ## Solución
 
-Elige las características cuya interacción crees que importa. Convierte primero en categorías las que sean continuas agrupándolas en cubetas (por ejemplo, la latitud en bandas de 0.01 grados, o el precio en deciles). Luego forma el cruce: la cadena o la tupla de todos los valores participantes, como `"hour=18|dow=5"`. Trata ese cruce como una nueva característica categórica, codifícalo con one-hot (o aplícale [hash](../característica-con-hash/) en un número fijo de cubetas cuando el vocabulario es grande o abierto) y dáselo al modelo junto con las características originales.
+Elige las características cuya interacción crees que importa. Convierte primero en categorías las que sean continuas agrupándolas en cubetas (por ejemplo, la latitud en bandas de 0,01 grados, o el precio en deciles). Después forma el cruce: la cadena o la tupla de todos los valores participantes, como `"hour=18|dow=5"`. Trata ese cruce como una nueva característica categórica, codifícalo con one-hot (o aplícale [hash](../característica-con-hash/) en un número fijo de cubetas cuando el vocabulario es grande o abierto) y dáselo al modelo junto con las características originales.
 
-Conservar las características originales, sin cruzar, importa. Le dan al modelo un respaldo para las combinaciones raras: cuando «zona 1417 a las 3 a. m. del martes» tiene tres ejemplos, los pesos por zona y por hora todavía llevan información útil, y la [regularización L1 o L2](https://en.wikipedia.org/wiki/Regularization_(mathematics)) mantiene pequeño el peso del cruce a menos que los datos lo respalden.
+Conservar las características originales, sin cruzar, importa. Le dan al modelo un respaldo para las combinaciones raras: cuando «zona 1417 a las 3:00 del martes» tiene tres ejemplos, los pesos por zona y por hora todavía llevan información útil, y la [regularización L1 o L2](https://en.wikipedia.org/wiki/Regularization_(mathematics)) mantiene pequeño el peso del cruce a menos que los datos lo respalden.
 
 Participantes:
 
@@ -210,7 +210,7 @@ Vale la pena resaltar algunos detalles. El hash es una función fija y documenta
 
 ## Cuándo no usarlo
 
-- Ya usas árboles con gradient boosting o una red profunda que aprende la interacción por su cuenta y no tienes evidencia de que un cruce manual ayude; mide antes de agregar uno.
+- Ya usas árboles con gradient boosting o una red profunda que aprende la interacción por su cuenta y no tienes evidencia de que un cruce manual ayude; mide antes de añadir uno.
 - El espacio cruzado es enorme y los datos son escasos, así que la mayoría de las cubetas tendrían solo un puñado de ejemplos. Considera los [Embeddings](../embeddings/) o los métodos de factorización que comparten fuerza estadística entre combinaciones.
 - Las características son continuas y su interacción es suave (por ejemplo, distancia por velocidad). Un término de producto, un spline o un modelo no lineal encaja mejor que cubetas burdas.
 - No puedes garantizar una codificación idéntica al momento de entrenar y de servir; un cruce desalineado degrada en silencio cada predicción.
@@ -223,10 +223,10 @@ Vale la pena resaltar algunos detalles. El hash es una función fija y documenta
 | Les da a los modelos simples la capacidad de expresar interacciones | La cardinalidad se multiplica, así que los datos por cubeta se encogen rápido |
 | Rápido de entrenar y de servir; funciona con solucionadores lineales dispersos | Las cubetas dispersas se sobreajustan sin regularización |
 | Interpretable: un peso por combinación | Requiere conocimiento del dominio para elegir pares útiles |
-| Codifica estructura conocida, así que el modelo necesita menos datos para aprenderla | El hashing agrega colisiones; los vocabularios necesitan mantenimiento |
+| Codifica estructura conocida, así que el modelo necesita menos datos para aprenderla | El hashing añade colisiones; los vocabularios necesitan mantenimiento |
 | Acelera la convergencia incluso en los modelos profundos | Otra transformación que debe coincidir exactamente entre el entrenamiento y el servicio |
 
-La tensión central está entre la memorización y la generalización. Un cruce le permite al modelo memorizar qué pasa con cada combinación, que es exactamente lo que quieres cuando las combinaciones están bien pobladas y de verdad se comportan distinto. Entre más cruzas, menos generaliza cada cubeta a sus vecinas. Los embeddings y las redes profundas están en el otro extremo: generalizan entre combinaciones parecidas pero pueden difuminar excepciones nítidas y específicas. La arquitectura wide-and-deep de Google existe porque los dos extremos se complementan, y muchos sistemas de producción todavía le dan un puñado de cruces elegidos a mano a un modelo que por lo demás es profundo.
+La tensión central está entre la memorización y la generalización. Un cruce le permite al modelo memorizar qué pasa con cada combinación, que es exactamente lo que quieres cuando las combinaciones están bien pobladas y de verdad se comportan distinto. Cuanto más cruzas, menos generaliza cada cubeta a sus vecinas. Los embeddings y las redes profundas están en el otro extremo: generalizan entre combinaciones parecidas pero pueden difuminar excepciones nítidas y específicas. La arquitectura wide-and-deep de Google existe porque los dos extremos se complementan, y muchos sistemas de producción todavía le dan un puñado de cruces elegidos a mano a un modelo que por lo demás es profundo.
 
 ## Notas de implementación
 
@@ -236,7 +236,7 @@ La tensión central está entre la memorización y la generalización. Un cruce 
 - **Hash o vocabulario.** Un vocabulario cerrado (168 pares de hora y día) se puede codificar con one-hot directamente. Los cruces abiertos o enormes (persona usuaria por artículo) deberían llevar hash; ver [Característica con hash](../característica-con-hash/) para el dimensionamiento y las concesiones de las colisiones.
 - **Cruza de forma deliberada.** Empieza con los pares de los que el negocio ya habla. Valida cada cruce nuevo por su efecto en una métrica reservada, y quita los cruces que no se ganan su lugar.
 - **Cuidado con la filtración.** Un cruce que incluye una característica que solo se conoce después de la etiqueta (como «fue reembolsado») se va a ver brillante fuera de línea y va a fallar en producción.
-- **Prueba el codificador directamente.** Las pruebas de referencia que fijan una entrada y verifican los índices exactos atrapan cambios accidentales en los separadores, las fronteras de las cubetas o la función hash.
+- **Prueba el codificador directamente.** Las pruebas de referencia que fijan una entrada y verifican los índices exactos detectan cambios accidentales en los separadores, las fronteras de las cubetas o la función hash.
 - **Variaciones.** La expansión polinomial de características genera todos los productos por pares automáticamente. Las máquinas de factorización aprenden una representación de rango bajo de cada interacción por pares. Las Deep and Cross Networks aprenden cruces de grado acotado dentro de una red neuronal.
 
 ## Usos conocidos
@@ -245,7 +245,7 @@ La tensión central está entre la memorización y la generalización. Un cruce 
 - El recomendador Wide & Deep de Google para Google Play usaba características cruzadas en su componente ancho (Cheng et al., 2016).
 - BigQuery ML proporciona una función `ML.FEATURE_CROSS` para usarse en las cláusulas `TRANSFORM` de los modelos.
 - La clase `PolynomialFeatures` de scikit-learn con `interaction_only=True` produce interacciones de productos, el análogo numérico de un cruce.
-- Vowpal Wabbit soporta interacciones cuadráticas y cúbicas entre espacios de nombres mediante opciones de línea de comandos, un enfoque de larga data en los modelos de publicidad en línea.
+- Vowpal Wabbit admite interacciones cuadráticas y cúbicas entre espacios de nombres mediante opciones de línea de comandos, un enfoque de larga data en los modelos de publicidad en línea.
 
 ## Patrones relacionados
 

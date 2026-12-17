@@ -3,7 +3,7 @@ title: Un solo servicio por host
 slug: un-solo-servicio-por-host
 category: microservices
 kind: pattern
-summary: Despliega cada instancia de servicio en su propio host, físico o virtual, para que quede completamente aislada del uso de recursos, las dependencias y las fallas de otros servicios.
+summary: Despliega cada instancia de servicio en su propio host, físico o virtual, para que quede completamente aislada del uso de recursos, las dependencias y los fallos de otros servicios.
 aliases:
   - Una sola instancia de servicio por host
   - Instancia de servicio por máquina virtual
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un solo servicio por host despliega exactamente una instancia de servicio en cada host, ya sea que ese host sea un [servidor bare metal](https://en.wikipedia.org/wiki/Bare-metal_server) o una [máquina virtual](https://en.wikipedia.org/wiki/Virtual_machine). La instancia tiene para sí sola todo el sistema operativo, el CPU, la memoria, el disco y la red. Compras un aislamiento fuerte y operaciones simples por host, y lo pagas con una menor utilización y un aprovisionamiento más lento que si empacaras varios servicios juntos.
+Un solo servicio por host despliega exactamente una instancia de servicio en cada host, ya sea que ese host sea un [servidor bare metal](https://en.wikipedia.org/wiki/Bare-metal_server) o una [máquina virtual](https://en.wikipedia.org/wiki/Virtual_machine). La instancia tiene para sí sola todo el sistema operativo, la CPU, la memoria, el disco y la red. Compras un aislamiento fuerte y operaciones simples por host, y lo pagas con una menor utilización y un aprovisionamiento más lento que si empaquetaras varios servicios juntos.
 
 ## También conocido como
 
@@ -42,16 +42,16 @@ Aislar cada instancia de servicio de todas las demás a nivel de host, para que 
 
 Una empresa de pagos ejecuta sus servicios en un pool de servidores grandes compartidos. El servicio de Puntuación de Fraude, el servicio de Libro Mayor y el Generador de Estados de Cuenta se ejecutan lado a lado en cada máquina. Al final de cada mes, el Generador de Estados de Cuenta genera millones de PDFs y satura los CPUs; la latencia de la puntuación de fraude se duplica y las transacciones empiezan a agotar su tiempo de espera. Una semana después, un parche del sistema operativo que necesita el driver de base de datos de Libro Mayor rompe una biblioteca nativa de la que depende Puntuación de Fraude. Luego una fuga de memoria en el Generador de Estados de Cuenta dispara el out-of-memory killer del kernel, que elige el proceso de Libro Mayor.
 
-Cada incidente tiene una causa raíz distinta, y todos comparten una: servicios sin relación compiten por el mismo host. No puedes razonar sobre la capacidad, las dependencias o los modos de falla de un servicio sin saber qué más resulta estar planificado junto a él. Este es el problema del [Vecino ruidoso](../vecino-ruidoso/) en su forma más directa.
+Cada incidente tiene una causa raíz distinta, y todos comparten una: servicios sin relación compiten por el mismo host. No puedes razonar sobre la capacidad, las dependencias o los modos de fallo de un servicio sin saber qué más resulta estar planificado junto a él. Este es el problema del [Vecino ruidoso](../vecino-ruidoso/) en su forma más directa.
 
 ## Contexto y fuerzas
 
-- **Los servicios difieren en sus perfiles de recursos.** El trabajo por lotes limitado por CPU y el manejo de solicitudes sensible a la latencia interfieren mucho cuando se colocan juntos.
+- **Los servicios difieren en sus perfiles de recursos.** El trabajo por lotes limitado por CPU y el procesamiento de solicitudes sensible a la latencia interfieren mucho cuando se colocan juntos.
 - **Las dependencias entran en conflicto.** Distintos servicios pueden necesitar distintas versiones del entorno de ejecución, paquetes del sistema operativo o ajustes del kernel.
-- **Las fallas deberían quedarse contenidas.** Una caída, una fuga o un compromiso en un servicio no debería alcanzar a otro.
+- **Los fallos deberían quedarse contenidas.** Una caída, una fuga o un compromiso en un servicio no debería alcanzar a otro.
 - **La utilización cuesta dinero.** Los hosts dedicados con frecuencia se subutilizan, sobre todo para servicios pequeños.
 - **La velocidad de aprovisionamiento importa.** Arrancar una máquina virtual tarda de decenas de segundos a minutos; el escalamiento y los despliegues son más lentos que con unidades más ligeras.
-- **Las operaciones deberían ser simples.** Un servicio por host significa que el monitoreo, la planificación de capacidad y la depuración se mapean uno a uno a las máquinas.
+- **Las operaciones deberían ser simples.** Un servicio por host significa que la supervisión, la planificación de capacidad y la depuración se mapean uno a uno a las máquinas.
 
 ## Solución
 
@@ -89,7 +89,7 @@ flowchart TB
     lb --> h4
 ```
 
-Cada servicio tiene su propia imagen y su propio grupo de hosts. Una publicación construye una imagen nueva y va cambiando los hosts a ella. Ningún host ejecuta nunca dos servicios, así que la capacidad y las fallas son por servicio por construcción.
+Cada servicio tiene su propia imagen y su propio grupo de hosts. Una publicación construye una imagen nueva y va cambiando los hosts a ella. Ningún host ejecuta nunca dos servicios, así que la capacidad y los fallos son por servicio por construcción.
 
 ## Ejemplo
 
@@ -201,10 +201,10 @@ El lado de la infraestructura vive fuera de TypeScript. Un pipeline usa una herr
 
 ## Cuándo no usarlo
 
-- Operas muchos servicios pequeños. Dedicar una máquina virtual a cada uno desperdicia dinero; el [Servicio por contenedor](../servicio-por-contenedor/) los empaca de forma mucho más densa y aun así los aísla.
+- Operas muchos servicios pequeños. Dedicar una máquina virtual a cada uno desperdicia dinero; el [Servicio por contenedor](../servicio-por-contenedor/) los empaqueta de forma mucho más densa y aun así los aísla.
 - Necesitas escalar hacia afuera en segundos. Los tiempos de arranque de las máquinas virtuales hacen caro absorber las ráfagas.
 - Tu carga de trabajo es irregular y guiada por eventos. Una [Arquitectura sin servidor](../arquitectura-sin-servidor/) puede encajar mejor.
-- El costo domina y los servicios son ligeros. La [Consolidación de recursos de cómputo](../consolidación-de-recursos-de-cómputo/) va deliberadamente en la dirección contraria.
+- El coste domina y los servicios son ligeros. La [Consolidación de recursos de cómputo](../consolidación-de-recursos-de-cómputo/) va deliberadamente en la dirección contraria.
 - Tu organización no tiene automatización para construir imágenes ni para la flota. Los hosts dedicados gestionados a mano se vuelven rápido copos de nieve.
 
 ## Ventajas y desventajas
@@ -213,19 +213,19 @@ El lado de la infraestructura vive fuera de TypeScript. Un pipeline usa una herr
 | --- | --- |
 | El aislamiento práctico más fuerte entre servicios | Baja utilización; muchos hosts pasan la mayor parte del tiempo ociosos |
 | Sin conflictos de dependencias ni del kernel entre servicios | Lento de aprovisionar, desplegar y escalar comparado con los contenedores |
-| La planificación de capacidad y el monitoreo se mapean directo a los hosts | Más hosts que parchar, monitorear y pagar |
+| La planificación de capacidad y la supervisión se mapean directo a los hosts | Más hosts que parchear, supervisar y pagar |
 | Los servicios pueden ajustarse a la máquina completa | Las imágenes por servicio pueden ser grandes y lentas de construir |
 | Modelo mental simple para operar y depurar | Los servicios pequeños desperdician la mayor parte de su tamaño mínimo de host |
 
-La tensión central es el aislamiento contra la eficiencia. Cada servicio obtiene una máquina completa, lo que elimina toda una categoría de interferencia y hace predecible el comportamiento de cada instancia. El precio es la capacidad ociosa y unas operaciones más lentas. Ese intercambio era fácil en la época antes de que maduraran los contenedores; hoy, los contenedores dan la mayor parte del aislamiento por una fracción del costo extra, así que es mejor reservar los hosts dedicados para los servicios cuyas necesidades de aislamiento, hardware o ajuste los justifiquen.
+La tensión central es el aislamiento contra la eficiencia. Cada servicio obtiene una máquina completa, lo que elimina toda una categoría de interferencia y hace predecible el comportamiento de cada instancia. El precio es la capacidad ociosa y unas operaciones más lentas. Ese intercambio era fácil en la época antes de que maduraran los contenedores; hoy, los contenedores dan la mayor parte del aislamiento por una fracción del coste extra, así que es mejor reservar los hosts dedicados para los servicios cuyas necesidades de aislamiento, hardware o ajuste los justifiquen.
 
 ## Notas de implementación
 
-- **Hornea, no configures.** Construye una imagen por publicación y reemplaza los hosts, como describen las notas Immutable Server de Kief Morris y Phoenix Server de Martin Fowler. La deriva de configuración entre hosts «idénticos» es la falla clásica.
-- **Elige el host más pequeño que quepa**, y revisa los tamaños a medida que cambian las familias de instancias; los hosts subutilizados son el principal costo del patrón.
+- **Hornea, no configures.** Construye una imagen por publicación y reemplaza los hosts, como describen las notas Immutable Server de Kief Morris y Phoenix Server de Martin Fowler. La deriva de configuración entre hosts «idénticos» es el fallo clásico.
+- **Elige el host más pequeño que quepa**, y revisa los tamaños a medida que cambian las familias de instancias; los hosts subutilizados son el principal coste del patrón.
 - **Dimensiona la aplicación al host a propósito.** Lee el número de CPUs y la memoria al arrancar en lugar de fijarlos en el código, para que un cambio de tamaño del host no requiera un cambio de código.
 - **Drena antes de la terminación.** Haz que la revisión de salud falle primero, luego deja de aceptar conexiones y luego sal, todo dentro del tiempo límite de terminación del grupo de escalamiento.
-- **Combínalo con una mentalidad de [Mamparo](../mamparo/).** Los grupos de escalamiento separados por servicio, y posiblemente por zona de disponibilidad, mantienen locales las fallas.
+- **Combínalo con una mentalidad de [Mamparo](../mamparo/).** Los grupos de escalamiento separados por servicio, y posiblemente por zona de disponibilidad, mantienen locales los fallos.
 - **Las máquinas virtuales ligeras** como las microVMs de Firecracker reducen la brecha con los contenedores en tiempo de arranque y densidad mientras conservan el aislamiento de la virtualización por hardware.
 
 ## Usos conocidos
@@ -239,8 +239,8 @@ La tensión central es el aislamiento contra la eficiencia. Cada servicio obtien
 - [Servicio por contenedor](../servicio-por-contenedor/): la alternativa más ligera; aislamiento mediante contenedores en hosts compartidos en lugar de máquinas separadas.
 - [Infraestructura inmutable](../infraestructura-inmutable/): construir una imagen nueva por publicación y reemplazar los hosts, la forma habitual de operar bien este patrón.
 - [Vecino ruidoso](../vecino-ruidoso/): el problema que eliminan los hosts dedicados.
-- [Mamparo](../mamparo/): el principio general de aislar los recursos para que una falla no pueda hundirlo todo.
-- [Consolidación de recursos de cómputo](../consolidación-de-recursos-de-cómputo/): el intercambio opuesto, empacar el trabajo en menos hosts para ahorrar costos.
+- [Mamparo](../mamparo/): el principio general de aislar los recursos para que un fallo no pueda hundirlo todo.
+- [Consolidación de recursos de cómputo](../consolidación-de-recursos-de-cómputo/): el intercambio opuesto, empaquetar el trabajo en menos hosts para ahorrar costes.
 - [Arquitectura sin servidor](../arquitectura-sin-servidor/): le entrega por completo la gestión de los hosts a la plataforma.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): permite que el balanceador de carga y el grupo de escalamiento juzguen cada host.
 

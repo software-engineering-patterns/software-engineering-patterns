@@ -28,11 +28,11 @@ related:
 
 ## Resumen
 
-Una bala trazadora es una pieza delgada de código real y con calidad de producción que corre de punta a punta por cada capa de un sistema nuevo: interfaz de usuario, API, lógica del dominio, almacenamiento y las integraciones externas. Hace muy poco, pero lo hace de verdad, así que puedes ver de inmediato si la arquitectura da en el blanco. Luego conservas el código y lo engrosas, funcionalidad por funcionalidad, en lugar de tirarlo.
+Una bala trazadora es una pieza delgada de código real y con calidad de producción que recorre de punta a punta cada capa de un sistema nuevo: interfaz de usuario, API, lógica del dominio, almacenamiento y las integraciones externas. Hace muy poco, pero lo hace de verdad, así que puedes ver de inmediato si la arquitectura da en el blanco. Después conservas el código y lo engrosas, funcionalidad por funcionalidad, en lugar de desecharlo.
 
 ## También conocido como
 
-Código trazador (Tracer Code), desarrollo con balas trazadoras (Tracer Bullet Development). Andrew Hunt y David Thomas introdujeron el término en *The Pragmatic Programmer*. La idea se traslapa mucho con el [Esqueleto ambulante](../esqueleto-ambulante/) de Alistair Cockburn; las diferencias se tratan más abajo.
+Código trazador (Tracer Code), desarrollo con balas trazadoras (Tracer Bullet Development). Andrew Hunt y David Thomas introdujeron el término en *The Pragmatic Programmer*. La idea se solapa mucho con el [Esqueleto ambulante](../esqueleto-ambulante/) de Alistair Cockburn; las diferencias se tratan más abajo.
 
 ## Intención
 
@@ -40,9 +40,9 @@ Obtener una retroalimentación rápida y concreta sobre si las piezas de un sist
 
 ## Problema
 
-Tu equipo está empezando una funcionalidad de rastreo de envíos para una tienda en línea. Los clientes deberían poder abrir la página de un pedido y ver dónde está su paquete. El trabajo toca una página de React, un endpoint REST nuevo, una base de datos de pedidos, la API de rastreo de una paquetería, una cola de mensajes para las actualizaciones de estado y un despliegue en un clúster nuevo.
+Tu equipo está empezando una funcionalidad de seguimiento de envíos para una tienda en línea. Los clientes deberían poder abrir la página de un pedido y ver dónde está su paquete. El trabajo toca una página de React, un endpoint REST nuevo, una base de datos de pedidos, la API de seguimiento de una empresa de mensajería, una cola de mensajes para las actualizaciones de estado y un despliegue en un clúster nuevo.
 
-El plan natural es dividir el trabajo por capa. Una persona diseña el esquema completo de la base de datos, otra escribe un cliente completo de la paquetería que cubre cada endpoint que ofrece, una tercera construye la interfaz con datos simulados. A las seis semanas integran. Ahí es cuando descubren que la paquetería devuelve marcas de tiempo sin zona horaria, que la cola entrega las actualizaciones en desorden, que la interfaz espera un campo que la API nunca da y que la política de red del clúster bloquea las llamadas salientes a la paquetería. Cada capa estaba terminada; el sistema no funciona. Peor aún, nadie le mostró nada a un cliente en seis semanas, así que tampoco sabes si «dónde está mi paquete» era siquiera la pregunta correcta.
+El plan natural es dividir el trabajo por capa. Una persona diseña el esquema completo de la base de datos, otra escribe un cliente completo de la empresa de mensajería que cubre cada endpoint que ofrece, una tercera construye la interfaz con datos simulados. A las seis semanas integran. Ahí es cuando descubren que la empresa de mensajería devuelve marcas de tiempo sin zona horaria, que la cola entrega las actualizaciones en desorden, que la interfaz espera un campo que la API nunca da y que la política de red del clúster bloquea las llamadas salientes a la empresa de mensajería. Cada capa estaba terminada; el sistema no funciona. Peor aún, nadie le mostró nada a un cliente en seis semanas, así que tampoco sabes si «dónde está mi paquete» era siquiera la pregunta correcta.
 
 La dificultad central es que estás disparando a oscuras. Los requisitos son vagos, las tecnologías son nuevas para el equipo y las interacciones entre los componentes son donde vive el riesgo real. Especificar todo por adelantado no elimina esa incertidumbre; solo retrasa el momento en que la descubres.
 
@@ -50,9 +50,9 @@ La dificultad central es que estás disparando a oscuras. Los requisitos son vag
 
 - **El riesgo de integración es la incógnita más grande.** Los componentes individuales por lo general se entienden. Cómo se comportan juntos, bajo condiciones de red reales, con formatos de datos reales, no.
 - **Los requisitos son difusos.** Las personas usuarias a menudo no pueden decir lo que quieren hasta que ven algo funcionando.
-- **El trabajo desechable es caro.** Los prototipos te enseñan cosas y luego se descartan. Si el aprendizaje pudiera vivir en código que conservas, te ahorras el retrabajo.
+- **El trabajo desechable es caro.** Los prototipos te enseñan cosas y después se descartan. Si el aprendizaje pudiera vivir en código que conservas, te ahorras el retrabajo.
 - **Las partes interesadas quieren avance visible.** Un camino de punta a punta que funciona es mucho más convincente que un esquema terminado.
-- **El código delgado puede seguir siendo buen código.** La calidad de producción significa pruebas, manejo de errores y logging, no completitud. Al principio quieres todo lo primero y casi nada de lo segundo.
+- **El código delgado puede seguir siendo buen código.** La calidad de producción significa pruebas, gestión de errores y logging, no completitud. Al principio quieres todo lo primero y casi nada de lo segundo.
 - **El primer camino va a estar mal en algunas partes.** El enfoque solo funciona si el equipo acepta ajustar la puntería como algo normal, no como un fracaso.
 
 ## Solución
@@ -63,20 +63,20 @@ Construye ese camino con estas reglas:
 
 - **Toca cada capa.** La trazadora va del clic de la persona usuaria a la base de datos y al servicio externo, y de vuelta. Saltarse una capa anula el propósito, porque esa capa es donde espera la sorpresa.
 - **Mantenla delgada, no falsa.** Implementa un escenario con un camino feliz, campos mínimos y algoritmos sencillos. Fija en el código lo que tengas que fijar, pero pon esos valores fijos detrás de las interfaces reales.
-- **Escríbela con estándares de producción.** Pruebas, manejo de errores, logging estructurado y un pipeline de construcción real. Este código es el esqueleto que vas a hacer crecer, no un boceto.
-- **Muéstrala y mídela.** Haz una demostración del camino a las personas usuarias, obsérvalo en un ambiente real y reúne lo que aprendas.
-- **Ajusta y engrosa.** Cambia las partes que fallaron. Luego agrega la siguiente funcionalidad extendiendo el camino, nunca construyendo uno paralelo.
+- **Escríbela con estándares de producción.** Pruebas, gestión de errores, logging estructurado y un pipeline de construcción real. Este código es el esqueleto que vas a hacer crecer, no un boceto.
+- **Muéstrala y mídela.** Haz una demostración del camino a las personas usuarias, obsérvalo en un entorno real y reúne lo que aprendas.
+- **Ajusta y engrosa.** Cambia las partes que fallaron. Después añade la siguiente funcionalidad extendiendo el camino, nunca construyendo uno paralelo.
 
 Los participantes son:
 
-- **El camino trazador**: la rebanada mínima de punta a punta a través de todos los componentes.
+- **El camino trazador**: la porción mínima de punta a punta a través de todos los componentes.
 - **Fronteras de los componentes**: las interfaces entre las capas, que la trazadora ejercita y que se quedan en su lugar conforme crecen las implementaciones.
-- **El ciclo de retroalimentación**: demostraciones, pruebas automatizadas de punta a punta y telemetría de producción que te dicen dónde cayó el tiro.
-- **El equipo**: elige a qué debería darle la siguiente ronda, con base en lo que reveló la anterior.
+- **El bucle de retroalimentación**: demostraciones, pruebas automatizadas de punta a punta y telemetría de producción que te dicen dónde cayó el tiro.
+- **El equipo**: elige a qué debería darle la siguiente ronda, en función de lo que reveló la anterior.
 
 ### En qué se distingue de sus vecinos
 
-Un [Spike](../spike/) es código de investigación escrito para responder una pregunta y luego tirarlo. Una bala trazadora se conserva. Un [Esqueleto ambulante](../esqueleto-ambulante/) es la primera bala trazadora vista desde la lente de la arquitectura y el despliegue: Cockburn hace énfasis en una función de punta a punta diminuta más la maquinaria de construcción y despliegue a su alrededor. El desarrollo con balas trazadoras es el hábito continuo de hacer crecer el sistema a lo largo de esos caminos y corregir la puntería después de cada uno. Un [Producto mínimo viable](../producto-mínimo-viable/) pone a prueba una hipótesis de negocio con clientes y puede no involucrar código en absoluto; una bala trazadora pone a prueba una hipótesis técnica y funcional y siempre involucra código real. Por último, *The Pragmatic Programmer* mismo advierte contra confundir el código trazador con el prototipado: un prototipo explora un aspecto de un sistema y es desechable, mientras que el código trazador es una parte real, aunque incompleta, del producto final.
+Un [Spike](../spike/) es código de investigación escrito para responder una pregunta y después desecharlo. Una bala trazadora se conserva. Un [Esqueleto ambulante](../esqueleto-ambulante/) es la primera bala trazadora vista desde la lente de la arquitectura y el despliegue: Cockburn hace énfasis en una función de punta a punta diminuta más la maquinaria de construcción y despliegue a su alrededor. El desarrollo con balas trazadoras es el hábito continuo de hacer crecer el sistema a lo largo de esos caminos y corregir la puntería después de cada uno. Un [Producto mínimo viable](../producto-mínimo-viable/) pone a prueba una hipótesis de negocio con clientes y puede no involucrar código en absoluto; una bala trazadora pone a prueba una hipótesis técnica y funcional y siempre involucra código real. Por último, *The Pragmatic Programmer* mismo advierte contra confundir el código trazador con el prototipado: un prototipo explora un aspecto de un sistema y es desechable, mientras que el código trazador es una parte real, aunque incompleta, del producto final.
 
 ## Estructura
 
@@ -91,11 +91,11 @@ flowchart LR
     SVC -. logs and metrics .-> OBS[Observability]
 ```
 
-La prueba de punta a punta dispara una solicitud a través de la página del pedido y el endpoint, que lee un pedido de la base de datos real y le pide un estado al sandbox de la paquetería. Cada flecha es una llamada real sobre el transporte real. Detrás de cada caja está la implementación más delgada que funciona: una paquetería, un campo de estado, sin caché. Los logs y las métricas muestran dónde da en el blanco y dónde falla, y la siguiente iteración engrosa la caja que resultó más débil.
+La prueba de punta a punta dispara una solicitud a través de la página del pedido y el endpoint, que lee un pedido de la base de datos real y le pide un estado al sandbox de la empresa de mensajería. Cada flecha es una llamada real sobre el transporte real. Detrás de cada caja está la implementación más delgada que funciona: una empresa de mensajería, un campo de estado, sin caché. Los logs y las métricas muestran dónde da en el blanco y dónde falla, y la siguiente iteración engrosa la caja que resultó más débil.
 
 ## Ejemplo
 
-Esta trazadora en TypeScript entrega el rastreo de envíos para una paquetería, de punta a punta, usando el servidor HTTP integrado de Node y `fetch`. Las interfaces son las que el equipo espera conservar; las implementaciones son deliberadamente delgadas.
+Esta trazadora en TypeScript entrega el seguimiento de envíos para una empresa de mensajería, de punta a punta, usando el servidor HTTP integrado de Node y `fetch`. Las interfaces son las que el equipo espera conservar; las implementaciones son deliberadamente delgadas.
 
 ```typescript
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -191,7 +191,7 @@ export function trackingHandler(service: TrackingService) {
 }
 ```
 
-El cableado y la prueba de punta a punta también son parte de la trazadora. La prueba corre en el pipeline contra una base de datos sembrada y el sandbox de la paquetería, así que cada commit vuelve a disparar la bala.
+El cableado y la prueba de punta a punta también son parte de la trazadora. La prueba se ejecuta en el pipeline contra una base de datos sembrada y el sandbox de la empresa de mensajería, así que cada commit vuelve a disparar la bala.
 
 ```typescript
 import { test } from "node:test";
@@ -225,19 +225,19 @@ test("an order with a shipment shows its tracking status end to end", async () =
 });
 ```
 
-Fíjate en lo que la trazadora deja fuera: una segunda paquetería, caché, actualizaciones push por la cola, reintentos y paginación. Cada una de esas se vuelve una ronda posterior, agregada a este camino. Fíjate también en lo que ya detectó: la peculiaridad de la zona horaria en el payload de la paquetería, que un cliente simulado habría escondido hasta la semana de integración.
+Fíjate en lo que la trazadora deja fuera: una segunda empresa de mensajería, caché, actualizaciones push por la cola, reintentos y paginación. Cada una de esas pasa a ser una ronda posterior, añadida a este camino. Fíjate también en lo que ya detectó: la peculiaridad de la zona horaria en el payload de la empresa de mensajería, que un cliente simulado habría escondido hasta la semana de integración.
 
 ## Cuándo usarlo
 
 - Estás construyendo algo nuevo donde los requisitos son vagos y las personas usuarias necesitan verlo funcionando antes de poder reaccionar.
-- El sistema abarca varias tecnologías o equipos, y la parte más riesgosa es cómo se conectan las piezas.
+- El sistema abarca varias tecnologías o equipos, y la parte más arriesgada es cómo se conectan las piezas.
 - Estás adoptando un framework, una plataforma o una API de terceros que no conoces y quieres encontrar sus aristas filosas dentro de código real.
 - Las partes interesadas necesitan evidencia temprana y honesta del avance en lugar de informes de porcentaje completado por capa.
 - Quieres que el pipeline de construcción, pruebas y despliegue exista desde la primera semana en lugar de la última.
 
 ## Cuándo no usarlo
 
-- Necesitas responder una pregunta técnica estrecha, como si una biblioteca puede leer un formato. Escribe un [Spike](../spike/) y tíralo.
+- Necesitas responder una pregunta técnica estrecha, como si una biblioteca puede leer un formato. Escribe un [Spike](../spike/) y deséchalo.
 - La arquitectura es muy conocida y el equipo ha construido muchas veces el mismo tipo de sistema. Una trazadora aporta poco que el equipo no sepa ya.
 - Estás explorando la apariencia o una idea de negocio con las personas usuarias y no piensas conservar el código. Un prototipo en papel o un experimento de [Producto mínimo viable](../producto-mínimo-viable/) es más barato.
 - Una restricción externa, como un regulador, obliga a un diseño completamente especificado antes de escribir cualquier código. Igual puedes construir trazadoras dentro de ese diseño, pero no lo van a moldear.
@@ -253,16 +253,16 @@ Fíjate en lo que la trazadora deja fuera: una segunda paquetería, caché, actu
 | El pipeline, el despliegue y la observabilidad existen desde el principio | Es difícil de repartir entre especialistas que prefieren ser dueños de una sola capa |
 | Cada funcionalidad extiende un camino que funciona, así que el sistema siempre está integrado | Las interfaces del primer camino se pueden endurecer demasiado pronto si el equipo deja de cuestionarlas |
 
-La tensión central está entre conservar el código y mantenerse flexible. Como conservas la trazadora, sus decisiones tempranas pesan, y aun así esas decisiones se tomaron con la menor información que vas a tener jamás. La práctica resuelve esto manteniendo la trazadora lo bastante delgada para que cambiarla sea barato, y tratando cada ronda como una oportunidad de corregir la puntería. Los equipos se meten en problemas en ambos extremos: o pulen el primer camino hasta volverlo un marco rígido alrededor del cual las funcionalidades posteriores deben retorcerse, o lo tratan como un prototipo desechable y nunca lo llevan a estándares de producción.
+La tensión central está entre conservar el código y mantenerse flexible. Como conservas la trazadora, sus decisiones tempranas pesan, y aun así esas decisiones se tomaron con la menor información que vas a tener jamás. La práctica resuelve esto manteniendo la trazadora lo bastante delgada para que cambiarla sea barato, y tratando cada ronda como una oportunidad de corregir la puntería. Los equipos se meten en problemas en ambos extremos: o pulen el primer camino hasta convertirlo en un marco rígido alrededor del cual las funcionalidades posteriores deben retorcerse, o lo tratan como un prototipo desechable y nunca lo llevan a estándares de producción.
 
 ## Notas de implementación
 
-- **Elige primero el camino más riesgoso.** La primera trazadora debería cruzar la integración de la que estás menos seguro, no la que mejor se ve en una demostración.
-- **Usa infraestructura real.** Despliega la trazadora en un ambiente que se parezca a producción. Muchas sorpresas de integración son políticas de red, secretos y certificados.
-- **Fija valores detrás de las interfaces.** Si necesitas un tipo de cambio fijo o una sola paquetería, ponlo dentro de una implementación de la interfaz real para que reemplazarlo después toque una sola clase.
-- **Conserva una prueba de punta a punta.** La prueba que demuestra que la trazadora funciona se vuelve la prueba de regresión de todo el camino, y corre en la [Integración continua](../integración-continua/).
-- **Crece en vertical.** Organiza el trabajo posterior como más rebanadas de punta a punta; la [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/) es una estructura de código natural para esto.
-- **Resiste las capas especulativas.** No le agregues a la trazadora una capa de caché o un sistema de plugins «porque lo vamos a necesitar». Eso es lo contrario de la idea; consulta [No vas a necesitarlo](../no-vas-a-necesitarlo/).
+- **Elige primero el camino más arriesgado.** La primera trazadora debería cruzar la integración de la que estás menos seguro, no la que mejor queda en una demostración.
+- **Usa infraestructura real.** Despliega la trazadora en un entorno que se parezca a producción. Muchas sorpresas de integración son políticas de red, secretos y certificados.
+- **Fija valores detrás de las interfaces.** Si necesitas un tipo de cambio fijo o una sola empresa de mensajería, ponlo dentro de una implementación de la interfaz real para que reemplazarlo después toque una sola clase.
+- **Conserva una prueba de punta a punta.** La prueba que demuestra que la trazadora funciona se convierte en la prueba de regresión de todo el camino, y se ejecuta en la [Integración continua](../integración-continua/).
+- **Crece en vertical.** Organiza el trabajo posterior como más porciones de punta a punta; la [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/) es una estructura de código natural para esto.
+- **Resiste las capas especulativas.** No le añadas a la trazadora una capa de caché o un sistema de plugins «porque lo vamos a necesitar». Eso es lo contrario de la idea; consulta [No vas a necesitarlo](../no-vas-a-necesitarlo/).
 
 ## Patrones relacionados
 
@@ -271,7 +271,7 @@ La tensión central está entre conservar el código y mantenerse flexible. Como
 - [Producto mínimo viable](../producto-mínimo-viable/): pone a prueba una hipótesis de negocio con clientes; una trazadora pone a prueba si el sistema se sostiene en conjunto.
 - [Arquitectura de cortes verticales](../arquitectura-de-cortes-verticales/): una organización del código adecuada para hacer crecer un sistema un camino de punta a punta a la vez.
 - [Integración continua](../integración-continua/): mantiene en verde el camino trazador en cada commit.
-- [Gran diseño por adelantado](../gran-diseño-por-adelantado/): el enfoque contra el que empujan las balas trazadoras, donde cada capa se especifica antes de que algo corra.
+- [Gran diseño por adelantado](../gran-diseño-por-adelantado/): el enfoque contra el que empujan las balas trazadoras, donde cada capa se especifica antes de que algo se ejecute.
 - [No vas a necesitarlo](../no-vas-a-necesitarlo/): mantiene delgada la trazadora.
 
 ## Referencias y lecturas adicionales

@@ -41,7 +41,7 @@ Darle a una [Arquitectura de microservicios](../arquitectura-de-microservicios/)
 
 ## Problema
 
-Una tienda en línea tiene un monolito de 600,000 líneas y quiere dividirlo en microservicios. La primera propuesta sale del código: un «servicio de base de datos», un «servicio de notificaciones», un «servicio de validación» y un «servicio de UI». Cada uno es una capa técnica. Entregar una funcionalidad tan simple como «permitir que la clientela elija un horario de entrega» ahora requiere cambios en el servicio de UI, el servicio de validación, el servicio de base de datos y probablemente el servicio de notificaciones, coordinados entre cuatro equipos y publicados juntos. La arquitectura se volvió distribuida, pero cada cambio todavía toca todo. Eso es un [Monolito distribuido](../monolito-distribuido/).
+Una tienda en línea tiene un monolito de 600 000 líneas y quiere dividirlo en microservicios. La primera propuesta sale del código: un «servicio de base de datos», un «servicio de notificaciones», un «servicio de validación» y un «servicio de UI». Cada uno es una capa técnica. Entregar una funcionalidad tan simple como «permitir que la clientela elija un horario de entrega» ahora requiere cambios en el servicio de UI, el servicio de validación, el servicio de base de datos y probablemente el servicio de notificaciones, coordinados entre cuatro equipos y publicados juntos. La arquitectura se volvió distribuida, pero cada cambio todavía toca todo. Eso es un [Monolito distribuido](../monolito-distribuido/).
 
 La segunda propuesta sale del proceso actual: un servicio por paso en el flujo de pago. Eso parece orientado al negocio, pero los procesos cambian constantemente. Cuando la tienda agrega la opción de comprar en línea y recoger en tienda, el «servicio del paso de entrega» deja de tener sentido, y las responsabilidades se reacomodan entre servicios que nunca se diseñaron para compartirlas.
 
@@ -58,7 +58,7 @@ Necesitas fronteras que sigan algo del negocio que rara vez cambie, para que cad
 
 ## Solución
 
-Modela las [capacidades de negocio](https://en.wikipedia.org/wiki/Capability_management_in_business) de la organización y crea un servicio por capacidad. Una capacidad de negocio es algo que hace un negocio para generar valor: qué hace, no cómo lo hace ni quién lo hace. Las capacidades normalmente se nombran como sustantivos o frases sustantivas: «Gestión del catálogo de productos», «Gestión de inventario», «Gestión de pedidos», «Procesamiento de pagos», «Entrega de envíos», «Atención a clientes».
+Modela las [capacidades de negocio](https://en.wikipedia.org/wiki/Capability_management_in_business) de la organización y crea un servicio por capacidad. Una capacidad de negocio es algo que hace un negocio para generar valor: qué hace, no cómo lo hace ni quién lo hace. Las capacidades normalmente se nombran como sustantivos o frases sustantivas: «Gestión del catálogo de productos», «Gestión de inventario», «Gestión de pedidos», «Procesamiento de pagos», «Entrega de envíos», «Atención al cliente».
 
 Las capacidades forman una jerarquía. «Gestión de proveedores» se descompone en «Incorporación de proveedores», «Órdenes de compra» y «Facturación de proveedores». Eliges el nivel de la jerarquía que da servicios de un tamaño sensato, a menudo el segundo o el tercer nivel, y eres libre de dividir una capacidad después si crece demasiado para un equipo.
 

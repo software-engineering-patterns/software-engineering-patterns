@@ -38,34 +38,34 @@ Código compartido (Shared Code, el nombre que usa Kent Beck en la segunda edici
 
 ## Intención
 
-Eliminar la cola que se forma frente a los dueños individuales, difundir el conocimiento del sistema en el equipo para que ninguna persona sea un punto único de falla, y hacer que mejorar el código sea trabajo de todos en lugar de un favor que le pides a su dueño.
+Eliminar la cola que se forma frente a los dueños individuales, difundir el conocimiento del sistema en el equipo para que ninguna persona sea un punto único de fallo, y hacer que mejorar el código sea trabajo de todos en lugar de un favor que le pides a su dueño.
 
 ## Problema
 
-Imagina un equipo de seis personas que construye un sistema de gestión de pedidos. En dos años, el código se acomodó en feudos. Priya escribió el motor de precios y revisa cada cambio a él. Marco es dueño del módulo de reservación de inventario. El código de cálculo de impuestos lo escribió alguien que se fue la primavera pasada, y nadie lo toca a menos que tenga que hacerlo.
+Imagina un equipo de seis personas que construye un sistema de gestión de pedidos. En dos años, el código se repartió en feudos. Priya escribió el motor de precios y revisa cada cambio a él. Marco es dueño del módulo de reserva de inventario. El código de cálculo de impuestos lo escribió alguien que se fue la primavera pasada, y nadie lo toca a menos que tenga que hacerlo.
 
-Una funcionalidad nueva, «reservar existencias y mostrar el precio final con impuestos en el checkout», cruza las tres áreas. La desarrolladora asignada no puede simplemente hacer el cambio. Le escribe un ticket a Priya, que está ocupada con su propio trabajo del sprint, y un mensaje a Marco, que está de vacaciones una semana. El cambio de impuestos lo hace ella misma, nerviosa, porque nadie más lo entiende tampoco. La funcionalidad toma tres semanas en lugar de cuatro días, y la mayor parte de ese tiempo es espera.
+Una funcionalidad nueva, «reservar existencias y mostrar el precio final con impuestos en el checkout», cruza las tres áreas. La desarrolladora asignada no puede simplemente hacer el cambio. Le escribe un ticket a Priya, que está ocupada con su propio trabajo del sprint, y un mensaje a Marco, que está de vacaciones una semana. El cambio de impuestos lo hace ella misma, nerviosa, porque nadie más lo entiende tampoco. La funcionalidad lleva tres semanas en lugar de cuatro días, y la mayor parte de ese tiempo es espera.
 
-En las orillas pasan cosas peores. Los desarrolladores que notan un nombre de función engañoso en el código de precios lo dejan así, porque renombrar cosas en el módulo de Priya se siente grosero. Los rodeos se amontonan en las fronteras de los módulos porque socialmente es más barato agregar un adaptador en tu propio código que corregir el problema real en el código de alguien más. Cuando Marco por fin cambia de trabajo, el equipo descubre que nadie más puede cambiar con seguridad la reservación de inventario. Su [factor bus](https://en.wikipedia.org/wiki/Bus_factor) para ese módulo era uno.
+En los márgenes pasan cosas peores. Los desarrolladores que notan un nombre de función engañoso en el código de precios lo dejan así, porque renombrar cosas en el módulo de Priya se siente grosero. Los rodeos se amontonan en las fronteras de los módulos porque socialmente es más barato añadir un adaptador en tu propio código que corregir el problema real en el código de otra persona. Cuando Marco por fin cambia de trabajo, el equipo descubre que nadie más puede cambiar con seguridad la reserva de inventario. Su [factor bus](https://en.wikipedia.org/wiki/Bus_factor) para ese módulo era uno.
 
 ## Contexto y fuerzas
 
 - **Los cambios cruzan fronteras.** Las funcionalidades reales rara vez respetan las líneas entre módulos trazadas según quién escribió qué primero.
-- **La espera es el costo más grande.** Un cambio que necesita la atención de tres dueños queda detenido por el más ocupado de ellos.
+- **La espera es el coste más grande.** Un cambio que necesita la atención de tres dueños queda detenido por el más ocupado de ellos.
 - **El conocimiento se concentra de forma natural.** Quien escribe el código primero lo conoce mejor, y sin un esfuerzo deliberado esa ventaja se acumula.
 - **La experiencia es real.** Algo de código es genuinamente sutil (concurrencia, dinero, criptografía), y alguien nuevo puede romperlo de formas que la persona experta detectaría de inmediato.
 - **La responsabilidad se puede diluir.** Cuando todos son dueños de algo, es fácil que nadie lo cuide. Esta es la [tragedia de los comunes](https://en.wikipedia.org/wiki/Tragedy_of_the_commons) aplicada al código.
 - **La consistencia importa.** Muchas manos en un solo código pueden producir muchos estilos a menos que el equipo comparta convenciones y herramientas.
-- **Las redes de seguridad hacen costeable la libertad.** Solo puedes dejar que cualquiera cambie cualquier cosa si puedes saber rápido cuándo un cambio rompió algo.
+- **Las redes de seguridad hacen asumible la libertad.** Solo puedes dejar que cualquiera cambie cualquier cosa si puedes saber rápido cuándo un cambio rompió algo.
 
 ## Solución
 
 Haz que la unidad de propiedad sea el equipo, no el individuo. Cada desarrollador tiene permitido, y se espera que lo haga, cambiar cualquier código del que sea dueño el equipo cuando el trabajo lo requiera, y mejorar el código por el que pasa. Nadie necesita permiso de un «dueño» para editar un archivo.
 
-La propiedad colectiva no funciona por sí sola. En Extreme Programming (XP) es una práctica dentro de un conjunto que se apoya mutuamente, y se recarga en las demás:
+La propiedad colectiva no funciona por sí sola. En Extreme Programming (XP) es una práctica dentro de un conjunto que se apoya mutuamente, y se apoya en las demás:
 
 - **Una suite de pruebas automatizadas completa** te dice en minutos si tu cambio en código desconocido rompió algo.
-- **La [Integración continua](../integración-continua/)** mantiene los cambios de todos fusionados en una sola línea principal muchas veces al día, para que las ediciones en código compartido choquen temprano y en pequeño.
+- **La [Integración continua](../integración-continua/)** mantiene los cambios de todos fusionados en una sola línea principal muchas veces al día, para que las ediciones en código compartido choquen pronto y en pequeño.
 - **La [Programación en pareja](../programación-en-pareja/)** o **la [Programación en grupo](../programación-en-grupo/)** mueven el conocimiento de forma continua: quien toca un área hace pareja con alguien que la conoce.
 - **Un estándar de código** mantiene el código con el aspecto de que lo escribió un solo equipo, así que moverse entre áreas cuesta menos.
 - **La rotación** del trabajo entre áreas evita la reespecialización silenciosa.
@@ -184,21 +184,21 @@ if (findings.length === 0) {
 }
 ```
 
-Importan dos detalles. El archivo `CODEOWNERS` nombra un identificador de equipo, así que un pull request en `src/tax` lo puede aprobar cualquier compañero en lugar de esperar a una persona. Y el script reporta la concentración como un llamado a la acción («pon a alguien más en pareja en el siguiente cambio aquí»), no como un puntaje. Los conteos de commits son una aproximación burda, y convertirlos en una métrica de desempeño los distorsionaría rápido.
+Importan dos detalles. El archivo `CODEOWNERS` nombra un identificador de equipo, así que un pull request en `src/tax` lo puede aprobar cualquier compañero en lugar de esperar a una persona. Y el script presenta la concentración como un llamado a la acción («pon a alguien más en pareja en el siguiente cambio aquí»), no como un puntaje. Los recuentos de commits son una aproximación burda, y convertirlos en una métrica de desempeño los distorsionaría rápido.
 
 ## Cuándo usarlo
 
 - Un solo equipo de más o menos dos a diez desarrolladores trabaja en un código o en un conjunto pequeño de servicios del que es dueño por completo.
-- Las funcionalidades atraviesan seguido varios módulos y el trabajo se atora esperando a personas específicas.
+- Las funcionalidades atraviesan a menudo varios módulos y el trabajo se atasca esperando a personas específicas.
 - Tienes, o estás dispuesto a construir, una suite de pruebas automatizadas rápida e integración continua.
 - El equipo ya programa en pareja, en grupo o revisa el trabajo de los demás, así que el conocimiento tiene un camino para difundirse.
-- Te preocupa el factor bus de los módulos críticos o que un desarrollador se vuelva el cuello de botella de un área.
+- Te preocupa el factor bus de los módulos críticos o que un desarrollador se convierta en el cuello de botella de un área.
 
 ## Cuándo no usarlo
 
-- El código lo comparten muchos equipos. La propiedad colectiva en toda una organización se vuelve la propiedad de nadie; usa la propiedad a nivel de equipo con fronteras claras, e [Inner source](../inner-source/) para las contribuciones a través de ellas.
-- No hay pruebas automatizadas ni CI. Dejar que todos editen todo sin una red de seguridad sobre todo difunde las fallas.
-- Algo del código tiene restricciones regulatorias o de seguridad que requieren revisores nombrados y responsables (por ejemplo, código de aviónica certificado o el manejo de tarjetas de pago). Conserva la propiedad colectiva en otros lados y designa revisores ahí.
+- El código lo comparten muchos equipos. La propiedad colectiva en toda una organización se convierte en la propiedad de nadie; usa la propiedad a nivel de equipo con fronteras claras, e [Inner source](../inner-source/) para las contribuciones a través de ellas.
+- No hay pruebas automatizadas ni CI. Dejar que todos editen todo sin una red de seguridad sobre todo difunde los fallos.
+- Algo del código tiene restricciones regulatorias o de seguridad que requieren revisores nombrados y responsables (por ejemplo, código de aviónica certificado o la gestión de tarjetas de pago). Conserva la propiedad colectiva en otros sitios y designa revisores ahí.
 - El equipo es temporal o tiene una rotación muy alta, así que el entendimiento compartido nunca se acumula.
 - Un componente necesita un conocimiento especializado raro que no se puede difundir razonablemente, como una primitiva criptográfica ajustada a mano. Trátalo como un componente aparte con un dueño explícito.
 
@@ -217,11 +217,11 @@ La tensión central está entre el flujo y la custodia. La propiedad individual 
 ## Notas de implementación
 
 - **Haz explícita la propiedad a nivel de equipo.** Anota qué repositorios y servicios son del equipo. La propiedad colectiva dentro de una frontera clara funciona; la propiedad sin frontera no. Esto encaja bien con un [Equipo alineado al flujo](../equipo-alineado-al-flujo/) dueño de su flujo de punta a punta.
-- **Haz pareja entre áreas de forma deliberada.** Cuando alguien toma trabajo en un área que no conoce, ponlo en pareja con alguien que sí la conozca. Rota las parejas seguido.
+- **Haz pareja entre áreas de forma deliberada.** Cuando alguien toma trabajo en un área que no conoce, ponlo en pareja con alguien que sí la conozca. Rota las parejas a menudo.
 - **Conserva la revisión, cambia su propósito.** La [Revisión de código](../revisión-de-código/) bajo la propiedad colectiva trata de compartir contexto y detectar errores, no de que un dueño conceda permiso.
 - **Cuidado con los héroes.** Un [Desarrollador héroe](../desarrollador-héroe/) que reescribe en silencio el trabajo de todos, o que es la única persona de confianza para producción, socava la propiedad colectiva desde dentro.
 - **Prefiere la integración pequeña y frecuente.** El [Desarrollo basado en el tronco](../desarrollo-basado-en-el-tronco/) mantiene pequeños los cambios al código compartido, lo que reduce los conflictos y las sorpresas.
-- **Acuerden el estándar de código y automatízalo.** Los formateadores y los linters terminan los debates de estilo y hacen que cada archivo se sienta familiar.
+- **Acordad el estándar de código y automatizadlo.** Los formateadores y los linters terminan los debates de estilo y hacen que cada archivo se sienta familiar.
 - **Presupuesta tiempo para la salud del código.** Si todos son dueños del código, el equipo necesita tiempo explícito para cuidarlo, o los comunes se van a degradar.
 
 ## Usos conocidos
@@ -235,7 +235,7 @@ La tensión central está entre el flujo y la custodia. La propiedad individual 
 - [Programación en pareja](../programación-en-pareja/): la forma principal en que se difunde el conocimiento bajo la propiedad colectiva.
 - [Programación en grupo](../programación-en-grupo/): lleva más lejos el compartir haciendo que todo el equipo trabaje junto en un cambio.
 - [Revisión de código](../revisión-de-código/): una forma más ligera de difundir el contexto cuando no se programa en pareja.
-- [Integración continua](../integración-continua/): la red de seguridad que vuelve razonable editar código desconocido.
+- [Integración continua](../integración-continua/): la red de seguridad que hace razonable editar código desconocido.
 - [Desarrollo basado en el tronco](../desarrollo-basado-en-el-tronco/): mantiene integrado el código compartido en pasos pequeños.
 - [Desarrollador héroe](../desarrollador-héroe/): el antipatrón que contrarresta la propiedad colectiva.
 - [Inner source](../inner-source/): extiende las contribuciones a través de las fronteras entre equipos conservando la propiedad a nivel de equipo.

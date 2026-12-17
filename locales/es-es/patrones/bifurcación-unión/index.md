@@ -41,18 +41,18 @@ Reducir el tiempo transcurrido de un cómputo grande y divisible ejecutando en p
 
 ## Problema
 
-Cada noche, una empresa de pagos concilia el libro mayor del día anterior: unos 20 millones de asientos de cargos, reembolsos y comisiones de 40,000 comercios. El proceso calcula el volumen bruto, los reembolsos y las comisiones por comercio y los compara con el archivo de liquidación del banco. Escrito como un solo ciclo tarda 40 minutos en un núcleo, mientras los otros 15 núcleos de la máquina de lotes están ociosos. La ventana de liquidación es de 30 minutos.
+Cada noche, una empresa de pagos concilia el libro mayor del día anterior: unos 20 millones de asientos de cargos, reembolsos y comisiones de 40 000 comercios. El proceso calcula el volumen bruto, los reembolsos y las comisiones por comercio y los compara con el archivo de liquidación del banco. Escrito como un solo bucle tarda 40 minutos en un núcleo, mientras los otros 15 núcleos de la máquina de lotes están ociosos. La ventana de liquidación es de 30 minutos.
 
 La corrección obvia es cortar el libro mayor en 16 pedazos iguales, uno por núcleo. Eso ayuda, pero menos de lo esperado: los pedazos no son igual de caros (algunos contienen conversiones de moneda, algunos comercios tienen cantidades patológicas de reembolsos diminutos), así que unos cuantos pedazos terminan tarde y el resto de la máquina los espera. Mientras tanto, alguien sugiere compartir un `Map` global de totales entre los hilos, lo que trae candados, contención y el riesgo de una [condición de carrera](https://en.wikipedia.org/wiki/Race_condition) en el código más sensible al dinero que tiene la empresa.
 
-Lo que el proceso necesita es una forma de dividir el trabajo en piezas lo bastante pequeñas para equilibrarse, que cada pieza produzca su propio resultado parcial sin escrituras compartidas y combinar los resultados parciales de una forma que dé exactamente la misma respuesta que el ciclo secuencial.
+Lo que el proceso necesita es una forma de dividir el trabajo en piezas lo bastante pequeñas para equilibrarse, que cada pieza produzca su propio resultado parcial sin escrituras compartidas y combinar los resultados parciales de una forma que dé exactamente la misma respuesta que el bucle secuencial.
 
 ## Contexto y fuerzas
 
 - **El trabajo es divisible.** La entrada puede dividirse en partes que pueden procesarse de forma independiente.
-- **Los resultados parciales deben combinarse.** La operación de fusión tiene que ser [asociativa](https://en.wikipedia.org/wiki/Associative_property) para que la agrupación de la división no cambie la respuesta; los totales, los conteos, los mínimos y las secuencias ordenadas califican.
-- **La granularidad importa.** Cada tarea tiene un costo de creación, de planificación y (en algunos entornos de ejecución) de copiar los datos. Las tareas demasiado finas desperdician tiempo en ese costo; las demasiado gruesas dejan núcleos ociosos. Consulta la [granularidad](https://en.wikipedia.org/wiki/Granularity_(parallel_computing)).
-- **La carga es desigual.** Las piezas de datos del mismo tamaño rara vez son piezas de trabajo del mismo costo.
+- **Los resultados parciales deben combinarse.** La operación de fusión tiene que ser [asociativa](https://en.wikipedia.org/wiki/Associative_property) para que la agrupación de la división no cambie la respuesta; los totales, los recuentos, los mínimos y las secuencias ordenadas califican.
+- **La granularidad importa.** Cada tarea tiene un coste de creación, de planificación y (en algunos entornos de ejecución) de copiar los datos. Las tareas demasiado finas desperdician tiempo en ese coste; las demasiado gruesas dejan núcleos ociosos. Consulta la [granularidad](https://en.wikipedia.org/wiki/Granularity_(parallel_computing)).
+- **La carga es desigual.** Las piezas de datos del mismo tamaño rara vez son piezas de trabajo del mismo coste.
 - **Las partes secuenciales limitan la aceleración.** Dividir, fusionar y cargar la entrada suelen ser secuenciales, y la [ley de Amdahl](https://en.wikipedia.org/wiki/Amdahl%27s_law) pone un tope a la ganancia en consecuencia.
 - **Las escrituras compartidas destruyen el beneficio.** Los candados o los atómicos disputados dentro de la parte paralela convierten el código paralelo de nuevo en código serial con pasos extra.
 
@@ -64,7 +64,7 @@ Escribe el cómputo como una función recursiva con un caso base secuencial:
 2. Si no, divídelo en dos o más subproblemas independientes.
 3. Bifurca: empieza a resolver los subproblemas de forma concurrente. Un refinamiento común es bifurcar todos menos uno y resolver el último en el hilo actual, lo que ahorra una tarea.
 4. Une: espera a que cada subproblema termine.
-5. Combina los resultados parciales y devuelve.
+5. Combina los resultados parciales y retorna.
 
 Melvin Conway describió la bifurcación y la unión como primitivas para sistemas multiprocesador en 1963. El artículo de 2000 de Doug Lea, «A Java Fork/Join Framework», convirtió la forma recursiva en una biblioteca práctica, y el mismo diseño está debajo de `ForkJoinPool` de Java, los streams paralelos y muchos otros entornos de ejecución.
 
@@ -229,7 +229,7 @@ if (isMainThread) {
 }
 ```
 
-Las hojas superan en número a los workers (partir a la mitad 20 millones de asientos hasta que cada pieza tenga como máximo 250,000 da 128 hojas para 16 workers), lo que es deliberado: cuando una hoja resulta inesperadamente cara, los otros workers siguen extrayendo las hojas restantes en lugar de esperar, así que el problema de los pedazos desiguales casi desaparece. Y como `mergeTotals` es asociativa, la respuesta es idéntica a ejecutar `summarize` sobre todo el libro mayor, lo que hace fácil probar la versión paralela contra la secuencial.
+Las hojas superan en número a los workers (partir a la mitad 20 millones de asientos hasta que cada pieza tenga como máximo 250 000 da 128 hojas para 16 workers), lo que es deliberado: cuando una hoja resulta inesperadamente cara, los otros workers siguen extrayendo las hojas restantes en lugar de esperar, así que el problema de los pedazos desiguales casi desaparece. Y como `mergeTotals` es asociativa, la respuesta es idéntica a ejecutar `summarize` sobre todo el libro mayor, lo que hace fácil probar la versión paralela contra la secuencial.
 
 ## Cuándo usarlo
 
@@ -241,31 +241,31 @@ Las hojas superan en número a los workers (partir a la mitad 20 millones de asi
 
 ## Cuándo no usarlo
 
-- Los datos caben en unos cuantos milisegundos de trabajo secuencial. El costo de las tareas superará la ganancia.
+- Los datos caben en unos cuantos milisegundos de trabajo secuencial. El coste de las tareas superará la ganancia.
 - Las subtareas dependen de los resultados intermedios de las otras durante el cómputo. Usa una [Barrera](../barrera/) entre fases o un pipeline en su lugar.
 - El trabajo es mayormente esperar E/S. La concurrencia simple con futuros basta; no necesitas CPUs en paralelo.
-- El conjunto de datos es más grande que una máquina. Usa [MapReduce](../mapreduce/) o un motor distribuido, que aplican la misma idea de dividir y combinar a través de un clúster con tolerancia a fallas.
+- El conjunto de datos es más grande que una máquina. Usa [MapReduce](../mapreduce/) o un motor distribuido, que aplican la misma idea de dividir y combinar a través de un clúster con tolerancia a fallos.
 - La fusión no es asociativa o no es barata. Una fusión tan cara como las hojas vuelve a la raíz un cuello de botella secuencial.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Usa cada núcleo para un solo trabajo, a menudo con una aceleración casi lineal | Crear, planificar y copiar datos para las tareas agrega costo |
+| Usa cada núcleo para un solo trabajo, a menudo con una aceleración casi lineal | Crear, planificar y copiar datos para las tareas agrega coste |
 | Conserva la estructura y la legibilidad del algoritmo secuencial | Ajustar el umbral depende de la carga de trabajo y del hardware |
 | Los resultados parciales evitan las escrituras compartidas y los candados | Se requiere asociatividad para tener resultados correctos y deterministas |
 | Muchas tareas pequeñas equilibran automáticamente el trabajo desigual | La división, la fusión y la E/S secuenciales limitan la aceleración (ley de Amdahl) |
 | Los resultados deterministas facilitan probar contra la versión secuencial | Las excepciones y la cancelación a través de muchas subtareas requieren cuidado |
 
-La tensión central es la granularidad. Las tareas de grano fino equilibran bien la carga y mantienen ocupado cada núcleo, y las de grano grueso mantienen bajo el costo. La forma recursiva con un umbral maneja ambas cosas: el árbol es lo bastante profundo para producir muchas más tareas que núcleos, y las hojas son lo bastante grandes para amortizar su costo. Empieza con una hoja que tome más o menos un milisegundo o más de trabajo, mide y ajusta; la respuesta correcta para una JVM con memoria compartida es muy distinta de Node.js, donde la entrada de cada hoja se copia a otro hilo.
+La tensión central es la granularidad. Las tareas de grano fino equilibran bien la carga y mantienen ocupado cada núcleo, y las de grano grueso mantienen bajo el coste. La forma recursiva con un umbral resuelve ambas cosas: el árbol es lo bastante profundo para producir muchas más tareas que núcleos, y las hojas son lo bastante grandes para amortizar su coste. Empieza con una hoja que tome más o menos un milisegundo o más de trabajo, mide y ajusta; la respuesta correcta para una JVM con memoria compartida es muy distinta de Node.js, donde la entrada de cada hoja se copia a otro hilo.
 
 ## Notas de implementación
 
-- **Evita copiar en Node.js.** Clonar de forma estructurada arreglos de objetos es caro. Para cargas de trabajo reales, guarda el libro mayor en arreglos tipados por columnas sobre un `SharedArrayBuffer` y envía solo rangos de índices a los workers, para que la bifurcación casi no cueste nada.
+- **Evita copiar en Node.js.** Clonar de forma estructurada arrays de objetos es caro. Para cargas de trabajo reales, guarda el libro mayor en arrays tipados por columnas sobre un `SharedArrayBuffer` y envía solo rangos de índices a los workers, para que la bifurcación casi no cueste nada.
 - **Calcula una mitad tú mismo.** En los entornos de ejecución basados en hilos, el modismo clásico es bifurcar la mitad izquierda, calcular la mitad derecha en el hilo actual y luego unir la izquierda. Reduce a la mitad el número de tareas.
 - **No bloquees un hilo del pool mientras unes** a menos que el entorno de ejecución lo admita. `ForkJoinPool` de Java permite que un hilo que une ejecute otras tareas mientras espera; un pool de hilos fijo simple puede interbloquearse cuando cada hilo espera tareas que siguen en la cola.
-- **Propaga las fallas y cancela a los hermanos.** Cuando una hoja falla, normalmente no tiene caso terminar las demás. Las APIs basadas en alcances de la [Concurrencia estructurada](../concurrencia-estructurada/) cancelan a los hermanos automáticamente.
-- **Cuidado con las fusiones de punto flotante.** La suma de punto flotante no es exactamente asociativa, así que las sumas paralelas pueden diferir de las secuenciales en los últimos dígitos. Usa enteros (centavos, como arriba) o suma compensada cuando la reproducibilidad exacta importe.
+- **Propaga los fallos y cancela a los hermanos.** Cuando una hoja falla, normalmente no tiene sentido terminar las demás. Las APIs basadas en alcances de la [Concurrencia estructurada](../concurrencia-estructurada/) cancelan a los hermanos automáticamente.
+- **Cuidado con las fusiones de punto flotante.** La suma de punto flotante no es exactamente asociativa, así que las sumas paralelas pueden diferir de las secuenciales en los últimos dígitos. Usa enteros (céntimos, como arriba) o suma compensada cuando la reproducibilidad exacta importe.
 - **Compara el rendimiento contra la versión secuencial** con varios tamaños de entrada. Por debajo de cierto tamaño, la versión paralela será más lenta, y el código que despacha debería recurrir a la secuencial.
 
 ## Usos conocidos

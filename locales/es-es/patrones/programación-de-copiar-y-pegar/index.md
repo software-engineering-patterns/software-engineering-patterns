@@ -32,7 +32,7 @@ related:
 
 ## Resumen
 
-La programación de copiar y pegar es la reutilización por duplicación: un desarrollador necesita un comportamiento que ya existe en algún lugar, copia el bloque y edita la copia para que encaje. Es la forma más rápida de entregar la segunda funcionalidad y la más lenta de mantener la décima. Cada copia se vuelve una bifurcación independiente del mismo conocimiento, así que un bug corregido en un lugar sobrevive en los demás, y las ediciones pequeñas hacen que las copias se separen hasta que nadie puede decir qué diferencias son intencionales.
+La programación de copiar y pegar es la reutilización por duplicación: un desarrollador necesita un comportamiento que ya existe en algún lugar, copia el bloque y edita la copia para que encaje. Es la forma más rápida de entregar la segunda funcionalidad y la más lenta de mantener la décima. Cada copia se convierte en una bifurcación independiente del mismo conocimiento, así que un bug corregido en un lugar sobrevive en los demás, y las ediciones pequeñas hacen que las copias se separen hasta que nadie puede decir qué diferencias son intencionales.
 
 ## También conocido como
 
@@ -40,29 +40,29 @@ Brown, Malveau, McCormick y Mowbray la describen como Cut-and-Paste Programming 
 
 ## Síntomas
 
-- **El mismo bug, reportado varias veces.** Un error de redondeo se corrige en el checkout, luego se vuelve a reportar desde la app móvil, luego otra vez desde las facturas. Cada informe cae en código distinto.
+- **El mismo bug, notificado varias veces.** Un error de redondeo se corrige en el checkout, después se vuelve a notificar desde la app móvil, después otra vez desde las facturas. Cada informe cae en código distinto.
 - **Bloques casi idénticos con diferencias diminutas.** Dos funciones coinciden línea por línea excepto por una constante, un nombre de campo o una condición extra. Nadie recuerda si la diferencia es deliberada.
 - **Correcciones que necesitan una búsqueda.** Un cambio empieza buscando con grep una cadena o un comentario para encontrar cada lugar donde vive. Este es el olor de [Cirugía de escopeta](../cirugía-de-escopeta/), causado por la duplicación.
 - **Comentarios y errores tipográficos copiados.** La misma variable mal escrita o el mismo TODO obsoleto aparece en varios archivos, una huella digital del portapapeles.
-- **Conteos de líneas que suben con una funcionalidad plana.** La base de código crece más rápido que la lista de funcionalidades.
-- **Los detectores de clones se encienden.** Herramientas como el Copy/Paste Detector (CPD) de PMD o jscpd reportan grandes regiones duplicadas, a menudo entre módulos de equipos distintos.
+- **Recuentos de líneas que suben con una funcionalidad estancada.** La base de código crece más rápido que la lista de funcionalidades.
+- **Los detectores de clones se encienden.** Herramientas como el Copy/Paste Detector (CPD) de PMD o jscpd informan de grandes regiones duplicadas, a menudo entre módulos de equipos distintos.
 - **Comportamiento divergente entre canales.** La tienda web y la app móvil calculan comisiones de envío distintas para el mismo carrito, porque cada una tiene su propia copia de la regla.
 
 ## Causas
 
-- **De verdad es rápido.** Copiar código que funciona toma segundos y conlleva poco riesgo inmediato. El costo llega después, y por lo general le cae a alguien más.
+- **De verdad es rápido.** Copiar código que funciona lleva segundos y conlleva poco riesgo inmediato. El coste llega después, y por lo general le cae a alguien más.
 - **Miedo a tocar el código compartido.** Si el original no tiene pruebas, lo usan otros equipos o es de alguien más, copiarlo evita una revisión, una reunión de coordinación y el riesgo de romper otra funcionalidad.
 - **Productividad medida en producción.** Las métricas que premian las líneas escritas o los tickets cerrados hacen que la duplicación parezca productiva.
 - **Abstracciones faltantes.** Cuando el equipo no ha nombrado el concepto (una «política de envío», una «política de reintentos»), no hay un lugar obvio para poner el código compartido, así que a cada funcionalidad le crece el suyo.
 - **Fronteras organizacionales.** Dos equipos en repositorios separados no pueden compartir fácilmente una función, así que cada uno escribe la suya. Con el tiempo, la ley de Conway aparece como clones.
-- **Ejemplos y plantillas.** Los proyectos iniciales, los fragmentos de la documentación y el código generado están diseñados para copiarse. El problema empieza cuando las copias luego se editan y se mantienen a mano.
+- **Ejemplos y plantillas.** Los proyectos iniciales, los fragmentos de la documentación y el código generado están diseñados para copiarse. El problema empieza cuando las copias después se editan y se mantienen a mano.
 
 ## Consecuencias
 
 - **Las correcciones de bugs son parciales.** La corrección llega a las copias que el desarrollador conocía. La investigación sobre clones, como el estudio de Juergens y sus colegas «Do Code Clones Matter?», encontró que los cambios inconsistentes en los clones son una fuente real de defectos.
 - **El conocimiento se desvía.** Cada copia codifica la misma regla de negocio, así que la regla ahora tiene varias versiones. El principio [No te repitas](../no-te-repitas/) existe precisamente para darle a cada pieza de conocimiento un solo hogar con autoridad.
-- **El costo del cambio se multiplica.** Una regla de impuestos nueva, un campo nuevo o un código de error nuevo se debe aplicar N veces, probar N veces y revisar N veces.
-- **El costo de lectura se multiplica.** Los lectores deben comparar a ojo bloques parecidos para encontrar qué es realmente distinto.
+- **El coste del cambio se multiplica.** Una regla de impuestos nueva, un campo nuevo o un código de error nuevo se debe aplicar N veces, probar N veces y revisar N veces.
+- **El coste de lectura se multiplica.** Los lectores deben comparar a ojo bloques parecidos para encontrar qué es realmente distinto.
 - **Exposición de seguridad.** Un fragmento vulnerable (concatenación insegura de SQL, verificaciones débiles de la entrada) se extiende a cada lugar donde se pegó, y un parche en una copia deja expuestas las demás.
 - **El exceso esconde el diseño.** Cuando los mismos pasos aparecen en todas partes, la estructura real del sistema queda enterrada bajo la repetición.
 
@@ -106,7 +106,7 @@ export function invoiceShipping(lines: CartLine[], to: Address): number {
 }
 ```
 
-Ahora hay tres políticas de envío. Un cliente en Hawái ve un precio en la app y otro en el checkout web. Un pedido de exactamente 50.00 dólares tiene envío gratis en el sitio web y se factura con una comisión. El trabajo de facturas redondea el peso hacia abajo. Nadie decidió nada de esto: cada diferencia es un accidente de cuándo se hizo una copia y quién la editó. Cuando marketing sube el umbral de envío gratis a 75 dólares, alguien tiene que saber de los tres archivos, y nada en el código se lo dice.
+Ahora hay tres políticas de envío. Un cliente en Hawái ve un precio en la app y otro en el checkout web. Un pedido de exactamente 50,00 dólares tiene envío gratis en el sitio web y se factura con una comisión. El trabajo de facturas redondea el peso hacia abajo. Nadie decidió nada de esto: cada diferencia es un accidente de cuándo se hizo una copia y quién la editó. Cuando marketing sube el umbral de envío gratis a 75 dólares, alguien tiene que saber de los tres archivos, y nada en el código se lo dice.
 
 ## Solución refactorizada
 
@@ -145,17 +145,17 @@ console.log(shippingCents(cart, { country: "US", region: "HI" })); // 1_299 + 2 
 console.log(shippingCents(cart, { country: "US", region: "OR" })); // 599 + 2 * 120 = 839
 ```
 
-Ahora un cambio de umbral es una sola edición, la regla de Hawái aplica en cada canal y un solo conjunto de pruebas fija la política. La diferencia de las zonas remotas, que era real, se volvió dato; las diferencias de `>` contra `>=` y de redondeo hacia abajo contra hacia arriba, que eran bugs, desaparecieron.
+Ahora un cambio de umbral es una sola edición, la regla de Hawái aplica en cada canal y un solo conjunto de pruebas fija la política. La diferencia de las zonas remotas, que era real, se convirtió en dato; las diferencias de `>` contra `>=` y de redondeo hacia abajo contra hacia arriba, que eran bugs, desaparecieron.
 
 Una secuencia práctica para una base de código real:
 
-1. **Encuentra los clones.** Corre un detector de clones y luego confirma leyendo. Agrupa los clones por el conocimiento que codifican, no solo por su parecido textual.
+1. **Encuentra los clones.** Ejecuta un detector de clones y después confirma leyendo. Agrupa los clones por el conocimiento que codifican, no solo por su parecido textual.
 2. **Fija el comportamiento actual** con pruebas para cada copia, incluidos los casos raros, para que notes cuando la consolidación cambie un resultado.
 3. **Clasifica cada diferencia** como intencional o accidental, y pregúntale a la persona dueña del dominio cuando no puedas saberlo.
-4. **Extrae y migra un llamador a la vez**, dejando la función vieja como un delegado delgado hasta que todos los llamadores se hayan movido.
-5. **Agrega una protección.** La detección de clones en la integración continua, con un umbral sensato, evita que se acumulen copias nuevas.
+4. **Extrae y migra un llamador a la vez**, dejando la función antigua como un delegado delgado hasta que todos los llamadores se hayan movido.
+5. **Añade una protección.** La detección de clones en la integración continua, con un umbral sensato, evita que se acumulen copias nuevas.
 
-Ten cuidado también en la otra dirección. El ensayo de Sandi Metz «The Wrong Abstraction» sostiene que la duplicación es mucho más barata que una abstracción que no encaja: si fusionar te obliga a agregar banderas y casos especiales para cada llamador, las copias no eran realmente el mismo conocimiento. La [Regla de tres](../regla-de-tres/) es un buen valor predeterminado: tolera una segunda copia, consolida en la tercera.
+Ten cuidado también en la otra dirección. El ensayo de Sandi Metz «The Wrong Abstraction» sostiene que la duplicación es mucho más barata que una abstracción que no encaja: si fusionar te obliga a añadir indicadores y casos especiales para cada llamador, las copias no eran realmente el mismo conocimiento. La [Regla de tres](../regla-de-tres/) es un buen valor predeterminado: tolera una segunda copia, consolida en la tercera.
 
 ## Cuándo usarlo
 
@@ -170,8 +170,8 @@ La duplicación deliberada a veces es la mejor elección:
 ## Cuándo no usarlo
 
 - **Cuando las copias codifican una sola regla de negocio.** Los precios, los impuestos, los permisos y la validación deben tener una sola fuente de verdad, o los canales no se van a poner de acuerdo.
-- **Cuando el código es sensible en seguridad.** Las verificaciones de autenticación, la sanitización de la entrada y el código criptográfico se deben parchar en todas partes a la vez, lo que la duplicación vuelve improbable.
-- **Cuando ya estás editando las copias al mismo tiempo.** Si cada cambio en una copia va seguido del mismo cambio en las demás, la duplicación te está costando ahora mismo.
+- **Cuando el código es sensible en seguridad.** Las verificaciones de autenticación, la sanitización de la entrada y el código criptográfico se deben parchear en todas partes a la vez, lo que la duplicación hace improbable.
+- **Cuando ya estás editando las copias al mismo tiempo.** Si cada cambio en una copia va acompañado del mismo cambio en las demás, la duplicación te está costando ahora mismo.
 - **Cuando las copias empezaron a separarse.** Las diferencias sin explicar son bugs latentes; consolida mientras alguien todavía recuerde la intención original.
 - **Cuando estás copiando código que no entiendes.** Eso es [Programación de culto al cargo](../programación-de-culto-al-cargo/) además de duplicación, y la copia va a cargar con sus misterios.
 

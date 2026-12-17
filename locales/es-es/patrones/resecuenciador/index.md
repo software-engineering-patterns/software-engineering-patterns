@@ -61,7 +61,7 @@ Inserta un resecuenciador delante del consumidor sensible al orden. Para cada cl
 1. **Descarta los duplicados y los mensajes obsoletos**: cualquiera con un número de secuencia menor que el siguiente esperado, o que ya esté en el búfer.
 2. **Retiene en el búfer** el mensaje si va adelante del siguiente número esperado.
 3. **Libera** el mensaje si es exactamente el siguiente esperado, y luego sigue liberando del búfer mientras los números siguientes estén presentes.
-4. **Maneja los huecos** con una política: si el mensaje más antiguo del búfer lleva esperando más que un tiempo de espera de hueco, salta los números faltantes y continúa, o detente y levanta una alarma, según qué tan dañino sea un mensaje saltado.
+4. **Gestiona los huecos** con una política: si el mensaje más antiguo del búfer lleva esperando más que un tiempo de espera de hueco, salta los números faltantes y continúa, o detente y levanta una alarma, según lo dañino que sea un mensaje saltado.
 5. **Se protege a sí mismo** acotando el búfer y empujando hacia atrás (rechazando o retrasando el acuse de recibo) cuando se llena.
 
 Los participantes son:
@@ -239,7 +239,7 @@ export async function handleWebhook(accountId: string, sequence: number, event: 
 setInterval(() => void accountResequencer.checkGaps().catch(console.error), 10_000);
 ```
 
-Esta versión en memoria supone que todos los eventos de una cuenta dada llegan a la misma instancia del proceso, por ejemplo mediante enrutamiento con afinidad o una cola particionada por cuenta, y que las llamadas de una clave se manejan una a la vez. De otro modo, dos copias concurrentes del mismo evento podrían pasar ambas la revisión de «siguiente esperado» mientras la primera entrega todavía está esperando; una cola por clave o un consumidor de partición te da esa serialización gratis. Con varias instancias y sin afinidad, moverías el estado por clave a un almacén compartido y pondrías un candado por clave, lo cual es una buena razón para preferir de entrada la entrega particionada.
+Esta versión en memoria supone que todos los eventos de una cuenta dada llegan a la misma instancia del proceso, por ejemplo mediante enrutamiento con afinidad o una cola particionada por cuenta, y que las llamadas de una clave se procesan una a la vez. De otro modo, dos copias concurrentes del mismo evento podrían pasar ambas la revisión de «siguiente esperado» mientras la primera entrega todavía está esperando; una cola por clave o un consumidor de partición te da esa serialización gratis. Con varias instancias y sin afinidad, moverías el estado por clave a un almacén compartido y pondrías un candado por clave, lo cual es una buena razón para preferir de entrada la entrega particionada.
 
 ## Cuándo usarlo
 
@@ -251,7 +251,7 @@ Esta versión en memoria supone que todos los eventos de una cuenta dada llegan 
 ## Cuándo no usarlo
 
 - Tu broker puede conservar el orden por clave por ti, mediante claves de partición, sesiones de mensajes o grupos de mensajes FIFO. Usa eso, como en el patrón [Convoy secuencial](../convoy-secuencial/), en lugar de reconstruir el orden en el código de la aplicación.
-- Los mensajes no tienen números de secuencia confiables. Las marcas de tiempo de máquinas distintas no son un sustituto; los relojes se desfasan y hay empates.
+- Los mensajes no tienen números de secuencia fiables. Las marcas de tiempo de máquinas distintas no son un sustituto; los relojes se desfasan y hay empates.
 - El consumidor puede volverse insensible al orden, por ejemplo usando operaciones conmutativas, revisiones de versión o «gana el último escritor» sobre un número de versión. Eso normalmente es más barato y más robusto.
 - Necesitas combinar mensajes relacionados en uno. Eso es un [Agregador](../agregador/).
 - La latencia importa más que el orden, y los mensajes obsoletos pueden simplemente descartarse. Una revisión de versión en el consumidor basta.
@@ -262,11 +262,11 @@ Esta versión en memoria supone que todos los eventos de una cuenta dada llegan 
 | --- | --- |
 | Restaura el orden sin renunciar al paralelismo anterior | Agrega latencia: un mensaje tardío retrasa todo lo que viene detrás |
 | Mantiene simple la lógica sensible al orden más adelante | Con estado, con búferes que necesitan límites y persistencia |
-| Detecta de forma explícita los mensajes faltantes | El manejo de huecos es una decisión de negocio sin un valor predeterminado seguro |
+| Detecta de forma explícita los mensajes faltantes | La gestión de huecos es una decisión de negocio sin un valor predeterminado seguro |
 | Descarta duplicados y reintentos obsoletos como efecto secundario | Requiere números de secuencia sin huecos del productor |
 | Funciona por clave, así que los flujos no relacionados no se bloquean entre sí | Escalar horizontalmente necesita afinidad por clave o un estado compartido con candados |
 
-La tensión central está entre el orden y la vitalidad. Un resecuenciador estricto nunca entrega fuera de orden, pero un solo mensaje perdido detiene su clave para siempre. Uno indulgente sigue fluyendo al saltar los huecos, a costa de entregar de vez en cuando un historial incompleto. La mayoría de los sistemas necesitan ambos, elegidos por flujo: detenerse y alertar para los libros contables financieros, saltar y registrar para la telemetría. Elijas lo que elijas, haz visibles los huecos como métricas y alertas, porque una detención silenciosa se ve exactamente igual que un día tranquilo.
+La tensión central está entre el orden y la vitalidad. Un resecuenciador estricto nunca entrega fuera de orden, pero un solo mensaje perdido detiene su clave para siempre. Uno indulgente sigue fluyendo al saltar los huecos, a costa de entregar de vez en cuando un historial incompleto. La mayoría de los sistemas necesitan ambos, elegidos por flujo: detenerse y alertar para los libros contables financieros, saltar y registrar para la telemetría. Elijas lo que elijas, haz visibles los huecos como métricas y alertas, porque una detención silenciosa parece exactamente un día tranquilo.
 
 ## Notas de implementación
 

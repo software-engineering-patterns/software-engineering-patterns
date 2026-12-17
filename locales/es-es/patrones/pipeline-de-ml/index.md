@@ -3,7 +3,7 @@ title: Pipeline de ML
 slug: pipeline-de-ml
 category: ai-and-ml
 kind: pattern
-summary: Expresa la preparación de datos, el entrenamiento, la evaluación y el registro como un grafo versionado de pasos en contenedores que se pueden volver a correr de forma independiente, para que un modelo se pueda reconstruir de forma automática y reproducible.
+summary: Expresa la preparación de datos, el entrenamiento, la evaluación y el registro como un grafo versionado de pasos en contenedores que se pueden volver a ejecutar de forma independiente, para que un modelo se pueda reconstruir de forma automática y reproducible.
 aliases:
   - Pipeline de flujo de trabajo
   - Pipeline de entrenamiento
@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un pipeline de ML convierte los pasos que producen un modelo (ingesta, validación, transformación, entrenamiento, evaluación, registro) en un grafo declarado de pasos separados, cada uno con entradas y salidas tipadas, que corre un orquestador. Como cada paso está aislado, versionado y registra sus artefactos, puedes volver a correr un paso, usar la caché para el resto, reentrenar con un calendario o un disparador y saber exactamente cómo se hizo cualquier modelo. El pipeline, no el modelo, se vuelve aquello que desarrollas y entregas.
+Un pipeline de ML convierte los pasos que producen un modelo (ingesta, validación, transformación, entrenamiento, evaluación, registro) en un grafo declarado de pasos separados, cada uno con entradas y salidas tipadas, que ejecuta un orquestador. Como cada paso está aislado, versionado y registra sus artefactos, puedes volver a ejecutar un paso, usar la caché para el resto, reentrenar con un calendario o un disparador y saber exactamente cómo se hizo cualquier modelo. El pipeline, no el modelo, pasa a ser aquello que desarrollas y entregas.
 
 ## También conocido como
 
@@ -39,40 +39,40 @@ Pipeline de flujo de trabajo (Workflow Pipeline, el nombre que usan Lakshmanan, 
 
 ## Intención
 
-Hacer que la producción de modelos sea repetible, automatizable e inspeccionable dividiéndola en pasos bien definidos que se puedan desarrollar, probar, escalar y volver a correr de forma independiente, y conectando esos pasos mediante artefactos registrados en lugar de un estado compartido de notebook.
+Hacer que la producción de modelos sea repetible, automatizable e inspeccionable dividiéndola en pasos bien definidos que se puedan desarrollar, probar, escalar y volver a ejecutar de forma independiente, y conectando esos pasos mediante artefactos registrados en lugar de un estado compartido de notebook.
 
 ## Problema
 
-Una empresa minorista pronostica la demanda semanal de 40,000 productos para que los almacenes puedan pedir inventario. El primer modelo salió del notebook de una científica de datos: una celda que consultaba las ventas, unas cuantas celdas de [ingeniería de características](https://en.wikipedia.org/wiki/Feature_engineering), una celda de entrenamiento, una gráfica de errores y una celda final que copiaba el archivo del modelo a una unidad compartida. Cada lunes alguien abría el notebook, corría las celdas de arriba abajo, revisaba la gráfica a ojo y le avisaba al equipo de plataforma para desplegar.
+Una empresa minorista prevé la demanda semanal de 40 000 productos para que los almacenes puedan pedir inventario. El primer modelo salió del notebook de una científica de datos: una celda que consultaba las ventas, unas cuantas celdas de [ingeniería de características](https://en.wikipedia.org/wiki/Feature_engineering), una celda de entrenamiento, un gráfico de errores y una celda final que copiaba el archivo del modelo a una unidad compartida. Cada lunes alguien abría el notebook, ejecutaba las celdas de arriba abajo, revisaba el gráfico a ojo y le avisaba al equipo de plataforma para desplegar.
 
-Esto funcionó hasta que dejó de funcionar. La científica de datos se fue de vacaciones y su suplente corrió las celdas en otro orden, entrenando con características calculadas a partir de los datos de la semana pasada. Un cambio de esquema en el origen convirtió una bandera de promoción de booleano a cadena, el notebook trató en silencio a cada producto como «en promoción» y los pronósticos se duplicaron. Nadie lo notó hasta que los almacenes se llenaron de muebles de jardín. Cuando el equipo intentó reentrenar con más frecuencia para captar los cambios de temporada, descubrió que el notebook completo tardaba nueve horas en una máquina, sobre todo en un paso de características que solo necesitaba correr cuando cambiaban los datos crudos.
+Esto funcionó hasta que dejó de funcionar. La científica de datos se fue de vacaciones y su suplente ejecutó las celdas en otro orden, entrenando con características calculadas a partir de los datos de la semana pasada. Un cambio de esquema en el origen convirtió un indicador de promoción de booleano a cadena, el notebook trató en silencio a cada producto como «en promoción» y las previsiones se duplicaron. Nadie lo notó hasta que los almacenes se llenaron de muebles de jardín. Cuando el equipo intentó reentrenar con más frecuencia para captar los cambios de temporada, descubrió que el notebook completo tardaba nueve horas en una máquina, sobre todo en un paso de características que solo necesitaba ejecutarse cuando cambiaban los datos crudos.
 
-Sculley y sus colegas describen esta forma como «selvas de pipelines» y «código pegamento»: un sistema de ML en producción donde el modelo es una caja pequeña rodeada de scripts improvisados para la recolección, la extracción y la verificación de datos sobre los que nadie puede razonar. El problema no es el modelo. Es que el proceso que construye el modelo existe solo como una secuencia de acciones manuales.
+Sculley y sus colegas describen esta forma como «selvas de pipelines» y «código pegamento»: un sistema de ML en producción donde el modelo es una caja pequeña rodeada de scripts improvisados para la recopilación, la extracción y la verificación de datos sobre los que nadie puede razonar. El problema no es el modelo. Es que el proceso que construye el modelo existe solo como una secuencia de acciones manuales.
 
 ## Contexto y fuerzas
 
-- **Los modelos se deterioran.** La [deriva de concepto](https://en.wikipedia.org/wiki/Concept_drift) significa que un modelo se debe reentrenar con regularidad, así que el proceso de construcción corre muchas veces, no una.
+- **Los modelos se deterioran.** La [deriva de concepto](https://en.wikipedia.org/wiki/Concept_drift) significa que un modelo se debe reentrenar con regularidad, así que el proceso de construcción se ejecuta muchas veces, no una.
 - **Los pasos tienen formas muy distintas.** La validación de datos es barata, el cálculo de características es paralelo sobre los datos y pesado, el entrenamiento puede necesitar GPUs, la evaluación necesita la línea base de producción. Un solo script en una sola máquina no le queda bien a ninguno.
 - **Los datos son una entrada, tanto como el código.** Una reconstrucción con el mismo código y datos distintos da un modelo distinto, así que la reproducibilidad requiere fijar ambos.
-- **Las fallas silenciosas son las peligrosas.** Los datos malos rara vez tumban el entrenamiento; producen un modelo plausible pero equivocado.
-- **La velocidad de experimentación importa.** Las personas científicas de datos necesitan iterar rápido, y un proceso pesado que frena los experimentos se va a evadir.
+- **Los fallos silenciosos son los peligrosos.** Los datos malos rara vez tumban el entrenamiento; producen un modelo plausible pero equivocado.
+- **La velocidad de experimentación importa.** Las personas científicas de datos necesitan iterar rápido, y un proceso pesado que frena los experimentos se va a esquivar.
 - **La propiedad está dividida.** Los ingenieros de datos, los científicos de datos y los ingenieros de plataforma son dueños cada uno de partes del flujo y necesitan interfaces claras entre ellas.
 
 ## Solución
 
-Descompón la producción de modelos en pasos conectados como un [grafo acíclico dirigido](https://en.wikipedia.org/wiki/Directed_acyclic_graph) (DAG). Cada paso es una unidad en un contenedor con entradas y salidas declaradas y tipadas. Los pasos nunca comparten memoria ni archivos locales; se comunican solo mediante artefactos escritos en almacenamiento duradero y registrados en un almacén de metadatos. Un orquestador corre el grafo, en [orden topológico](https://en.wikipedia.org/wiki/Topological_sorting), en el cómputo que necesite cada paso.
+Descompón la producción de modelos en pasos conectados como un [grafo acíclico dirigido](https://en.wikipedia.org/wiki/Directed_acyclic_graph) (DAG). Cada paso es una unidad en un contenedor con entradas y salidas declaradas y tipadas. Los pasos nunca comparten memoria ni archivos locales; se comunican solo mediante artefactos escritos en almacenamiento duradero y registrados en un almacén de metadatos. Un orquestador ejecuta el grafo, en [orden topológico](https://en.wikipedia.org/wiki/Topological_sorting), en el cómputo que necesite cada paso.
 
 Los participantes son:
 
 - **Definición del pipeline**: código que declara los pasos, sus dependencias y sus parámetros. Se versiona en el control de código fuente como cualquier otro código.
 - **Pasos (componentes)**: programas autocontenidos, como la ingesta de datos, la validación de datos, la transformación, el entrenamiento, la evaluación y el registro. Cada uno es [idempotente](https://en.wikipedia.org/wiki/Idempotence): las mismas entradas producen salidas equivalentes.
 - **Artefactos**: conjuntos de datos, estadísticas, esquemas, características transformadas, modelos entrenados y informes de evaluación, cada uno guardado de forma inmutable e identificado por URI y hash de contenido.
-- **Almacén de metadatos**: registra cada corrida, cada ejecución de un paso y qué artefactos consumió y produjo cada una. De aquí salen el linaje y la caché.
-- **Orquestador**: programa los pasos, reintenta las fallas, guarda en caché los resultados cuyas entradas no cambiaron y expone el historial de corridas.
+- **Almacén de metadatos**: registra cada ejecución, cada ejecución de un paso y qué artefactos consumió y produjo cada una. De aquí salen el linaje y la caché.
+- **Orquestador**: programa los pasos, reintenta los fallos, guarda en caché los resultados cuyas entradas no cambiaron y expone el historial de ejecuciones.
 - **Compuertas**: pasos cuyo trabajo es detener el pipeline, como una verificación de esquema que falla ante datos inesperados o un paso de evaluación que se niega a registrar un modelo peor que el actual.
-- **Disparadores**: lo que inicia una corrida: un calendario, la llegada de datos nuevos, un cambio de código o una alerta de la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
+- **Disparadores**: lo que inicia una ejecución: un calendario, la llegada de datos nuevos, un cambio de código o una alerta de la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
 
-La salida de una corrida exitosa es una versión registrada del modelo con su linaje completo, que se entrega al [Versionado de modelos](../versionado-de-modelos/) para su promoción. El pipeline no despliega directamente a las personas usuarias; produce un candidato.
+La salida de una ejecución exitosa es una versión registrada del modelo con su linaje completo, que se entrega al [Versionado de modelos](../versionado-de-modelos/) para su promoción. El pipeline no despliega directamente a las personas usuarias; produce un candidato.
 
 ## Estructura
 
@@ -92,11 +92,11 @@ flowchart LR
     E -. artifacts and lineage .-> M
 ```
 
-Un disparador inicia una corrida. La ingesta toma una fotografía de los datos crudos para que la corrida quede fijada a ella. La validación compara el esquema y las estadísticas de la fotografía con lo esperado y detiene la corrida si divergen. La transformación calcula las características, idealmente con el mismo código que usa el servicio (ver [Transformación](../transformación/)). El entrenamiento produce un artefacto del modelo, y la evaluación lo compara con el modelo que está actualmente en producción usando los mismos datos reservados. Solo se registra un modelo que pasa la compuerta. Cada paso registra lo que leyó y escribió, así que una corrida posterior puede saltarse cualquier paso cuyas entradas no hayan cambiado.
+Un disparador inicia una ejecución. La ingesta toma una fotografía de los datos crudos para que la ejecución quede fijada a ella. La validación compara el esquema y las estadísticas de la fotografía con lo esperado y detiene la ejecución si divergen. La transformación calcula las características, idealmente con el mismo código que usa el servicio (ver [Transformación](../transformación/)). El entrenamiento produce un artefacto del modelo, y la evaluación lo compara con el modelo que está actualmente en producción usando los mismos datos reservados. Solo se registra un modelo que pasa la compuerta. Cada paso registra lo que leyó y escribió, así que una ejecución posterior puede saltarse cualquier paso cuyas entradas no hayan cambiado.
 
 ## Ejemplo
 
-Los pipelines reales corren en un orquestador como Kubeflow Pipelines, Apache Airflow o un servicio en la nube, con cada paso en su propio contenedor. El TypeScript de abajo muestra la mecánica esencial en miniatura: pasos tipados, un ejecutor de DAG con caché por hash de contenido, registro del linaje y compuertas. Los cuerpos de los pasos llaman a los servicios que hacen el trabajo pesado.
+Los pipelines reales se ejecutan en un orquestador como Kubeflow Pipelines, Apache Airflow o un servicio en la nube, con cada paso en su propio contenedor. El TypeScript de abajo muestra la mecánica esencial en miniatura: pasos tipados, un ejecutor de DAG con caché por hash de contenido, registro del linaje y compuertas. Los cuerpos de los pasos llaman a los servicios que hacen el trabajo pesado.
 
 ```typescript
 import { createHash } from "node:crypto";
@@ -182,7 +182,7 @@ export class PipelineRunner {
 }
 ```
 
-Aquí está el pipeline de pronóstico de demanda construido con esas piezas. Los pasos de validación y de evaluación son compuertas; el paso de registro entrega el resultado al registro de modelos.
+Aquí está el pipeline de previsión de demanda construido con esas piezas. Los pasos de validación y de evaluación son compuertas; el paso de registro entrega el resultado al registro de modelos.
 
 ```typescript
 declare const warehouse: { snapshotSales(weeks: number): Promise<Artifact> };
@@ -253,7 +253,7 @@ try {
 }
 ```
 
-Cambiar solo `learningRate` vuelve a correr el entrenamiento, la evaluación y el registro, mientras que los resultados de la ingesta, la validación y la transformación vienen de la caché. Un cambio de esquema en la bandera de promoción ahora detiene la corrida en la compuerta de validación en lugar de producir pronósticos duplicados, y cada modelo registrado apunta de vuelta a un ID de corrida cuyo linaje nombra la fotografía exacta de las ventas y el código de características. (En el paso de evaluación, un pipeline real calificaría contra una división reservada dedicada en lugar de las características de entrenamiento; el atajo mantiene corto el ejemplo).
+Cambiar solo `learningRate` vuelve a correr el entrenamiento, la evaluación y el registro, mientras que los resultados de la ingesta, la validación y la transformación vienen de la caché. Un cambio de esquema en el indicador de promoción ahora detiene la ejecución en la compuerta de validación en lugar de producir previsiones duplicadas, y cada modelo registrado apunta de vuelta a un ID de ejecución cuyo linaje nombra la fotografía exacta de las ventas y el código de características. (En el paso de evaluación, un pipeline real calificaría contra una división reservada dedicada en lugar de las características de entrenamiento; el atajo mantiene corto el ejemplo).
 
 ## Cuándo usarlo
 
@@ -269,37 +269,37 @@ Cambiar solo `learningRate` vuelve a correr el entrenamiento, la evaluación y e
 - La investigación exploratoria donde los pasos mismos cambian cada hora; formalizar demasiado pronto congela la forma equivocada. Promueve el trabajo a un pipeline una vez que se estabilice.
 - Un modelo entrenado una vez y reentrenado rara vez o nunca, como un clasificador congelado incrustado en una versión del firmware de un dispositivo.
 - Llamar a un modelo fundacional hospedado mediante una API sin entrenamiento ni ajuste fino; no hay nada que construir, aunque la evaluación todavía se puede automatizar.
-- Cuando una corrida completa tarda minutos en una máquina y la maneja una sola persona. Un solo script bien probado bajo control de versiones, con una verificación de datos al inicio, puede bastar hasta que aparezcan las fuerzas de arriba.
+- Cuando una ejecución completa tarda minutos en una máquina y la gestiona una sola persona. Un solo script bien probado bajo control de versiones, con una verificación de datos al inicio, puede bastar hasta que aparezcan las fuerzas de arriba.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Modelos reproducibles con linaje desde los datos hasta la predicción | El orquestador, el almacén de metadatos y los contenedores son infraestructura real que operar |
-| Las compuertas atrapan los datos malos y los modelos débiles antes de la publicación | Depurar a través de contenedores es más difícil que ir paso a paso en un notebook |
-| La caché y el cómputo por paso hacen que reentrenar sea más rápido y más barato | Las fronteras entre pasos agregan sobrecarga de serialización y costos de almacenamiento de artefactos |
+| Las compuertas detectan los datos malos y los modelos débiles antes de la publicación | Depurar a través de contenedores es más difícil que ir paso a paso en un notebook |
+| La caché y el cómputo por paso hacen que reentrenar sea más rápido y más barato | Las fronteras entre pasos añaden sobrecarga de serialización y costes de almacenamiento de artefactos |
 | Las interfaces claras permiten que los equipos sean dueños de los pasos de forma independiente | Una granularidad de pasos mal elegida crea monolitos o un enjambre de pasos diminutos |
 | Hace posible el entrenamiento continuo y los disparadores de reentrenamiento automatizados | Los umbrales de las compuertas necesitan ajuste; demasiado estrictos bloquean buenos modelos, demasiado laxos dejan pasar los malos |
 
-La tensión central está entre el rigor y la velocidad de iteración. Cada frontera, esquema y compuerta agrega seguridad y cuesta flexibilidad, y las personas científicas de datos van a rodear un pipeline que convierte un experimento de una línea en una hora de espera. Resuélvelo permitiendo que el mismo código de los pasos corra localmente contra muestras pequeñas y en el orquestador a escala completa, usando la caché de forma agresiva para que solo se vuelvan a correr los pasos que cambiaron, y empezando con pocos pasos gruesos (ingesta, validación, entrenamiento, evaluación) que solo divides cuando las necesidades de cómputo o la propiedad de un paso divergen.
+La tensión central está entre el rigor y la velocidad de iteración. Cada frontera, esquema y compuerta añade seguridad y cuesta flexibilidad, y las personas científicas de datos van a rodear un pipeline que convierte un experimento de una línea en una hora de espera. Resuélvelo permitiendo que el mismo código de los pasos se ejecute localmente contra muestras pequeñas y en el orquestador a escala completa, usando la caché de forma agresiva para que solo se vuelvan a ejecutar los pasos que cambiaron, y empezando con pocos pasos gruesos (ingesta, validación, entrenamiento, evaluación) que solo divides cuando las necesidades de cómputo o la propiedad de un paso divergen.
 
 ## Notas de implementación
 
-- **Distingue esto de un pipeline de despliegue.** Un [Pipeline de despliegue](../pipeline-de-despliegue/) compila y publica código. Un pipeline de ML es en sí mismo código que un pipeline de despliegue debería probar y publicar; sus corridas producen modelos. Las configuraciones maduras tienen ambos, más un camino de publicación para los modelos mediante el [Versionado de modelos](../versionado-de-modelos/).
+- **Distingue esto de un pipeline de despliegue.** Un [Pipeline de despliegue](../pipeline-de-despliegue/) compila y publica código. Un pipeline de ML es en sí mismo código que un pipeline de despliegue debería probar y publicar; sus ejecuciones producen modelos. Las configuraciones maduras tienen ambos, más un camino de publicación para los modelos mediante el [Versionado de modelos](../versionado-de-modelos/).
 - **Distingue esto de Tuberías y filtros.** [Tuberías y filtros](../tuberías-y-filtros/) transmite registros a través de etapas dentro del proceso o por mensajería. Los pasos de un pipeline de ML intercambian artefactos completos por lotes, y su valor viene de la caché, el linaje y las compuertas.
-- **Comparte el código de transformación con el servicio.** El desfase entre entrenamiento y servicio es la falla clásica. Usa [Transformación](../transformación/) o un [Almacén de características](../almacén-de-características/) para que el paso de transformación y el camino de servicio corran la misma lógica.
+- **Comparte el código de transformación con el servicio.** El desfase entre entrenamiento y servicio es el fallo clásico. Usa [Transformación](../transformación/) o un [Almacén de características](../almacén-de-características/) para que el paso de transformación y el camino de servicio ejecuten la misma lógica.
 - **Fija los datos, no solo el código.** La ingesta debería tomar una fotografía o referenciar una versión inmutable de los datos de origen; una consulta contra una tabla viva no es reproducible.
-- **Valida las distribuciones, no solo los esquemas.** Una columna con el tipo correcto y el doble del promedio usual es la falla más común. Compara las estadísticas con una línea base.
-- **Haz que los pasos sean idempotentes y reintentables.** El orquestador los va a reintentar y volver a correr. Para los pasos de entrenamiento largos, escribe [Puntos de control](../puntos-de-control/) para que un reintento continúe en lugar de reiniciar.
+- **Valida las distribuciones, no solo los esquemas.** Una columna con el tipo correcto y el doble de la media habitual es el fallo más común. Compara las estadísticas con una línea base.
+- **Haz que los pasos sean idempotentes y reintentables.** El orquestador los va a reintentar y volver a ejecutar. Para los pasos de entrenamiento largos, escribe [Puntos de control](../puntos-de-control/) para que un reintento continúe en lugar de reiniciar.
 - **Versiona el código de los pasos de forma explícita.** Las claves de la caché deben incluir la versión del código del paso, o una corrección de bug se va a saltar porque las entradas parecen no haber cambiado.
-- **Prueba el pipeline mismo.** Córrelo de punta a punta en la integración continua con un conjunto de datos de prueba diminuto, y haz pruebas unitarias de la lógica de cada paso. El ML Test Score de Breck y sus colegas es una lista de verificación útil.
-- **Aquí prefiere la orquestación a la coreografía.** Un motor central de [Orquestación](../orquestación/) con un historial de corridas visible le queda mucho mejor al trabajo de ML que pasos que reaccionan a los eventos de los demás.
+- **Prueba el pipeline mismo.** Ejecútalo de punta a punta en la integración continua con un conjunto de datos de prueba diminuto, y haz pruebas unitarias de la lógica de cada paso. El ML Test Score de Breck y sus colegas es una lista de verificación útil.
+- **Aquí prefiere la orquestación a la coreografía.** Un motor central de [Orquestación](../orquestación/) con un historial de ejecuciones visible le queda mucho mejor al trabajo de ML que pasos que reaccionan a los eventos de los demás.
 
 ## Usos conocidos
 
-- TensorFlow Extended (TFX) define componentes estándar (ExampleGen, StatisticsGen, SchemaGen, ExampleValidator, Transform, Trainer, Evaluator, Pusher) y los corre en orquestadores como Kubeflow Pipelines o Apache Airflow.
-- Kubeflow Pipelines corre pasos en contenedores como un DAG sobre Kubernetes con seguimiento de artefactos y caché.
-- Vertex AI Pipelines y los pipelines de Azure Machine Learning proporcionan ejecución administrada de pipelines con linaje y reutilización de pasos.
+- TensorFlow Extended (TFX) define componentes estándar (ExampleGen, StatisticsGen, SchemaGen, ExampleValidator, Transform, Trainer, Evaluator, Pusher) y los ejecuta en orquestadores como Kubeflow Pipelines o Apache Airflow.
+- Kubeflow Pipelines ejecuta pasos en contenedores como un DAG sobre Kubernetes con seguimiento de artefactos y caché.
+- Vertex AI Pipelines y los pipelines de Azure Machine Learning proporcionan ejecución gestionada de pipelines con linaje y reutilización de pasos.
 - Apache Airflow se usa mucho para programar DAGs de entrenamiento y de calificación por lotes.
 - La plataforma Michelangelo de Uber estandarizó el flujo de gestionar datos, entrenar, evaluar y desplegar modelos entre los equipos de Uber.
 
@@ -312,7 +312,7 @@ La tensión central está entre el rigor y la velocidad de iteración. Cada fron
 - [Pipeline de despliegue](../pipeline-de-despliegue/): la contraparte para la publicación de código, que debería probar y entregar la propia definición del pipeline.
 - [Tuberías y filtros](../tuberías-y-filtros/): una descomposición relacionada para transmitir registros, sin caché de artefactos ni compuertas.
 - [Orquestación](../orquestación/): el estilo de coordinación que usa el ejecutor de un pipeline de ML.
-- [Puntos de control](../puntos-de-control/): permiten que los pasos de entrenamiento largos continúen después de una falla.
+- [Puntos de control](../puntos-de-control/): permiten que los pasos de entrenamiento largos continúen después de un fallo.
 
 ## Referencias y lecturas adicionales
 

@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-El control de concurrencia optimista (OCC, por sus siglas en inglés) supone que los conflictos son raros y no bloquea nada mientras el trabajo está en curso. Cada transacción lee lo que necesita, calcula sus cambios en privado y, al confirmar, revisa que los datos que leyó sigan siendo la versión que vio. Si lo son, los cambios se escriben; si no, la transacción se aborta y se reintenta o se reporta como un conflicto.
+El control de concurrencia optimista (OCC, por sus siglas en inglés) supone que los conflictos son raros y no bloquea nada mientras el trabajo está en curso. Cada transacción lee lo que necesita, calcula sus cambios en privado y, al confirmar, revisa que los datos que leyó sigan siendo la versión que vio. Si lo son, los cambios se escriben; si no, la transacción se aborta y se reintenta o se notifica como un conflicto.
 
 ## También conocido como
 
@@ -51,7 +51,7 @@ El mismo problema aparece con las personas. Una persona de soporte abre el formu
 ## Contexto y fuerzas
 
 - **Los conflictos son poco comunes.** La mayoría de las transacciones concurrentes tocan registros distintos.
-- **Esperar es costoso.** Los candados agregan latencia, reducen el rendimiento y arriesgan el [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) y los candados atorados.
+- **Esperar es costoso.** Los candados agregan latencia, reducen el rendimiento y arriesgan el [interbloqueo](https://en.wikipedia.org/wiki/Deadlock) y los candados atascados.
 - **Las actualizaciones perdidas son inaceptables.** Las sobrescrituras silenciosas corrompen inventarios, saldos y documentos.
 - **Cierto trabajo abarca periodos largos.** Las ediciones de las personas usuarias y los flujos de varias solicitudes no pueden retener candados.
 - **El retrabajo debe ser costeable.** Una transacción abortada rehace sus lecturas y su cómputo, lo que está bien si eso es barato y no tiene efectos secundarios.
@@ -65,14 +65,14 @@ H. T. Kung y John T. Robinson describieron el esquema en 1981 en tres fases:
 2. **Fase de validación.** Al confirmar, el sistema revisa si algún elemento que leyó la transacción fue cambiado por una transacción que confirmó después de la lectura.
 3. **Fase de escritura.** Si la validación pasa, las escrituras privadas se vuelven visibles. Si no, la transacción se aborta.
 
-En el código de aplicación, la forma más común es una **columna de versión** combinada con una escritura condicional. Cada fila lleva un número de versión (o una marca de tiempo, un hash o un ETag). La actualización dice «asigna estos valores, e incrementa la versión, solo donde la versión siga siendo la que leí». La base de datos realiza la validación y la escritura como una sola sentencia atómica. Si se afectaron cero filas, alguien más llegó primero.
+En el código de aplicación, la forma más común es una **columna de versión** combinada con una escritura condicional. Cada fila lleva un número de versión (o una marca de tiempo, un hash o un ETag). La actualización dice «asigna estos valores, e incrementa la versión, solo donde la versión siga siendo la que leí». La base de datos realiza la validación y la escritura como una sola sentencia atómica. Si se afectaron cero filas, otra transacción llegó primero.
 
 Los participantes son:
 
 - **Registro versionado**: datos más una versión que cambia en cada escritura.
 - **Transacción**: lee registros y recuerda sus versiones.
 - **Validador**: la escritura condicional, la operación de comparar e intercambiar o la revisión al confirmar.
-- **Manejador de conflictos**: reintenta todo el ciclo de leer, calcular y escribir, fusiona o le reporta el conflicto a quien llama.
+- **Manejador de conflictos**: reintenta todo el ciclo de leer, calcular y escribir, fusiona o le notifica el conflicto a quien llama.
 
 El reintento debe empezar con una lectura fresca. Reintentar solo la escritura con los mismos valores desactualizados simplemente fallaría otra vez o, peor, tendría éxito contra una revisión de versión que te saltaste.
 
@@ -99,7 +99,7 @@ Ambos checkouts leen la versión 7 y avanzan sin bloquearse entre sí. A confirm
 
 ## Ejemplo
 
-El repositorio de abajo usa una columna de versión y un `UPDATE` condicional. La interfaz `Db` coincide con la forma de los clientes de PostgreSQL comunes, donde `rowCount` reporta cuántas filas cambiaron.
+El repositorio de abajo usa una columna de versión y un `UPDATE` condicional. La interfaz `Db` coincide con la forma de los clientes de PostgreSQL comunes, donde `rowCount` indica cuántas filas cambiaron.
 
 ```typescript
 interface QueryResult<Row> { rows: Row[]; rowCount: number | null }
@@ -221,19 +221,19 @@ Un manejador de producción también distinguiría «no existe ese cliente» (40
 | No se retienen candados durante el trabajo, así que no hay esperas por candados ni interbloqueos | Las transacciones en conflicto se abortan y rehacen su trabajo |
 | Alto rendimiento cuando los conflictos son raros | El rendimiento se desploma bajo una contención alta |
 | Funciona a través de solicitudes y del tiempo para pensar de las personas usuarias | Cada escritor debe respetar la revisión de versión, o no sirve de nada |
-| Simple de implementar con una columna de versión | Los conflictos deben manejarse: reintentar, fusionar o mostrárselos a la persona usuaria |
+| Simple de implementar con una columna de versión | Los conflictos deben gestionarse: reintentar, fusionar o mostrárselos a la persona usuaria |
 | Se mapea limpiamente a los ETags de HTTP y a las escrituras condicionales | Las transacciones largas o grandes pueden morir de inanición |
 
-La tensión central está entre esperar y rehacer. El bloqueo pesimista hace que todos esperen por si hay un conflicto; el control optimista deja que todos avancen y hace que los perdedores rehagan su trabajo. Cuál es más barato depende casi por completo de la tasa de conflictos y del costo de rehacer. Mide las tasas de conflicto por tipo de entidad: lo optimista suele ser lo correcto para la cola larga de registros ordinarios, y el puñado de registros de verdad calientes merece un diseño distinto.
+La tensión central está entre esperar y rehacer. El bloqueo pesimista hace que todos esperen por si hay un conflicto; el control optimista deja que todos avancen y hace que los perdedores rehagan su trabajo. Cuál es más barato depende casi por completo de la tasa de conflictos y del coste de rehacer. Mide las tasas de conflicto por tipo de entidad: lo optimista suele ser lo correcto para la cola larga de registros ordinarios, y el puñado de registros de verdad calientes merece un diseño distinto.
 
 ## Notas de implementación
 
 - **Versión, no marca de tiempo, cuando puedas.** Un entero que crece de forma monótona no tiene ambigüedad. Las marcas de tiempo pueden coincidir dentro de la resolución del reloj y desviarse entre servidores.
 - **Cada camino de escritura debe revisar.** Un script de administración que actualiza filas sin el predicado de versión reintroduce las actualizaciones perdidas. Muchos mapeadores objeto-relacionales (`@Version` de Hibernate, los tokens de concurrencia de Entity Framework) agregan la revisión automáticamente.
 - **Vuelve a leer y a decidir al reintentar.** La regla de negocio debe evaluarse de nuevo contra el estado fresco, como hace `reserveStock`.
-- **Acota los reintentos y agrega fluctuación.** Combina el ciclo de reintentos con el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) y ríndete después de unos cuantos intentos con un error claro.
+- **Acota los reintentos y agrega fluctuación.** Combina el bucle de reintentos con el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/) y ríndete después de unos cuantos intentos con un error claro.
 - **Valida todo el conjunto de lectura cuando importe.** Una revisión de versión sobre la fila que escribes no protege las decisiones basadas en otras filas que leíste. Incluye esas versiones en la revisión, o usa el aislamiento serializable de la base de datos.
-- **Conoce tu nivel de aislamiento.** Muchas bases de datos implementan el [control de concurrencia multiversión](https://en.wikipedia.org/wiki/Multiversion_concurrency_control) y el [aislamiento de instantánea](https://en.wikipedia.org/wiki/Snapshot_isolation), que son optimistas en sí mismos. El nivel serializable de PostgreSQL aborta las transacciones en conflicto con una falla de serialización que debes reintentar.
+- **Conoce tu nivel de aislamiento.** Muchas bases de datos implementan el [control de concurrencia multiversión](https://en.wikipedia.org/wiki/Multiversion_concurrency_control) y el [aislamiento de instantánea](https://en.wikipedia.org/wiki/Snapshot_isolation), que son optimistas en sí mismos. El nivel serializable de PostgreSQL aborta las transacciones en conflicto con un fallo de serialización que debes reintentar.
 - **Haz observables los conflictos.** Cuenta los errores de conflicto por entidad; una tasa en aumento es tu señal de que un registro se ha vuelto caliente.
 
 ## Usos conocidos
@@ -254,7 +254,7 @@ La tensión central está entre esperar y rehacer. El bloqueo pesimista hace que
 - [Solicitud condicional](../solicitud-condicional/): lleva la revisión de versión sobre HTTP con ETags.
 - [Reintento](../reintento/): la respuesta habitual a un conflicto, que vuelve a ejecutar todo el ciclo de leer, validar y escribir.
 - [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/): evita que las transacciones reintentadas vuelvan a chocar.
-- [Unidad de trabajo](../unidad-de-trabajo/): rastrea los objetos cambiados y puede aplicar la revisión de versión a cada uno cuando confirma.
+- [Unidad de trabajo](../unidad-de-trabajo/): registra los objetos cambiados y puede aplicar la revisión de versión a cada uno cuando confirma.
 
 ## Referencias y lecturas adicionales
 

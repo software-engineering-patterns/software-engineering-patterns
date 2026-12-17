@@ -3,7 +3,7 @@ title: Agregación de registros
 slug: agregación-de-registros
 category: devops
 kind: pattern
-summary: Junta los logs de cada instancia de servicio en un almacén central y consultable para que puedas investigar el comportamiento de todo el sistema.
+summary: Reúne los logs de cada instancia de servicio en un almacén central y consultable para que puedas investigar el comportamiento de todo el sistema.
 aliases:
   - Registro centralizado
   - Gestión de logs
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La agregación de registros envía la salida de logs de cada proceso, contenedor y host a un servicio central que la analiza, la indexa y la retiene, y te permite buscar y alertar sobre todo eso a la vez. En lugar de entrar a doce máquinas para hacer grep en doce archivos, corres una sola consulta sobre toda la flota, filtrada por servicio, hora, ID de petición o cualquier otro campo. Es la base que hace utilizables los logs en cuanto un sistema tiene más que un puñado de instancias.
+La agregación de registros envía la salida de logs de cada proceso, contenedor y host a un servicio central que la analiza, la indexa y la retiene, y te permite buscar y alertar sobre todo eso a la vez. En lugar de entrar a doce máquinas para hacer grep en doce archivos, ejecutas una sola consulta sobre toda la flota, filtrada por servicio, hora, ID de petición o cualquier otro campo. Es la base que hace utilizables los logs en cuanto un sistema tiene más que un puñado de instancias.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Hacer que cada evento de log de un sistema distribuido, efímero y escalado hori
 
 Una plataforma de facturación opera 14 servicios en Kubernetes. Cada servicio tiene entre 3 y 40 pods, y el escalador automático reemplaza pods todo el día. Un cliente dice que su factura se envió por correo dos veces ayer a eso de las 14:05.
 
-Para averiguar por qué, necesitas los logs de la API de facturas, del worker de correo y del programador de ese minuto. Los pods que atendieron la petición ya no existen; cuando el escalador automático los quitó, sus logs de contenedor se fueron con ellos. Los que todavía existen guardan cada uno unos cuantos megabytes de salida reciente en su nodo. Incluso con acceso, correrías `kubectl logs` contra docenas de pods, adivinarías el desfase de reloj entre nodos y pegarías fragmentos en un editor de texto para alinearlos.
+Para averiguar por qué, necesitas los logs de la API de facturas, del worker de correo y del programador de ese minuto. Los pods que atendieron la petición ya no existen; cuando el escalador automático los quitó, sus logs de contenedor se fueron con ellos. Los que todavía existen guardan cada uno unos cuantos megabytes de salida reciente en su nodo. Incluso con acceso, ejecutarías `kubectl logs` contra docenas de pods, adivinarías el desfase de reloj entre nodos y pegarías fragmentos en un editor de texto para alinearlos.
 
 Mientras tanto, el equipo de seguridad pregunta si alguien intentó iniciar sesión con una API key filtrada la semana pasada, lo que requiere buscar en cada instancia del gateway durante siete días. Esos datos simplemente ya no existen.
 
@@ -54,19 +54,19 @@ Los logs que solo viven donde se escribieron son efímeros, están dispersos y s
 - **Las instancias son efímeras.** Los contenedores, las funciones serverless y las máquinas virtuales con escalado automático se llevan sus discos locales con ellos.
 - **Las preguntas abarcan servicios.** Los incidentes rara vez se quedan dentro de un componente, así que necesitas ver los logs de varios servicios lado a lado en una sola línea de tiempo.
 - **El volumen es grande y llega en ráfagas.** Un incidente a menudo multiplica el volumen de logs justo cuando más necesitas que el pipeline aguante.
-- **Registrar no debe dañar a la aplicación.** Un backend de logs lento o no disponible nunca debe bloquear el manejo de las peticiones ni tumbar el servicio.
+- **Registrar no debe dañar a la aplicación.** Un backend de logs lento o no disponible nunca debe bloquear la gestión de las peticiones ni tumbar el servicio.
 - **La retención cuesta dinero y conlleva riesgo.** Guardar todo para siempre es caro, y los logs pueden contener datos personales sujetos a regulación.
-- **Distintos consumidores quieren cosas distintas.** Quienes desarrollan quieren logs recientes y detallados; seguridad quiere una retención larga de un subconjunto; finanzas no quiere nada del costo.
+- **Distintos consumidores quieren cosas distintas.** Quienes desarrollan quieren logs recientes y detallados; seguridad quiere una retención larga de un subconjunto; finanzas no quiere nada del coste.
 
 ## Solución
 
-Trata los logs como un flujo de eventos que cada proceso escribe y que un pipeline aparte se lleva. La aplicación escribe un evento por línea en la salida estándar (o en un socket o archivo local), como recomienda The Twelve-Factor App. Un agente de recolección en cada nodo, o un [Sidecar](../sidecar/) junto a cada proceso, lee esos flujos, agrega metadatos que la aplicación no conoce (nodo, pod, región, versión del despliegue) y reenvía los eventos a un pipeline central. El pipeline analiza y normaliza los eventos, oculta los campos sensibles y los escribe en un almacén hecho para buscar sobre datos ordenados en el tiempo. Una interfaz de consultas permite a las personas buscar, armar tableros y definir alertas.
+Trata los logs como un flujo de eventos que cada proceso escribe y que un pipeline aparte se lleva. La aplicación escribe un evento por línea en la salida estándar (o en un socket o archivo local), como recomienda The Twelve-Factor App. Un agente de recolección en cada nodo, o un [Sidecar](../sidecar/) junto a cada proceso, lee esos flujos, añade metadatos que la aplicación no conoce (nodo, pod, región, versión del despliegue) y reenvía los eventos a un pipeline central. El pipeline analiza y normaliza los eventos, oculta los campos sensibles y los escribe en un almacén hecho para buscar sobre datos ordenados en el tiempo. Una interfaz de consultas permite a las personas buscar, montar paneles y definir alertas.
 
 Los participantes son:
 
 - **Productores**: los procesos de la aplicación que emiten eventos de log, idealmente como registros de [Registro estructurado](../registro-estructurado/).
-- **Recolector o agente**: sigue la salida, guarda en búfer en disco si la red está caída, enriquece y reenvía. Fluent Bit, Vector y el OpenTelemetry Collector son opciones comunes.
-- **Transporte y búfer**: a menudo una cola o un log durable como Kafka entre los recolectores y el almacenamiento, que absorbe las ráfagas y desacopla la ingesta de la indexación.
+- **Colector o agente**: sigue la salida, guarda en búfer en disco si la red está caída, enriquece y reenvía. Fluent Bit, Vector y el OpenTelemetry Collector son opciones comunes.
+- **Transporte y búfer**: a menudo una cola o un log durable como Kafka entre los colectores y el almacenamiento, que absorbe las ráfagas y desacopla la ingesta de la indexación.
 - **Etapa de procesamiento**: analiza las líneas no estructuradas, normaliza los nombres de los campos, oculta los secretos y los datos personales, descarta el ruido y dirige según el tipo.
 - **Almacenamiento e índice**: un índice de texto completo (Elasticsearch, OpenSearch), un almacén de objetos indexado por etiquetas (Grafana Loki) o una base de datos columnar, por lo general con niveles caliente, tibio y de archivo.
 - **Consulta, visualización y alertas**: donde las personas y las reglas de alerta leen los datos.
@@ -93,11 +93,11 @@ flowchart LR
     HOT --> Q[Search, dashboards, alerts]
 ```
 
-Las aplicaciones solo escriben líneas. Los agentes de cada nodo las recogen, agregan los metadatos de Kubernetes y las reenvían con un búfer local. Un búfer de ingesta durable suaviza las ráfagas. La etapa de procesamiento hace cumplir el esquema y las reglas de ocultamiento en un solo lugar, y luego dirige los eventos a un nivel caliente consultable y a un archivo barato. Las cargas de trabajo sin un agente de nodo, como algunos trabajos por lotes o funciones serverless, envían directamente al endpoint de ingesta.
+Las aplicaciones solo escriben líneas. Los agentes de cada nodo las recogen, añaden los metadatos de Kubernetes y las reenvían con un búfer local. Un búfer de ingesta durable suaviza las ráfagas. La etapa de procesamiento hace cumplir el esquema y las reglas de ocultamiento en un solo lugar, y después dirige los eventos a un nivel caliente consultable y a un archivo barato. Las cargas de trabajo sin un agente de nodo, como algunos trabajos por lotes o funciones serverless, envían directamente al endpoint de ingesta.
 
 ## Ejemplo
 
-Para los servicios de larga duración en una plataforma con agentes de nodo, el lado de la aplicación de la agregación de registros es casi nada: escribe un objeto JSON por línea en stdout y deja que el agente haga el resto. El código de aplicación interesante aparece donde no hay agente, como un trabajo nocturno por lotes en un runner administrado. Ahí, la aplicación debe enviar sus propios logs sin dejar que el camino de los logs ponga en peligro el trabajo. El enviador de abajo agrupa los registros en lotes, acota su memoria, reintenta con backoff, oculta los campos sensibles y reporta sus propias pérdidas en lugar de esconderlas.
+Para los servicios de larga duración en una plataforma con agentes de nodo, el lado de la aplicación de la agregación de registros es casi nada: escribe un objeto JSON por línea en stdout y deja que el agente haga el resto. El código de aplicación interesante aparece donde no hay agente, como un trabajo nocturno por lotes en un runner gestionado. Ahí, la aplicación debe enviar sus propios logs sin dejar que el camino de los logs ponga en peligro el trabajo. El enviador de abajo agrupa los registros en lotes, acota su memoria, reintenta con backoff, oculta los campos sensibles e informa de sus propias pérdidas en lugar de esconderlas.
 
 ```typescript
 type Level = "debug" | "info" | "warn" | "error";
@@ -253,14 +253,14 @@ export async function runNightlyInvoicing(runDate: string): Promise<void> {
 }
 ```
 
-Una vez que estos eventos llegan al almacén central, la pregunta del correo duplicado del Problema se vuelve una sola consulta: filtra por `customer_id` y una ventana de cinco minutos en todos los servicios, ordena por marca de tiempo y lee la historia. El campo `run_id` agrupa cada evento de una ejecución, y la advertencia `dropped_count` te dice con honestidad cuando la imagen está incompleta.
+Una vez que estos eventos llegan al almacén central, la pregunta del correo duplicado del Problema pasa a ser una sola consulta: filtra por `customer_id` y una ventana de cinco minutos en todos los servicios, ordena por marca de tiempo y lee la historia. El campo `run_id` agrupa cada evento de una ejecución, y la advertencia `dropped_count` te dice con honestidad cuando la imagen está incompleta.
 
 ## Cuándo usarlo
 
 - Operas más que unas cuantas instancias de cualquier cosa, sobre todo en contenedores, grupos de escalado automático o plataformas serverless donde los discos locales son efímeros.
 - Las investigaciones requieren con regularidad leer juntos los logs de varios servicios.
 - Necesitas una retención más allá de la vida de una instancia, para depurar, para investigaciones de seguridad o para cumplimiento.
-- Quieres alertas sobre patrones de logs (un pico de fallas de autenticación, un mensaje de error específico) en toda la flota.
+- Quieres alertas sobre patrones de logs (un pico de fallos de autenticación, un mensaje de error específico) en toda la flota.
 - Varios equipos necesitan acceso de autoservicio a los diagnósticos de producción sin acceso de shell a los hosts de producción.
 
 ## Cuándo no usarlo
@@ -275,32 +275,32 @@ Una vez que estos eventos llegan al almacén central, la pregunta del correo dup
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Un solo lugar para buscar en todos los servicios, en instancias pasadas y presentes | La ingesta, la indexación y la retención son un costo continuo importante |
-| Sobrevive a la rotación de instancias y soporta una retención larga | Otro sistema crítico que operar, escalar y asegurar |
-| Las líneas de tiempo entre servicios hacen rápida la investigación de incidentes | El almacén central concentra datos sensibles y se vuelve un blanco atractivo |
-| Habilita las alertas y los tableros basados en logs | El retraso y las pérdidas del pipeline significan que los logs pueden llegar tarde o incompletos durante los incidentes |
+| Un solo lugar para buscar en todos los servicios, en instancias pasadas y presentes | La ingesta, la indexación y la retención son un coste continuo importante |
+| Sobrevive a la rotación de instancias y admite una retención larga | Otro sistema crítico que operar, escalar y asegurar |
+| Las líneas de tiempo entre servicios hacen rápida la investigación de incidentes | El almacén central concentra datos sensibles y se convierte en un blanco atractivo |
+| Habilita las alertas y los paneles basados en logs | El retraso y las pérdidas del pipeline significan que los logs pueden llegar tarde o incompletos durante los incidentes |
 | Acceso de autoservicio sin acceso de shell a producción | Sin un esquema compartido, las consultas sobre los formatos de distintos equipos siguen siendo dolorosas |
 
-La tensión central está entre la completitud y el costo. Cada campo que conservas y cada día que lo retienes suma a una factura que crece con el tráfico, mientras que cada línea que descartas es una que podrías necesitar en el siguiente incidente. Adminístralo de forma explícita: haz estructurados los logs para que se compriman y se consulten bien, fija los niveles de log con sensatez, muestrea en el origen los eventos repetitivos de alto volumen, organiza el almacenamiento en niveles por antigüedad y dale a cada categoría de log un periodo de retención elegido según su propósito y no por omisión.
+La tensión central está entre la completitud y el coste. Cada campo que conservas y cada día que lo retienes suma a una factura que crece con el tráfico, mientras que cada línea que descartas es una que podrías necesitar en el siguiente incidente. Gestiónalo de forma explícita: haz estructurados los logs para que se compriman y se consulten bien, fija los niveles de log con sensatez, muestrea en el origen los eventos repetitivos de alto volumen, organiza el almacenamiento en niveles por antigüedad y dale a cada categoría de log un periodo de retención elegido según su propósito y no por omisión.
 
 ## Notas de implementación
 
 - **Escribe a stdout, no a la red, en los servicios de larga duración.** Deja que el agente de la plataforma se encargue del búfer, los reintentos y la contrapresión. Envía directamente solo donde no exista un agente, como en el ejemplo.
 - **Nunca bloquees el camino de la petición por los logs.** Los búferes deben estar acotados, y la política cuando se llenan (descartar primero la depuración, contar las pérdidas) debe ser deliberada.
-- **Incluye campos de correlación en todos lados.** Un ID de petición o, mejor, el trace ID del [Rastreo distribuido](../rastreo-distribuido/) te permite pasar de un trace a sus logs. Consulta también [Identificador de correlación](../identificador-de-correlación/).
+- **Incluye campos de correlación en todas partes.** Un ID de petición o, mejor, el trace ID del [Rastreo distribuido](../rastreo-distribuido/) te permite pasar de un trace a sus logs. Consulta también [Identificador de correlación](../identificador-de-correlación/).
 - **Oculta de forma central y en el origen.** Oculta en la aplicación, donde conoces la semántica, y otra vez en la etapa de procesamiento como red de seguridad. El OWASP Logging Cheat Sheet lista lo que nunca se debe registrar.
-- **Pónganse de acuerdo en los nombres de los campos.** Adopta un esquema compartido, como las convenciones semánticas de OpenTelemetry o el Elastic Common Schema, para que `service.name` signifique lo mismo en todos lados.
+- **Poneos de acuerdo en los nombres de los campos.** Adopta un esquema compartido, como las convenciones semánticas de OpenTelemetry o el Elastic Common Schema, para que `service.name` signifique lo mismo en todas partes.
 - **Usa marcas de tiempo en UTC con precisión de fracciones de segundo**, generadas por el productor, y mantén sana la sincronización de relojes en los hosts.
-- **Monitorea el pipeline mismo.** Sigue como métricas el retraso de ingesta, los eventos descartados y las fallas de análisis; una caída silenciosa de los logs se descubre en el peor momento.
+- **Monitoriza el pipeline mismo.** Sigue como métricas el retraso de ingesta, los eventos descartados y los fallos de análisis; una caída silenciosa de los logs se descubre en el peor momento.
 - **Controla el acceso.** Los logs a menudo contienen identificadores y a veces datos personales. Restringe quién puede consultar qué índices, y audita el acceso.
 
 ## Usos conocidos
 
 - El Elastic Stack (Elasticsearch, Logstash, Kibana y Beats) y su fork OpenSearch se usan mucho para la agregación de logs de texto completo.
-- Grafana Loki indexa solo las etiquetas y guarda fragmentos de logs comprimidos en almacenamiento de objetos, cambiando flexibilidad de consulta por un costo menor.
+- Grafana Loki indexa solo las etiquetas y guarda fragmentos de logs comprimidos en almacenamiento de objetos, cambiando flexibilidad de consulta por un coste menor.
 - Fluentd y Fluent Bit (proyectos de la CNCF), Vector y el OpenTelemetry Collector son agentes comunes de recolección y procesamiento.
 - Kubernetes documenta los agentes de logs a nivel de nodo y los contenedores sidecar como arquitecturas estándar de logs del clúster.
-- Los servicios administrados incluyen Amazon CloudWatch Logs, Azure Monitor Logs, Google Cloud Logging, Splunk y Datadog Log Management.
+- Los servicios gestionados incluyen Amazon CloudWatch Logs, Azure Monitor Logs, Google Cloud Logging, Splunk y Datadog Log Management.
 - El protocolo syslog, estandarizado en el RFC 5424, es una forma más antigua y todavía común de reenviar los logs a un servidor central.
 
 ## Patrones relacionados

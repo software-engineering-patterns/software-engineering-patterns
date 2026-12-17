@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-LLM como juez usa un [modelo de lenguaje grande](https://en.wikipedia.org/wiki/Large_language_model) (LLM) para evaluar la salida de otro modelo, o del mismo, contra una rúbrica escrita. El juez califica una sola respuesta, elige la mejor de dos o verifica una propiedad específica como la fidelidad a las fuentes. Una vez que demostraste que coincide con los evaluadores humanos con suficiente frecuencia, te permite evaluar miles de salidas por hora por el costo de las llamadas a la API.
+LLM como juez usa un [modelo de lenguaje grande](https://en.wikipedia.org/wiki/Large_language_model) (LLM) para evaluar la salida de otro modelo, o del mismo, contra una rúbrica escrita. El juez califica una sola respuesta, elige la mejor de dos o verifica una propiedad específica como la fidelidad a las fuentes. Una vez que demostraste que coincide con los evaluadores humanos con suficiente frecuencia, te permite evaluar miles de salidas por hora por el coste de las llamadas a la API.
 
 ## También conocido como
 
@@ -39,15 +39,15 @@ Evaluación calificada por modelos (Model-Graded Evaluation), juez de IA (AI Jud
 
 ## Intención
 
-Proporcionar mediciones de calidad rápidas, baratas y repetibles para la salida abierta de un modelo, donde las pruebas de coincidencia exacta no funcionan y la revisión humana es demasiado lenta o cara para correrla con cada cambio.
+Proporcionar mediciones de calidad rápidas, baratas y repetibles para la salida abierta de un modelo, donde las pruebas de coincidencia exacta no funcionan y la revisión humana es demasiado lenta o cara para hacerla con cada cambio.
 
 ## Problema
 
 Tu equipo mantiene un asistente de soporte que resume los tickets de los clientes para los agentes. Quieres cambiar a un modelo más barato, y reescribiste el prompt. ¿La calidad subió o bajó?
 
-Las pruebas unitarias no te lo pueden decir. No hay un único resumen correcto, así que no puedes comparar cadenas. Las métricas clásicas de traslape de la [evaluación de la traducción automática](https://en.wikipedia.org/wiki/Evaluation_of_machine_translation), como BLEU (Bilingual Evaluation Understudy) y ROUGE (Recall-Oriented Understudy for Gisting Evaluation), premian el traslape de palabras con una referencia, lo que se correlaciona mal con que un resumen sea útil. La revisión humana funciona: dos líderes de soporte pasaron un día calificando 150 resúmenes el trimestre pasado. Pero cambias el prompt cada semana, y un día de tiempo de personas senior por cambio no es sostenible. Así que en la práctica, los cambios se entregan a ojo: alguien lee diez salidas, se ven bien, y la regresión aparece un mes después en las quejas de los agentes.
+Las pruebas unitarias no te lo pueden decir. No hay un único resumen correcto, así que no puedes comparar cadenas. Las métricas clásicas de solapamiento de la [evaluación de la traducción automática](https://en.wikipedia.org/wiki/Evaluation_of_machine_translation), como BLEU (Bilingual Evaluation Understudy) y ROUGE (Recall-Oriented Understudy for Gisting Evaluation), premian el solapamiento de palabras con una referencia, lo que se correlaciona mal con que un resumen sea útil. La revisión humana funciona: dos líderes de soporte pasaron un día calificando 150 resúmenes el trimestre pasado. Pero cambias el prompt cada semana, y un día de tiempo de personas senior por cambio no es sostenible. Así que en la práctica, los cambios se entregan a ojo: alguien lee diez salidas, parecen correctas, y la regresión aparece un mes después en las quejas de los agentes.
 
-Necesitas un evaluador que entienda el lenguaje lo bastante bien para juzgar la utilidad, siga criterios explícitos, corra en minutos y cueste dólares en lugar de días.
+Necesitas un evaluador que entienda el lenguaje lo bastante bien para juzgar la utilidad, siga criterios explícitos, se ejecute en minutos y cueste dólares en lugar de días.
 
 ## Contexto y fuerzas
 
@@ -56,25 +56,25 @@ Necesitas un evaluador que entienda el lenguaje lo bastante bien para juzgar la 
 - **Los modelos fuertes juzgan razonablemente bien.** Zheng y sus colegas (2023) encontraron que los jueces LLM fuertes coincidían con las preferencias humanas casi con la misma frecuencia con que las personas coincidían entre sí en su benchmark.
 - **Los jueces tienen sesgos.** Favorecen la primera respuesta que se les muestra (sesgo de posición), las respuestas más largas (sesgo de verbosidad) y a veces sus propias salidas (autopreferencia).
 - **Los puntajes se desvían.** Una actualización del modelo juez o un ajuste del prompt puede mover todos los puntajes, invalidando las comparaciones con el mes pasado.
-- **El costo sigue importando.** Juzgar es más barato que las personas, pero un juez fuerte en cada solicitud de producción puede costar más que el sistema que juzga.
+- **El coste sigue importando.** Juzgar es más barato que las personas, pero un juez fuerte en cada solicitud de producción puede costar más que el sistema que juzga.
 
 ## Solución
 
-Escribe qué significa «bueno» como una rúbrica explícita, dásela a un modelo capaz junto con la entrada y la salida a evaluar, y pide un veredicto estructurado con una justificación corta. Luego valida al juez contra etiquetas humanas antes de confiar en él, y sigue verificando.
+Escribe qué significa «bueno» como una rúbrica explícita, dásela a un modelo capaz junto con la entrada y la salida a evaluar, y pide un veredicto estructurado con una justificación corta. Después valida al juez contra etiquetas humanas antes de confiar en él, y sigue verificando.
 
 Hay tres modos principales:
 
 - **Calificación puntual**: califica una salida en una escala o como aprobado/reprobado por criterio. Simple y fácil de seguir con el tiempo, pero las escalas absolutas se desvían.
-- **Comparación por pares**: muestra dos salidas y pregunta cuál es mejor. Más confiable para comparar dos prompts o modelos, y la base de las clasificaciones al estilo de Chatbot Arena.
+- **Comparación por pares**: muestra dos salidas y pregunta cuál es mejor. Más fiable para comparar dos prompts o modelos, y la base de las clasificaciones al estilo de Chatbot Arena.
 - **Calificación guiada por referencia**: proporciona una respuesta que se sabe buena o documentos fuente y pregunta si la salida coincide con ellos. Lo mejor para tareas factuales y para verificar que una respuesta [aumentada por recuperación](../generación-aumentada-por-recuperación/) se mantenga fiel a sus fuentes.
 
 Los participantes son:
 
 - **Sistema bajo prueba**: el modelo, el prompt o el pipeline que produce las salidas.
-- **Conjunto de evaluación**: entradas representativas, idealmente tomadas del tráfico de producción, con casos límite agregados de forma deliberada.
+- **Conjunto de evaluación**: entradas representativas, idealmente tomadas del tráfico de producción, con casos límite añadidos de forma deliberada.
 - **Rúbrica**: criterios específicos y observables («menciona el número de pedido», «expresa el resultado que pidió el cliente») en lugar de vagos («es útil»).
 - **Juez**: un modelo con la rúbrica en su prompt que devuelve un veredicto [estructurado](../salida-estructurada/).
-- **Conjunto de calibración**: unos cuantos cientos de ejemplos etiquetados por personas, usados para medir qué tan bien coincide el juez con ellas.
+- **Conjunto de calibración**: unos cuantos cientos de ejemplos etiquetados por personas, usados para medir lo bien que coincide el juez con ellas.
 - **Agregador**: convierte los veredictos individuales en una métrica con incertidumbre: tasa de victorias, tasa de aprobación, intervalo de confianza.
 
 ## Estructura
@@ -99,7 +99,7 @@ flowchart TD
     K -.-> J1
 ```
 
-Para cada entrada del conjunto de evaluación, ambos sistemas producen salidas. El juez las compara dos veces con el orden invertido, lo que cancela el sesgo de posición: si el juez prefiere A las dos veces, gana A; si su preferencia se voltea con el orden, la comparación cuenta como empate. Los veredictos se agregan en una tasa de victorias. Por separado, la coincidencia del juez con las etiquetas humanas en un conjunto de calibración te dice si debes confiar en los números en absoluto.
+Para cada entrada del conjunto de evaluación, ambos sistemas producen salidas. El juez las compara dos veces con el orden invertido, lo que cancela el sesgo de posición: si el juez prefiere A las dos veces, gana A; si su preferencia se invierte con el orden, la comparación cuenta como empate. Los veredictos se agregan en una tasa de victorias. Por separado, la coincidencia del juez con las etiquetas humanas en un conjunto de calibración te dice si debes confiar en los números en absoluto.
 
 ## Ejemplo
 
@@ -203,15 +203,15 @@ const result = await winRate(judge, await loadRegressionCases());
 console.log(`Candidate wins ${(result.candidateWinRate * 100).toFixed(1)}% of decided comparisons (${result.ties} ties, n=${result.n})`);
 ```
 
-El juez produce un campo de razonamiento corto antes de su elección, una forma ligera de [Prompting de cadena de pensamiento](../prompting-de-cadena-de-pensamiento/) que tiende a mejorar los veredictos y te da algo que leer cuando no estás de acuerdo con él. La rúbrica le dice explícitamente al juez que no premie la longitud. El paso de calibración se niega a reportar una tasa de victorias de un juez que no coincide con tu gente, que es la salvaguarda más importante de todo el patrón. El umbral de 0.6 es una decisión del equipo, no una constante universal.
+El juez produce un campo de razonamiento corto antes de su elección, una forma ligera de [Prompting de cadena de pensamiento](../prompting-de-cadena-de-pensamiento/) que tiende a mejorar los veredictos y te da algo que leer cuando no estás de acuerdo con él. La rúbrica le dice explícitamente al juez que no premie la longitud. El paso de calibración se niega a informar de una tasa de victorias de un juez que no coincide con tu gente, que es la salvaguarda más importante de todo el patrón. El umbral de 0,6 es una decisión del equipo, no una constante universal.
 
 ## Cuándo usarlo
 
 - Iteras sobre prompts, modelos o configuraciones de recuperación y necesitas una señal de regresión en cada cambio.
-- Las salidas son texto abierto donde las métricas de coincidencia exacta o de traslape no ven lo que importa.
-- Quieres monitorear la calidad de producción muestreando el tráfico en vivo, como parte de la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
-- Necesitas hacer triaje: deja que el juez señale las fallas probables para que los revisores humanos dediquen tiempo solo a esas.
-- Estás corriendo [Pruebas A/B](../pruebas-a-b/) y quieres una estimación de calidad fuera de línea antes de exponer a las personas usuarias.
+- Las salidas son texto abierto donde las métricas de coincidencia exacta o de solapamiento no ven lo que importa.
+- Quieres monitorizar la calidad de producción muestreando el tráfico en vivo, como parte de la [Evaluación continua del modelo](../evaluación-continua-del-modelo/).
+- Necesitas hacer triaje: deja que el juez señale los fallos probables para que los revisores humanos dediquen tiempo solo a esas.
+- Estás haciendo [Pruebas A/B](../pruebas-a-b/) y quieres una estimación de calidad fuera de línea antes de exponer a las personas usuarias.
 
 ## Cuándo no usarlo
 
@@ -225,40 +225,40 @@ El juez produce un campo de razonamiento corto antes de su elección, una forma 
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Evalúa miles de salidas en minutos por un costo modesto | Sesgado hacia la posición, la longitud y su propio estilo a menos que lo controles |
-| Maneja salidas abiertas que las métricas de cadenas no pueden | Necesita datos de calibración etiquetados por personas para ser confiable |
-| Repetible: misma rúbrica, mismo juez, corridas comparables | Los puntajes cambian cuando cambian el modelo juez o la rúbrica |
+| Evalúa miles de salidas en minutos por un coste modesto | Sesgado hacia la posición, la longitud y su propio estilo a menos que lo controles |
+| Gestiona salidas abiertas que las métricas de cadenas no pueden | Necesita datos de calibración etiquetados por personas para ser fiable |
+| Repetible: misma rúbrica, mismo juez, ejecuciones comparables | Los puntajes cambian cuando cambian el modelo juez o la rúbrica |
 | La rúbrica hace explícitos y revisables los criterios de calidad | Se puede manipular: optimizar con fuerza contra un juez encuentra sus puntos ciegos |
-| Las justificaciones te ayudan a depurar las fallas | Débil para juzgar tareas más difíciles de las que el propio juez puede resolver |
+| Las justificaciones te ayudan a depurar los fallos | Débil para juzgar tareas más difíciles de las que el propio juez puede resolver |
 
 La tensión central está entre la escala y la validez. Un juez te permite medir mucho más de lo que pueden las personas, pero lo que mide es su propia aproximación a la calidad. Mantén honesta esa aproximación: fija la versión del modelo juez, versiona la rúbrica, mide la coincidencia con las personas cada vez que cambie cualquiera de las dos y conserva un flujo pequeño y regular de revisión humana incluso después de confiar en el juez. Trata al juez como cualquier otro instrumento de medición que necesita calibración periódica.
 
 ## Notas de implementación
 
-- **Prefiere los pares para comparar, la calificación puntual para monitorear.** Los veredictos por pares son más estables para «¿B es mejor que A?»; el aprobado/reprobado puntual por criterio es más fácil de seguir con el tiempo.
-- **Usa escalas binarias o pequeñas.** «¿El resumen incluye el número de pedido? sí/no» es más confiable que «califica la completitud del 1 al 10».
-- **Invierte las posiciones y cuenta las volteadas como empates.** Wang y sus colegas (2023) mostraron que simplemente reordenar a los candidatos puede cambiar cuál prefiere un juez.
-- **Usa un modelo distinto, de preferencia más fuerte, como juez.** Juzgarse a sí mismo infla los puntajes. Un panel de modelos más pequeños y diversos puede igualar a un juez grande a menor costo (Verga y sus colegas, 2024).
-- **Reporta la incertidumbre.** Una tasa de victorias de 54 por ciento en 80 comparaciones es ruido. Calcula un intervalo de confianza y dimensiona tu conjunto de evaluación en consecuencia.
+- **Prefiere los pares para comparar, la calificación puntual para monitorizar.** Los veredictos por pares son más estables para «¿B es mejor que A?»; el aprobado/reprobado puntual por criterio es más fácil de seguir con el tiempo.
+- **Usa escalas binarias o pequeñas.** «¿El resumen incluye el número de pedido? sí/no» es más fiable que «califica la completitud del 1 al 10».
+- **Invierte las posiciones y cuenta las invertidas como empates.** Wang y sus colegas (2023) mostraron que simplemente reordenar a los candidatos puede cambiar cuál prefiere un juez.
+- **Usa un modelo distinto, preferiblemente más fuerte, como juez.** Juzgarse a sí mismo infla los puntajes. Un panel de modelos más pequeños y diversos puede igualar a un juez grande a menor coste (Verga y sus colegas, 2024).
+- **Informa de la incertidumbre.** Una tasa de victorias del 54 % en 80 comparaciones es ruido. Calcula un intervalo de confianza y dimensiona tu conjunto de evaluación en consecuencia.
 - **Lee los desacuerdos.** Los casos donde el juez y las personas no coinciden son donde la rúbrica es ambigua. Corrige la rúbrica, no las etiquetas.
-- **Mantén los prompts del juez fuera del ciclo de entrenamiento.** Si el sistema bajo prueba se ajusta contra el mismo juez, vas a sobreajustarte a él.
+- **Mantén los prompts del juez fuera del bucle de entrenamiento.** Si el sistema bajo prueba se ajusta contra el mismo juez, vas a sobreajustarte a él.
 
 ## Usos conocidos
 
 - MT-Bench y Chatbot Arena, presentados por Zheng y sus colegas, usan LLM fuertes para calificar conversaciones de varios turnos junto con votos humanos colectivos.
-- G-Eval usa un LLM con cadena de pensamiento y llenado de formularios para calificar la calidad de resúmenes y diálogos.
+- G-Eval usa un LLM con cadena de pensamiento y rellenado de formularios para calificar la calidad de resúmenes y diálogos.
 - Prometheus es un modelo abierto entrenado específicamente para actuar como un evaluador que sigue rúbricas.
 - Constitutional AI usa retroalimentación generada por el modelo contra principios escritos durante el entrenamiento, un uso temprano a gran escala del juicio de IA en lugar de etiquetas humanas.
 - Los frameworks de evaluación de código abierto, como OpenAI Evals, Ragas y promptfoo, traen evaluadores calificados por modelos.
 
 ## Patrones relacionados
 
-- [Evaluador-optimizador](../evaluador-optimizador/): pone un juez dentro de un ciclo de generación para que su retroalimentación impulse las revisiones; LLM como juez por sí solo solo mide.
+- [Evaluador-optimizador](../evaluador-optimizador/): pone un juez dentro de un bucle de generación para que su retroalimentación impulse las revisiones; LLM como juez por sí solo solo mide.
 - [Reflexión del agente](../reflexión-del-agente/): un modelo critica su propio trabajo; un juez es por lo general un modelo aparte con una rúbrica fija.
 - [Humano en el circuito](../humano-en-el-circuito/): la revisión humana es la verdad que calibra al juez.
 - [Barandillas](../barandillas/): aplicación en tiempo de ejecución; los jueces son para la evaluación fuera de línea o por muestreo.
-- [Evaluación continua del modelo](../evaluación-continua-del-modelo/): los jueces aportan métricas de calidad para el monitoreo continuo.
-- [Salida estructurada](../salida-estructurada/): hace que los veredictos sean legibles por máquina y se interpreten de forma confiable.
+- [Evaluación continua del modelo](../evaluación-continua-del-modelo/): los jueces aportan métricas de calidad para la monitorización continua.
+- [Salida estructurada](../salida-estructurada/): hace que los veredictos sean legibles por máquina y se interpreten de forma fiable.
 - [Prompting de cadena de pensamiento](../prompting-de-cadena-de-pensamiento/): una justificación breve antes del veredicto tiende a mejorar la precisión del juez.
 - [Pruebas A/B](../pruebas-a-b/): los jueces dan una estimación fuera de línea antes de un experimento en línea.
 

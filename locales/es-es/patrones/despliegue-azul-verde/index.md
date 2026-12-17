@@ -3,7 +3,7 @@ title: Despliegue azul-verde
 slug: despliegue-azul-verde
 category: devops
 kind: pattern
-summary: Opera dos ambientes de producción idénticos, despliega la versión nueva en el que está inactivo y cambia todo el tráfico hacia él de una sola vez, manteniendo el viejo listo para una reversión instantánea.
+summary: Opera dos entornos de producción idénticos, despliega la versión nueva en el que está inactivo y cambia todo el tráfico hacia él de una sola vez, manteniendo el antiguo listo para una reversión instantánea.
 aliases:
   - Lanzamiento azul/verde
   - Despliegue rojo-negro
@@ -29,51 +29,51 @@ related:
 
 ## Resumen
 
-El despliegue azul-verde mantiene dos ambientes de producción tan idénticos como puedas hacerlos. Uno (digamos el azul) atiende todo el tráfico en vivo mientras el otro (el verde) recibe la nueva versión, se prueba en su lugar y luego toma todo el tráfico con un solo cambio en el enrutador. Si algo sale mal, devuelves al anterior, y la versión vieja sigue ahí, caliente e intacta.
+El despliegue azul-verde mantiene dos entornos de producción tan idénticos como puedas hacerlos. Uno (digamos el azul) atiende todo el tráfico en vivo mientras el otro (el verde) recibe la nueva versión, se prueba en su lugar y después toma todo el tráfico con un solo cambio en el enrutador. Si algo sale mal, vuelves al anterior, y la versión antigua sigue ahí, caliente e intacta.
 
 ## También conocido como
 
-Lanzamiento azul/verde (Blue/Green Release). Netflix popularizó el nombre «rojo/negro» (red/black) para la misma idea en sus herramientas de Spinnaker; algunos equipos también dicen «ambientes A/B», que es fácil de confundir con las [Pruebas A/B](../pruebas-a-b/) y conviene evitar.
+Lanzamiento azul/verde (Blue/Green Release). Netflix popularizó el nombre «rojo/negro» (red/black) para la misma idea en sus herramientas de Spinnaker; algunos equipos también dicen «entornos A/B», que es fácil de confundir con las [Pruebas A/B](../pruebas-a-b/) y conviene evitar.
 
 ## Intención
 
-Hacer que el momento del lanzamiento sea un cambio de enrutamiento barato, rápido y reversible en lugar de una actualización lenta en el lugar, para obtener un [tiempo fuera de servicio](https://en.wikipedia.org/wiki/Downtime) cercano a cero y una reversión que toma segundos en lugar de un nuevo despliegue.
+Hacer que el momento del lanzamiento sea un cambio de enrutamiento barato, rápido y reversible en lugar de una actualización lenta en el lugar, para obtener un [tiempo fuera de servicio](https://en.wikipedia.org/wiki/Downtime) cercano a cero y una reversión que tarda segundos en lugar de un nuevo despliegue.
 
 ## Problema
 
-Imagina un servicio de abarrotes en línea que despliega los martes en la noche. El script de despliegue detiene el servicio de pedidos en cada servidor, copia los archivos nuevos, corre una [migración de esquema](https://en.wikipedia.org/wiki/Schema_migration) y vuelve a arrancar el servicio. Durante diez minutos los clientes ven errores. Luego, un martes, el build nuevo tiene un bug en el total del checkout que solo aparece con carritos reales. El equipo decide revertir, lo que significa correr el mismo procedimiento lento al revés: detener, copiar los archivos viejos, arrancar. La reversión toma otros quince minutos, durante los cuales la mitad de los servidores corre una versión y la otra mitad otra, y nadie está muy seguro de cuál.
+Imagina un supermercado en línea que despliega los martes por la noche. El script de despliegue detiene el servicio de pedidos en cada servidor, copia los archivos nuevos, ejecuta una [migración de esquema](https://en.wikipedia.org/wiki/Schema_migration) y vuelve a arrancar el servicio. Durante diez minutos los clientes ven errores. Después, un martes, el build nuevo tiene un bug en el total del checkout que solo aparece con carritos reales. El equipo decide revertir, lo que significa ejecutar el mismo procedimiento lento al revés: detener, copiar los archivos antiguos, arrancar. La reversión tarda otros quince minutos, durante los cuales la mitad de los servidores ejecuta una versión y la otra mitad otra, y nadie está muy seguro de cuál.
 
-Aquí duelen dos cosas. El lanzamiento mismo causa una caída, y el lanzamiento no se puede deshacer rápido. Ambas vienen de la misma raíz: la versión nueva se instala encima de la vieja, en el lugar donde se está atendiendo a los clientes. Nunca hay un momento en que la versión nueva esté corriendo por completo y verificada antes de que los clientes dependan de ella, y nunca hay un momento después del cambio en que la versión vieja siga intacta.
+Aquí duelen dos cosas. El lanzamiento mismo causa una caída, y el lanzamiento no se puede deshacer rápido. Ambas vienen de la misma raíz: la versión nueva se instala encima de la antigua, en el lugar donde se está atendiendo a los clientes. Nunca hay un momento en que la versión nueva esté ejecutándose por completo y verificada antes de que los clientes dependan de ella, y nunca hay un momento después del cambio en que la versión antigua siga intacta.
 
 ## Contexto y fuerzas
 
-- **Las personas usuarias esperan que el servicio siga arriba.** Las ventanas de mantenimiento a las 2 a.m. son cada vez menos aceptables para los productos globales.
+- **Las personas usuarias esperan que el servicio siga arriba.** Las ventanas de mantenimiento a las 2:00 son cada vez menos aceptables para los productos globales.
 - **La velocidad de la reversión importa más que su elegancia.** Cuando el checkout está roto, cada minuto cuesta dinero. «Vuelve a desplegar la versión anterior» es demasiado lento.
-- **Producción es la única prueba real.** Staging nunca coincide del todo con la configuración, los datos ni la red de producción, así que quieres probar el build nuevo en el ambiente real antes de que lleguen los clientes.
-- **La infraestructura cuesta dinero.** Dos ambientes de producción completos duplican más o menos la factura de cómputo durante un lanzamiento, o de forma permanente si mantienes ambos corriendo.
-- **El estado no se duplica fácilmente.** Los servidores de aplicación sin estado son fáciles de clonar. Las bases de datos, las cachés, las colas y las sesiones de las personas usuarias las comparten ambos ambientes y deben funcionar con ambas versiones a la vez.
-- **Las versiones mezcladas confunden.** Una actualización en el lugar deja un periodo en el que algunos servidores corren el código viejo y otros el nuevo; muchos equipos prefieren un solo cambio atómico.
+- **Producción es la única prueba real.** Staging nunca coincide del todo con la configuración, los datos ni la red de producción, así que quieres probar el build nuevo en el entorno real antes de que lleguen los clientes.
+- **La infraestructura cuesta dinero.** Dos entornos de producción completos duplican más o menos la factura de cómputo durante un lanzamiento, o de forma permanente si mantienes ambos en ejecución.
+- **El estado no se duplica fácilmente.** Los servidores de aplicación sin estado son fáciles de clonar. Las bases de datos, las cachés, las colas y las sesiones de las personas usuarias las comparten ambos entornos y deben funcionar con ambas versiones a la vez.
+- **Las versiones mezcladas confunden.** Una actualización en el lugar deja un periodo en el que algunos servidores ejecutan el código antiguo y otros el nuevo; muchos equipos prefieren un solo cambio atómico.
 
 ## Solución
 
-Aprovisiona dos ambientes completos para la parte sin estado del sistema: los servidores de aplicación, los trabajadores y su configuración. Pon un enrutador delante de ellos: un [balanceador de carga](https://en.wikipedia.org/wiki/Load_balancing_(computing)), un [proxy inverso](https://en.wikipedia.org/wiki/Reverse_proxy), un registro DNS o una ruta de service mesh. En cualquier momento exactamente un ambiente está en vivo.
+Aprovisiona dos entornos completos para la parte sin estado del sistema: los servidores de aplicación, los trabajadores y su configuración. Pon un enrutador delante de ellos: un [balanceador de carga](https://en.wikipedia.org/wiki/Load_balancing_(computing)), un [proxy inverso](https://en.wikipedia.org/wiki/Reverse_proxy), un registro DNS o una ruta de service mesh. En cualquier momento exactamente un entorno está en vivo.
 
 Un lanzamiento va así:
 
-1. Despliega la versión nueva en el ambiente inactivo (el verde). Ningún tráfico de clientes llega a él.
+1. Despliega la versión nueva en el entorno inactivo (el verde). Ningún tráfico de clientes llega a él.
 2. Caliéntalo y verifícalo: verificaciones de salud, pruebas de humo, quizá personas usuarias internas dirigidas a él mediante un encabezado.
 3. Cambia el enrutador para que todo el tráfico nuevo vaya al verde. El azul deja de recibir peticiones nuevas y termina las que están en curso.
 4. Vigila las métricas. Si algo está mal, devuelve el enrutador al azul.
-5. Una vez que tengas confianza, el azul se vuelve el ambiente inactivo y el destino del siguiente lanzamiento.
+5. Una vez que tengas confianza, el azul pasa a ser el entorno inactivo y el destino del siguiente lanzamiento.
 
 Los participantes son:
 
-- **Dos ambientes**: pilas intercambiables, construidas a partir de las mismas imágenes y la misma configuración, que difieren solo en la versión.
-- **Enrutador**: el único interruptor que decide qué ambiente está en vivo.
-- **Controlador del cambio**: la automatización (por lo general una etapa del [Pipeline de despliegue](../pipeline-de-despliegue/)) que verifica el ambiente inactivo y cambia el enrutador.
-- **Estado compartido**: las bases de datos y otros almacenes que usan ambos ambientes, que se mantienen compatibles con ambas versiones.
+- **Dos entornos**: pilas intercambiables, construidas a partir de las mismas imágenes y la misma configuración, que difieren solo en la versión.
+- **Enrutador**: el único interruptor que decide qué entorno está en vivo.
+- **Controlador del cambio**: la automatización (por lo general una etapa del [Pipeline de despliegue](../pipeline-de-despliegue/)) que verifica el entorno inactivo y cambia el enrutador.
+- **Estado compartido**: las bases de datos y otros almacenes que usan ambos entornos, que se mantienen compatibles con ambas versiones.
 
-La diferencia clave con un [Despliegue gradual](../despliegue-gradual/) es que la versión nueva está completa y verificada antes de que cualquier cliente la vea, y el cambio es de una sola vez. La diferencia clave con un [Lanzamiento canario](../lanzamiento-canario/) es que el azul-verde mueve el 100 por ciento del tráfico en un solo paso; un canario mueve primero una rebanada pequeña y observa. Muchos equipos los combinan: despliegan al verde, mandan ahí el 5 por ciento y luego cambian el resto.
+La diferencia clave con un [Despliegue gradual](../despliegue-gradual/) es que la versión nueva está completa y verificada antes de que cualquier cliente la vea, y el cambio es de una sola vez. La diferencia clave con un [Lanzamiento canario](../lanzamiento-canario/) es que el azul-verde mueve el 100 % del tráfico en un solo paso; un canario mueve primero una rebanada pequeña y observa. Muchos equipos los combinan: despliegan al verde, envían ahí el 5 % y después cambian el resto.
 
 ## Estructura
 
@@ -88,11 +88,11 @@ flowchart LR
     Green --> DB
 ```
 
-Las personas usuarias siempre hablan con el enrutador. El controlador del cambio despliega la v2 en el verde mientras el azul atiende el tráfico, verifica el verde directamente (saltándose el enrutador o usando una ruta privada) y luego cambia el enrutador. Ambos ambientes leen y escriben en la misma base de datos, y por eso los cambios de esquema deben ser compatibles con ambas versiones. Después del cambio, el azul queda inactivo y se vuelve el destino de la reversión y, más adelante, del siguiente lanzamiento.
+Las personas usuarias siempre hablan con el enrutador. El controlador del cambio despliega la v2 en el verde mientras el azul atiende el tráfico, verifica el verde directamente (saltándose el enrutador o usando una ruta privada) y después cambia el enrutador. Ambos entornos leen y escriben en la misma base de datos, y por eso los cambios de esquema deben ser compatibles con ambas versiones. Después del cambio, el azul queda inactivo y pasa a ser el destino de la reversión y, más adelante, del siguiente lanzamiento.
 
 ## Ejemplo
 
-El lado de la aplicación necesita dos cosas: un endpoint de disponibilidad que informe su versión y rechace el tráfico hasta estar caliente, y un apagado ordenado para que las peticiones en curso terminen cuando el enrutador se mueve a otro lado. El controlador del cambio es un pequeño programa en TypeScript que corre un pipeline.
+El lado de la aplicación necesita dos cosas: un endpoint de disponibilidad que informe su versión y rechace el tráfico hasta estar caliente, y un apagado ordenado para que las peticiones en curso terminen cuando el enrutador se mueve a otro sitio. El controlador del cambio es un pequeño programa en TypeScript que ejecuta un pipeline.
 
 ```typescript
 import { createServer } from "node:http";
@@ -131,7 +131,7 @@ declare function openDatabasePool(): Promise<void>;
 declare function handleOrderRequest(req: unknown, res: unknown): void;
 ```
 
-El controlador verifica el ambiente inactivo, cambia el enrutador, vigila la tasa de error durante unos minutos y devuelve automáticamente al anterior si sube.
+El controlador verifica el entorno inactivo, cambia el enrutador, vigila la tasa de error durante unos minutos y vuelve automáticamente al anterior si sube.
 
 ```typescript
 type Color = "blue" | "green";
@@ -216,43 +216,43 @@ La infraestructura detrás de `Router` varía. En un balanceador de carga en la 
 
 - Necesitas lanzamientos con un tiempo fuera de servicio cercano a cero y una reversión que se mide en segundos.
 - Tu capa de aplicación no tiene estado, o su estado vive en almacenes compartidos que pueden servir a dos versiones a la vez.
-- Quieres correr pruebas de humo contra el ambiente real de producción antes de que lleguen los clientes.
+- Quieres ejecutar pruebas de humo contra el entorno real de producción antes de que lleguen los clientes.
 - Prefieres un cambio de una sola vez a un periodo de versiones mezcladas, por ejemplo porque dos versiones no coinciden en un detalle del protocolo que no puedes hacer compatible.
 - Puedes pagar (o alquilar de forma temporal) una segunda copia de la capa de aplicación.
 
 ## Cuándo no usarlo
 
-- Cuando un cambio de esquema o de datos no se puede hacer compatible hacia atrás. Ambos ambientes comparten la base de datos, así que la versión vieja debe seguir funcionando después de la migración, o la reversión es una ficción.
+- Cuando un cambio de esquema o de datos no se puede hacer compatible hacia atrás. Ambos entornos comparten la base de datos, así que la versión antigua debe seguir funcionando después de la migración, o la reversión es una ficción.
 - Cuando el sistema tiene sobre todo estado: un estado grande en memoria, conexiones persistentes de larga vida o discos locales que no se pueden clonar rápido.
 - Cuando duplicar la capacidad es impagable y no hay capacidad elástica que pedir prestada. Un [Despliegue gradual](../despliegue-gradual/) actualiza en el lugar con poca capacidad de sobra.
 - Cuando necesitas limitar el radio de impacto de un mal lanzamiento a una parte pequeña de las personas usuarias. El azul-verde expone a todos a la vez; usa un [Lanzamiento canario](../lanzamiento-canario/).
-- Cuando el riesgo está en una funcionalidad, no en el binario. Encender y apagar una funcionalidad es trabajo de un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/), sin ningún cambio de ambiente.
+- Cuando el riesgo está en una funcionalidad, no en el binario. Encender y apagar una funcionalidad es trabajo de un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/), sin ningún cambio de entorno.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Cambio con un tiempo fuera de servicio cercano a cero | Hasta el doble de infraestructura durante los lanzamientos |
-| La reversión es un cambio en el enrutador, no un nuevo despliegue | La base de datos y el resto del estado compartido deben soportar ambas versiones |
+| La reversión es un cambio en el enrutador, no un nuevo despliegue | La base de datos y el resto del estado compartido deben admitir ambas versiones |
 | La versión nueva se verifica en producción antes de que lleguen las personas usuarias | Todas las personas usuarias se topan a la vez con un mal lanzamiento si la verificación no lo detecta |
 | Sin un periodo de versiones mezcladas atendiendo a las personas usuarias | Las conexiones y las sesiones de larga vida deben drenarse o migrarse |
-| Modelo mental simple: un interruptor, dos estados | El ambiente inactivo puede desviarse del que está en vivo si no se reconstruye cada vez |
+| Modelo mental simple: un interruptor, dos estados | El entorno inactivo puede desviarse del que está en vivo si no se reconstruye cada vez |
 
-La tensión central está entre la velocidad de la reversión y el alcance de la exposición. El azul-verde te da la forma más rápida posible de deshacer, pero el cambio expone a todas las personas usuarias a la versión nueva al mismo tiempo, así que un defecto que las pruebas de humo no atrapan afecta a todos hasta que alguien lo nota. La respuesta suele ser acortar el tiempo para notarlo: vigilancia automatizada de las métricas después del cambio, como en el ejemplo, y en los sistemas de más riesgo una breve fase canaria en el verde antes del cambio completo.
+La tensión central está entre la velocidad de la reversión y el alcance de la exposición. El azul-verde te da la forma más rápida posible de deshacer, pero el cambio expone a todas las personas usuarias a la versión nueva al mismo tiempo, así que un defecto que las pruebas de humo no detectan afecta a todos hasta que alguien lo nota. La respuesta suele ser acortar el tiempo para notarlo: vigilancia automatizada de las métricas después del cambio, como en el ejemplo, y en los sistemas de más riesgo una breve fase canaria en el verde antes del cambio completo.
 
 ## Notas de implementación
 
-- **Trata la base de datos por separado.** Usa el enfoque de expandir y contraer que Danilo Sato llama [cambio paralelo](https://martinfowler.com/bliki/ParallelChange.html): agrega primero las columnas y tablas nuevas, despliega código que funcione con ambas formas, haz el cambio y quita las estructuras viejas solo en un lanzamiento posterior, cuando ya no se necesite la reversión.
-- **Drena las conexiones.** Después del cambio, el ambiente viejo debe fallar su verificación de disponibilidad, dejar de aceptar conexiones nuevas y terminar el trabajo en curso. Los WebSockets y los long polls necesitan una estrategia explícita de reconexión.
-- **No dejes que el ambiente inactivo se pudra.** Reconstrúyelo a partir de las mismas imágenes en cada lanzamiento (consulta [Infraestructura inmutable](../infraestructura-inmutable/)). Un ambiente que pasó un mes inactivo con ajustes manuales no es un destino de reversión seguro.
-- **Guarda las sesiones fuera de los ambientes.** Guarda las sesiones en un almacén compartido o en tokens firmados; si no, el cambio cierra la sesión de todos.
-- **Cuidado con los trabajadores en segundo plano.** Los consumidores de colas de ambos ambientes van a procesar felices la misma cola. Detén los trabajadores del ambiente inactivo hasta el cambio, o asegúrate de que ambas versiones manejen los mensajes de la misma forma.
-- **Evita el DNS para el cambio cuando puedas.** Los clientes que ignoran el tiempo de vida siguen llegando al ambiente viejo durante minutos u horas.
+- **Trata la base de datos por separado.** Usa el enfoque de expandir y contraer que Danilo Sato llama [cambio paralelo](https://martinfowler.com/bliki/ParallelChange.html): añade primero las columnas y tablas nuevas, despliega código que funcione con ambas formas, haz el cambio y quita las estructuras antiguas solo en un lanzamiento posterior, cuando ya no se necesite la reversión.
+- **Drena las conexiones.** Después del cambio, el entorno antiguo debe fallar su verificación de disponibilidad, dejar de aceptar conexiones nuevas y terminar el trabajo en curso. Los WebSockets y los long polls necesitan una estrategia explícita de reconexión.
+- **No dejes que el entorno inactivo se pudra.** Reconstrúyelo a partir de las mismas imágenes en cada lanzamiento (consulta [Infraestructura inmutable](../infraestructura-inmutable/)). Un entorno que pasó un mes inactivo con ajustes manuales no es un destino de reversión seguro.
+- **Guarda las sesiones fuera de los entornos.** Guarda las sesiones en un almacén compartido o en tokens firmados; si no, el cambio cierra la sesión de todos.
+- **Cuidado con los trabajadores en segundo plano.** Los consumidores de colas de ambos entornos van a procesar felices la misma cola. Detén los trabajadores del entorno inactivo hasta el cambio, o asegúrate de que ambas versiones gestionen los mensajes de la misma forma.
+- **Evita el DNS para el cambio cuando puedas.** Los clientes que ignoran el tiempo de vida siguen llegando al entorno antiguo durante minutos u horas.
 - **Prueba el camino de reversión.** Cambia de ida y vuelta en un ensayo en staging; una reversión que nunca se ha ejercitado falla justo cuando la necesitas.
 
 ## Usos conocidos
 
-- AWS publica un whitepaper sobre los despliegues azul/verde, y AWS CodeDeploy y Elastic Beanstalk soportan tipos de despliegue azul/verde.
+- AWS publica un whitepaper sobre los despliegues azul/verde, y AWS CodeDeploy y Elastic Beanstalk admiten tipos de despliegue azul/verde.
 - Los slots de despliegue de Azure App Service te permiten desplegar a un slot de staging e intercambiarlo con producción.
 - La estrategia de despliegue «rojo/negro» de Spinnaker implementa el patrón para los grupos de servidores en la nube.
 - Argo Rollouts ofrece una estrategia azul-verde para Kubernetes con Services de vista previa y activos.
@@ -264,7 +264,7 @@ La tensión central está entre la velocidad de la reversión y el alcance de la
 - [Despliegue gradual](../despliegue-gradual/): reemplaza las instancias en el lugar, lote por lote, con menos capacidad de sobra y una reversión más lenta.
 - [Interruptor de funcionalidades](../interruptor-de-funcionalidades/): separa el lanzamiento de una funcionalidad del despliegue del código; el azul-verde separa el despliegue del código de su exposición.
 - [Lanzamiento oscuro](../lanzamiento-oscuro/): ejercita caminos de código nuevos en producción sin que las personas usuarias vean los resultados.
-- [Infraestructura inmutable](../infraestructura-inmutable/): hace de cada ambiente un build nuevo y reproducible, lo que mantiene de verdad idénticos al azul y al verde.
+- [Infraestructura inmutable](../infraestructura-inmutable/): hace de cada entorno un build nuevo y reproducible, lo que mantiene de verdad idénticos al azul y al verde.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): da la señal de disponibilidad de la que depende el cambio.
 - [Entrega continua](../entrega-continua/): la práctica en la que el azul-verde se describió como una técnica central de lanzamiento.
 - [Pipeline de despliegue](../pipeline-de-despliegue/): aloja la automatización del cambio y de la reversión.

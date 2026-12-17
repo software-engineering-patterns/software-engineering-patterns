@@ -39,11 +39,11 @@ Evitar que los mensajes sobrantes en un canal perturben una prueba o un sistema 
 
 ## Problema
 
-Hohpe y Woolf encontraron este patrón por las malas. Mientras construían un ejemplo simple de solicitud-respuesta, su solicitante seguía recibiendo una respuesta que no correspondía a la solicitud que acababa de enviar. Una ejecución anterior se había caído después de que el respondedor contestó, así que la respuesta vieja seguía en la cola de respuestas persistente. Cada nueva ejecución tomaba la sobra de la ejecución anterior, y la respuesta «fresca» se quedaba para la siguiente ejecución. Con la [Entrega garantizada](../entrega-garantizada/), el broker hacía exactamente lo que prometía.
+Hohpe y Woolf encontraron este patrón por las malas. Mientras construían un ejemplo simple de solicitud-respuesta, su solicitante seguía recibiendo una respuesta que no correspondía a la solicitud que acababa de enviar. Una ejecución anterior se había caído después de que el respondedor contestó, así que la respuesta antigua seguía en la cola de respuestas persistente. Cada nueva ejecución tomaba la sobra de la ejecución anterior, y la respuesta «fresca» se quedaba para la siguiente ejecución. Con la [Entrega garantizada](../entrega-garantizada/), el broker hacía exactamente lo que prometía.
 
-Lo mismo pasa a mayor escala. Imagina un sistema de almacén que aparta existencias mediante una cola `inventory.reservations`. El servicio de reservas está caído seis horas durante una migración de base de datos. Mientras tanto, la tienda web sigue encolando solicitudes, y su propia lógica de tiempo de espera se rinde con cada una después de 30 segundos y le dice a la persona cliente que el artículo no está disponible. Cuando el servicio de reservas devuelve, encuentra 40,000 solicitudes esperando. Si las procesa, aparta existencias para pedidos que ya se le dijo al cliente que fallaron, y el almacén no envía nada mientras el inventario muestra retenciones fantasma durante días.
+Lo mismo pasa a mayor escala. Imagina un sistema de almacén que reserva existencias mediante una cola `inventory.reservations`. El servicio de reservas está caído seis horas durante una migración de base de datos. Mientras tanto, la tienda web sigue encolando solicitudes, y su propia lógica de tiempo de espera se rinde con cada una después de 30 segundos y le dice a la persona cliente que el artículo no está disponible. Cuando el servicio de reservas vuelve, encuentra 40 000 solicitudes esperando. Si las procesa, reserva existencias para pedidos que ya se le dijo al cliente que fallaron, y el almacén no envía nada mientras el inventario muestra retenciones fantasma durante días.
 
-O imagina una suite de pruebas de integración que se ejecuta contra un broker compartido. Una prueba falla a la mitad y deja tres mensajes en `payments.requests`. La siguiente prueba lee uno de ellos, hace una aserción sobre el monto equivocado y falla con un error confuso. Volver a ejecutar la suite falla de forma distinta cada vez.
+O imagina una suite de pruebas de integración que se ejecuta contra un broker compartido. Una prueba falla a la mitad y deja tres mensajes en `payments.requests`. La siguiente prueba lee uno de ellos, hace una aserción sobre el importe equivocado y falla con un error confuso. Volver a ejecutar la suite falla de forma distinta cada vez.
 
 En todos los casos, el canal tiene mensajes válidos en forma pero equivocados en tiempo. Ningún consumidor puede saberlo mirándolos, a menos que alguien lo haya decidido de antemano.
 
@@ -52,16 +52,16 @@ En todos los casos, el canal tiene mensajes válidos en forma pero equivocados e
 - **La durabilidad corta en ambos sentidos.** Los canales persistentes sobreviven a las caídas, lo que mantiene seguro el trabajo real y mantiene viva la basura con la misma fidelidad.
 - **Las pruebas necesitan aislamiento.** Una prueba que depende del estado que dejó una prueba anterior es inestable por construcción.
 - **Borrar mensajes es irreversible.** Purgar el canal equivocado en producción pierde trabajo real, posiblemente dinero.
-- **La purga selectiva es costosa.** La mayoría de los brokers pueden tirar todo rápidamente, pero quitar solo algunos mensajes implica leer cada uno.
-- **La validez basada en tiempo suele manejarse mejor por mensaje.** Si cada mensaje lleva una expiración, el broker puede descartar los obsoletos por su cuenta.
-- **Quienes operan necesitan control.** Purgar es una acción operativa que debería estar autorizada, registrada y, de preferencia, ensayada.
+- **La purga selectiva es costosa.** La mayoría de los brokers pueden descartar todo rápidamente, pero quitar solo algunos mensajes implica leer cada uno.
+- **La validez basada en tiempo suele gestionarse mejor por mensaje.** Si cada mensaje lleva una expiración, el broker puede descartar los obsoletos por su cuenta.
+- **Quienes operan necesitan control.** Purgar es una acción operativa que debería estar autorizada, registrada y, preferiblemente, ensayada.
 
 ## Solución
 
-Ofrece un purgador: un componente que se conecta a un canal, quita mensajes y reporta lo que quitó. Viene en tres formas comunes:
+Ofrece un purgador: un componente que se conecta a un canal, quita mensajes e informa de lo que quitó. Viene en tres formas comunes:
 
-- **Purga completa.** Quita todo. Normalmente es una sola operación del broker. Se usa para preparar y desmontar las pruebas, y para tirar el rezago de un canal cuando tienes la certeza de que nada de él se quiere.
-- **Purga selectiva.** Lee cada mensaje, quita los que cumplen una regla (más viejos que un corte, de un emisor retirado, marcados como tráfico de prueba) y deja el resto. Es más lenta y, en la mayoría de los brokers, implica sacar los mensajes y volver a poner los que se conservan.
+- **Purga completa.** Quita todo. Normalmente es una sola operación del broker. Se usa para preparar y desmontar las pruebas, y para descartar el rezago de un canal cuando tienes la certeza de que nada de él se quiere.
+- **Purga selectiva.** Lee cada mensaje, quita los que cumplen una regla (más antiguos que un corte, de un emisor retirado, marcados como tráfico de prueba) y deja el resto. Es más lenta y, en la mayoría de los brokers, implica sacar los mensajes y volver a poner los que se conservan.
 - **Purga al arrancar.** Un componente limpia su propio canal de respuestas o privado cuando arranca, porque cualquier cosa que haya ahí pertenece a una encarnación anterior que ya no existe.
 
 Antes de quitar cualquier cosa que pudiera importar, un purgador cuidadoso la archiva, por ejemplo, en un [Almacén de mensajes](../almacén-de-mensajes/), para que la decisión pueda revisarse. Las purgas en producción deberían ejecutarse mediante el [Bus de control](../bus-de-control/) o una herramienta operativa equivalente, con autorización y un log de auditoría.
@@ -84,7 +84,7 @@ flowchart LR
     Q --> Svc[Reservation service]
 ```
 
-Quien opera, o un fixture de prueba, dispara el purgador. Para una purga completa, el purgador emite un comando del broker. Para una purga selectiva, lee un número acotado de mensajes, archiva y confirma los obsoletos, vuelve a publicar los que aún se quieren y reporta lo que hizo. El servicio de reservas se pausa durante la purga para que no compita con el purgador por los mensajes.
+Quien opera, o un fixture de prueba, dispara el purgador. Para una purga completa, el purgador emite un comando del broker. Para una purga selectiva, lee un número acotado de mensajes, archiva y confirma los obsoletos, vuelve a publicar los que aún se quieren e informa de lo que hizo. El servicio de reservas se pausa durante la purga para que no compita con el purgador por los mensajes.
 
 ## Ejemplo
 
@@ -213,7 +213,7 @@ beforeEach(async () => {
 });
 ```
 
-Tres detalles importan en la purga selectiva. La foto de la profundidad acota el ciclo, porque los mensajes conservados que se vuelven a publicar van al final de la cola y de otro modo se volverían a leer. Un mensaje conservado se vuelve a publicar antes de confirmar el original, así que una caída entre ambos pasos duplica un mensaje en lugar de perderlo, algo que un consumidor [idempotente](https://en.wikipedia.org/wiki/Idempotence) puede absorber. Y volver a publicar cambia el orden de los mensajes, lo cual es aceptable para reservas independientes pero no para un flujo ordenado.
+Tres detalles importan en la purga selectiva. La foto de la profundidad acota el bucle, porque los mensajes conservados que se vuelven a publicar van al final de la cola y de otro modo se volverían a leer. Un mensaje conservado se vuelve a publicar antes de confirmar el original, así que una caída entre ambos pasos duplica un mensaje en lugar de perderlo, algo que un consumidor [idempotente](https://en.wikipedia.org/wiki/Idempotence) puede absorber. Y volver a publicar cambia el orden de los mensajes, lo cual es aceptable para reservas independientes pero no para un flujo ordenado.
 
 ## Cuándo usarlo
 
@@ -229,7 +229,7 @@ Tres detalles importan en la purga selectiva. La foto de la profundidad acota el
 - Algún consumidor siempre debería descartar ciertos mensajes. Eso es un [Filtro de mensajes](../filtro-de-mensajes/), una parte permanente del flujo.
 - No tienes la certeza de si los mensajes se quieren. Muévelos primero a un canal de retención o archívalos; una purga no puede deshacerse.
 - El canal es un log compartido, como un tópico de Kafka, que leen muchos consumidores independientes. Borrar registros afecta a todos; restablecer los offsets de tu propio consumidor suele ser lo correcto.
-- Purgar es una parte rutinaria de la operación diaria. Eso apunta a una falla de diseño anterior, como tiempos de espera faltantes o emisores que nunca se detienen.
+- Purgar es una parte rutinaria de la operación diaria. Eso apunta a un fallo de diseño anterior, como tiempos de espera faltantes o emisores que nunca se detienen.
 
 ## Ventajas y desventajas
 
@@ -241,16 +241,16 @@ Tres detalles importan en la purga selectiva. La foto de la profundidad acota el
 | Las purgas al arrancar mantienen limpios los canales de respuestas privados | Oculta los problemas de diseño anteriores si se usa de forma rutinaria |
 | Combinada con el archivado, hace que las eliminaciones puedan revisarse | Las purgas completas nativas a menudo son asíncronas o tienen límite de tasa |
 
-La tensión central está entre la limpieza y la seguridad. Una purga es la forma más rápida de llevar un canal a un estado conocido, y la forma más rápida de destruir trabajo que necesitabas. Haz que las purgas completas sean fáciles en los ambientes de prueba y deliberadamente más difíciles en producción: exige el nombre de quien actúa, prefiere las purgas selectivas con una simulación, archiva antes de borrar y registra cada purga en el [Bus de control](../bus-de-control/). Si te descubres purgando seguido el mismo canal de producción, arregla la causa, normalmente con la [Expiración de mensajes](../expiración-de-mensajes/) o con un tiempo de espera del lado de quien llama que el productor pueda ver.
+La tensión central está entre la limpieza y la seguridad. Una purga es la forma más rápida de llevar un canal a un estado conocido, y la forma más rápida de destruir trabajo que necesitabas. Haz que las purgas completas sean fáciles en los ambientes de prueba y deliberadamente más difíciles en producción: exige el nombre de quien actúa, prefiere las purgas selectivas con una simulación, archiva antes de borrar y registra cada purga en el [Bus de control](../bus-de-control/). Si te descubres purgando a menudo el mismo canal de producción, arregla la causa, normalmente con la [Expiración de mensajes](../expiración-de-mensajes/) o con un tiempo de espera del lado de quien llama que el productor pueda ver.
 
 ## Notas de implementación
 
-- **Conoce la semántica de purga de tu broker.** Las purgas nativas pueden ser asíncronas y tener límite de tasa. Amazon SQS, por ejemplo, puede tardar hasta 60 segundos en borrar los mensajes después de una solicitud de purga, y permite una purga por cola cada 60 segundos. Las pruebas que purgan y publican de inmediato deben tomarlo en cuenta, o usar una cola nueva por ejecución de pruebas.
+- **Conoce la semántica de purga de tu broker.** Las purgas nativas pueden ser asíncronas y tener límite de tasa. Amazon SQS, por ejemplo, puede tardar hasta 60 segundos en borrar los mensajes después de una solicitud de purga, y permite una purga por cola cada 60 segundos. Las pruebas que purgan y publican de inmediato deben tenerlo en cuenta, o usar una cola nueva por ejecución de pruebas.
 - **Prefiere un canal nuevo para las pruebas cuando puedas.** Crear una cola temporal con nombre único por ejecución de pruebas evita purgar por completo y permite que las ejecuciones corran en paralelo.
-- **Pausa primero a los consumidores.** De otro modo, el purgador y el consumidor compiten, y algunos mensajes obsoletos se procesan de todos modos.
-- **Revisa qué pasa con los mensajes en tránsito.** Los brokers difieren. `PurgeQueue` de Amazon SQS también borra los mensajes en tránsito, mientras que una purga de RabbitMQ quita solo los mensajes que están listos para entregarse, así que los mensajes entregados pero no confirmados pueden devolver si su consumidor falla.
+- **Pausa primero a los consumidores.** De otro modo, el purgador y el consumidor compiten, y algunos mensajes obsoletos se procesan igualmente.
+- **Revisa qué pasa con los mensajes en tránsito.** Los brokers difieren. `PurgeQueue` de Amazon SQS también borra los mensajes en tránsito, mientras que una purga de RabbitMQ quita solo los mensajes que están listos para entregarse, así que los mensajes entregados pero no confirmados pueden volver si su consumidor falla.
 - **Protege producción.** Exige una confirmación explícita, restringe los permisos y alerta sobre cualquier purga fuera de un ambiente de prueba.
-- **Prueba el purgador.** Verifica que una simulación no cambie nada, que los mensajes conservados sobrevivan a una caída entre volver a publicar y confirmar, y que el ciclo termine en una cola que recibe tráfico nuevo.
+- **Prueba el purgador.** Verifica que una simulación no cambie nada, que los mensajes conservados sobrevivan a una caída entre volver a publicar y confirmar, y que el bucle termine en una cola que recibe tráfico nuevo.
 
 ## Usos conocidos
 

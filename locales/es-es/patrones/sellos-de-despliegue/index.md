@@ -31,7 +31,7 @@ related:
 
 ## Resumen
 
-Un sello de despliegue es una copia completa y autocontenida de tu aplicación: cómputo, almacenes de datos, colas y cachés, desplegada desde la misma plantilla. En lugar de hacer crecer un despliegue enorme, agregas más sellos, asignas cada tenant (o cada porción del tráfico) a uno de ellos y pones al frente una capa de enrutamiento delgada que envía cada solicitud al sello correcto. Los sellos son la unidad de escala, la unidad de despliegue y la frontera de la mayoría de las fallas.
+Un sello de despliegue es una copia completa y autocontenida de tu aplicación: cómputo, almacenes de datos, colas y cachés, desplegada desde la misma plantilla. En lugar de hacer crecer un despliegue enorme, agregas más sellos, asignas cada tenant (o cada porción del tráfico) a uno de ellos y pones al frente una capa de enrutamiento delgada que envía cada solicitud al sello correcto. Los sellos son la unidad de escala, la unidad de despliegue y la frontera de la mayoría de los fallos.
 
 ## También conocido como
 
@@ -39,7 +39,7 @@ Sello de despliegue (deployment stamp), unidad de escala (scale unit), unidad de
 
 ## Intención
 
-Escalar un sistema multitenant más allá de los límites de un solo despliegue, contener las fallas y las publicaciones malas a una fracción de los clientes y cumplir los requisitos de residencia de datos o de capacidad dedicada, repitiendo una unidad de infraestructura probada en lugar de estirar una sola.
+Escalar un sistema multitenant más allá de los límites de un solo despliegue, contener los fallos y las publicaciones malas a una fracción de los clientes y cumplir los requisitos de residencia de datos o de capacidad dedicada, repitiendo una unidad de infraestructura probada en lugar de estirar una sola.
 
 ## Problema
 
@@ -51,27 +51,27 @@ Hacer más grande el despliegue único dejó de ser una opción, y hacerlo más 
 
 ## Contexto y fuerzas
 
-- **Límites de escala estrictos.** Cada base de datos, cuenta y servicio administrado tiene techos que el escalamiento vertical no puede rebasar.
+- **Límites de escala estrictos.** Cada base de datos, cuenta y servicio gestionado tiene techos que el escalamiento vertical no puede superar.
 - **Radio de impacto.** En un despliegue único, una publicación mala, un tenant envenenado o un recurso agotado afecta a todos.
 - **Residencia de datos y cumplimiento.** Los datos de algunos tenants deben quedarse en una geografía específica o en infraestructura dedicada.
 - **Tenants ruidosos.** Unos cuantos clientes grandes pueden degradar el servicio para muchos pequeños.
 - **Repetibilidad operativa.** Cada copia debe ser idéntica, o el equipo termina operando muchos copos de nieve.
 - **Funcionalidades entre tenants.** Todo lo que abarca a varios tenants (búsqueda global, analítica, facturación) se vuelve más difícil una vez que los tenants viven en lugares distintos.
-- **Costo de la unidad mínima.** Cada sello tiene costos fijos, así que los sellos muy pequeños desperdician dinero.
+- **Coste de la unidad mínima.** Cada sello tiene costes fijos, así que los sellos muy pequeños desperdician dinero.
 
 ## Solución
 
-Define toda la pila como una plantilla, normalmente con [Infraestructura como código](../infraestructura-como-código/), y despliégala repetidamente. Cada despliegue es un sello con una capacidad conocida, por ejemplo, «hasta 500 clínicas o 2,000 solicitudes por segundo». Mantén un **catálogo de tenants** que registre qué sello hospeda a qué tenant. Pon al frente una **capa de enrutamiento global** que busque el tenant de cada solicitud y la reenvíe a ese sello. Cuando los sellos se acerquen a su capacidad, despliega uno nuevo y coloca ahí a los tenants nuevos. Para la residencia, despliega sellos en las regiones requeridas; para la capacidad dedicada, dale a un tenant su propio sello.
+Define toda la pila como una plantilla, normalmente con [Infraestructura como código](../infraestructura-como-código/), y despliégala repetidamente. Cada despliegue es un sello con una capacidad conocida, por ejemplo, «hasta 500 clínicas o 2000 solicitudes por segundo». Mantén un **catálogo de tenants** que registre qué sello hospeda a qué tenant. Pon al frente una **capa de enrutamiento global** que busque el tenant de cada solicitud y la reenvíe a ese sello. Cuando los sellos se acerquen a su capacidad, despliega uno nuevo y coloca ahí a los tenants nuevos. Para la residencia, despliega sellos en las regiones requeridas; para la capacidad dedicada, dale a un tenant su propio sello.
 
 Los participantes son:
 
 - **Sello**: una copia completa de la aplicación y sus almacenes de datos, en una región, dimensionada para una capacidad definida. Los sellos no se llaman entre sí en el camino de las solicitudes.
 - **Plantilla de sello**: la definición de la infraestructura y la aplicación a partir de la cual se crea cada sello. Todos los sellos ejecutan la misma versión, o están como máximo a una publicación de distancia durante un despliegue.
-- **Catálogo de tenants**: un almacén pequeño y de alta disponibilidad que mapea identificadores de tenants a sellos, más la región, la capacidad y el estatus de cada sello.
+- **Catálogo de tenants**: un almacén pequeño y de alta disponibilidad que mapea identificadores de tenants a sellos, más la región, la capacidad y el estado de cada sello.
 - **Enrutador global**: un componente en el borde (un balanceador de carga global, una pasarela de API o DNS) que resuelve el tenant y reenvía al sello. Consulta [Enrutamiento en la pasarela](../enrutamiento-en-la-pasarela/).
 - **Plano de control**: los procesos que crean sellos, asignan tenants, mueven tenants entre sellos y despliegan las publicaciones sello por sello.
 
-Compáralo con sus vecinos en el catálogo. La [Fragmentación](../fragmentación/) particiona solo los datos; el cómputo es compartido. Un sello particiona todo. Un [Geodo](../geodo/) también despliega copias completas, pero cada geodo puede atender a cualquier persona usuaria sobre datos replicados globalmente, mientras que un tenant vive en exactamente un sello. La [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/) usa la misma estructura con un énfasis mayor en el aislamiento de fallas y un enrutador deliberadamente mínimo; en la práctica, un diseño de sellos bien construido es un diseño de celdas.
+Compáralo con sus vecinos en el catálogo. La [Fragmentación](../fragmentación/) particiona solo los datos; el cómputo es compartido. Un sello particiona todo. Un [Geodo](../geodo/) también despliega copias completas, pero cada geodo puede atender a cualquier persona usuaria sobre datos replicados globalmente, mientras que un tenant vive en exactamente un sello. La [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/) usa la misma estructura con un énfasis mayor en el aislamiento de fallos y un enrutador deliberadamente mínimo; en la práctica, un diseño de sellos bien construido es un diseño de celdas.
 
 ## Estructura
 
@@ -167,7 +167,7 @@ class StampPlacementService {
 }
 ```
 
-El enrutador resuelve el tenant una vez por solicitud y guarda en caché las colocaciones, porque el catálogo no debe volverse un cuello de botella ni un punto único de falla.
+El enrutador resuelve el tenant una vez por solicitud y guarda en caché las colocaciones, porque el catálogo no debe volverse un cuello de botella ni un punto único de fallo.
 
 ```typescript
 class StampRouter {
@@ -234,8 +234,8 @@ Una migración mala como la del planteamiento del problema ahora se detiene en e
 
 ## Cuándo usarlo
 
-- Llegaste, o pronto llegarás, a los límites de escala de un solo despliegue o de los servicios administrados de los que depende.
-- Atiendes a muchos tenants y quieres limitar el radio de impacto de las fallas, los tenants ruidosos y las publicaciones malas.
+- Llegaste, o pronto llegarás, a los límites de escala de un solo despliegue o de los servicios gestionados de los que depende.
+- Atiendes a muchos tenants y quieres limitar el radio de impacto de los fallos, los tenants ruidosos y las publicaciones malas.
 - Algunos tenants necesitan residencia de datos en regiones particulares o infraestructura dedicada por contrato.
 - Las cargas de trabajo de los tenants son mayormente independientes, así que pocas solicitudes necesitan datos de más de un tenant.
 - Puedes definir toda la pila como código y desplegarla de forma repetible.
@@ -243,7 +243,7 @@ Una migración mala como la del planteamiento del problema ahora se detiene en e
 
 ## Cuándo no usarlo
 
-- Un despliegue maneja cómodamente tu carga y probablemente lo hará durante años. Los sellos multiplican el costo fijo y el trabajo operativo.
+- Un despliegue soporta cómodamente tu carga y probablemente lo hará durante años. Los sellos multiplican el coste fijo y el trabajo operativo.
 - Las personas usuarias necesitan de forma rutinaria datos de varios tenants en tiempo real, como una red social donde cualquier persona usuaria puede interactuar con cualquier otra. Considera un [Geodo](../geodo/) o la [Fragmentación](../fragmentación/) a nivel de datos en su lugar.
 - Tu infraestructura todavía se construye a mano. Los sellos sin automatización se vuelven copos de nieve que se desvían.
 - El único problema es una base de datos demasiado grande. Particiona primero los datos; un sello completo puede ser más de lo que necesitas.
@@ -253,11 +253,11 @@ Una migración mala como la del planteamiento del problema ahora se detiene en e
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Escala casi lineal agregando sellos | Costo fijo por sello; los sellos pequeños son ineficientes |
-| Las fallas y las publicaciones malas quedan contenidas en un sello | Las consultas, los informes y la búsqueda entre tenants necesitan pipelines separados |
+| Escala casi lineal agregando sellos | Coste fijo por sello; los sellos pequeños son ineficientes |
+| Los fallos y las publicaciones malas quedan contenidas en un sello | Las consultas, los informes y la búsqueda entre tenants necesitan pipelines separados |
 | Encaje natural para la residencia de datos y los tenants dedicados | El catálogo de tenants y el enrutador son componentes globales críticos |
 | Despliegues seguros y progresivos por sello | Mover un tenant entre sellos es un problema difícil de migración de datos |
-| Los tenants ruidosos solo afectan a sus vecinos de sello | Más despliegues que monitorear, parchar y mantener al mismo paso de versión |
+| Los tenants ruidosos solo afectan a sus vecinos de sello | Más despliegues que supervisar, parchar y mantener al mismo paso de versión |
 | Cada sello se mantiene dentro de límites probados y conocidos | La planificación de capacidad por sello y el rebalanceo requieren esfuerzo continuo |
 
 La tensión central está entre el aislamiento y la coherencia global. Cada propiedad que hace atractivos los sellos (independencia, contención, localidad) dificulta todo lo que abarca a varios tenants: las vistas de administración globales, la analítica entre tenants, las cuentas de personas usuarias que pertenecen a varios tenants y las mudanzas de tenants. Decide temprano qué funcionalidades son de verdad globales, constrúyelas como servicios separados y asíncronos alimentados desde todos los sellos, y mantén el camino de las solicitudes estrictamente dentro de un sello.
@@ -268,7 +268,7 @@ La tensión central está entre el aislamiento y la coherencia global. Cada prop
 - **Dimensiona los sellos por sus límites probados.** Haz pruebas de carga a un sello para encontrar su techo real, luego fija su capacidad muy por debajo. Deja de colocar tenants al llegar a un nivel de llenado objetivo, como el 80 por ciento.
 - **Planea las mudanzas de tenants desde el primer día.** Los tenants grandes crecen. Construye una ruta de migración (copiar los datos, escritura dual o congelamiento, cambiar la entrada del catálogo, drenar) antes de necesitarla.
 - **El desfase de versiones es normal.** Durante un despliegue, los sellos ejecutan versiones distintas. Los contratos compartidos (el esquema del catálogo, el protocolo del enrutador, los eventos enviados a los servicios globales) deben funcionar entre versiones adyacentes.
-- **Etiqueta toda la telemetría con el ID del sello.** Los tableros y las alertas deberían mostrar la salud por sello para que un sello malo sea visible y no se pierda en el promedio.
+- **Etiqueta toda la telemetría con el ID del sello.** Los paneles y las alertas deberían mostrar la salud por sello para que un sello malo sea visible y no se pierda en el promedio.
 - **Usa los sellos como anillos de despliegue.** Combínalo con el [Lanzamiento canario](../lanzamiento-canario/) desplegando primero en un sello interno o de bajo riesgo.
 - **No dejes que los sellos se llamen entre sí de forma síncrona.** Cualquier llamada entre sellos en el camino de las solicitudes reintroduce el destino compartido que intentabas eliminar.
 
@@ -276,12 +276,12 @@ La tensión central está entre el aislamiento y la coherencia global. Cada prop
 
 - Microsoft documenta el patrón Deployment Stamps en el Azure Architecture Center, y su guía de multitenencia usa los sellos como un enfoque principal de escalamiento para los productos SaaS.
 - La guía Azure Mission-Critical de Microsoft usa «sellos» regionales desplegables de forma independiente como su bloque básico de resiliencia.
-- Slack describió la migración de sus servicios de cara a las personas usuarias más críticos a una arquitectura móvil, organizada alrededor de las zonas de disponibilidad, para limitar el impacto de las fallas zonales.
+- Slack describió la migración de sus servicios de cara a las personas usuarias más críticos a una arquitectura móvil, organizada alrededor de las zonas de disponibilidad, para limitar el impacto de los fallos zonales.
 - AWS documenta la arquitectura basada en celdas como una forma de reducir el alcance del impacto, con guía sobre el dimensionamiento, el enrutamiento y la migración de celdas.
 
 ## Patrones relacionados
 
-- [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/): la misma estructura planteada alrededor del aislamiento de fallas; los sellos y las celdas son primos cercanos.
+- [Arquitectura basada en celdas](../arquitectura-basada-en-celdas/): la misma estructura planteada alrededor del aislamiento de fallos; los sellos y las celdas son primos cercanos.
 - [Geodo](../geodo/): copias completas de la pila que pueden atender cada una a cualquier persona usuaria, en lugar de ser dueñas de un conjunto fijo de tenants.
 - [Fragmentación](../fragmentación/): particiona solo los datos; los sellos particionan toda la pila.
 - [Multitenencia](../multitenencia/): los sellos son una forma de hospedar muchos tenants, entre «todo compartido» y «un despliegue por tenant».

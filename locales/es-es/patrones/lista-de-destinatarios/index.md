@@ -41,12 +41,12 @@ Entregar un solo mensaje a un conjunto de destinos variable y calculado, manteni
 
 ## Problema
 
-Supón que operas un servicio de catálogo de ventas al menudeo. Cuando cambia el precio o el inventario de un producto, el cambio tiene que llegar a cada canal de venta donde está listado ese producto: tu propia tienda web, dos marketplaces externos, el sistema de punto de venta de las tiendas físicas y un portal de negocio a negocio. No todos los productos están listados en todas partes. Un artículo en liquidación puede venderse solo en tiendas; un paquete al mayoreo solo en el portal B2B; un dispositivo nuevo en todas partes excepto en un marketplace que prohíbe la categoría.
+Supón que operas un servicio de catálogo de venta minorista. Cuando cambia el precio o el inventario de un producto, el cambio tiene que llegar a cada canal de venta donde está listado ese producto: tu propia tienda web, dos marketplaces externos, el sistema de punto de venta de las tiendas físicas y un portal de negocio a negocio. No todos los productos están listados en todas partes. Un artículo en liquidación puede venderse solo en tiendas; un paquete al por mayor solo en el portal B2B; un dispositivo nuevo en todas partes excepto en un marketplace que prohíbe la categoría.
 
 Tienes tres opciones obvias, y cada una duele:
 
 - **El catálogo llama él mismo a cada canal de venta.** Ahora el servicio de catálogo sabe de cinco integraciones, sus colas y sus reglas de listado. Cada marketplace nuevo implica un cambio en el catálogo.
-- **Difundir cada cambio a todos mediante un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/).** Entonces cada adaptador de canal de venta debe filtrar las actualizaciones de los productos que no lista, lo que significa que cada adaptador necesita una copia de los datos de listado. Los marketplaces que cobran por llamada a la API, o que te limitan la tasa, reciben tráfico que luego tiras.
+- **Difundir cada cambio a todos mediante un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/).** Entonces cada adaptador de canal de venta debe filtrar las actualizaciones de los productos que no lista, lo que significa que cada adaptador necesita una copia de los datos de listado. Los marketplaces que cobran por llamada a la API, o que te limitan la tasa, reciben tráfico que luego descartas.
 - **Usar un [Enrutador basado en contenido](../enrutador-basado-en-contenido/).** Un enrutador basado en contenido elige exactamente un destino por mensaje. Un cambio de precio de un producto listado en cuatro lugares necesita cuatro destinos.
 
 Lo que necesitas es un componente que busque, por mensaje, el conjunto de destinos a los que les importa, y reparta el mensaje exactamente a ese conjunto.
@@ -56,7 +56,7 @@ Lo que necesitas es un componente que busque, por mensaje, el conjunto de destin
 - **El emisor debería seguir sin saber de los receptores.** El servicio de catálogo es dueño de los productos, no de las integraciones con marketplaces. Acoplarlo a cada consumidor lo hace cambiar por las razones equivocadas.
 - **El conjunto de destinatarios varía por mensaje.** Depende del contenido del mensaje (qué producto), de los datos de referencia (los listados) y a veces del tiempo o de la configuración.
 - **Los receptores no deberían filtrar lo que nunca quisieron.** Las entregas desperdiciadas cuestan ancho de banda, dinero (precio por llamada) y atención al depurar.
-- **La entrega a varios destinos no es atómica.** Enviar a cinco canales puede tener éxito en tres y fallar en dos. Necesitas un plan para la falla parcial.
+- **La entrega a varios destinos no es atómica.** Enviar a cinco canales puede tener éxito en tres y fallar en dos. Necesitas un plan para el fallo parcial.
 - **La lógica de enrutamiento debe ser visible.** Cuando un marketplace se queja de que nunca recibió un cambio de precio, alguien tiene que responder «¿a quién se le envió esto, y por qué?».
 
 ## Solución
@@ -65,7 +65,7 @@ Pon un enrutador entre el emisor y los receptores. Para cada mensaje entrante, e
 
 1. **Calcula la lista de destinatarios.** Evalúa reglas contra el contenido del mensaje, consulta datos de referencia, o ambas cosas, y produce un conjunto de canales de destino.
 2. **Envía una copia a cada destinatario.** Cada canal destinatario recibe el mismo mensaje, posiblemente con un encabezado que registra a quién iba dirigido.
-3. **Da cuenta del resultado.** Registra qué destinatarios recibieron el mensaje, para que un reintento después de una caída o de una falla parcial no reenvíe a los que ya lo tienen.
+3. **Da cuenta del resultado.** Registra qué destinatarios recibieron el mensaje, para que un reintento después de una caída o de un fallo parcial no reenvíe a los que ya lo tienen.
 
 Los participantes son:
 
@@ -97,7 +97,7 @@ El servicio de catálogo publica una actualización de producto en un solo canal
 
 ## Ejemplo
 
-El enrutador de abajo recibe una función resolutora, un mapa de canales con nombre y un registro de entregas. El registro de entregas es lo que hace sobrevivible la falla parcial: si dos de cinco envíos fallan, el mensaje se le vuelve a entregar al enrutador, que se salta a los tres destinatarios que ya lo tienen.
+El enrutador de abajo recibe una función resolutora, un mapa de canales con nombre y un registro de entregas. El registro de entregas es lo que hace sobrevivible el fallo parcial: si dos de cinco envíos fallan, el mensaje se le vuelve a entregar al enrutador, que se salta a los tres destinatarios que ya lo tienen.
 
 ```typescript
 export interface Message<T> {
@@ -229,13 +229,13 @@ export async function onProductUpdated(message: Message<ProductUpdated>): Promis
 }
 ```
 
-Vale la pena señalar algunas decisiones. Los duplicados en la lista calculada se quitan con un `Set`, porque las reglas a menudo se traslapan. Los destinatarios desconocidos se reportan, no se lanzan como excepción, porque un error de dedo en la tabla de listados no debería bloquear la entrega a todos los demás; tal vez prefieras enrutar esos mensajes a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/). Y el enrutador lanza una excepción cuando falla cualquier envío, dejándole el reintento a la infraestructura de mensajería en lugar de inventar su propio ciclo de reintentos.
+Vale la pena señalar algunas decisiones. Los duplicados en la lista calculada se quitan con un `Set`, porque las reglas a menudo se solapan. Los destinatarios desconocidos se notifican, no se lanzan como excepción, porque un error tipográfico en la tabla de listados no debería bloquear la entrega a todos los demás; tal vez prefieras enrutar esos mensajes a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/). Y el enrutador lanza una excepción cuando falla cualquier envío, dejándole el reintento a la infraestructura de mensajería en lugar de inventar su propio bucle de reintentos.
 
 ## Cuándo usarlo
 
 - Cada mensaje debe llegar a varios destinos, y cuáles depende del contenido del mensaje o de datos de referencia.
 - El emisor no debería saber de los receptores, y los receptores no deberían tener que descartar mensajes que nunca fueron para ellos.
-- La entrega a un receptor no interesado tiene un costo real: tarifas por llamada, límites de tasa, ancho de banda o confidencialidad (un proveedor no debe ver los pedidos de otro proveedor).
+- La entrega a un receptor no interesado tiene un coste real: tarifas por llamada, límites de tasa, ancho de banda o confidencialidad (un proveedor no debe ver los pedidos de otro proveedor).
 - Quieres un solo lugar para responder «quién recibió este mensaje y por qué», para auditoría o soporte.
 - Estás construyendo la mitad de «dispersión» de una [Dispersión-recolección](../dispersión-recolección/) donde el conjunto de proveedores de cotizaciones o de respondedores se conoce y se elige de antemano.
 
@@ -252,12 +252,12 @@ Vale la pena señalar algunas decisiones. Los duplicados en la lista calculada s
 | Ventajas | Desventajas |
 | --- | --- |
 | Los emisores y los receptores siguen desacoplados entre sí | El enrutador conoce a cada receptor, así que se vuelve un punto de acoplamiento propio |
-| Los receptores solo reciben los mensajes destinados a ellos | La falla parcial es normal y debe manejarse con envíos idempotentes y un registro de entregas |
+| Los receptores solo reciben los mensajes destinados a ellos | El fallo parcial es normal y debe gestionarse con envíos idempotentes y un registro de entregas |
 | Las decisiones de enrutamiento están centralizadas, pueden inspeccionarse y probarse | Un conjunto central de reglas puede volverse una maraña de casos especiales |
 | Los destinatarios pueden calcularse a partir de datos de referencia, no solo del contenido del mensaje | Consultar datos de referencia agrega latencia y una dependencia a cada mensaje |
 | Cada receptor consume de su propio canal, a su propio ritmo | El reparto en abanico multiplica el volumen de mensajes y el almacenamiento |
 
-La tensión central está entre el control central y la autonomía. Una lista de destinatarios te da un solo lugar donde se decide «quién recibe esto», que es exactamente lo que quieres para la confidencialidad, el control de costos y la auditoría. También es exactamente lo que no quieres cuando diez equipos necesitan ajustar cada uno sus propias suscripciones, porque cada cambio ahora pasa por el dueño del enrutador. Una regla práctica útil: cuando la decisión depende de datos de negocio que los receptores no tienen (listados, contratos, derechos), usa una lista de destinatarios. Cuando los receptores pueden juzgar la relevancia solo a partir del mensaje y a nadie le hace daño una entrega extra, prefiere publicación-suscripción.
+La tensión central está entre el control central y la autonomía. Una lista de destinatarios te da un solo lugar donde se decide «quién recibe esto», que es exactamente lo que quieres para la confidencialidad, el control de costes y la auditoría. También es exactamente lo que no quieres cuando diez equipos necesitan ajustar cada uno sus propias suscripciones, porque cada cambio ahora pasa por el dueño del enrutador. Una regla práctica útil: cuando la decisión depende de datos de negocio que los receptores no tienen (listados, contratos, derechos), usa una lista de destinatarios. Cuando los receptores pueden juzgar la relevancia solo a partir del mensaje y a nadie le hace daño una entrega extra, prefiere publicación-suscripción.
 
 ## Notas de implementación
 

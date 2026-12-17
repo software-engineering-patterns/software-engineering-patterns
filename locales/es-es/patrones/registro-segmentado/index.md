@@ -3,7 +3,7 @@ title: Registro segmentado
 slug: registro-segmentado
 category: distributed-systems
 kind: pattern
-summary: Divide un registro que crece sin parar en una secuencia de archivos de segmento acotados, para que los datos viejos puedan borrarse un archivo a la vez y el arranque solo recorra el segmento más nuevo.
+summary: Divide un registro que crece sin parar en una secuencia de archivos de segmento acotados, para que los datos antiguos puedan borrarse un archivo a la vez y el arranque solo recorra el segmento más nuevo.
 aliases:
   - Segmentos de registro
   - Registro rotativo
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un registro segmentado guarda un registro lógico como una serie de archivos físicos, cada uno con un rango contiguo de entradas. Las entradas nuevas van al segmento más nuevo, el activo; cuando llega a un límite de tamaño o de antigüedad, se cierra y empieza uno nuevo. Como los datos viejos viven en archivos cerrados e inmutables, limpiar significa borrar archivos completos, y la recuperación solo necesita recorrer el activo.
+Un registro segmentado guarda un registro lógico como una serie de archivos físicos, cada uno con un rango contiguo de entradas. Las entradas nuevas van al segmento más nuevo, el activo; cuando llega a un límite de tamaño o de antigüedad, se cierra y empieza uno nuevo. Como los datos antiguos viven en archivos cerrados e inmutables, limpiar significa borrar archivos completos, y la recuperación solo necesita recorrer el activo.
 
 ## También conocido como
 
@@ -52,7 +52,7 @@ Tercero, las operaciones. Respaldar, replicar a un nuevo seguidor o verificar la
 
 - **Los registros solo crecen por el final.** Los anexados son secuenciales; el borrado ocurre al principio. Un solo archivo soporta bien lo primero y mal lo segundo.
 - **Borrar un archivo es barato y atómico.** Reescribir el principio de un archivo grande no es ninguna de las dos cosas.
-- **Los lectores necesitan acceso aleatorio por índice.** Los seguidores que se ponen al día y los consumidores que reproducen desde un offset deben encontrar rápido «la entrada 1,250,000».
+- **Los lectores necesitan acceso aleatorio por índice.** Los seguidores que se ponen al día y los consumidores que reproducen desde un offset deben encontrar rápido «la entrada 1 250 000».
 - **Muchos archivos pequeños también cuestan algo.** Cada archivo abierto usa un descriptor y algo de memoria; demasiados segmentos hacen más lentos el listado del directorio y las búsquedas.
 - **La recuperación debe seguir siendo correcta.** Solo el segmento activo puede tener una cola rota; los segmentos cerrados están completos por construcción.
 
@@ -84,7 +84,7 @@ flowchart LR
     C[Cleaner] -->|delete when below low-water mark| S1
 ```
 
-El escritor solo toca el segmento activo. Un lector que pide el índice 60,000 encuentra el último segmento cuyo índice base es a lo más 60,000 (el segundo archivo) y lee hacia adelante desde ahí, cruzando a los segmentos posteriores según haga falta. El limpiador compara el último índice de cada segmento cerrado con la marca de agua baja y quita los archivos que quedan por completo debajo de ella. Los segmentos que atraviesan la marca se quedan, así que la limpieza es un poco conservadora pero nunca necesita reescribir un archivo.
+El escritor solo toca el segmento activo. Un lector que pide el índice 60 000 encuentra el último segmento cuyo índice base es como mucho 60 000 (el segundo archivo) y lee hacia adelante desde ahí, cruzando a los segmentos posteriores según haga falta. El limpiador compara el último índice de cada segmento cerrado con la marca de agua baja y quita los archivos que quedan por completo debajo de ella. Los segmentos que atraviesan la marca se quedan, así que la limpieza es un poco conservadora pero nunca necesita reescribir un archivo.
 
 ## Ejemplo
 
@@ -260,12 +260,12 @@ const removed = await ledgerLog.removeSegmentsBelow(snapshotIndex + 1);
 console.log("removed " + removed + " segments; log now starts at " + ledgerLog.firstIndex);
 ```
 
-Observa que `removeSegmentsBelow` nunca toca el segmento activo, y nunca borra un segmento que todavía contiene una entrada en la marca o por encima de ella. Si la instantánea cubría el índice 97,600 y el segmento activo empezaba en 97,531, las entradas 97,531 a 97,600 se quedan en disco hasta que ese segmento se cierre y una limpieza posterior lo quite.
+Observa que `removeSegmentsBelow` nunca toca el segmento activo, y nunca borra un segmento que todavía contiene una entrada en la marca o por encima de ella. Si la instantánea cubría el índice 97 600 y el segmento activo empezaba en 97 531, las entradas 97 531 a 97 600 se quedan en disco hasta que ese segmento se cierre y una limpieza posterior lo quite.
 
 ## Cuándo usarlo
 
 - Ejecutas un [Registro de escritura anticipada](../registro-de-escritura-anticipada/) o un [Registro replicado](../registro-replicado/) que vive más que un intervalo entre puntos de control.
-- Necesitas descartar con regularidad los datos viejos del registro, por instantánea, por tiempo de retención o por límite de tamaño.
+- Necesitas descartar con regularidad los datos antiguos del registro, por instantánea, por tiempo de retención o por límite de tamaño.
 - Los lectores (seguidores, consumidores, recuperación) deben poder buscar índices arbitrarios de forma eficiente.
 - Quieres enviar, archivar o verificar los datos del registro en trozos independientes y acotados, por ejemplo, subiendo los segmentos cerrados a un almacenamiento de objetos.
 - El tiempo de arranque importa, y quieres que la recuperación inspeccione solo el archivo más nuevo.
@@ -281,13 +281,13 @@ Observa que `removeSegmentsBelow` nunca toca el segmento activo, y nunca borra u
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los datos viejos se quitan borrando archivos, lo cual es barato y atómico | Más archivos que abrir, listar y gestionar |
+| Los datos antiguos se quitan borrando archivos, lo cual es barato y atómico | Más archivos que abrir, listar y gestionar |
 | La recuperación recorre solo el segmento activo | La granularidad de la limpieza es un segmento completo, así que algunos datos redundantes se quedan |
 | La búsqueda por índice es una búsqueda binaria sobre una lista corta | Las lecturas que abarcan varios segmentos deben cruzar fronteras de archivos |
 | Los segmentos cerrados son inmutables, fáciles de copiar, cachear y archivar | El tamaño del segmento es un parámetro más que ajustar |
 | La corrupción queda contenida en un segmento | Rolar agrega una pequeña pausa y una actualización del directorio al camino de escritura |
 
-La tensión central es el tamaño del segmento. Los segmentos pequeños hacen precisa la limpieza y rápida la recuperación, pero multiplican los descriptores de archivos y las búsquedas. Los segmentos grandes mantienen bajo el número de archivos, pero retienen datos redundantes por más tiempo y hacen más lento recorrer el segmento activo al arrancar. Un punto de partida común está entre decenas de megabytes y un gigabyte, elegido para que la limpieza de un día quite un puñado de archivos, no miles. Agrega también un límite de antigüedad, para que un registro tranquilo de todos modos rote y sus datos viejos puedan irse con el tiempo.
+La tensión central es el tamaño del segmento. Los segmentos pequeños hacen precisa la limpieza y rápida la recuperación, pero multiplican los descriptores de archivos y las búsquedas. Los segmentos grandes mantienen bajo el número de archivos, pero retienen datos redundantes por más tiempo y hacen más lento recorrer el segmento activo al arrancar. Un punto de partida común está entre decenas de megabytes y un gigabyte, elegido para que la limpieza de un día quite un puñado de archivos, no miles. Agrega también un límite de antigüedad, para que un registro tranquilo rote igualmente y sus datos antiguos puedan irse con el tiempo.
 
 ## Notas de implementación
 
@@ -303,7 +303,7 @@ La tensión central es el tamaño del segmento. Los segmentos pequeños hacen pr
 - Apache Kafka guarda cada partición como archivos de segmento nombrados por offset base, controlados por ajustes como `log.segment.bytes` y `log.roll.ms`, y borra o compacta segmentos completos según la política de retención.
 - PostgreSQL divide su WAL en archivos de segmento de tamaño fijo, de 16 MB por defecto, y los recicla o los quita después de los puntos de control.
 - El registro de confirmaciones de Apache Cassandra está hecho de segmentos que se descartan una vez que todos los datos que contienen se vaciaron a SSTables.
-- El registro de escritura anticipada de etcd es una secuencia de archivos, y los archivos más viejos se liberan una vez que una instantánea los cubre.
+- El registro de escritura anticipada de etcd es una secuencia de archivos, y los archivos más antiguos se liberan una vez que una instantánea los cubre.
 
 ## Patrones relacionados
 
@@ -311,7 +311,7 @@ La tensión central es el tamaño del segmento. Los segmentos pequeños hacen pr
 - [Marca de agua baja](../marca-de-agua-baja/): decide qué segmentos es seguro borrar.
 - [Marca de agua alta](../marca-de-agua-alta/): acota lo que pueden ver los lectores, normalmente dentro del segmento activo.
 - [Registro replicado](../registro-replicado/): los seguidores obtienen datos de registros segmentados y mantienen los suyos.
-- [Instantánea](../instantánea/): el punto de control que vuelve redundantes los segmentos viejos.
+- [Instantánea](../instantánea/): el punto de control que vuelve redundantes los segmentos antiguos.
 - [Fuente de eventos](../fuente-de-eventos/): los almacenes de eventos a menudo usan almacenamiento segmentado por debajo.
 - [Particiones fijas](../particiones-fijas/): divide los datos por clave entre registros, que es un eje distinto de dividir un registro por posición.
 

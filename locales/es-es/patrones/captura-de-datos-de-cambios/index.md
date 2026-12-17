@@ -36,17 +36,17 @@ CDC, captura de cambios basada en el registro (log-based change capture). Tambi�
 
 ## Intención
 
-Hacer que los cambios que ya ocurren en un sistema de registro estén disponibles como un flujo de eventos ordenado y confiable, para que los datos derivados puedan mantenerse al día de forma continua sin escrituras dobles, exportaciones por lotes ni modificaciones a cada escritor.
+Hacer que los cambios que ya ocurren en un sistema de registro estén disponibles como un flujo de eventos ordenado y fiable, para que los datos derivados puedan mantenerse al día de forma continua sin escrituras dobles, exportaciones por lotes ni modificaciones a cada escritor.
 
 ## Problema
 
 Un marketplace guarda sus publicaciones de productos en PostgreSQL. Otros tres sistemas necesitan saber cuándo cambian las publicaciones: el clúster de búsqueda, una caché de Redis frente a la API de publicaciones y el almacén de datos que usa el equipo de precios.
 
-El primer enfoque son las escrituras dobles: después de cada `UPDATE listings`, el servicio de publicaciones también llama al motor de búsqueda y borra la clave de la caché. Funciona hasta que deja de funcionar. Cuando el motor de búsqueda agota su tiempo de espera, la confirmación en la base de datos ya ocurrió, así que la búsqueda ahora muestra el precio viejo. Un servicio de herramientas para vendedores y un proceso nocturno de ajuste de precios también escriben directamente en `listings`, y ninguno sabe de la búsqueda ni de la caché. La clientela ve en la búsqueda artículos que se retiraron hace horas.
+El primer enfoque son las escrituras dobles: después de cada `UPDATE listings`, el servicio de publicaciones también llama al motor de búsqueda y borra la clave de la caché. Funciona hasta que deja de funcionar. Cuando el motor de búsqueda agota su tiempo de espera, la confirmación en la base de datos ya ocurrió, así que la búsqueda ahora muestra el precio antiguo. Un servicio de herramientas para vendedores y un proceso nocturno de ajuste de precios también escriben directamente en `listings`, y ninguno sabe de la búsqueda ni de la caché. La clientela ve en la búsqueda artículos que se retiraron hace horas.
 
 El segundo enfoque es una exportación [ETL](https://en.wikipedia.org/wiki/Extract,_transform,_load) nocturna: `SELECT * FROM listings WHERE updated_at > :last_run`. Se pierde por completo los borrados (las filas borradas no tienen `updated_at`), se pierde las actualizaciones cuyo código olvidó tocar `updated_at`, y el almacén de datos va un día atrás. Ejecutarla cada minuto en su lugar machaca la base de datos con recorridos completos.
 
-Cada uno de estos cambios ya está registrado, de forma confiable y en orden, en el [registro de escritura anticipada](https://en.wikipedia.org/wiki/Write-ahead_logging) de la base de datos. La base de datos lo usa para recuperarse de fallos y para la replicación. El problema es llegar a él.
+Cada uno de estos cambios ya está registrado, de forma fiable y en orden, en el [registro de escritura anticipada](https://en.wikipedia.org/wiki/Write-ahead_logging) de la base de datos. La base de datos lo usa para recuperarse de fallos y para la replicación. El problema es llegar a él.
 
 ## Contexto y fuerzas
 
@@ -60,7 +60,7 @@ Cada uno de estos cambios ya está registrado, de forma confiable y en orden, en
 
 ## Solución
 
-Conecta un conector de CDC a la base de datos de origen. El conector lee el registro de transacciones mediante la interfaz de replicación de la base de datos, decodifica cada cambio confirmado en un evento estructurado y publica los eventos en un registro durable y ordenado como Apache Kafka, particionado por clave primaria para que todos los cambios de una fila se mantengan en orden. Los consumidores leen a su propio ritmo, rastrean sus propias posiciones y aplican los cambios de forma idempotente.
+Conecta un conector de CDC a la base de datos de origen. El conector lee el registro de transacciones mediante la interfaz de replicación de la base de datos, decodifica cada cambio confirmado en un evento estructurado y publica los eventos en un registro durable y ordenado como Apache Kafka, particionado por clave primaria para que todos los cambios de una fila se mantengan en orden. Los consumidores leen a su propio ritmo, siguen sus propias posiciones y aplican los cambios de forma idempotente.
 
 Un evento de cambio normalmente contiene:
 
@@ -184,11 +184,11 @@ Varios detalles cargan con la corrección aquí. El consumidor confirma su posic
 
 ## Cuándo usarlo
 
-- Varios sistemas río abajo (búsqueda, cachés, almacenes de datos, otros servicios) deben mantenerse sincronizados con una base de datos, y las escrituras dobles han resultado poco confiables.
+- Varios sistemas río abajo (búsqueda, cachés, almacenes de datos, otros servicios) deben mantenerse sincronizados con una base de datos, y las escrituras dobles han resultado poco fiables.
 - Escritores que no controlas modifican las tablas de origen, así que los ganchos a nivel de aplicación no pueden ver cada cambio.
 - Necesitas los borrados y las actualizaciones intermedias, no solo el estado más reciente, por ejemplo, para la auditoría o el historial del almacén de datos.
 - Quieres una propagación casi en tiempo real con una carga mínima sobre la base de datos de origen.
-- Estás migrando datos entre sistemas, por ejemplo, durante una migración al estilo estrangulador, y necesitas que el almacén nuevo siga al viejo de forma continua.
+- Estás migrando datos entre sistemas, por ejemplo, durante una migración al estilo estrangulador, y necesitas que el almacén nuevo siga al antiguo de forma continua.
 
 ## Cuándo no usarlo
 
@@ -208,18 +208,18 @@ Varios detalles cargan con la corrección aquí. El consumidor confirma su posic
 | Elimina las escrituras dobles y sus inconsistencias | Los eventos describen filas, no intenciones; los consumidores deben inferir el significado |
 | Los consumidores están desacoplados y pueden repetir o reconstruir a partir de una instantánea | La entrega al menos una vez requiere consumidores idempotentes y conscientes del orden |
 
-La tensión central está entre la completitud y el acoplamiento. La CDC basada en el registro lo ve todo, que es exactamente por lo que es tan útil para mantener correctos los datos derivados. También publica tu esquema interno, que es exactamente por lo que es riesgosa como contrato de integración entre equipos. Usa libremente la CDC sobre tablas crudas para los datos de los que eres dueño y que derivas tú mismo (tu propio índice de búsqueda, tu propia caché, tus propias tablas del almacén de datos), y pon un contrato de eventos diseñado a propósito, normalmente una bandeja de salida, entre tú y otros equipos.
+La tensión central está entre la completitud y el acoplamiento. La CDC basada en el registro lo ve todo, que es exactamente por lo que es tan útil para mantener correctos los datos derivados. También publica tu esquema interno, que es exactamente por lo que es arriesgada como contrato de integración entre equipos. Usa libremente la CDC sobre tablas crudas para los datos de los que eres dueño y que derivas tú mismo (tu propio índice de búsqueda, tu propia caché, tus propias tablas del almacén de datos), y pon un contrato de eventos diseñado a propósito, normalmente una bandeja de salida, entre tú y otros equipos.
 
 ## Notas de implementación
 
 - **Planea la instantánea inicial.** Los conectores leen las filas existentes antes de transmitir; para tablas grandes, eso tarda horas y debe coordinarse con la retención del registro para que no se pierda ningún cambio en medio.
-- **Vigila los slots de replicación y la retención del registro.** En PostgreSQL, un slot de replicación lógica inactivo impide que el servidor descarte los segmentos viejos del registro, y el uso de disco crece hasta que el slot se consume o se elimina.
+- **Vigila los slots de replicación y la retención del registro.** En PostgreSQL, un slot de replicación lógica inactivo impide que el servidor descarte los segmentos antiguos del registro, y el uso de disco crece hasta que el slot se consume o se elimina.
 - **Configura a propósito las imágenes de antes.** Algunas bases de datos incluyen solo la clave primaria en la imagen de antes de las actualizaciones y los borrados a menos que se configuren de otra forma.
 - **Usa la clave primaria como clave de los eventos** para que cada cambio de una fila caiga en la misma partición, en orden.
 - **Maneja la evolución del esquema.** Usa un registro de esquemas o un [Lector tolerante](../lector-tolerante/) del lado del consumidor, y anuncia los cambios de columnas como cualquier otro cambio de API.
 - **Haz a los consumidores idempotentes y conscientes del orden**, usando las posiciones del registro o las versiones de las filas, como en el ejemplo.
 - **Filtra y transforma cerca de la fuente.** Quita las columnas que los consumidores no deberían ver, como los datos personales, en la configuración del conector en lugar de en cada consumidor.
-- **Monitorea el retraso de extremo a extremo** desde el momento de la confirmación hasta el momento en que el consumidor aplica el cambio, no solo la salud del conector.
+- **Supervisa el retraso de extremo a extremo** desde el momento de la confirmación hasta el momento en que el consumidor aplica el cambio, no solo la salud del conector.
 
 ## Usos conocidos
 
@@ -231,7 +231,7 @@ La tensión central está entre la completitud y el acoplamiento. La CDC basada 
 
 ## Patrones relacionados
 
-- [Seguimiento del registro de transacciones](../seguimiento-del-registro-de-transacciones/): CDC aplicada a una tabla de bandeja de salida para publicar mensajes de forma confiable.
+- [Seguimiento del registro de transacciones](../seguimiento-del-registro-de-transacciones/): CDC aplicada a una tabla de bandeja de salida para publicar mensajes de forma fiable.
 - [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): registra los eventos previstos en la misma transacción que el cambio de estado; la CDC es una forma común de retransmitirlos.
 - [Publicador por sondeo](../publicador-por-sondeo/): la alternativa basada en consultas, más simple y menos completa.
 - [Fuente de eventos](../fuente-de-eventos/): guarda los eventos como la fuente de verdad en lugar de derivarlos del estado.

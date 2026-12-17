@@ -38,13 +38,13 @@ WAL, registro de confirmaciones (Commit Log, el nombre que usa Apache Cassandra 
 
 ## Intención
 
-Garantizar la [durabilidad](https://en.wikipedia.org/wiki/Durability_(database_systems)) sin pagar el costo de escribir estructuras de datos complejas en disco en cada cambio: hacer durable un anexado secuencial barato, confirmarle al cliente y actualizar después las estructuras costosas, sabiendo que siempre pueden reconstruirse a partir del registro.
+Garantizar la [durabilidad](https://en.wikipedia.org/wiki/Durability_(database_systems)) sin pagar el coste de escribir estructuras de datos complejas en disco en cada cambio: hacer durable un anexado secuencial barato, confirmarle al cliente y actualizar después las estructuras costosas, sabiendo que siempre pueden reconstruirse a partir del registro.
 
 ## Problema
 
-Imagina un servicio de inventario que guarda los niveles de existencias en un mapa en memoria, porque las reservas deben ser rápidas. Una clienta aparta las últimas tres unidades de una tetera popular. El servicio actualiza el mapa, responde «apartado» y, un segundo después, la máquina pierde la energía. Al reiniciar, el mapa desapareció. Si el servicio había estado escribiendo periódicamente el mapa en disco, ahora tiene una copia de hace 30 segundos, que dice que las teteras siguen disponibles. Las vas a vender dos veces.
+Imagina un servicio de inventario que guarda los niveles de existencias en un mapa en memoria, porque las reservas deben ser rápidas. Una clienta reserva las últimas tres unidades de una tetera popular. El servicio actualiza el mapa, responde «reservado» y, un segundo después, la máquina pierde la energía. Al reiniciar, el mapa desapareció. Si el servicio había estado escribiendo periódicamente el mapa en disco, ahora tiene una copia de hace 30 segundos, que dice que las teteras siguen disponibles. Las vas a vender dos veces.
 
-El arreglo obvio, escribir todo el mapa (o una página de un árbol B, o un índice) en disco después de cada cambio, es lento y aun así inseguro. Las estructuras de datos en disco abarcan muchos bloques, y una caída a la mitad de una actualización de varios bloques deja una estructura rota, mitad vieja y mitad nueva, que puede que ni siquiera se pueda analizar. Las escrituras aleatorias a páginas dispersas también son mucho más lentas que las escrituras secuenciales, tanto en discos giratorios como en SSD.
+El arreglo obvio, escribir todo el mapa (o una página de un árbol B, o un índice) en disco después de cada cambio, es lento y aun así inseguro. Las estructuras de datos en disco abarcan muchos bloques, y una caída a la mitad de una actualización de varios bloques deja una estructura rota, mitad antigua y mitad nueva, que puede que ni siquiera se pueda analizar. Las escrituras aleatorias a páginas dispersas también son mucho más lentas que las escrituras secuenciales, tanto en discos giratorios como en SSD.
 
 Así que necesitas dos cosas que tiran en sentidos opuestos: cada cambio confirmado debe sobrevivir a una caída, y la estructura de datos principal debe actualizarse de forma perezosa y en bloque. El registro de escritura anticipada las reconcilia.
 
@@ -54,7 +54,7 @@ Así que necesitas dos cosas que tiran en sentidos opuestos: cada cambio confirm
 - **Las escrituras secuenciales son baratas; las aleatorias no.** Anexar al final de un archivo es la escritura durable más rápida que ofrece un dispositivo de almacenamiento.
 - **Las caídas pasan en el peor momento.** Un corte de energía puede interrumpir una escritura a la mitad, dejando un registro parcial al final de un archivo.
 - **El tiempo de recuperación importa.** Un registro que crece para siempre tarda para siempre en reproducirse.
-- **El orden importa.** Reproducir «aparta 3» antes de «fija las existencias en 10» da una respuesta distinta que al revés. El registro debe conservar el orden en que se aceptaron los cambios.
+- **El orden importa.** Reproducir «reserva 3» antes de «fija las existencias en 10» da una respuesta distinta que al revés. El registro debe conservar el orden en que se aceptaron los cambios.
 - **El rendimiento también importa.** Llamar a fsync una vez por solicitud puede limitarte a unos cuantos cientos o unos cuantos miles de escrituras por segundo, según el dispositivo.
 
 ## Solución
@@ -261,7 +261,7 @@ Hay un hueco sutil: `reserve` valida antes de que el anexado termine, así que d
 
 - Tu estado ya vive en una base de datos que ofrece transacciones. La base de datos tiene un WAL; agregar el tuyo encima solo duplica las escrituras.
 - Los datos son una caché desechable que puedes reconstruir a partir de una fuente de verdad. La durabilidad que no necesitas es latencia que pagas a cambio de nada.
-- Los cambios son raros y el estado es diminuto. Escribir un archivo nuevo y renombrarlo de forma atómica sobre el viejo es más simple.
+- Los cambios son raros y el estado es diminuto. Escribir un archivo nuevo y renombrarlo de forma atómica sobre el antiguo es más simple.
 - En realidad quieres una historia a nivel de negocio de hechos del dominio que consultas y proyectas. Eso es la [Fuente de eventos](../fuente-de-eventos/): el WAL es un mecanismo privado y de bajo nivel que se trunca después de los puntos de control, mientras que un almacén de eventos es un registro permanente y público.
 
 ## Ventajas y desventajas
@@ -281,10 +281,10 @@ La tensión central está entre la durabilidad y la latencia. Vaciar en cada ane
 - **Vaciar significa vaciar.** En Linux, `fdatasync` suele bastar para un archivo de solo anexado abierto en modo de anexado, pero la entrada del directorio también necesita un `fsync` la primera vez que creas el archivo. Algunos discos y máquinas virtuales confirman vaciados que no realizaron; prueba en el hardware donde despliegas.
 - **Confirmación en grupo.** Junta los anexados durante unos cuantos cientos de microsegundos, escríbelos en una sola llamada, vacía una vez y luego resuelve todas sus promesas. Esta es la mayor ganancia individual de rendimiento.
 - **Pon una suma de verificación a cada entrada.** Sin una suma de verificación no puedes distinguir una cola rota de datos válidos, y reproducir basura es peor que perderla.
-- **Haz puntos de control y limpia.** Toma instantáneas periódicas del estado, registra el índice del registro que cubren y borra los datos más viejos del registro. Usa un [Registro segmentado](../registro-segmentado/) para que la limpieza borre archivos completos, y una [Marca de agua baja](../marca-de-agua-baja/) para decidir qué es seguro borrar. La entrada [Instantánea](../instantánea/) del catálogo cubre la misma idea para los agregados con fuente de eventos.
-- **Aplicación idempotente.** Si puede ocurrir una caída entre aplicar una entrada y registrar que la aplicaste, la reproducción puede aplicarla dos veces. Haz idempotentes las entradas o rastrea el último índice aplicado junto con el estado.
+- **Haz puntos de control y limpia.** Toma instantáneas periódicas del estado, registra el índice del registro que cubren y borra los datos más antiguos del registro. Usa un [Registro segmentado](../registro-segmentado/) para que la limpieza borre archivos completos, y una [Marca de agua baja](../marca-de-agua-baja/) para decidir qué es seguro borrar. La entrada [Instantánea](../instantánea/) del catálogo cubre la misma idea para los agregados con fuente de eventos.
+- **Aplicación idempotente.** Si puede ocurrir una caída entre aplicar una entrada y registrar que la aplicaste, la reproducción puede aplicarla dos veces. Haz idempotentes las entradas o lleva el registro del último índice aplicado junto con el estado.
 - **Rehacer contra deshacer.** El ejemplo es un registro de rehacer: las entradas describen los valores nuevos. Las bases de datos construidas con el diseño ARIES también registran información para deshacer, para que las transacciones no confirmadas puedan revertirse después de una caída.
-- **Prueba las caídas, no solo el código.** Mata el proceso en puntos aleatorios dentro de un ciclo, reinícialo y compara el estado recuperado con las operaciones confirmadas. Trunca el archivo del registro en offsets de bytes aleatorios para ejercitar el manejo de la cola rota.
+- **Prueba las caídas, no solo el código.** Mata el proceso en puntos aleatorios dentro de un bucle, reinícialo y compara el estado recuperado con las operaciones confirmadas. Trunca el archivo del registro en offsets de bytes aleatorios para ejercitar la gestión de la cola rota.
 
 ## Usos conocidos
 
@@ -292,13 +292,13 @@ La tensión central está entre la durabilidad y la latencia. Vaciar en cada ane
 - SQLite ofrece un modo de diario WAL en el que los cambios se anexan a un archivo separado y se integran después en la base de datos mediante puntos de control.
 - El motor de almacenamiento InnoDB de MySQL usa un registro de rehacer para la recuperación ante caídas.
 - Apache Cassandra anexa cada escritura a un registro de confirmaciones antes de actualizar la memtable en memoria.
-- etcd persiste las entradas del registro de Raft en un registro de escritura anticipada antes de aplicarlas a su almacén de llave-valor.
+- etcd persiste las entradas del registro de Raft en un registro de escritura anticipada antes de aplicarlas a su almacén de clave-valor.
 - Apache Kafka lleva la idea más lejos: el registro de su partición es a la vez el registro durable y los datos que leen los consumidores.
 - Los sistemas de archivos con diario, como ext4 y NTFS, registran los cambios de metadatos en un diario antes de aplicarlos.
 
 ## Patrones relacionados
 
-- [Registro segmentado](../registro-segmentado/): divide el WAL en archivos para que las porciones viejas puedan borrarse de forma barata.
+- [Registro segmentado](../registro-segmentado/): divide el WAL en archivos para que las porciones antiguas puedan borrarse de forma barata.
 - [Marca de agua baja](../marca-de-agua-baja/): marca el punto por debajo del cual ya no se necesitan las entradas del WAL.
 - [Marca de agua alta](../marca-de-agua-alta/): marca el punto hasta el cual están confirmadas las entradas replicadas del WAL.
 - [Registro replicado](../registro-replicado/): un WAL copiado a un grupo de nodos y mantenido consistente mediante consenso.

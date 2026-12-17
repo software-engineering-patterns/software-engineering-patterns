@@ -41,7 +41,7 @@ Simplificar los servicios y reducir el código de infraestructura duplicado y pr
 
 ## Problema
 
-Supón que una empresa de logística opera doce servicios detrás de su API pública: envíos, tarifas, etiquetas, recolecciones, rastreo, etcétera. Cada equipo construyó su servicio en el stack que le convenía: dos servicios en Node.js, varios en Java, uno en Go, uno en Python.
+Supón que una empresa de logística opera doce servicios detrás de su API pública: envíos, tarifas, etiquetas, recogidas, seguimiento, etcétera. Cada equipo construyó su servicio en el stack que le convenía: dos servicios en Node.js, varios en Java, uno en Go, uno en Python.
 
 Cada uno termina TLS, así que cada uno necesita certificados. Cuando los certificados expiran, doce equipos corren a rotarlos, y un servicio se olvida y se cae un sábado. Cada servicio valida JSON Web Tokens (JWT), usando cinco bibliotecas distintas; una de ellas acepta tokens firmados con el algoritmo `none` por un valor por defecto desactualizado. La limitación de tasa existe en tres servicios, cada uno con una semántica distinta. La compresión está habilitada en algunos y en otros no. Cuando seguridad pregunta «¿qué servicios todavía aceptan TLS 1.0?», nadie puede responder sin leer doce configuraciones.
 
@@ -96,7 +96,7 @@ Cada solicitud pasa en orden por el pipeline de asuntos compartidos de la pasare
 
 ## Ejemplo
 
-La descarga normalmente es configuración en un proxy inverso, no código de aplicación. Aun así, el lado de la aplicación cambia de una forma ilustrativa: los servicios dejan su propio manejo de tokens y leen una identidad verificada de la pasarela. El bosquejo de abajo muestra un pipeline de pasarela mínimo en TypeScript construido con middleware componible, y luego un servicio que depende de él.
+La descarga normalmente es configuración en un proxy inverso, no código de aplicación. Aun así, el lado de la aplicación cambia de una forma ilustrativa: los servicios dejan su propia gestión de tokens y leen una identidad verificada de la pasarela. El bosquejo de abajo muestra un pipeline de pasarela mínimo en TypeScript construido con middleware componible, y luego un servicio que depende de él.
 
 ```typescript
 type Handler = (request: Request) => Promise<Response>;
@@ -183,7 +183,7 @@ export async function cancelShipment(request: Request, shipmentId: string): Prom
 }
 ```
 
-El limitador de tasa en memoria funciona solo para una instancia de la pasarela; una flota necesita un almacén de contadores compartido o un producto de pasarela con límites distribuidos. En producción expresarías casi todo el primer listado como configuración en Envoy, NGINX, una pasarela de API administrada o una implementación de la Kubernetes Gateway API. La parte importante es el contrato: la pasarela quita los encabezados `x-auth-*` que manda el cliente, fija los suyos, y la red asegura que los servicios solo se puedan alcanzar a través de la pasarela.
+El limitador de tasa en memoria funciona solo para una instancia de la pasarela; una flota necesita un almacén de contadores compartido o un producto de pasarela con límites distribuidos. En producción expresarías casi todo el primer listado como configuración en Envoy, NGINX, una pasarela de API gestionada o una implementación de la Kubernetes Gateway API. La parte importante es el contrato: la pasarela quita los encabezados `x-auth-*` que manda el cliente, fija los suyos, y la red asegura que los servicios solo se puedan alcanzar a través de la pasarela.
 
 ## Cuándo usarlo
 
@@ -191,12 +191,12 @@ El limitador de tasa en memoria funciona solo para una instancia de la pasarela;
 - La gestión de certificados y otra configuración de seguridad deberían estar a cargo de especialistas en lugar de repetirse en cada equipo de producto.
 - Operas servicios en varios lenguajes, así que una biblioteca compartida no puede cubrirlos a todos.
 - Necesitas funcionalidades en el borde que algunos servicios no pueden proporcionar en absoluto, como HTTP/3 hacia los clientes o servicios heredados que solo hablan HTTP simple.
-- Necesitas aplicar un cambio de política (deshabilitar una versión vieja de TLS, rotar una clave de firma) en todos los servicios a la vez.
+- Necesitas aplicar un cambio de política (deshabilitar una versión antigua de TLS, rotar una clave de firma) en todos los servicios a la vez.
 
 ## Cuándo no usarlo
 
 - Para las reglas de negocio o la autorización de dominio. «¿Puede este cliente cancelar este envío?» pertenece al servicio; moverlo a la pasarela acopla la pasarela a cada dominio.
-- Cuando tienes uno o dos servicios y una plataforma administrada que ya termina TLS por ti. El componente extra todavía no vale la pena.
+- Cuando tienes uno o dos servicios y una plataforma gestionada que ya termina TLS por ti. El componente extra todavía no vale la pena.
 - Cuando la regulación o una [Arquitectura de confianza cero](../arquitectura-de-confianza-cero/) exigen cifrado y autenticación de punta a punta en cada salto. Todavía puedes descargar en el borde, pero los servicios también deben verificar; considera una [Malla de servicios](../malla-de-servicios/) con TLS mutuo.
 - Cuando el equipo de la pasarela no puede seguir el ritmo de las solicitudes de cambio. Si cada ruta o política nueva espera semanas, los equipos van a rodear la pasarela, y tendrás lo peor de ambos mundos.
 - Para asuntos por instancia que conviene colocar junto a cada servicio, como los reintentos locales a una base de datos. Usa un [Sidecar](../sidecar/) o un [Embajador](../embajador/) en su lugar.
@@ -205,7 +205,7 @@ El limitador de tasa en memoria funciona solo para una instancia de la pasarela;
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Una implementación de cada asunto compartido, configurada de forma consistente | La pasarela se vuelve infraestructura crítica y un posible punto único de falla |
+| Una implementación de cada asunto compartido, configurada de forma consistente | La pasarela se vuelve infraestructura crítica y un posible punto único de fallo |
 | Los servicios son más pequeños y se enfocan en el dominio | Los servicios deben confiar en la pasarela, y la red debe impedir que se rodee |
 | Especialistas a cargo de la configuración sensible para la seguridad | La propiedad compartida puede frenar a los equipos que necesitan cambios en la pasarela |
 | Funciona entre lenguajes y frameworks | El salto extra agrega latencia y un lugar donde una mala configuración afecta todo |
@@ -221,12 +221,12 @@ La tensión central es la centralización contra la autonomía. Centralizar los 
 - **Ejecuta la pasarela de forma redundante.** Varias instancias, revisiones de salud y margen de capacidad, porque cada solicitud depende de ella. La limitación de tasa distribuida necesita un almacén compartido o un presupuesto aproximado por instancia.
 - **Trata la configuración como código.** Versiona la configuración de la pasarela, revísala, pruébala en un entorno de staging y despliégala gradualmente.
 - **Mantén consistente la observabilidad.** Emite IDs de solicitud y W3C Trace Context en la pasarela para que los registros de los servicios puedan correlacionarse.
-- **Conoce dónde termina la descarga.** La descarga en el borde maneja el tráfico norte-sur (de los clientes a los servicios). El tráfico este-oeste entre servicios necesita sus propios controles, a menudo una [Malla de servicios](../malla-de-servicios/).
+- **Conoce dónde termina la descarga.** La descarga en el borde gestiona el tráfico norte-sur (de los clientes a los servicios). El tráfico este-oeste entre servicios necesita sus propios controles, a menudo una [Malla de servicios](../malla-de-servicios/).
 
 ## Usos conocidos
 
 - Los proxies inversos como NGINX, HAProxy y Envoy se despliegan ampliamente para la terminación de TLS, la compresión y la limitación de tasa frente a los servidores de aplicaciones.
-- Las pasarelas administradas como Azure Application Gateway, Azure API Management, Amazon API Gateway y API Gateway de Google Cloud descargan TLS, la validación de tokens y las cuotas.
+- Las pasarelas gestionadas como Azure Application Gateway, Azure API Management, Amazon API Gateway y API Gateway de Google Cloud descargan TLS, la validación de tokens y las cuotas.
 - Los Ingress controllers de Kubernetes y las implementaciones de la Kubernetes Gateway API terminan TLS para los servicios del clúster, a menudo con certificados emitidos automáticamente por cert-manager.
 - Las redes de distribución de contenido descargan TLS, la caché y la compresión en el borde de la red.
 

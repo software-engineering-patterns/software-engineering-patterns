@@ -72,7 +72,7 @@ Los participantes son:
 - **Descubrimiento del dominio de origen**: la lógica que decide a qué IdP pertenece una persona usuaria, normalmente a partir del dominio del correo, el subdominio del tenant o una elección explícita.
 - **Configuración de confianza**: identificadores de los emisores, claves de firma (a menudo obtenidas del conjunto de claves publicado por el proveedor), registros de clientes y URIs de redirección.
 
-La federación responde *quién es la persona usuaria*. No decide, por sí misma, *qué puede hacer la persona usuaria*. Eso es la autorización, que manejan el [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/) o el [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/) usando los claims como entrada. También es distinta de la [Autorización delegada](../autorización-delegada/) (OAuth 2.0), donde una persona usuaria permite que una aplicación llame a una API en su nombre y el resultado es un [Token de acceso](../token-de-acceso/) para esa API, no una prueba de identidad para la aplicación. OpenID Connect construye la capa de identidad encima de OAuth 2.0, por eso los dos se confunden a menudo.
+La federación responde *quién es la persona usuaria*. No decide, por sí misma, *qué puede hacer la persona usuaria*. Eso es la autorización, que gestionan el [Control de acceso basado en roles](../control-de-acceso-basado-en-roles/) o el [Control de acceso basado en atributos](../control-de-acceso-basado-en-atributos/) usando los claims como entrada. También es distinta de la [Autorización delegada](../autorización-delegada/) (OAuth 2.0), donde una persona usuaria permite que una aplicación llame a una API en su nombre y el resultado es un [Token de acceso](../token-de-acceso/) para esa API, no una prueba de identidad para la aplicación. OpenID Connect construye la capa de identidad encima de OAuth 2.0, por eso los dos se confunden a menudo.
 
 ## Estructura
 
@@ -94,7 +94,7 @@ sequenceDiagram
     RP-->>U: Set session cookie, redirect to /orders
 ```
 
-El navegador lleva a la persona usuaria entre la aplicación y el proveedor, pero el token en sí devuelve por una llamada directa de servidor a servidor, así que nunca viaja por la barra de direcciones del navegador. La aplicación valida cada claim en el que se apoya antes de crear una sesión. Cada organización cliente puede tener su propio proveedor; el descubrimiento del dominio de origen elige el correcto al inicio.
+El navegador lleva a la persona usuaria entre la aplicación y el proveedor, pero el token en sí vuelve por una llamada directa de servidor a servidor, así que nunca viaja por la barra de direcciones del navegador. La aplicación valida cada claim en el que se apoya antes de crear una sesión. Cada organización cliente puede tener su propio proveedor; el descubrimiento del dominio de origen elige el correcto al inicio.
 
 ## Ejemplo
 

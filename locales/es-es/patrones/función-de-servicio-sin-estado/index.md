@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una función de servicio sin estado convierte un modelo entrenado en una función pura de características de entrada a una predicción, exportada en un formato neutral respecto al lenguaje y hospedada detrás de un endpoint HTTP o gRPC. Los pesos del modelo se cargan una sola vez y nunca cambian mientras se sirve, y ninguna solicitud depende de otra anterior. Eso te permite correr tantas copias idénticas como necesite el tráfico, ponerlas detrás de un balanceador de carga y llamar al modelo desde cualquier lenguaje.
+Una función de servicio sin estado convierte un modelo entrenado en una función pura de características de entrada a una predicción, exportada en un formato neutral respecto al lenguaje y hospedada detrás de un endpoint HTTP o gRPC. Los pesos del modelo se cargan una sola vez y nunca cambian mientras se sirve, y ninguna solicitud depende de otra anterior. Eso te permite ejecutar tantas copias idénticas como necesite el tráfico, ponerlas detrás de un balanceador de carga y llamar al modelo desde cualquier lenguaje.
 
 ## También conocido como
 
@@ -41,9 +41,9 @@ Hacer que un modelo entrenado se pueda llamar por muchos clientes, en cualquier 
 
 ## Problema
 
-Un equipo de ciencia de datos entrenó un modelo de abandono de clientes en Python. Vive en un notebook: carga un objeto serializado con pickle, llama a `predict` sobre un dataframe y obtiene probabilidades. Ahora lo quieren tres consumidores. La app web de atención a clientes (TypeScript) quiere una puntuación de abandono cuando un agente abre una cuenta. El servicio de correos de retención (Go) la quiere antes de enviar ofertas. Y el backend móvil la quiere para decidir si mostrar un banner de descuento.
+Un equipo de ciencia de datos entrenó un modelo de abandono de clientes en Python. Vive en un notebook: carga un objeto serializado con pickle, llama a `predict` sobre un dataframe y obtiene probabilidades. Ahora lo quieren tres consumidores. La app web de atención al cliente (TypeScript) quiere una puntuación de abandono cuando un agente abre una cuenta. El servicio de correos de retención (Go) la quiere antes de enviar ofertas. Y el backend móvil la quiere para decidir si mostrar un banner de descuento.
 
-El primer intento incrusta el modelo de Python en cada servicio. Eso falla de inmediato: dos servicios no son de Python, las dependencias del modelo chocan con las de la app web, y cada actualización del modelo ahora requiere volver a desplegar tres servicios. El segundo intento es una pequeña app de Flask que escribió un científico de datos, que guarda un dataframe global de las solicitudes recientes «para depurar», carga el modelo de forma perezosa en la primera solicitud y se cae a las 50 solicitudes por segundo porque cada proceso solo puede atender una llamada a la vez.
+El primer intento incrusta el modelo de Python en cada servicio. Eso fracasa de inmediato: dos servicios no son de Python, las dependencias del modelo chocan con las de la app web, y cada actualización del modelo ahora requiere volver a desplegar tres servicios. El segundo intento es una pequeña app de Flask que escribió un científico de datos, que guarda un dataframe global de las solicitudes recientes «para depurar», carga el modelo de forma perezosa en la primera solicitud y se cae a las 50 solicitudes por segundo porque cada proceso solo puede atender una llamada a la vez.
 
 Lo que necesitas es el modelo como servicio: un artefacto, servido por un proceso diseñado para la inferencia, escalado de forma independiente de sus llamadores y actualizado sin tocarlos.
 
@@ -51,22 +51,22 @@ Lo que necesitas es el modelo como servicio: un artefacto, servido por un proces
 
 - **El entrenamiento y el servicio tienen necesidades distintas.** El entrenamiento quiere notebooks, máquinas grandes y bibliotecas flexibles. El servicio quiere baja latencia, imágenes pequeñas y un comportamiento predecible.
 - **Los consumidores son políglotas.** Clientes escritos en muchos lenguajes necesitan las mismas predicciones; una llamada de red es el denominador común.
-- **El tráfico varía.** Las solicitudes se disparan con el horario laboral y las campañas; quieres agregar y quitar réplicas libremente.
+- **El tráfico varía.** Las solicitudes se disparan con el horario laboral y las campañas; quieres añadir y quitar réplicas libremente.
 - **La inferencia debe ser reproducible.** La misma entrada debería producir la misma salida, sin importar qué réplica la atienda ni qué vino antes.
 - **El preprocesamiento debe coincidir con el entrenamiento.** Si el servicio calcula las características de forma distinta al entrenamiento, la precisión se desploma en silencio. Esto es el desfase entre entrenamiento y servicio.
-- **Los modelos cambian.** Vas a reentrenar y volver a desplegar seguido, y los clientes no deberían tener que cambiar cuando lo hagas.
+- **Los modelos cambian.** Vas a reentrenar y volver a desplegar a menudo, y los clientes no deberían tener que cambiar cuando lo hagas.
 - **Cargar es caro.** Los pesos del modelo pueden tardar segundos o minutos en cargarse, así que los cargas una vez por proceso, no por solicitud.
 
 ## Solución
 
-Exporta el modelo, junto con su preprocesamiento, como una sola función con una firma de entrada y salida declarada. Hospeda esa función en un proceso de servicio que la carga al arrancar, la expone por HTTP o gRPC y no guarda ningún estado mutable entre solicitudes. Corre varias réplicas idénticas detrás de un balanceador de carga y escálalas según la demanda.
+Exporta el modelo, junto con su preprocesamiento, como una sola función con una firma de entrada y salida declarada. Hospeda esa función en un proceso de servicio que la carga al arrancar, la expone por HTTP o gRPC y no guarda ningún estado mutable entre solicitudes. Ejecuta varias réplicas idénticas detrás de un balanceador de carga y escálalas según la demanda.
 
-«Sin estado» se refiere al estado del manejo de solicitudes. El proceso sí guarda estado: los pesos del modelo y cualquier tabla de consulta. Pero ese estado es de solo lectura después del arranque, idéntico entre réplicas, y solo se reemplaza desplegando una versión nueva. Nada de lo que hace una solicitud afecta a la siguiente. Esa propiedad es lo que vuelve intercambiables a las réplicas y hace que el servicio sea fácil de escalar, guardar en caché, reintentar y revertir.
+«Sin estado» se refiere al estado de la gestión de solicitudes. El proceso sí guarda estado: los pesos del modelo y cualquier tabla de consulta. Pero ese estado es de solo lectura después del arranque, idéntico entre réplicas, y solo se reemplaza desplegando una versión nueva. Nada de lo que hace una solicitud afecta a la siguiente. Esa propiedad es lo que hace intercambiables a las réplicas y hace que el servicio sea fácil de escalar, guardar en caché, reintentar y revertir.
 
 Los participantes son:
 
 - **Artefacto del modelo exportado**: el modelo entrenado en un formato portable (TensorFlow SavedModel, ONNX, TorchScript) con una firma declarada: entradas con nombre, tipos, formas y salidas.
-- **Preprocesamiento**: las transformaciones de características, de preferencia exportadas dentro del artefacto o compartidas con el código de entrenamiento, como en el patrón [Transformación](../transformación/).
+- **Preprocesamiento**: las transformaciones de características, preferiblemente exportadas dentro del artefacto o compartidas con el código de entrenamiento, como en el patrón [Transformación](../transformación/).
 - **Función de servicio**: el código que valida una solicitud, la convierte a tensores, invoca el modelo y da formato a la respuesta.
 - **Runtime de servicio y endpoint**: el servidor HTTP o gRPC, con verificaciones de salud y métricas, empaquetado como contenedor o desplegado en una plataforma sin servidor.
 - **Balanceador de carga y escalador automático**: distribuyen las solicitudes y ajustan el número de réplicas.
@@ -93,7 +93,7 @@ flowchart LR
     LB --> R3
 ```
 
-El entrenamiento produce un artefacto con una firma fija y lo publica en un registro. Cada réplica de servicio carga el artefacto al arrancar y queda lista cuando termina la carga. Los clientes solo conocen la URL del endpoint y el esquema de la solicitud. Como cada réplica es idéntica y sin estado, el balanceador de carga puede mandar cualquier solicitud a cualquier lado, y el escalador automático puede agregar o quitar réplicas en cualquier momento.
+El entrenamiento produce un artefacto con una firma fija y lo publica en un registro. Cada réplica de servicio carga el artefacto al arrancar y queda lista cuando termina la carga. Los clientes solo conocen la URL del endpoint y el esquema de la solicitud. Como cada réplica es idéntica y sin estado, el balanceador de carga puede enviar cualquier solicitud a cualquier sitio, y el escalador automático puede añadir o quitar réplicas en cualquier momento.
 
 ## Ejemplo
 
@@ -245,20 +245,20 @@ const { modelVersion, predictions } = (await response.json()) as {
 console.log(modelVersion, predictions[0]?.churnProbability);
 ```
 
-El servicio no guarda historial de solicitudes, carga el modelo antes de empezar a escuchar, valida la entrada de forma estricta (una entrada mala es un 400, no una predicción extraña), limita el tamaño del lote y reporta la versión del modelo en cada respuesta. El formato de entrada con un arreglo `instances` refleja la convención que usan la API REST de TensorFlow Serving y el protocolo V1 de KServe, lo que mantiene portables a los clientes entre distintas pilas de servicio.
+El servicio no guarda historial de solicitudes, carga el modelo antes de empezar a escuchar, valida la entrada de forma estricta (una entrada mala es un 400, no una predicción extraña), limita el tamaño del lote e informa de la versión del modelo en cada respuesta. El formato de entrada con un array `instances` refleja la convención que usan la API REST de TensorFlow Serving y el protocolo V1 de KServe, lo que mantiene portables a los clientes entre distintas pilas de servicio.
 
 ## Cuándo usarlo
 
 - Varias aplicaciones, posiblemente en lenguajes distintos, necesitan predicciones del mismo modelo.
 - Las predicciones se necesitan de forma síncrona, dentro de una interacción de la persona usuaria o el camino de una solicitud, típicamente en decenas o cientos de milisegundos.
 - El tráfico varía lo suficiente como para que quieras escalar las réplicas hacia arriba y hacia abajo de forma independiente de los servicios que llaman.
-- Reentrenas y vuelves a desplegar el modelo seguido y quieres que esos despliegues no afecten a los clientes.
+- Reentrenas y vuelves a desplegar el modelo a menudo y quieres que esos despliegues no afecten a los clientes.
 - Las entradas necesarias para la predicción están disponibles al momento de la solicitud, ya sea en la solicitud o desde un [Almacén de características](../almacén-de-características/) de baja latencia.
 
 ## Cuándo no usarlo
 
 - Necesitas predicciones para millones de registros con un calendario, y nadie espera ninguna en particular. El [Servicio por lotes](../servicio-por-lotes/) es mucho más barato.
-- El modelo debe correr donde no hay una red confiable, como en un dispositivo. Incrústalo ahí, posiblemente como la primera fase de [Predicciones en dos fases](../predicciones-en-dos-fases/).
+- El modelo debe ejecutarse donde no hay una red fiable, como en un dispositivo. Incrústalo ahí, posiblemente como la primera fase de [Predicciones en dos fases](../predicciones-en-dos-fases/).
 - La predicción depende del estado acumulado de una sesión, como un modelo de streaming que arrastra estado oculto entre eventos. Guarda el estado en el cliente o en un almacén externo y pásalo como entrada, o usa un procesador de flujos con estado.
 - Un modelo pequeño es llamado por un solo servicio en el mismo lenguaje a tasas muy altas. Una llamada a una biblioteca dentro del proceso puede ser más simple y más rápida que un salto por la red.
 - Las entradas son enormes (vídeos largos, documentos grandes) y una llamada síncrona agotaría su tiempo de espera. Usa en su lugar una API de trabajos asíncronos.
@@ -267,9 +267,9 @@ El servicio no guarda historial de solicitudes, carga el modelo antes de empezar
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Acceso neutral respecto al lenguaje para cada cliente mediante una API estable | Agrega un salto de red y un costo de serialización a cada predicción |
+| Acceso neutral respecto al lenguaje para cada cliente mediante una API estable | Añade un salto de red y un coste de serialización a cada predicción |
 | Las réplicas son intercambiables, así que el escalado, los reintentos y las reversiones son simples | Los arranques en frío son lentos cuando los modelos grandes deben cargarse antes de servir |
-| Los despliegues del modelo son independientes de los despliegues de los clientes | La validación de la entrada y el versionado del esquema se vuelven un contrato público que mantener |
+| Los despliegues del modelo son independientes de los despliegues de los clientes | La validación de la entrada y el versionado del esquema pasan a ser un contrato público que mantener |
 | Las firmas exportadas con el preprocesamiento reducen el desfase entre entrenamiento y servicio | El preprocesamiento que necesita datos externos (agregados, historial) no cabe dentro de la función |
 | Encaja con la infraestructura estándar: contenedores, balanceadores de carga, escaladores automáticos, sin servidor | Las réplicas ociosas, sobre todo con GPUs, cuestan dinero incluso cuando el tráfico es bajo |
 
@@ -277,10 +277,10 @@ La tensión central está entre la simplicidad y el estado que de verdad necesit
 
 ## Notas de implementación
 
-- **Carga antes de escuchar.** Reporta que está listo solo después de que el modelo se cargó y corrió una inferencia de calentamiento, y conecta eso al [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/) para que el balanceador de carga nunca enrute a una réplica fría.
+- **Carga antes de escuchar.** Informa de que está listo solo después de que el modelo se cargó y ejecutó una inferencia de calentamiento, y conecta eso al [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/) para que el balanceador de carga nunca enrute a una réplica fría.
 - **Pon el preprocesamiento dentro del artefacto exportado cuando se pueda.** Si no, comparte un solo módulo de preprocesamiento entre el entrenamiento y el servicio, como en el ejemplo, y prueba que ambos produzcan vectores idénticos para la misma entrada.
-- **Acepta lotes y activa el procesamiento por lotes del lado del servidor.** Muchos runtimes pueden agrupar solicitudes concurrentes en un solo lote de tensores para mejorar el rendimiento en los aceleradores, a un pequeño costo de latencia.
-- **Versiona todo.** Devuelve la versión del modelo en cada respuesta, mantén desplegables las versiones viejas y enruta por versión durante los despliegues graduales; ver [Versionado de modelos](../versionado-de-modelos/).
+- **Acepta lotes y activa el procesamiento por lotes del lado del servidor.** Muchos runtimes pueden agrupar solicitudes concurrentes en un solo lote de tensores para mejorar el rendimiento en los aceleradores, a un pequeño coste de latencia.
+- **Versiona todo.** Devuelve la versión del modelo en cada respuesta, mantén desplegables las versiones antiguas y enruta por versión durante los despliegues graduales; ver [Versionado de modelos](../versionado-de-modelos/).
 - **Elige la señal de escalado correcta.** El uso de CPU es un mal indicador para la inferencia limitada por GPU. Escala según la concurrencia de solicitudes o la latencia con el [Escalado automático](../escalado-automático/), y mantén un número mínimo de réplicas para evitar los [arranques en frío](https://en.wikipedia.org/wiki/Cold_start_(computing)).
 - **Lo sin servidor encaja con los modelos pequeños.** Una [Arquitectura sin servidor](../arquitectura-sin-servidor/) funciona bien para modelos que cargan en uno o dos segundos y reciben tráfico en ráfagas; los modelos grandes funcionan mejor en réplicas siempre encendidas.
 - **Devuelve las claves de los clientes.** Deja que los clientes adjunten un identificador a cada instancia y devuélvelo, para que puedan emparejar los resultados con las entradas aunque cambie el orden o se reintente la solicitud.
@@ -288,9 +288,9 @@ La tensión central está entre la simplicidad y el estado que de verdad necesit
 
 ## Usos conocidos
 
-- TensorFlow Serving carga artefactos SavedModel y los expone mediante APIs REST y gRPC, con un endpoint `:predict` que acepta un arreglo `instances`.
+- TensorFlow Serving carga artefactos SavedModel y los expone mediante APIs REST y gRPC, con un endpoint `:predict` que acepta un array `instances`.
 - KServe proporciona un protocolo de inferencia estándar y escalado automático (incluido el escalado a cero) para modelos en Kubernetes.
-- Los endpoints administrados como los online endpoints de Azure Machine Learning, los endpoints en tiempo real de Amazon SageMaker y los endpoints de Google Cloud Vertex AI hospedan modelos exportados como servicios escalables y sin estado.
+- Los endpoints gestionados como los online endpoints de Azure Machine Learning, los endpoints en tiempo real de Amazon SageMaker y los endpoints de Google Cloud Vertex AI hospedan modelos exportados como servicios escalables y sin estado.
 - ONNX Runtime y NVIDIA Triton Inference Server son runtimes muy usados detrás de estos endpoints.
 - Clipper, un sistema de investigación de UC Berkeley, exploró el procesamiento por lotes adaptativo y la selección de modelos sobre contenedores de modelos sin estado.
 
@@ -298,12 +298,12 @@ La tensión central está entre la simplicidad y el estado que de verdad necesit
 
 - [Servicio por lotes](../servicio-por-lotes/): la contraparte fuera de línea, que califica grandes conjuntos de datos con un calendario en lugar de responder solicitudes una por una.
 - [Predicciones en dos fases](../predicciones-en-dos-fases/): suele usar una función de servicio sin estado como su fase en la nube.
-- [Versionado de modelos](../versionado-de-modelos/): permite que varias versiones de la función corran lado a lado para los despliegues graduales y la compatibilidad.
+- [Versionado de modelos](../versionado-de-modelos/): permite que varias versiones de la función se ejecuten lado a lado para los despliegues graduales y la compatibilidad.
 - [Transformación](../transformación/): mantiene idéntico el preprocesamiento entre el entrenamiento y el servicio empaquetándolo con el modelo.
 - [Almacén de características](../almacén-de-características/): aporta las características basadas en el historial al momento de la solicitud, para que la función misma pueda seguir sin estado.
-- [Escalado automático](../escalado-automático/): ajusta el número de réplicas, lo que la ausencia de estado vuelve seguro.
+- [Escalado automático](../escalado-automático/): ajusta el número de réplicas, lo que la ausencia de estado hace seguro.
 - [Arquitectura sin servidor](../arquitectura-sin-servidor/): una opción de hospedaje para funciones de servicio ligeras.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): reporta que está listo solo una vez que el modelo se cargó.
+- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): informa de que está listo solo una vez que el modelo se cargó.
 
 ## Referencias y lecturas adicionales
 

@@ -52,7 +52,7 @@ Dividir el monolito en servicios se suponía que iba a permitir que los equipos 
 - **Autonomía de los equipos.** Los equipos avanzan más rápido cuando pueden cambiar, probar y desplegar sin permiso de otros equipos.
 - **Carga cognitiva.** Un equipo solo puede entender y operar bien una cantidad limitada de software.
 - **[Ley de Conway](../ley-de-conway/).** La estructura del sistema tiende a reflejar la estructura de comunicación de la organización, la planees o no.
-- **Rendición de cuentas.** Alguien debe responder por la confiabilidad, la seguridad y la evolución de cada servicio.
+- **Rendición de cuentas.** Alguien debe responder por la fiabilidad, la seguridad y la evolución de cada servicio.
 - **Trabajo disparejo.** La demanda del negocio no se reparte de forma pareja; algunas capacidades necesitan el trabajo de tres equipos este trimestre y casi nada el siguiente.
 - **Colaboración a través de fronteras.** Las funcionalidades que abarcan varios servicios todavía necesitan que los equipos se pongan de acuerdo en las APIs y los tiempos.
 
@@ -187,7 +187,7 @@ if (problems.length > 0) throw new Error(`Ownership check failed:\n${problems.jo
 console.log(catalog.alertRoute("ledger-service")); // { schedule: "ledger-primary", urgent: true }
 ```
 
-El catálogo es aburrido a propósito. Una vez que existe, los mismos datos manejan los permisos del repositorio (solo el equipo dueño puede fusionar), un archivo CODEOWNERS, el enrutamiento de alertas y la respuesta a «¿a quién le pregunto sobre la API del libro mayor?». La revisión de capacidades atrapa una deriva común: un equipo que en silencio toma un servicio no relacionado porque tenía capacidad de sobra, lo que poco a poco diluye su enfoque.
+El catálogo es aburrido a propósito. Una vez que existe, los mismos datos gobiernan los permisos del repositorio (solo el equipo dueño puede fusionar), un archivo CODEOWNERS, el enrutamiento de alertas y la respuesta a «¿a quién le pregunto sobre la API del libro mayor?». La revisión de capacidades atrapa una deriva común: un equipo que en silencio toma un servicio no relacionado porque tenía capacidad de sobra, lo que poco a poco diluye su enfoque.
 
 ## Cuándo usarlo
 
@@ -209,8 +209,8 @@ El catálogo es aburrido a propósito. Una vez que existe, los mismos datos mane
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los equipos cambian y despliegan de forma independiente | Las funcionalidades que abarcan varios servicios necesitan planeación entre equipos |
-| Rendición de cuentas clara por la confiabilidad, la seguridad y la hoja de ruta | Los equipos ocupados se vuelven cuellos de botella para todos los que dependen de ellos |
+| Los equipos cambian y despliegan de forma independiente | Las funcionalidades que abarcan varios servicios necesitan planificación entre equipos |
+| Rendición de cuentas clara por la fiabilidad, la seguridad y la hoja de ruta | Los equipos ocupados se vuelven cuellos de botella para todos los que dependen de ellos |
 | Se acumula experiencia profunda en cada equipo | Silos de conocimiento: pocas personas fuera del equipo entienden el servicio |
 | Menos conflictos de fusión y juntas de coordinación | Esfuerzo duplicado entre equipos (herramientas, bibliotecas y prácticas parecidas) |
 | Las fronteras de los equipos y de los servicios se refuerzan entre sí mediante la Ley de Conway | Las reorganizaciones se vuelven caras porque también mueven la propiedad de los servicios |

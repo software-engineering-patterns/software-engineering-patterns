@@ -35,19 +35,19 @@ Hashing de características (Feature Hashing), el truco del hash (Hashing Trick)
 
 ## Intención
 
-Representar [variables categóricas](https://en.wikipedia.org/wiki/Categorical_variable) de alta cardinalidad o abiertas con una codificación acotada y determinista que no necesita vocabulario y maneja con elegancia los valores nuevos, aceptando una cantidad controlada de colisiones.
+Representar [variables categóricas](https://en.wikipedia.org/wiki/Categorical_variable) de alta cardinalidad o abiertas con una codificación acotada y determinista que no necesita vocabulario y gestiona con elegancia los valores nuevos, aceptando una cantidad controlada de colisiones.
 
 ## Problema
 
-Estás construyendo un modelo que predice el tiempo de entrega para un marketplace de comida a domicilio. Una de las entradas más predictivas es el restaurante: algunas cocinas son consistentemente rápidas, otras consistentemente lentas. Hoy hay unos 180,000 restaurantes, y cada semana se suman de 300 a 500 nuevos.
+Estás construyendo un modelo que predice el tiempo de entrega para un marketplace de comida a domicilio. Una de las entradas más predictivas es el restaurante: algunas cocinas son consistentemente rápidas, otras consistentemente lentas. Hoy hay unos 180 000 restaurantes, y cada semana se suman de 300 a 500 nuevos.
 
 El enfoque estándar es un vocabulario: lista cada id de restaurante de los datos de entrenamiento, asígnale a cada uno un índice y codifícalo con [one-hot](https://en.wikipedia.org/wiki/One-hot). Eso se topa con tres problemas.
 
 El vocabulario está incompleto al momento de servir. Un modelo entrenado con la fotografía del lunes va a ver el martes restaurantes que no existían el lunes. Un vocabulario no tiene dónde ponerlos excepto en una sola ranura de «desconocido», que mete a todos los restaurantes nuevos en el mismo saco.
 
-El vocabulario es grande y cambia constantemente. Cada reentrenamiento produce un nuevo mapeo de 180,000 entradas, que hay que entregar con el modelo y mantener sincronizado con el código de servicio. Si el lado del servicio usa el vocabulario de la semana pasada con el modelo de esta semana, el índice 4,182 significa otro restaurante, y nada falla de forma ruidosa.
+El vocabulario es grande y cambia constantemente. Cada reentrenamiento produce un nuevo mapeo de 180 000 entradas, que hay que entregar con el modelo y mantener sincronizado con el código de servicio. Si el lado del servicio usa el vocabulario de la semana pasada con el modelo de esta semana, el índice 4182 significa otro restaurante, y nada falla de forma ruidosa.
 
-La entrada del modelo es enorme. Una entrada one-hot de 180,000 posiciones significa 180,000 pesos por unidad de la primera capa, la mayoría entrenados con un puñado de pedidos. Y este es el problema del [arranque en frío](https://en.wikipedia.org/wiki/Cold_start_(recommender_systems)) en miniatura: los restaurantes nuevos no tienen ningún historial.
+La entrada del modelo es enorme. Una entrada one-hot de 180 000 posiciones significa 180 000 pesos por unidad de la primera capa, la mayoría entrenados con un puñado de pedidos. Y este es el problema del [arranque en frío](https://en.wikipedia.org/wiki/Cold_start_(recommender_systems)) en miniatura: los restaurantes nuevos no tienen ningún historial.
 
 ## Contexto y fuerzas
 
@@ -67,9 +67,9 @@ Los participantes son:
 - **Función hash**: un hash rápido, determinista, bien distribuido y no criptográfico, como la huella de FarmHash, MurmurHash o [Fowler-Noll-Vo](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function) (FNV). Opcionalmente con una sal como semilla.
 - **Número de cubetas N**: un hiperparámetro, fijado a partir del número de valores distintos y de la tasa de colisiones que puedes tolerar.
 - **Índice de cubeta**: la característica codificada que consume el modelo.
-- **Hash de signo opcional**: para características al estilo de bolsa de palabras, un segundo hash que elige +1 o -1 para que las colisiones se cancelen en promedio, como en la formulación de Weinberger y sus colegas.
+- **Hash de signo opcional**: para características al estilo de bolsa de palabras, un segundo hash que elige +1 o -1 para que las colisiones se cancelen de media, como en la formulación de Weinberger y sus colegas.
 
-El hashing es fácil de confundir con dos vecinos. A diferencia de los [Embeddings](../embeddings/), el mapeo es fijo y arbitrario: los restaurantes que comparten una cubeta no tienen nada en común. Los dos se componen bien: aplica hash en N cubetas y luego aprende un embedding por cubeta. Y a diferencia de un [Cruce de características](../cruce-de-características/), el hashing no crea información nueva; comprime los valores existentes. A un cruce de dos características categóricas a menudo se le aplica hash precisamente porque su cardinalidad es el producto de las de ambas.
+El hashing es fácil de confundir con dos vecinos. A diferencia de los [Embeddings](../embeddings/), el mapeo es fijo y arbitrario: los restaurantes que comparten una cubeta no tienen nada en común. Los dos se componen bien: aplica hash en N cubetas y después aprende un embedding por cubeta. Y a diferencia de un [Cruce de características](../cruce-de-características/), el hashing no crea información nueva; comprime los valores existentes. A un cruce de dos características categóricas a menudo se le aplica hash precisamente porque su cardinalidad es el producto de las de ambas.
 
 ## Estructura
 
@@ -83,7 +83,7 @@ flowchart LR
     G["new restaurant 'r-190455' (unseen)"] --> B
 ```
 
-Cada valor, visto o no, sigue el mismo camino: hash, reducción módulo N, uso de la cubeta. El entrenamiento y el servicio corren la misma función idéntica, así que no hay un archivo de vocabulario que mantener sincronizado. Un restaurante nuevo cae en alguna cubeta, lo que al menos le da el comportamiento promedio de los restaurantes que comparten esa cubeta, y un reentrenamiento posterior incorpora sus propios pedidos.
+Cada valor, visto o no, sigue el mismo camino: hash, reducción módulo N, uso de la cubeta. El entrenamiento y el servicio ejecutan la misma función idéntica, así que no hay un archivo de vocabulario que mantener sincronizado. Un restaurante nuevo cae en alguna cubeta, lo que al menos le da el comportamiento medio de los restaurantes que comparten esa cubeta, y un reentrenamiento posterior incorpora sus propios pedidos.
 
 ## Ejemplo
 
@@ -180,7 +180,7 @@ export async function predictDeliveryMinutes(req: DeliveryRequest): Promise<numb
 console.log(collisionProbability(180_000, 50_000).toFixed(3)); // about 0.973
 ```
 
-La última línea es una verificación aleccionadora útil. Con 180,000 restaurantes y 50,000 cubetas, casi cada restaurante comparte su cubeta con otros, en promedio unos 3.6 restaurantes por cubeta. Eso todavía puede funcionar bien, porque el modelo también ve la distancia, el código postal y los artículos, y porque los restaurantes con mucho movimiento dominan sus cubetas. Pero es una concesión deliberada, y los números deberían estar en la revisión de diseño. Si la precisión por restaurante importa más, sube N, o agrega una característica agregada (como la mediana histórica del tiempo de preparación del restaurante desde un [Almacén de características](../almacén-de-características/)) que lleve información por valor que el hashing no puede.
+La última línea es una verificación aleccionadora útil. Con 180 000 restaurantes y 50 000 cubetas, casi cada restaurante comparte su cubeta con otros, de media unos 3,6 restaurantes por cubeta. Eso todavía puede funcionar bien, porque el modelo también ve la distancia, el código postal y los artículos, y porque los restaurantes con mucho movimiento dominan sus cubetas. Pero es una concesión deliberada, y los números deberían estar en la revisión de diseño. Si la precisión por restaurante importa más, sube N, o añade una característica agregada (como la mediana histórica del tiempo de preparación del restaurante desde un [Almacén de características](../almacén-de-características/)) que lleve información por valor que el hashing no puede.
 
 ## Cuándo usarlo
 
@@ -194,7 +194,7 @@ La última línea es una verificación aleccionadora útil. Con 180,000 restaura
 
 - Características de baja cardinalidad (método de pago, día de la semana). Un vocabulario es exacto, pequeño e interpretable.
 - Cuando necesitas explicar o auditar las predicciones por valor de categoría, porque una cubeta mezcla valores sin relación.
-- Cuando los valores raros individuales importan mucho y las colisiones los esconderían, por ejemplo las señales de fraude atadas a un comercio específico. Usa un vocabulario con un embedding, o agrega características agregadas por entidad.
+- Cuando los valores raros individuales importan mucho y las colisiones los esconderían, por ejemplo las señales de fraude atadas a un comercio específico. Usa un vocabulario con un embedding, o añade características agregadas por entidad.
 - Cuando las categorías tienen una similitud significativa que quieres que el modelo aproveche. Usa [Embeddings](../embeddings/), posiblemente encima de cubetas con hash.
 - Cuando la distribución de los valores está muy sesgada y tienes muy pocas cubetas: unos cuantos valores dominantes van a inundar las cubetas en las que caen.
 
@@ -212,12 +212,12 @@ La tensión central es la compacidad contra la fidelidad. Menos cubetas encogen 
 
 ## Notas de implementación
 
-- **Usa un hash de huella digital estable.** Los hashes predeterminados de los lenguajes (como el `hash` integrado de Python para cadenas, que se aleatoriza por proceso) dan resultados distintos entre corridas. Usa un algoritmo documentado y pruébalo con vectores fijos en cada lenguaje.
+- **Usa un hash de huella digital estable.** Los hashes predeterminados de los lenguajes (como el `hash` integrado de Python para cadenas, que se aleatoriza por proceso) dan resultados distintos entre ejecuciones. Usa un algoritmo documentado y pruébalo con vectores fijos en cada lenguaje.
 - **Canonicaliza antes del hash.** El recorte de espacios y el paso a minúsculas deben ocurrir de forma idéntica en el entrenamiento y en el servicio, o «R-77120» y «r-77120» caen en cubetas distintas.
 - **Versiona la especificación.** Guarda numBuckets, la sal y el algoritmo de hash con el modelo, mediante el [Versionado de modelos](../versionado-de-modelos/). Una discrepancia produce predicciones equivocadas, no errores.
-- **Mantenlo en el grafo del modelo cuando puedas.** Frameworks como TensorFlow proporcionan capas de preprocesamiento de hashing que corren dentro del modelo exportado, que es el patrón [Transformación](../transformación/) y elimina el riesgo entre lenguajes.
+- **Mantenlo en el grafo del modelo cuando puedas.** Frameworks como TensorFlow proporcionan capas de preprocesamiento de hashing que se ejecutan dentro del modelo exportado, que es el patrón [Transformación](../transformación/) y elimina el riesgo entre lenguajes.
 - **Los hashes criptográficos no son necesarios.** Necesitas velocidad y buena distribución, no resistencia a ataques. Si las personas usuarias pueden elegir valores libremente y beneficiarse de las colisiones, usa una sal y rótala.
-- **Agrega características agregadas.** Los conteos o las tasas históricas por valor crudo restauran la señal por entidad que borran las colisiones.
+- **Añade características agregadas.** Los recuentos o las tasas históricas por valor crudo restauran la señal por entidad que borran las colisiones.
 - **Cuida el sesgo del módulo.** Con hashes de 32 bits y números de cubetas muy por debajo de 2^32, el sesgo del módulo es despreciable; con N muy grande, usa un hash de 64 bits.
 - **Prueba las colisiones de forma explícita.** Registra las cubetas más pobladas con datos reales y verifica que ninguna cubeta mezcle valores con etiquetas muy distintas.
 
@@ -234,7 +234,7 @@ La tensión central es la compacidad contra la fidelidad. Menos cubetas encogen 
 - [Cruce de características](../cruce-de-características/): crea combinaciones de alta cardinalidad a las que por lo general se les aplica hash.
 - [Transformación](../transformación/): pone el hashing dentro del modelo para que el entrenamiento y el servicio no puedan divergir.
 - [Almacén de características](../almacén-de-características/): aporta agregados por entidad que compensan las colisiones.
-- [Función de servicio sin estado](../función-de-servicio-sin-estado/): donde corre el hashing al momento de predecir cuando no está en el grafo del modelo.
+- [Función de servicio sin estado](../función-de-servicio-sin-estado/): donde se ejecuta el hashing al momento de predecir cuando no está en el grafo del modelo.
 - [Versionado de modelos](../versionado-de-modelos/): ata el número de cubetas, la sal y el algoritmo de hash a un modelo específico.
 
 ## Referencias y lecturas adicionales

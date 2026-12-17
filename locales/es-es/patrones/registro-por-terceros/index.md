@@ -43,15 +43,15 @@ Mantener preciso el [Registro de servicios](../registro-de-servicios/) sin poner
 
 Imagina un servicio de inventario que se ejecuta como doce contenedores repartidos en un clúster. El planificador los mueve todo el día: un nodo se drena para aplicarle parches, un escalador automático agrega cuatro instancias a la hora de la comida, un despliegue saca una versión nueva una instancia a la vez. Cada instancia obtiene una dirección IP y un puerto nuevos cada vez que arranca. Quienes llaman y quieren alcanzar el inventario necesitan una lista actualizada de dónde se está ejecutando, que es lo que proporciona un registro.
 
-Alguien tiene que escribir esas direcciones en el registro. La respuesta obvia es que cada instancia se registre a sí misma al arrancar y se dé de baja al apagarse, que es el [Autorregistro](../autorregistro/). Eso funciona, hasta que miras tu flota. El servicio de inventario está escrito en TypeScript, el servicio de precios en Go, un proceso heredado de informes en Java 8, y hay un contenedor de un proveedor para puntuar fraude que no puedes cambiar en absoluto. Cada uno ahora necesita un cliente del registro, lógica de latidos, manejo de reintentos y un gancho de apagado correcto. Cuando una instancia se mata con `SIGKILL` o su nodo pierde la energía, ningún gancho de apagado se ejecuta, y el registro sigue anunciando una dirección muerta hasta que expira algún tiempo de espera.
+Alguien tiene que escribir esas direcciones en el registro. La respuesta obvia es que cada instancia se registre a sí misma al arrancar y se dé de baja al apagarse, que es el [Autorregistro](../autorregistro/). Eso funciona, hasta que miras tu flota. El servicio de inventario está escrito en TypeScript, el servicio de precios en Go, un proceso heredado de informes en Java 8, y hay un contenedor de un proveedor para puntuar fraude que no puedes cambiar en absoluto. Cada uno ahora necesita un cliente del registro, lógica de latidos, gestión de reintentos y un gancho de apagado correcto. Cuando una instancia se mata con `SIGKILL` o su nodo pierde la energía, ningún gancho de apagado se ejecuta, y el registro sigue anunciando una dirección muerta hasta que expira algún tiempo de espera.
 
-Terminas con código de registro duplicado en cada lenguaje, comportamiento inconsistente entre equipos y entradas desactualizadas cada vez que un proceso muere mal. Peor aún, el servicio en realidad no conoce la dirección que deberían usar quienes llaman: detrás de una traducción de direcciones de red o en una red superpuesta, la dirección que ve para sí mismo puede no ser la que alguien más puede alcanzar.
+Terminas con código de registro duplicado en cada lenguaje, comportamiento inconsistente entre equipos y entradas desactualizadas cada vez que un proceso muere mal. Peor aún, el servicio en realidad no conoce la dirección que deberían usar quienes llaman: detrás de una traducción de direcciones de red o en una red superpuesta, la dirección que ve para sí mismo puede no ser la que otro proceso puede alcanzar.
 
 ## Contexto y fuerzas
 
-- **Las instancias son efímeras.** Las direcciones cambian con cada despliegue, evento de escalamiento y falla de nodo. El registro debe seguirlas rápido.
+- **Las instancias son efímeras.** Las direcciones cambian con cada despliegue, evento de escalamiento y fallo de nodo. El registro debe seguirlas rápido.
 - **Flotas políglotas.** Un cliente del registro por lenguaje significa muchas implementaciones de la misma lógica delicada, cada una con sus propios errores.
-- **Código que no puedes cambiar.** A las imágenes de terceros, los binarios heredados y los componentes administrados no se les puede enseñar a registrarse a sí mismos.
+- **Código que no puedes cambiar.** A las imágenes de terceros, los binarios heredados y los componentes gestionados no se les puede enseñar a registrarse a sí mismos.
 - **Los procesos mueren sin avisar.** Una instancia caída no puede darse de baja; algo fuera de ella tiene que notarlo.
 - **La plataforma ya lo sabe.** El planificador que arrancó el contenedor conoce su dirección, sus etiquetas y cuándo se detuvo.
 - **Acoplamiento a la plataforma.** Mover el registro a la plataforma ata tu descubrimiento a las capacidades de esa plataforma.
@@ -64,11 +64,11 @@ Ejecuta un registrador que se suscriba a los eventos de ciclo de vida del entorn
 Los participantes son:
 
 - **Instancia de servicio**: hace su trabajo de negocio y expone un extremo de salud. No contiene código del registro.
-- **Plataforma de despliegue**: el planificador u orquestador (Kubernetes, Nomad, un grupo de escalado automático) que arranca y detiene las instancias y puede reportar qué se está ejecutando.
+- **Plataforma de despliegue**: el planificador u orquestador (Kubernetes, Nomad, un grupo de escalado automático) que arranca y detiene las instancias y puede informar de qué se está ejecutando.
 - **Registrador**: vigila la plataforma, revisa la salud de las instancias y escribe en el registro. Es el «tercero».
 - **Registro de servicios**: la base de datos de las instancias disponibles, leída por los clientes ([Descubrimiento del lado del cliente](../descubrimiento-del-lado-del-cliente/)) o por un enrutador o balanceador de carga ([Descubrimiento del lado del servidor](../descubrimiento-del-lado-del-servidor/)).
 
-La decisión clave de diseño es hacer que el registrador **reconcilie** en lugar de solo reaccionar. Los eventos se pierden, el registrador se reinicia, la red se particiona. Un registrador que periódicamente compara «lo que la plataforma dice que se está ejecutando y está sano» con «lo que dice el registro» y corrige la diferencia se recupera de todo eso sin casos especiales. Este es el mismo ciclo de control disparado por nivel que usan los controladores de Kubernetes.
+La decisión clave de diseño es hacer que el registrador **reconcilie** en lugar de solo reaccionar. Los eventos se pierden, el registrador se reinicia, la red se particiona. Un registrador que periódicamente compara «lo que la plataforma dice que se está ejecutando y está sano» con «lo que dice el registro» y corrige la diferencia se recupera de todo eso sin casos especiales. Este es el mismo bucle de control disparado por nivel que usan los controladores de Kubernetes.
 
 ## Estructura
 
@@ -209,8 +209,8 @@ await registrar.run(controller.signal);
 ## Cuándo usarlo
 
 - Tus servicios se ejecutan en un orquestador o una plataforma de escalado automático que ya sabe cuándo las instancias arrancan y se detienen.
-- La flota es políglota, y no quieres un cliente del registro y un ciclo de latidos en cada lenguaje.
-- Ejecutas software que no puedes modificar: imágenes de proveedores, binarios heredados, bases de datos o proxies administrados que aun así necesitan poder descubrirse.
+- La flota es políglota, y no quieres un cliente del registro y un bucle de latidos en cada lenguaje.
+- Ejecutas software que no puedes modificar: imágenes de proveedores, binarios heredados, bases de datos o proxies gestionados que aun así necesitan poder descubrirse.
 - Las instancias a menudo mueren de forma abrupta (instancias spot, nodos interrumpibles, muertes por falta de memoria) y las entradas desactualizadas del registro han causado caídas.
 - Un equipo de plataforma es dueño del descubrimiento y quiere que el registro se comporte de forma idéntica para cada equipo.
 
@@ -227,7 +227,7 @@ await registrar.run(controller.signal);
 | Ventajas | Desventajas |
 | --- | --- |
 | Los servicios no contienen código de registro y se mantienen neutrales respecto de la plataforma | El descubrimiento ahora depende de que la plataforma proporcione información del ciclo de vida |
-| Funciona para cualquier lenguaje y para código que no puedes cambiar | El registrador es otro componente de alta disponibilidad que construir, operar y monitorear |
+| Funciona para cualquier lenguaje y para código que no puedes cambiar | El registrador es otro componente de alta disponibilidad que construir, operar y supervisar |
 | Las instancias caídas se quitan aunque no puedan limpiar por sí mismas | El registro va un poco atrás de la realidad, según la entrega de eventos y los intervalos de revisión |
 | La política de registro (umbrales de salud, etiquetas de suscripción) es consistente entre equipos | El registrador solo ve lo que puede observar: direcciones, etiquetas y salud, no el estado interno |
 | El registrador conoce la dirección alcanzable desde afuera, no la que ve el proceso | Depurar «por qué mi instancia no está registrada» abarca dos componentes y dos equipos |
@@ -236,10 +236,10 @@ La tensión central es dónde debería vivir el conocimiento sobre una instancia
 
 ## Notas de implementación
 
-- **Reconcilia, no solo reacciones.** Trata los eventos como una optimización de latencia y la reconciliación periódica como la fuente de corrección. Los eventos perdidos, los reinicios del registrador y las particiones se manejan todos en la siguiente pasada de reconciliación.
+- **Reconcilia, no solo reacciones.** Trata los eventos como una optimización de latencia y la reconciliación periódica como la fuente de corrección. Los eventos perdidos, los reinicios del registrador y las particiones se gestionan todos en la siguiente pasada de reconciliación.
 - **Haz idempotente el registro.** Registrar la misma instancia dos veces debe ser inofensivo. Indexa las entradas del registro por un ID de instancia estable de la plataforma.
 - **Separa la vida de la disponibilidad.** Registra solo cuando la instancia informe que está lista para atender, no solo viva. Una JVM que todavía se está calentando está viva pero no lista.
-- **Drena antes de quitar.** En un apagado planeado, primero da de baja, espera a que expiren las cachés de los clientes y luego deja que la plataforma detenga el proceso. Kubernetes logra este orden con cambios de disponibilidad y un retraso antes de detener.
+- **Drena antes de quitar.** En un apagado planificado, primero da de baja, espera a que expiren las cachés de los clientes y luego deja que la plataforma detenga el proceso. Kubernetes logra este orden con cambios de disponibilidad y un retraso antes de detener.
 - **Ejecuta varios registradores de forma segura.** Elige un líder (consulta [Elección de líder](../elección-de-líder/)) o haz idempotente cada escritura para que dos registradores coincidan.
 - **Usa la expiración del lado del registro como respaldo.** Dales a las entradas un tiempo de vida que el registrador refresque. Si el registrador muere, las entradas desactualizadas de todas formas envejecen y salen con el tiempo.
 - **Prueba con falsos.** Las implementaciones en memoria de la plataforma y el registro te permiten simular eventos perdidos, revisiones de salud intermitentes y reinicios del registrador en pruebas unitarias rápidas.
@@ -248,7 +248,7 @@ La tensión central es dónde debería vivir el conocimiento sobre una instancia
 
 - Kubernetes: los controladores de Endpoints y EndpointSlice vigilan los Pods y anotan las direcciones de los Pods listos para cada Service, que kube-proxy y las mallas de servicios luego usan para el enrutamiento.
 - Registrator, una herramienta de código abierto de Glider Labs, vigila el daemon de Docker y registra los contenedores en Consul, etcd o SkyDNS.
-- Los grupos de AWS Coche Scaling registran y dan de baja instancias EC2 en los grupos de destinos de Elastic Load Balancing a medida que se lanzan y terminan.
+- Los grupos de AWS Auto Scaling registran y dan de baja instancias EC2 en los grupos de destinos de Elastic Load Balancing a medida que se lanzan y terminan.
 - HashiCorp Consul puede registrar servicios externos mediante su API de catálogo, con Consul ESM (External Service Monitor) realizando sus revisiones de salud.
 - Netflix Prana, un sidecar que registraba servicios que no eran de la JVM en Eureka, es una variante temprana donde el tercero se ejecuta junto a cada instancia en lugar de forma central.
 
@@ -271,6 +271,6 @@ La tensión central es dónde debería vivir el conocimiento sobre una instancia
 - Documentación de Kubernetes, «EndpointSlices». <https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/>
 - Documentación de Kubernetes, «Service». <https://kubernetes.io/docs/concepts/services-networking/service/>
 - Glider Labs, Registrator. <https://github.com/gliderlabs/registrator>
-- Amazon Web Services, «Use Elastic Load Balancing to distribute incoming application traffic in your Coche Scaling group», Amazon EC2 Coche Scaling User Guide. <https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-load-balancer.html>
+- Amazon Web Services, «Use Elastic Load Balancing to distribute incoming application traffic in your Auto Scaling group», Amazon EC2 Auto Scaling User Guide. <https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-load-balancer.html>
 - HashiCorp, «Register and monitor external services with Consul ESM», tutoriales de Consul. <https://developer.hashicorp.com/consul/tutorials/connect-services/service-registration-external-services>
 - Wikipedia, «Service discovery». <https://en.wikipedia.org/wiki/Service_discovery>

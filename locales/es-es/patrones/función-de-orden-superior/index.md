@@ -3,7 +3,7 @@ title: Función de orden superior
 slug: función-de-orden-superior
 category: functional
 kind: pattern
-summary: Una función que recibe otras funciones como argumentos o devuelve una función como resultado, para que el comportamiento pueda pasarse y armarse como si fuera datos.
+summary: Una función que recibe otras funciones como argumentos o devuelve una función como resultado, para que el comportamiento pueda pasarse y montarse como si fuera datos.
 aliases:
   - Funcional (en matemáticas)
   - Higher-Order Function
@@ -60,7 +60,7 @@ function itemsExpiringSoon(items: StockItem[], now: Date): StockItem[] {
 // ...a dozen more, each with the same loop and a different "if"
 ```
 
-El ciclo, el arreglo de resultados y el push son idénticos cada vez. Solo difiere la condición. La misma duplicación aparece alrededor de las llamadas a la API del proveedor: cada punto de llamada tiene su propio ciclo de reintentos hecho a mano con retrasos ligeramente distintos, y solo algunos registran el tiempo transcurrido. Cuando alguien corrige un error en un ciclo de reintentos, los otros siete lo conservan.
+El bucle, el array de resultados y el push son idénticos cada vez. Solo difiere la condición. La misma duplicación aparece alrededor de las llamadas a la API del proveedor: cada punto de llamada tiene su propio bucle de reintentos hecho a mano con retrasos ligeramente distintos, y solo algunos registran el tiempo transcurrido. Cuando alguien corrige un error en un bucle de reintentos, los otros siete lo conservan.
 
 La parte duplicada es una estructura de control, y la mayoría de los lenguajes sin funciones de primera clase no te dan ninguna forma de nombrar una estructura de control con un hueco. TypeScript sí.
 
@@ -69,7 +69,7 @@ La parte duplicada es una estructura de control, y la mayoría de los lenguajes 
 - **Las estructuras de control se repiten.** Iterar, filtrar, acumular, reintentar, guardar en caché, medir el tiempo y envolver en una transacción se repiten a lo largo de una base de código, cambiando solo el paso interno.
 - **Las funciones son valores en TypeScript.** Pueden guardarse, pasarse y devolverse como números u objetos, una propiedad llamada [funciones de primera clase](https://en.wikipedia.org/wiki/First-class_function).
 - **Quienes llaman conocen los detalles; las bibliotecas conocen la estructura.** El auxiliar de reintentos no debería saber de proveedores, y el cliente de proveedores no debería reimplementar los reintentos.
-- **La indirección cuesta legibilidad.** Cada función que se pasa como argumento es un salto que quien lee tiene que seguir. Tres callbacks anidados son más difíciles de leer que un ciclo.
+- **La indirección cuesta legibilidad.** Cada función que se pasa como argumento es un salto que quien lee tiene que seguir. Tres callbacks anidados son más difíciles de leer que un bucle.
 - **Los tipos deben mantenerse precisos.** Un auxiliar de orden superior que borra los tipos a `any` cambia duplicación por errores silenciosos.
 
 ## Solución
@@ -102,7 +102,7 @@ flowchart LR
     Retry -- "returns" --> Wrapped["retryingFetchQuote (new function)"]
 ```
 
-La mitad de arriba muestra una función de orden superior que recibe una función: `filter` ejecuta el ciclo y llama al predicado por cada elemento. La mitad de abajo muestra una que devuelve una función: `withRetry` recibe `fetchQuote` y devuelve una función nueva con la misma firma que agrega el comportamiento de reintentos. En ambos casos quien llama nunca reescribe la estructura.
+La mitad de arriba muestra una función de orden superior que recibe una función: `filter` ejecuta el bucle y llama al predicado por cada elemento. La mitad de abajo muestra una que devuelve una función: `withRetry` recibe `fetchQuote` y devuelve una función nueva con la misma firma que agrega el comportamiento de reintentos. En ambos casos quien llama nunca reescribe la estructura.
 
 ## Ejemplo
 
@@ -160,7 +160,7 @@ const unitsBySupplier = stock.reduce<Map<string, number>>(
 declare function loadStock(): Promise<StockItem[]>;
 ```
 
-La segunda mitad del problema, los ciclos de reintentos duplicados, necesita una función que devuelva una función. `withRetry` recibe cualquier función asíncrona y devuelve una con los mismos tipos de parámetros y de retorno:
+La segunda mitad del problema, los bucles de reintentos duplicados, necesita una función que devuelva una función. `withRetry` recibe cualquier función asíncrona y devuelve una con los mismos tipos de parámetros y de retorno:
 
 ```typescript
 interface RetryOptions {
@@ -235,7 +235,7 @@ Las firmas genéricas importan. `Args extends unknown[]` con un parámetro rest 
 
 ## Cuándo usarlo
 
-- Varias funciones comparten un ciclo, un recorrido o un flujo de control y difieren solo en un paso: usa `map`, `filter`, `reduce`, `find`, `some`, `every`, o escribe tu propio recorrido.
+- Varias funciones comparten un bucle, un recorrido o un flujo de control y difieren solo en un paso: usa `map`, `filter`, `reduce`, `find`, `some`, `every`, o escribe tu propio recorrido.
 - Necesitas un comportamiento transversal alrededor de las llamadas (reintentos, medición de tiempo, caché, revisiones de autorización, transacciones) sin editar cada punto de llamada.
 - Las reglas de selección vienen de la configuración y pueden representarse como pequeños predicados o comparadores combinados en tiempo de ejecución.
 - Una biblioteca o un framework debe llamar al código del usuario en el momento correcto: manejadores de eventos, middleware, ganchos del ciclo de vida, fixtures de pruebas.
@@ -246,8 +246,8 @@ Las firmas genéricas importan. `Args extends unknown[]` con un parámetro rest 
 - El «paso variable» es toda la función. Pasarle un callback a un auxiliar que no hace nada más que llamarlo es indirección sin abstracción.
 - Los callbacks se anidan varios niveles de profundidad para secuenciar trabajo asíncrono. Eso es el [Infierno de callbacks](../infierno-de-callbacks/); usa `async`/`await` en su lugar.
 - El comportamiento necesita varias operaciones relacionadas, su propio estado o una identidad que puedas inspeccionar. Un objeto que implementa una interfaz (una Estrategia clásica o un [Decorador](../decorador/)) es más claro que un montón de funciones sueltas.
-- Un ciclo simple es más claro. Un ciclo `for` con un `break` temprano y dos acumuladores a menudo se lee mejor que un `reduce` que construye una tupla.
-- Ciclos internos críticos para el rendimiento donde el perfilado muestra que el costo de las llamadas o los arreglos intermedios de encadenar `map` y `filter` importan.
+- Un bucle simple es más claro. Un bucle `for` con un `break` temprano y dos acumuladores a menudo se lee mejor que un `reduce` que construye una tupla.
+- Bucles internos críticos para el rendimiento donde el perfilado muestra que el coste de las llamadas o los arrays intermedios de encadenar `map` y `filter` importan.
 
 ## Ventajas y desventajas
 
@@ -257,7 +257,7 @@ Las firmas genéricas importan. `Args extends unknown[]` con un parámetro rest 
 | El comportamiento puede configurarse y combinarse en tiempo de ejecución | Las trazas de la pila muestran funciones flecha anónimas y marcos de envoltorios |
 | Los predicados y las transformaciones pequeñas son fáciles de nombrar y de probar | El uso excesivo produce cadenas densas e ingeniosas que pocas personas del equipo pueden leer |
 | Los envoltorios agregan asuntos transversales sin tocar los puntos de llamada | La tipificación genérica de los envoltorios es engañosa y fácil de hacer mal de forma sutil |
-| Coincide con el vocabulario integrado de los arreglos y las promesas de JavaScript | Los métodos de arreglo encadenados asignan arreglos intermedios |
+| Coincide con el vocabulario integrado de los arrays y las promesas de JavaScript | Los métodos de array encadenados asignan arrays intermedios |
 
 La tensión central está entre la abstracción y la localidad. Una función de orden superior te permite nombrar un patrón y reutilizarlo, lo que es una gran ganancia cuando el patrón se repite y tiene casos límite sutiles, como los reintentos. También saca de la vista parte de la lógica, lo que es una pérdida cuando quien lee tiene que saltar entre cinco funciones diminutas para entender una línea. Nombra tus argumentos de función cuando codifiquen reglas de negocio, mantén cortas las lambdas anónimas y deja de extraer cuando el nombre de la abstracción sea menos claro que el código que reemplaza.
 
@@ -266,7 +266,7 @@ La tensión central está entre la abstracción y la localidad. Una función de 
 - **Preserva los tipos.** Usa genéricos con `Args extends unknown[]` y parámetros rest para los envoltorios, y dales nombres a los tipos de predicados y comparadores, como `Predicate<T>`, para que las firmas sigan siendo legibles.
 - **Cuidado con `this`.** Pasar un método como callback (`items.map(service.format)`) pierde su enlace de `this`. Usa una función flecha o `bind`, o escribe los métodos como propiedades de función flecha.
 - **Cuidado con los argumentos extra.** `Array.prototype.map` pasa `(value, index, array)`. `["1", "2", "3"].map(parseInt)` devuelve `[1, NaN, NaN]` porque `parseInt` lee el índice como una base. Envuelve los callbacks cuyos parámetros opcionales podrían chocar.
-- **Mantén puros los argumentos de función cuando se pueda.** `map` con una transformación pura es fácil de razonar; `map` con una transformación que escribe en una base de datos es un ciclo disfrazado y debería escribirse como uno.
+- **Mantén puros los argumentos de función cuando se pueda.** `map` con una transformación pura es fácil de razonar; `map` con una transformación que escribe en una base de datos es un bucle disfrazado y debería escribirse como uno.
 - **Nombra las capas de envoltorios.** `withRetry(withTiming(...))` se lee de adentro hacia afuera. Compón los envoltorios con un auxiliar, como se describe en [Composición de funciones](../composición-de-funciones/), o aplícalos en una lista claramente ordenada.
 - **Prueba las partes por separado.** Prueba `withRetry` con una función falsa que falla dos veces y luego tiene éxito, y prueba los predicados como funciones simples de valores.
 

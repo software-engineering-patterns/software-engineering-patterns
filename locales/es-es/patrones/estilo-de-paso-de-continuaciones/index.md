@@ -25,7 +25,7 @@ related:
 
 ## Resumen
 
-En el [estilo de paso de continuaciones](https://en.wikipedia.org/wiki/Continuation-passing_style) (CPS, por sus siglas en inglés), una función no le devuelve su resultado a quien la llama. Recibe un argumento extra, la *continuación*, que es una función que representa «el resto del cómputo», y termina llamando a esa continuación con el resultado. Como «lo que pasa después» se vuelve un valor ordinario, puedes llamarlo después (asincronía), llamar a una de varias (salida temprana y manejo de errores), llamarlo desde un ciclo en lugar de la pila (recursión profunda) o no llamarlo en absoluto (cancelación).
+En el [estilo de paso de continuaciones](https://en.wikipedia.org/wiki/Continuation-passing_style) (CPS, por sus siglas en inglés), una función no le devuelve su resultado a quien la llama. Recibe un argumento extra, la *continuación*, que es una función que representa «el resto del cómputo», y termina llamando a esa continuación con el resultado. Como «lo que pasa después» se vuelve un valor ordinario, puedes llamarlo después (asincronía), llamar a una de varias (salida temprana y gestión de errores), llamarlo desde un bucle en lugar de la pila (recursión profunda) o no llamarlo en absoluto (cancelación).
 
 ## También conocido como
 
@@ -37,9 +37,9 @@ Hacer el flujo de control explícito y de primera clase, para que devolver, fall
 
 ## Problema
 
-Una empresa manufacturera le pone precio a sus productos acumulando una lista de materiales (BOM, por sus siglas en inglés). Una bicicleta terminada contiene un cuadro y dos ruedas; una rueda contiene un rin, un buje y 32 rayos; un buje contiene rodamientos; y así sucesivamente. El costo de un ensamble es su propio costo de mano de obra más el costo ponderado por cantidad de cada componente.
+Una empresa manufacturera le pone precio a sus productos acumulando una lista de materiales (BOM, por sus siglas en inglés). Una bicicleta terminada contiene un cuadro y dos ruedas; una rueda contiene un rin, un buje y 32 rayos; un buje contiene rodamientos; y así sucesivamente. El coste de un ensamble es su propio coste de mano de obra más el coste ponderado por cantidad de cada componente.
 
-La función recursiva obvia, `cost(part) = part.labor + sum(cost(child) * quantity)`, es correcta y clara. Funciona bien para las bicicletas. Luego la empresa importa listas de materiales del sistema de gestión del ciclo de vida de productos de un proveedor, donde los productos configurables se modelan como largas cadenas de envoltorios «variant» de un solo componente. Algunas cadenas tienen decenas de miles de niveles de profundidad. La acumulación falla con `RangeError: Maximum call stack size exceeded`. El algoritmo es lineal, los datos caben en memoria y el programa de todos modos muere, porque el lenguaje mantiene un marco de pila por cada suma pendiente y la pila es pequeña.
+La función recursiva obvia, `cost(part) = part.labor + sum(cost(child) * quantity)`, es correcta y clara. Funciona bien para las bicicletas. Luego la empresa importa listas de materiales del sistema de gestión del ciclo de vida de productos de un proveedor, donde los productos configurables se modelan como largas cadenas de envoltorios «variant» de un solo componente. Algunas cadenas tienen decenas de miles de niveles de profundidad. La acumulación falla con `RangeError: Maximum call stack size exceeded`. El algoritmo es lineal, los datos caben en memoria y el programa igualmente muere, porque el lenguaje mantiene un marco de pila por cada suma pendiente y la pila es pequeña.
 
 Un segundo problema vive en el mismo servicio. Antes de que se publique un precio, pasa por un paso de aprobación: una revisión de margen que puede aprobar, rechazar o escalar a una persona. La primera versión devolvía un objeto de estado y cada quien llamaba escribía una escalera de `if` sobre el estado, a veces olvidando el caso de escalamiento.
 
@@ -47,10 +47,10 @@ Ambos problemas vienen de dejar implícito «lo que pasa después». La pila lo 
 
 ## Contexto y fuerzas
 
-- **La pila de llamadas es limitada.** Los motores de JavaScript te dan de miles a decenas de miles de marcos, no millones, y no eliminan de forma confiable las [llamadas de cola](https://en.wikipedia.org/wiki/Tail_call).
-- **El código recursivo es la forma más clara** para los datos con forma de árbol. Reescribirlo como un ciclo manual con una pila explícita es propenso a errores.
+- **La pila de llamadas es limitada.** Los motores de JavaScript te dan de miles a decenas de miles de marcos, no millones, y no eliminan de forma fiable las [llamadas de cola](https://en.wikipedia.org/wiki/Tail_call).
+- **El código recursivo es la forma más clara** para los datos con forma de árbol. Reescribirlo como un bucle manual con una pila explícita es propenso a errores.
 - **Algunas operaciones tienen varios resultados** (aprobar, rechazar, escalar) que llevan cada uno a pasos siguientes distintos.
-- **Algunos resultados llegan después.** La E/S termina después de que la llamada actual devolvió.
+- **Algunos resultados llegan después.** La E/S termina después de que la llamada actual retornó.
 - **La legibilidad importa.** El CPS escrito a mano se anida profundamente y puede convertirse en un [Infierno de callbacks](../infierno-de-callbacks/).
 - **Los compiladores necesitan una forma intermedia simple y explícita** donde cada valor intermedio tenga nombre y cada salto sea explícito.
 
@@ -62,7 +62,7 @@ Varias técnicas útiles se construyen sobre esa única jugada:
 
 - **Varias continuaciones.** Pasa una continuación por resultado, por ejemplo `onApproved`, `onRejected` y `onEscalated`. La función llamada elige cuál llamar; quien llama no puede olvidar un caso porque debe aportarlos todos.
 - **Continuaciones asíncronas.** Llama a `k` después, desde la terminación de una E/S. Así es como funcionan las API basadas en callbacks.
-- **Recursión segura para la pila.** Combina CPS con un [Trampolín](../trampolín/): en lugar de llamar directamente al siguiente paso, devuelve una descripción de él, y deja que un ciclo ejecute los pasos. El trabajo pendiente vive en clausuras de continuación en el heap, no en marcos de pila.
+- **Recursión segura para la pila.** Combina CPS con un [Trampolín](../trampolín/): en lugar de llamar directamente al siguiente paso, devuelve una descripción de él, y deja que un bucle ejecute los pasos. El trabajo pendiente vive en clausuras de continuación en el heap, no en marcos de pila.
 - **Compilación.** Traduce los programas fuente a CPS para que el orden de evaluación, los valores intermedios y las transferencias de control (excepciones, generadores, [call/cc](https://en.wikipedia.org/wiki/Call-with-current-continuation)) sean todos explícitos.
 
 Los participantes son:
@@ -70,7 +70,7 @@ Los participantes son:
 - **Función CPS**: recibe sus argumentos normales más una o más continuaciones.
 - **Continuación**: una función que recibe un resultado y continúa el cómputo.
 - **Continuación inicial**: la función parecida a la identidad que se aporta en el nivel superior y que convierte el mundo CPS de vuelta en un valor simple.
-- **Motor** (opcional): un ciclo de trampolín o un bucle de eventos que invoca las continuaciones.
+- **Motor** (opcional): un bucle de trampolín o un bucle de eventos que invoca las continuaciones.
 
 ## Estructura
 
@@ -82,7 +82,7 @@ flowchart TD
     D --> E[[trampoline loop returns the value]]
 ```
 
-Cada llamada le entrega a su hijo una continuación (`k1`, `k2`) que sabe cómo reanudar una vez que se conoce el costo del hijo. Ninguna llamada espera en la pila a que otra devuelva; en su lugar, la cadena de continuaciones, guardada como clausuras en el heap, registra el trabajo pendiente. El trampolín ejecuta repetidamente «el siguiente paso» hasta que aparece un valor final.
+Cada llamada le entrega a su hijo una continuación (`k1`, `k2`) que sabe cómo reanudar una vez que se conoce el coste del hijo. Ninguna llamada espera en la pila a que otra retorne; en su lugar, la cadena de continuaciones, guardada como clausuras en el heap, registra el trabajo pendiente. El trampolín ejecuta repetidamente «el siguiente paso» hasta que aparece un valor final.
 
 ## Ejemplo
 
@@ -171,12 +171,12 @@ const publish = (p: PriceProposal) =>
 console.log(publish({ sku: "BIKE-ROAD-56", costCents: 61_000, priceCents: 89_900, proposedBy: "dana" }));
 ```
 
-La acumulación todavía se lee como recursión, pero la pila de llamadas nunca crece más allá de unos cuantos marcos: el ciclo del trampolín llama a `next`, que devuelve de inmediato con el paso siguiente. La memoria que habría usado la pila ahora es una cadena de clausuras en el heap, que es mucho más grande.
+La acumulación todavía se lee como recursión, pero la pila de llamadas nunca crece más allá de unos cuantos marcos: el bucle del trampolín llama a `next`, que devuelve de inmediato con el paso siguiente. La memoria que habría usado la pila ahora es una cadena de clausuras en el heap, que es mucho más grande.
 
 ## Cuándo usarlo
 
 - Recursión profunda o sin límite sobre árboles, grafos o cadenas largas en un lenguaje sin eliminación garantizada de llamadas de cola, combinada con un trampolín.
-- Una operación tiene varios resultados distintos y quieres que cada quien llama los maneje todos de forma explícita.
+- Una operación tiene varios resultados distintos y quieres que cada quien llama los gestione todos de forma explícita.
 - Estás escribiendo un compilador, un intérprete o un generador de código; CPS es una representación intermedia estándar, y un intérprete en CPS puede implementar excepciones, generadores y salida temprana de forma sencilla.
 - Necesitas capturar «el resto del cómputo» como un valor, para búsqueda con retroceso, corrutinas o flujos de trabajo reanudables.
 - Te estás adaptando a una API basada en callbacks o la estás envolviendo y quieres entender su flujo de control con precisión.
@@ -185,18 +185,18 @@ La acumulación todavía se lee como recursión, pero la pila de llamadas nunca 
 
 - El código de aplicación asíncrono ordinario en TypeScript. Usa promesas y `async`/`await`, que el compilador y el entorno de ejecución convierten en continuaciones por ti, con mejor propagación de errores y trazas de la pila. Consulta [Futuro y promesa](../futuro-y-promesa/).
 - La recursión poco profunda que nunca se acerca al límite de la pila. El estilo directo es más claro.
-- Los flujos de éxito y falla de dos resultados donde un [Tipo resultado](../tipo-resultado/) con [Programación orientada a rieles](../programación-orientada-a-rieles/) es más fácil de componer y probar.
+- Los flujos de éxito y fallo de dos resultados donde un [Tipo resultado](../tipo-resultado/) con [Programación orientada a rieles](../programación-orientada-a-rieles/) es más fácil de componer y probar.
 - El código que mantiene un equipo poco familiarizado con el estilo. El CPS escrito a mano es fácil de hacer mal de forma sutil (llamar a una continuación dos veces, o nunca) y difícil de revisar.
-- Los caminos calientes donde asignar una clausura por paso dominaría el costo. Reescríbelo como un ciclo explícito con una pila manual.
+- Los caminos calientes donde asignar una clausura por paso dominaría el coste. Reescríbelo como un bucle explícito con una pila manual.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | El flujo de control (devolver, fallar, suspender) se vuelve un valor de primera clase. | El código se anida y se invierte; quienes leen deben seguir las continuaciones en lugar de leer de arriba abajo. |
-| Cada llamada es una llamada de cola, así que un trampolín hace segura para la pila la recursión profunda. | Asigna una clausura por paso; es más lento que la recursión directa o un ciclo. |
-| Varias continuaciones obligan a quienes llaman a manejar cada resultado. | Es fácil llamar a una continuación dos veces u olvidar llamarla, sin ayuda del compilador. |
-| Encaja de forma natural con las API asíncronas y los bucles de eventos. | El manejo de errores y las trazas de la pila son peores que con las promesas o las excepciones. |
+| Cada llamada es una llamada de cola, así que un trampolín hace segura para la pila la recursión profunda. | Asigna una clausura por paso; es más lento que la recursión directa o un bucle. |
+| Varias continuaciones obligan a quienes llaman a gestionar cada resultado. | Es fácil llamar a una continuación dos veces u olvidar llamarla, sin ayuda del compilador. |
+| Encaja de forma natural con las API asíncronas y los bucles de eventos. | La gestión de errores y las trazas de la pila son peores que con las promesas o las excepciones. |
 | Forma intermedia estándar de los compiladores que hace explícito el orden de evaluación. | Poco idiomático en la mayor parte del código de aplicación moderno. |
 
 La tensión central es poder contra legibilidad. CPS puede expresar cualquier flujo de control que quieras, que es por lo que los compiladores lo adoran y por lo que está debajo de las promesas, los generadores y las funciones `async`. Esa misma generalidad, escrita a mano, produce código difícil de leer y fácil de romper. Usa CPS donde su poder resuelve un problema concreto (profundidad de la pila, resultados múltiples, intérpretes) y deja que el lenguaje lo genere en todos los demás lugares.
@@ -219,7 +219,7 @@ La tensión central es poder contra legibilidad. CPS puede expresar cualquier fl
 
 ## Patrones relacionados
 
-- [Trampolín](../trampolín/): el ciclo motor que convierte CPS en iteración segura para la pila.
+- [Trampolín](../trampolín/): el bucle motor que convierte CPS en iteración segura para la pila.
 - [Infierno de callbacks](../infierno-de-callbacks/): el antipatrón de las continuaciones escritas a mano y profundamente anidadas en el código de aplicación.
 - [Futuro y promesa](../futuro-y-promesa/): un valor que guarda continuaciones para después y es el reemplazo habitual del CPS asíncrono.
 - [Función de orden superior](../función-de-orden-superior/): las funciones CPS son de orden superior por construcción.

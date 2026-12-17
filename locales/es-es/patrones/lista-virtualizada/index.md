@@ -3,7 +3,7 @@ title: Lista virtualizada
 slug: lista-virtualizada
 category: user-interface
 kind: pattern
-summary: Dibuja solo las filas de una lista larga que están dentro o cerca del área visible, y recíclalas conforme la persona usuaria se desplaza, para que el costo de la lista dependa del tamaño de la ventana y no del número de elementos.
+summary: Dibuja solo las filas de una lista larga que están dentro o cerca del área visible, y recíclalas conforme la persona usuaria se desplaza, para que el coste de la lista dependa del tamaño de la ventana y no del número de elementos.
 aliases:
   - Virtualización de listas
   - Ventaneo
@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Una lista virtualizada mantiene todo el conjunto de datos en memoria pero crea elementos de interfaz solo para el puñado de filas que la persona usuaria puede ver en ese momento, más un pequeño margen. Un espaciador le da al contenedor de desplazamiento su altura completa, así que la barra de desplazamiento se comporta como si existieran todas las filas, y conforme la persona usuaria se desplaza, los mismos pocos elementos de fila se reposicionan y se vuelven a llenar con datos nuevos. Una lista de 100,000 elementos cuesta más o menos lo mismo de dibujar que una lista de 30.
+Una lista virtualizada mantiene todo el conjunto de datos en memoria pero crea elementos de interfaz solo para el puñado de filas que la persona usuaria puede ver en ese momento, más un pequeño margen. Un espaciador le da al contenedor de desplazamiento su altura completa, así que la barra de desplazamiento se comporta como si existieran todas las filas, y conforme la persona usuaria se desplaza, los mismos pocos elementos de fila se reposicionan y se vuelven a rellenar con datos nuevos. Una lista de 100 000 elementos cuesta más o menos lo mismo de dibujar que una lista de 30.
 
 ## También conocido como
 
@@ -38,28 +38,28 @@ Virtualización de listas (list virtualization), ventaneo (windowing, el términ
 
 ## Intención
 
-Hacer que el costo de dibujar una colección larga y desplazable sea proporcional a lo que está visible y no al tamaño de la colección, manteniendo el desplazamiento suave, la memoria acotada y el primer render rápido.
+Hacer que el coste de dibujar una colección larga y desplazable sea proporcional a lo que está visible y no al tamaño de la colección, manteniendo el desplazamiento suave, la memoria acotada y el primer render rápido.
 
 ## Problema
 
-Un equipo de almacén usa una aplicación web para recorrer su inventario: 48,000 unidades de mantenimiento de existencias (SKUs), cada una una fila con un código, un nombre, una ubicación de contenedor y una cantidad disponible. La primera versión obtiene todo el catálogo (unos cuantos megabytes de JSON, aceptable en la red de la oficina) y dibuja una fila de tabla por SKU.
+Un equipo de almacén usa una aplicación web para recorrer su inventario: 48 000 unidades de mantenimiento de existencias (SKUs), cada una una fila con un código, un nombre, una ubicación de contenedor y una cantidad disponible. La primera versión obtiene todo el catálogo (unos cuantos megabytes de JSON, aceptable en la red de la oficina) y dibuja una fila de tabla por SKU.
 
-La página tarda ocho segundos en volverse usable. El desplazamiento se traba. Escribir en la caja de filtro congela la pestaña un segundo en cada pulsación, porque cada cambio reconstruye 48,000 filas. La memoria se queda arriba de un gigabyte en las tabletas de gama baja que se usan en el piso del almacén, y esas tabletas de vez en cuando tumban la pestaña.
+La página tarda ocho segundos en ser usable. El desplazamiento se traba. Escribir en la caja de filtro congela la pestaña un segundo en cada pulsación, porque cada cambio reconstruye 48 000 filas. La memoria se queda por encima de un gigabyte en las tabletas de gama baja que se usan en la nave del almacén, y esas tabletas de vez en cuando tumban la pestaña.
 
-Los datos no son el problema; 48,000 objetos pequeños son baratos. El [Document Object Model](https://en.wikipedia.org/wiki/Document_Object_Model) (DOM) sí lo es. Cada fila es un puñado de elementos, cada elemento cuesta memoria, cálculo de estilos y layout, y el navegador tiene que considerarlos todos en cada cambio. Lighthouse, la herramienta de auditoría de páginas, advierte sobre las páginas con más de unos 1,400 elementos; esta página tiene alrededor de 250,000. Y sin embargo la pantalla de la tableta solo muestra 20 filas a la vez.
+Los datos no son el problema; 48 000 objetos pequeños son baratos. El [Document Object Model](https://en.wikipedia.org/wiki/Document_Object_Model) (DOM) sí lo es. Cada fila es un puñado de elementos, cada elemento cuesta memoria, cálculo de estilos y layout, y el navegador tiene que considerarlos todos en cada cambio. Lighthouse, la herramienta de auditoría de páginas, advierte sobre las páginas con más de unos 1400 elementos; esta página tiene alrededor de 250 000. Y sin embargo la pantalla de la tableta solo muestra 20 filas a la vez.
 
 ## Contexto y fuerzas
 
 - **El conjunto de datos es grande y debe sentirse continuo.** Las personas usuarias se desplazan, recorren con la vista y saltan; no quieren hacer clic en «siguiente página» 480 veces.
 - **Los nodos del DOM son caros.** La creación, los estilos, el layout, el pintado y la memoria escalan con el número de nodos.
-- **El desplazamiento debe mantenerse suave.** El trabajo hecho en los manejadores de desplazamiento compite con el presupuesto de 16 milisegundos por cuadro de una pantalla de 60 Hz.
+- **El desplazamiento debe mantenerse suave.** El trabajo hecho en los gestores de desplazamiento compite con el presupuesto de 16 milisegundos por fotograma de una pantalla de 60 Hz.
 - **Las funciones nativas del navegador suponen elementos reales.** La búsqueda en la página, la selección de texto entre filas, los enlaces de ancla y la navegación con lector de pantalla solo ven lo que está en el DOM.
 - **Las alturas de las filas pueden variar.** Las alturas fijas hacen trivial la aritmética; las alturas variables necesitan medición y estimación.
 - **Accesibilidad.** Las tecnologías de asistencia necesitan saber el tamaño real de la lista y la posición de cada fila, aunque la mayoría de las filas no existan.
 
 ## Solución
 
-Trata el área visible como una ventana que se desliza sobre los datos. En cada desplazamiento o cambio de tamaño, calcula qué índices de elementos se cruzan con el área visible, agrega unas cuantas filas de sobrebarrido (overscan) arriba y abajo para cubrir el desplazamiento rápido, y dibuja solo esas. Un elemento espaciador alto y vacío dentro del contenedor de desplazamiento tiene el tamaño de la altura total de todas las filas, así que la longitud y la posición de la barra de desplazamiento siguen siendo veraces. Las filas dibujadas se posicionan de forma absoluta (normalmente con un `transform` de CSS) en el desplazamiento donde estarían si existieran todas las filas.
+Trata el área visible como una ventana que se desliza sobre los datos. En cada desplazamiento o cambio de tamaño, calcula qué índices de elementos se cruzan con el área visible, añade unas cuantas filas de sobrebarrido (overscan) arriba y abajo para cubrir el desplazamiento rápido, y dibuja solo esas. Un elemento espaciador alto y vacío dentro del contenedor de desplazamiento tiene el tamaño de la altura total de todas las filas, así que la longitud y la posición de la barra de desplazamiento siguen siendo veraces. Las filas dibujadas se posicionan de forma absoluta (normalmente con un `transform` de CSS) en el desplazamiento donde estarían si existieran todas las filas.
 
 Los participantes son:
 
@@ -67,9 +67,9 @@ Los participantes son:
 - **Espaciador**: un elemento vacío con la altura total de la lista, para que el contenedor se desplace la distancia correcta.
 - **Calculador de rango**: asocia el desplazamiento y la altura del área visible con un índice de inicio y uno de fin. Con alturas de fila fijas es una división; con alturas variables usa mediciones guardadas en caché y una [búsqueda binaria](https://en.wikipedia.org/wiki/Binary_search) sobre los desplazamientos acumulados.
 - **Pool de filas**: un conjunto pequeño de elementos de fila que se reutilizan para los elementos que estén dentro del rango, en el espíritu del [Pool de objetos](../pool-de-objetos/).
-- **Dibujador de filas**: llena un elemento de fila con los datos de un elemento.
+- **Dibujador de filas**: rellena un elemento de fila con los datos de un elemento.
 
-Esto es distinto de la [Paginación](../paginación/), que divide los datos en páginas que la persona usuaria va recorriendo, y del desplazamiento infinito, una forma de [Carga diferida](../carga-diferida/) que agrega más elementos conforme te acercas al final pero conserva en el DOM todos los elementos cargados. Los dos se combinan bien: obtén las páginas de forma diferida y dibújalas de forma virtual.
+Esto es distinto de la [Paginación](../paginación/), que divide los datos en páginas que la persona usuaria va recorriendo, y del desplazamiento infinito, una forma de [Carga diferida](../carga-diferida/) que añade más elementos conforme te acercas al final pero conserva en el DOM todos los elementos cargados. Los dos se combinan bien: obtén las páginas de forma diferida y dibújalas de forma virtual.
 
 ## Estructura
 
@@ -86,11 +86,11 @@ flowchart TB
     end
 ```
 
-Los eventos de desplazamiento y de cambio de tamaño se agrupan en como mucho una actualización por cuadro de animación. El calculador de rango convierte el desplazamiento en una rebanada de índices. El pool solo crece cuando la ventana necesita más filas de las que tiene, lo que ocurre una vez al arrancar o al cambiar de tamaño. El dibujador le asigna a cada fila del pool un elemento y un desplazamiento vertical, dentro del espaciador que mantiene honesta la geometría del desplazamiento.
+Los eventos de desplazamiento y de cambio de tamaño se agrupan en como mucho una actualización por fotograma de animación. El calculador de rango convierte el desplazamiento en una rebanada de índices. El pool solo crece cuando la ventana necesita más filas de las que tiene, lo que ocurre una vez al arrancar o al cambiar de tamaño. El dibujador le asigna a cada fila del pool un elemento y un desplazamiento vertical, dentro del espaciador que mantiene honesta la geometría del desplazamiento.
 
 ## Ejemplo
 
-Esta implementación sin frameworks maneja filas de altura fija, lo que cubre tablas, registros y la mayoría de las listas de administración. Agrupa los eventos de desplazamiento con [requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame), vigila el tamaño del contenedor con un `ResizeObserver`, reutiliza los elementos de fila y expone a las tecnologías de asistencia el tamaño real de la lista.
+Esta implementación sin frameworks gestiona filas de altura fija, lo que cubre tablas, registros y la mayoría de las listas de administración. Agrupa los eventos de desplazamiento con [requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame), vigila el tamaño del contenedor con un `ResizeObserver`, reutiliza los elementos de fila y expone a las tecnologías de asistencia el tamaño real de la lista.
 
 ```typescript
 export interface VirtualListOptions<T> {
@@ -255,7 +255,7 @@ async function mountInventory(): Promise<void> {
 void mountInventory();
 ```
 
-Con un área visible de 720 píxeles y filas de 36 píxeles, la lista mantiene vivos unos 32 elementos de fila (20 visibles más 6 de sobrebarrido de cada lado), sin importar si hay 48,000 coincidencias o 12.
+Con un área visible de 720 píxeles y filas de 36 píxeles, la lista mantiene vivos unos 32 elementos de fila (20 visibles más 6 de sobrebarrido de cada lado), sin importar si hay 48 000 coincidencias o 12.
 
 ## Cuándo usarlo
 
@@ -263,11 +263,11 @@ Con un área visible de 720 píxeles y filas de 36 píxeles, la lista mantiene v
 - Las personas usuarias necesitan desplazamiento continuo y saltos rápidos en lugar de páginas discretas.
 - Las filas son uniformes o sus alturas se pueden estimar bien: tablas, historiales de chat, exploradores de archivos, registros, hojas de cálculo.
 - Apuntas a dispositivos de gama baja donde el tamaño del DOM limita directamente lo que es usable.
-- La lista se actualiza seguido (precios en vivo, registros en flujo), así que volver a dibujar todo en cada cambio no es opción.
+- La lista se actualiza a menudo (precios en vivo, registros en flujo), así que volver a dibujar todo en cada cambio no es una opción.
 
 ## Cuándo no usarlo
 
-- La lista es corta (unos cuantos cientos de filas simples). Los navegadores modernos lo manejan bien, y la virtualización solo agrega complejidad.
+- La lista es corta (unos cuantos cientos de filas simples). Los navegadores modernos lo gestionan bien, y la virtualización solo añade complejidad.
 - Las personas usuarias dependen de la búsqueda en la página, de imprimir o de seleccionar texto a lo largo de toda la lista. Las filas fuera de pantalla no existen, así que el navegador no puede encontrarlas, imprimirlas ni seleccionarlas.
 - El contenido es sobre todo prosa estática o un documento que los motores de búsqueda deben indexar. Usa [Paginación](../paginación/) o páginas dibujadas en el servidor.
 - Las filas tienen alturas que varían muchísimo según el contenido y que no se pueden estimar, y la precisión de la posición de desplazamiento importa. Considera primero `content-visibility: auto` de CSS, que se salta el trabajo de dibujo del contenido fuera de pantalla pero lo conserva en el DOM.
@@ -277,24 +277,24 @@ Con un área visible de 720 píxeles y filas de 36 píxeles, la lista mantiene v
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El costo de dibujo y de actualización depende del tamaño del área visible, no del número de elementos | La búsqueda en la página, la impresión y la selección de texto entre filas se rompen |
+| El coste de dibujo y de actualización depende del tamaño del área visible, no del número de elementos | La búsqueda en la página, la impresión y la selección de texto entre filas se rompen |
 | Primer render rápido y memoria acotada | Las alturas de fila variables necesitan medición, estimación y corrección del desplazamiento |
 | Desplazamiento suave a través de conjuntos de datos muy grandes | El desplazamiento rápido puede mostrar por un momento áreas en blanco antes de que se dibujen las filas |
-| Funciona con datos en vivo que cambian con frecuencia | La accesibilidad necesita trabajo explícito (tamaño del conjunto, posición, manejo del foco) |
+| Funciona con datos en vivo que cambian con frecuencia | La accesibilidad necesita trabajo explícito (tamaño del conjunto, posición, gestión del foco) |
 | Se combina de forma natural con la obtención diferida de datos | El estado de las filas (foco, valores de entrada, animaciones) se pierde cuando se reciclan |
 
-La tensión central está entre el costo de dibujo y el comportamiento integrado del navegador. El navegador te da gratis la búsqueda, la selección, la accesibilidad, el foco y los enlaces de ancla, siempre que exista cada elemento. La virtualización compra rendimiento quitando la mayoría de los elementos, y cada comportamiento integrado que dependía de ellos ahora hay que reconstruirlo o renunciar a él. Virtualiza cuando los números te obliguen y, cuando lo hagas, decide de forma explícita cuáles de esos comportamientos vas a reimplementar (como mínimo, la navegación con teclado y las posiciones para el lector de pantalla) y a cuáles vas a aceptar renunciar.
+La tensión central está entre el coste de dibujo y el comportamiento integrado del navegador. El navegador te da gratis la búsqueda, la selección, la accesibilidad, el foco y los enlaces de ancla, siempre que exista cada elemento. La virtualización compra rendimiento quitando la mayoría de los elementos, y cada comportamiento integrado que dependía de ellos ahora hay que reconstruirlo o renunciar a él. Virtualiza cuando los números te obliguen y, cuando lo hagas, decide de forma explícita cuáles de esos comportamientos vas a reimplementar (como mínimo, la navegación con teclado y las posiciones para el lector de pantalla) y a cuáles vas a aceptar renunciar.
 
 ## Notas de implementación
 
-- **Agrupa el trabajo del desplazamiento en cuadros de animación.** Leer `scrollTop` y escribir los transforms una vez por cuadro mantiene suave el desplazamiento; hacerlo en cada evento de desplazamiento desperdicia trabajo. Esto es throttle por cuadro, como se describe en [Debounce y throttle](../debounce-y-throttle/).
-- **Alturas variables.** Estima una altura predeterminada, mide las filas después de dibujarlas (un `ResizeObserver` por fila funciona), guarda las alturas medidas y mantén los desplazamientos acumulados para poder hacer una búsqueda binaria del primer índice visible. Cuando una medición difiere de la estimación arriba del área visible, ajusta `scrollTop` para que el contenido visible no brinque.
+- **Agrupa el trabajo del desplazamiento en fotogramas de animación.** Leer `scrollTop` y escribir los transforms una vez por fotograma mantiene suave el desplazamiento; hacerlo en cada evento de desplazamiento desperdicia trabajo. Esto es throttle por fotograma, como se describe en [Debounce y throttle](../debounce-y-throttle/).
+- **Alturas variables.** Estima una altura predeterminada, mide las filas después de dibujarlas (un `ResizeObserver` por fila funciona), guarda las alturas medidas y mantén los desplazamientos acumulados para poder hacer una búsqueda binaria del primer índice visible. Cuando una medición difiere de la estimación por encima del área visible, ajusta `scrollTop` para que el contenido visible no dé saltos.
 - **Sobrebarrido.** Unas cuantas filas arriba y abajo esconden los destellos en blanco durante el desplazamiento rápido. Demasiadas deshacen el beneficio.
 - **Claves estables y estado reciclado.** Una fila reciclada no debe conservar el foco, el texto de entrada, el estado de una casilla ni el estado expandido del elemento anterior. Guarda ese estado en tu modelo de datos, con la identidad del elemento como clave, y restáuralo cuando se dibuje la fila.
-- **Accesibilidad.** Expón el conteo real y la posición de cada fila (`aria-setsize` y `aria-posinset` para listas, `aria-rowcount` y `aria-rowindex` para cuadrículas), mantén el foco del teclado en una fila dibujada y lleva al rango el elemento con el foco cuando la persona usuaria pase el borde con las flechas.
+- **Accesibilidad.** Expón el recuento real y la posición de cada fila (`aria-setsize` y `aria-posinset` para listas, `aria-rowcount` y `aria-rowindex` para cuadrículas), mantén el foco del teclado en una fila dibujada y lleva al rango el elemento con el foco cuando la persona usuaria pase el borde con las flechas.
 - **Cuadrículas y dos dimensiones.** Las hojas de cálculo virtualizan tanto las filas como las columnas; la aritmética es la misma en cada eje.
 - **Considera primero `content-visibility`.** Para páginas moderadamente largas, `content-visibility: auto` de CSS con `contain-intrinsic-size` permite que el navegador se salte el dibujo de las secciones fuera de pantalla manteniéndolas encontrables y accesibles.
-- **Prueba a escala.** Genera 100,000 filas falsas en desarrollo y perfila en el dispositivo más lento que soportes.
+- **Prueba a escala.** Genera 100 000 filas falsas en desarrollo y perfila en el dispositivo más lento que admitas.
 
 ## Usos conocidos
 
@@ -306,12 +306,12 @@ La tensión central está entre el costo de dibujo y el comportamiento integrado
 
 ## Patrones relacionados
 
-- [Paginación](../paginación/): divide los datos en páginas discretas; la virtualización conserva el desplazamiento continuo acotando el costo de dibujo, y las dos se combinan para conjuntos de datos muy grandes del lado del servidor.
+- [Paginación](../paginación/): divide los datos en páginas discretas; la virtualización conserva el desplazamiento continuo acotando el coste de dibujo, y las dos se combinan para conjuntos de datos muy grandes del lado del servidor.
 - [Carga diferida](../carga-diferida/): difiere la obtención de datos o recursos hasta que se necesitan; la virtualización difiere el dibujo. El desplazamiento infinito es carga diferida sin virtualización.
 - [Peso ligero](../peso-ligero/): comparte objetos para ahorrar memoria; las filas virtualizadas son una idea parecida, unos cuantos objetos pesados que representan a muchos elementos.
 - [Pool de objetos](../pool-de-objetos/): el pool de filas reutiliza elementos caros en lugar de crearlos y desecharlos.
 - [Pantalla esqueleto](../pantalla-esqueleto/): filas marcadoras para los elementos cuyos datos todavía están cargando.
-- [Debounce y throttle](../debounce-y-throttle/): el manejo del desplazamiento se limita a los cuadros de animación, y a las entradas de filtro normalmente se les aplica debounce.
+- [Debounce y throttle](../debounce-y-throttle/): la gestión del desplazamiento se limita a los fotogramas de animación, y a las entradas de filtro normalmente se les aplica debounce.
 - [Memoización](../memoización/): guardar en caché las filas dibujadas o las alturas medidas por clave de elemento evita trabajo repetido.
 
 ## Referencias y lecturas adicionales

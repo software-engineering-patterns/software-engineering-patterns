@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-La nivelación de carga basada en colas pone una cola durable entre el código que crea trabajo y el servicio que lo realiza. Los productores encolan las tareas tan rápido como llegan; el servicio las saca al ritmo que puede manejar. Los picos de tráfico se convierten en una cola temporalmente más larga en lugar de un servicio sobrecargado que falla.
+La nivelación de carga basada en colas pone una cola durable entre el código que crea trabajo y el servicio que lo realiza. Los productores encolan las tareas tan rápido como llegan; el servicio las saca al ritmo que puede procesar. Los picos de tráfico se convierten en una cola temporalmente más larga en lugar de un servicio sobrecargado que falla.
 
 ## También conocido como
 
@@ -41,11 +41,11 @@ Desacoplar el ritmo al que llega el trabajo del ritmo al que se procesa, para qu
 
 ## Problema
 
-Una tienda en línea aparta existencias en un sistema de planificación de recursos empresariales (ERP) heredado cada vez que un cliente levanta un pedido. La API del ERP maneja unas 40 reservas por segundo antes de que sus tiempos de respuesta suban y empiece a devolver errores. En un día normal, la tienda envía 10 por segundo. Durante una oferta relámpago envía 400 por segundo durante veinte minutos.
+Una tienda en línea reserva existencias en un sistema de planificación de recursos empresariales (ERP) heredado cada vez que un cliente hace un pedido. La API del ERP procesa unas 40 reservas por segundo antes de que sus tiempos de respuesta suban y empiece a devolver errores. En un día normal, la tienda envía 10 por segundo. Durante una oferta relámpago envía 400 por segundo durante veinte minutos.
 
-Cuando el servicio de checkout llama al ERP de forma síncrona, la oferta relámpago sale mal. El ERP se hace lento, las solicitudes de checkout lo esperan, el propio pool de conexiones de checkout se llena, los clientes ven tiempos de espera agotados, y muchos de ellos vuelven a hacer clic en «Levantar pedido», agregando carga. El ERP se cae por completo, y los pedidos que sí llegaron a él ahora están en un estado desconocido. Comprar un ERP lo bastante grande para 400 por segundo costaría mucho más de lo que justifican veinte minutos al mes, y el proveedor del ERP puede que ni siquiera lo ofrezca.
+Cuando el servicio de checkout llama al ERP de forma síncrona, la oferta relámpago sale mal. El ERP se hace lento, las solicitudes de checkout lo esperan, el propio pool de conexiones de checkout se llena, los clientes ven tiempos de espera agotados, y muchos de ellos vuelven a hacer clic en «Hacer pedido», agregando carga. El ERP se cae por completo, y los pedidos que sí llegaron a él ahora están en un estado desconocido. Comprar un ERP lo bastante grande para 400 por segundo costaría mucho más de lo que justifican veinte minutos al mes, y el proveedor del ERP puede que ni siquiera lo ofrezca.
 
-Los pedidos en sí no necesitan apartarse en el mismo segundo en que se levantan. Necesitan aceptarse de forma confiable, y apartarse pronto. Esa brecha entre «aceptar» y «hacer» es lo que este patrón aprovecha.
+Los pedidos en sí no necesitan reservarse en el mismo segundo en que se hacen. Necesitan aceptarse de forma fiable, y reservarse pronto. Esa brecha entre «aceptar» y «hacer» es lo que este patrón aprovecha.
 
 ## Contexto y fuerzas
 
@@ -62,11 +62,11 @@ Introduce una [cola de mensajes](https://en.wikipedia.org/wiki/Message_queue) en
 
 Los participantes son:
 
-- **Productor**: acepta el trabajo, lo valida, escribe un mensaje en la cola y le confirma la recepción a quien lo llamó (a menudo con HTTP `202 Accepted` y una ubicación de estatus).
+- **Productor**: acepta el trabajo, lo valida, escribe un mensaje en la cola y le confirma la recepción a quien lo llamó (a menudo con HTTP `202 Accepted` y una ubicación de estado).
 - **Cola**: almacenamiento durable que guarda los mensajes hasta que un consumidor los confirma. Proporciona entrega al menos una vez, un tiempo de espera de visibilidad para que el mensaje de un consumidor caído se vuelva a entregar y un destino de mensajes muertos para los mensajes que siguen fallando.
-- **Consumidor**: toma los mensajes, llama al servicio y confirma el éxito. Su concurrencia es la perilla de nivelación.
+- **Consumidor**: toma los mensajes, llama al servicio y confirma el éxito. Su concurrencia es el mando de nivelación.
 - **Servicio**: el recurso limitado que se protege.
-- **Almacén de estatus** (opcional): registra los resultados de las tareas para que quienes llaman a los productores puedan sondear los resultados, como en la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/).
+- **Almacén de estado** (opcional): registra los resultados de las tareas para que quienes llaman a los productores puedan sondear los resultados, como en la [Solicitud-respuesta asíncrona](../solicitud-respuesta-asíncrona/).
 
 Importa cómo difiere de sus vecinos, porque a menudo se combinan:
 
@@ -92,7 +92,7 @@ Las instancias de checkout encolan un mensaje por pedido, al ritmo que sea que l
 
 ## Ejemplo
 
-El código de la aplicación depende de una pequeña interfaz de cola. Los servicios de colas administrados (Amazon SQS, Azure Queue Storage, Azure Service Bus, Google Cloud Pub/Sub) y los brokers (RabbitMQ) proporcionan todas las operaciones que necesita: enviar, recibir con un tiempo de espera de visibilidad, confirmar y volver a entregar con retraso. El límite de reentregas y la cola de mensajes muertos se configuran en la propia cola.
+El código de la aplicación depende de una pequeña interfaz de cola. Los servicios de colas gestionados (Amazon SQS, Azure Queue Storage, Azure Service Bus, Google Cloud Pub/Sub) y los brokers (RabbitMQ) proporcionan todas las operaciones que necesita: enviar, recibir con un tiempo de espera de visibilidad, confirmar y volver a entregar con retraso. El límite de reentregas y la cola de mensajes muertos se configuran en la propia cola.
 
 ```typescript
 export interface QueueMessage<T> {
@@ -122,7 +122,7 @@ export interface StatusStore {
 }
 ```
 
-El lado del productor valida, registra un estatus pendiente y encola. Rechaza trabajo nuevo solo cuando el pendiente es tan profundo que no podría vaciarse en un tiempo razonable, lo que es una forma deliberada y explícita de [Descarte de carga](../descarte-de-carga/) en el borde de la cola.
+El lado del productor valida, registra un estado pendiente y encola. Rechaza trabajo nuevo solo cuando el pendiente es tan profundo que no podría vaciarse en un tiempo razonable, lo que es una forma deliberada y explícita de [Descarte de carga](../descarte-de-carga/) en el borde de la cola.
 
 ```typescript
 type SubmitResult =
@@ -148,7 +148,7 @@ export class ReservationIntake {
 }
 ```
 
-El consumidor ejecuta un número fijo de ciclos. Ese número, y no el ritmo de llegada, determina qué tan fuerte se golpea al ERP. Los mensajes más viejos que el plazo de negocio se expiran en lugar de procesarse, para que un pendiente enorme no cause reservas desactualizadas horas después.
+El consumidor ejecuta un número fijo de bucles. Ese número, y no el ritmo de llegada, determina lo fuerte que se golpea al ERP. Los mensajes más antiguos que el plazo de negocio se expiran en lugar de procesarse, para que un pendiente enorme no cause reservas desactualizadas horas después.
 
 ```typescript
 export class TransientError extends Error {}
@@ -233,7 +233,7 @@ process.once("SIGTERM", () => shutdown.abort());
 await consumer.run(shutdown.signal);
 ```
 
-Con cada llamada al ERP tardando unos 100 milisegundos, cuatro ciclos mantienen fluyendo más o menos 40 solicitudes por segundo. Los 480,000 pedidos de la oferta relámpago llegan en veinte minutos y se vacían en poco más de tres horas, con el ERP a una carga constante y sana todo el tiempo. El pendiente llega a un máximo de unos 430,000 mensajes, por debajo del límite de recepción de 600,000, y ningún pedido se acerca a la expiración de seis horas. Si ese retraso es inaceptable para el negocio, el patrón te dijo algo valioso: necesitas más capacidad del ERP, no una integración más ingeniosa.
+Con cada llamada al ERP tardando unos 100 milisegundos, cuatro bucles mantienen fluyendo más o menos 40 solicitudes por segundo. Los 480 000 pedidos de la oferta relámpago llegan en veinte minutos y se vacían en poco más de tres horas, con el ERP a una carga constante y sana todo el tiempo. El pendiente llega a un máximo de unos 430 000 mensajes, por debajo del límite de recepción de 600 000, y ningún pedido se acerca a la expiración de seis horas. Si ese retraso es inaceptable para el negocio, el patrón te dijo algo valioso: necesitas más capacidad del ERP, no una integración más ingeniosa.
 
 ## Cuándo usarlo
 
@@ -256,16 +256,16 @@ Con cada llamada al ERP tardando unos 100 milisegundos, cuatro ciclos mantienen 
 | Ventajas | Desventajas |
 | --- | --- |
 | Protege a los servicios limitados de las ráfagas y mantiene constante su carga | Agrega latencia: las tareas esperan en fila durante los picos |
-| Dimensiona la capacidad para la carga promedio en lugar del pico | Cambia la interfaz a asíncrona; quienes llaman necesitan sondear el estatus o recibir notificaciones |
+| Dimensiona la capacidad para la carga promedio en lugar del pico | Cambia la interfaz a asíncrona; quienes llaman necesitan sondear el estado o recibir notificaciones |
 | Los productores siguen respondiendo y disponibles mientras el servicio está lento o caído | Requiere un procesamiento idempotente porque la entrega es al menos una vez |
-| La cola durable significa que el trabajo aceptado no se pierde | Otro componente que operar, monitorear y pagar |
-| Desacopla el despliegue y la falla de productores y consumidores | Un pendiente creciente puede ocultar una interrupción hasta que los resultados llegan horas tarde |
+| La cola durable significa que el trabajo aceptado no se pierde | Otro componente que operar, supervisar y pagar |
+| Desacopla el despliegue y el fallo de productores y consumidores | Un pendiente creciente puede ocultar una interrupción hasta que los resultados llegan horas tarde |
 
-La tensión central está entre absorber la carga y ocultar la sobrecarga. Una cola hace que un servicio se vea sano desde fuera aunque se esté quedando atrás sin remedio. La [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law) da la vista honesta: la espera promedio es igual al pendiente dividido entre el rendimiento. Monitorea la edad del mensaje más viejo, no solo la profundidad de la cola, y decide de antemano qué tan viejo puede volverse el trabajo antes de expirarlo o dejar de aceptar más. Una cola es un búfer para los picos, no un sustituto de la capacidad.
+La tensión central está entre absorber la carga y ocultar la sobrecarga. Una cola hace que un servicio parezca sano desde fuera aunque se esté quedando atrás sin remedio. La [ley de Little](https://en.wikipedia.org/wiki/Little%27s_law) da la vista honesta: la espera promedio es igual al pendiente dividido entre el rendimiento. Supervisa la edad del mensaje más antiguo, no solo la profundidad de la cola, y decide de antemano lo antiguo que puede volverse el trabajo antes de expirarlo o dejar de aceptar más. Una cola es un búfer para los picos, no un sustituto de la capacidad.
 
 ## Notas de implementación
 
-- **Alerta según la edad de los mensajes.** La profundidad te dice cuánto trabajo espera; la edad del mensaje más viejo te dice qué tan atrasado vas. Llama a alguien según la edad.
+- **Alerta según la edad de los mensajes.** La profundidad te dice cuánto trabajo espera; la edad del mensaje más antiguo te dice lo atrasado que vas. Llama a alguien según la edad.
 - **Diseña para la entrega al menos una vez.** Los consumidores verán duplicados después de las caídas y de los tiempos de espera de visibilidad. Usa un [Receptor idempotente](../receptor-idempotente/) o claves de idempotencia en las llamadas posteriores.
 - **Configura una cola de mensajes muertos.** Sin una, un mensaje venenoso se reintenta para siempre y desperdicia una parte de tu capacidad cuidadosamente limitada. Envíalo a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) después de unos cuantos intentos.
 - **Acota el pendiente y expira el trabajo desactualizado.** El artículo de la Amazon Builders' Library sobre los pendientes de las colas describe cómo un pendiente que tarda horas en vaciarse convierte una interrupción corta en una larga. Un tiempo de vida por mensaje, y un pendiente máximo en la recepción, mantienen acotada la recuperación.
@@ -276,7 +276,7 @@ La tensión central está entre absorber la carga y ocultar la sobrecarga. Una c
 
 ## Usos conocidos
 
-- Amazon SQS frente a funciones de AWS Lambda o flotas de workers, con la configuración de concurrencia máxima de la fuente de eventos actuando como la perilla de nivelación.
+- Amazon SQS frente a funciones de AWS Lambda o flotas de workers, con la configuración de concurrencia máxima de la fuente de eventos actuando como el mando de nivelación.
 - Las colas de Azure Queue Storage y Azure Service Bus frente a Azure Functions o worker roles, como se describe en el patrón del Azure Architecture Center.
 - Las colas de trabajo de RabbitMQ con un límite de prefetch del consumidor, que acota cuántos mensajes sin confirmar retiene cada consumidor.
 - Los sistemas de procesos en segundo plano como Sidekiq, Celery y BullMQ, que persisten los trabajos y los ejecutan mediante pools de workers de tamaño fijo.

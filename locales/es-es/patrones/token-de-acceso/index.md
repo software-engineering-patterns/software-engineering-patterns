@@ -40,7 +40,7 @@ Decirle de forma segura a cada servicio en el camino de una solicitud quién es 
 
 ## Problema
 
-Una clienta abre tu app móvil y pide el pedido 8841. La solicitud entra por la pasarela de API y llega al servicio de Pedidos, que llama al servicio de Pagos para mostrar el cargo. Cada uno de esos servicios tiene sus propias reglas de acceso. El servicio de Pedidos solo debe devolver los pedidos que le pertenecen a la clienta, a menos que quien llama sea una persona agente de soporte. El servicio de Pagos nunca debe revelar los datos completos de la tarjeta a nadie más que al back office de facturación.
+Una clienta abre tu app móvil y pide el pedido 8841. La solicitud entra por la pasarela de API y llega al servicio de Pedidos, que llama al servicio de Pagos para mostrar el cargo. Cada uno de esos servicios tiene sus propias reglas de acceso. El servicio de Pedidos solo debe devolver los pedidos que le pertenecen a la clienta, a menos que quien llama sea una persona agente de soporte. El servicio de Pagos nunca debe revelar los datos completos de la tarjeta a nadie salvo al back office de facturación.
 
 En un monolito, un objeto de sesión en memoria le decía a cada módulo quién era la persona usuaria. Ahora no hay memoria compartida. Podrías dejar que cada servicio autentique por sí mismo a la persona usuaria, pero entonces cada uno necesita las credenciales o el almacén de sesiones de la persona usuaria, y una contraseña o una cookie de sesión termina fluyendo por los sistemas internos. Podrías dejar que la pasarela haga toda la autorización, pero la pasarela no sabe que el pedido 8841 le pertenece a la clienta c-77; solo el servicio de Pedidos lo sabe. Podrías hacer que los servicios confíen en un encabezado `X-User-Id` de la pasarela, pero entonces cualquier cosa que pueda alcanzar la red interna puede decir que es cualquiera.
 
@@ -49,7 +49,7 @@ En un monolito, un objeto de sesión en memoria le decía a cada módulo quién 
 - **La autenticación pertenece a un solo lugar.** Los flujos de inicio de sesión, la autenticación multifactor y la gestión de sesiones son difíciles de hacer bien y no deberían volver a implementarse en cada servicio.
 - **La autorización a menudo es específica del dominio.** Las revisiones de propiedad necesitan datos que solo tiene el servicio dueño.
 - **Los servicios no deben confiar en la red.** Una postura de [confianza cero](https://en.wikipedia.org/wiki/Zero_trust_security_model) supone que una persona atacante puede ya estar adentro.
-- **Las llamadas por solicitud a un servicio de identidad son costosas.** Agregan latencia y hacen del servicio de identidad un punto único de falla para cada solicitud.
+- **Las llamadas por solicitud a un servicio de identidad son costosas.** Agregan latencia y hacen del servicio de identidad un punto único de fallo para cada solicitud.
 - **La revocación todavía debe funcionar.** Una persona usuaria que cierra sesión o se desactiva debería perder el acceso razonablemente rápido.
 - **Los tokens se filtran.** Los registros, los informes de errores y las herramientas de depuración capturan encabezados; lo que sea que pongas en un token, supón que alguien acabará leyéndolo.
 
@@ -94,7 +94,7 @@ sequenceDiagram
     GW-->>App: 200 OK
 ```
 
-La pasarela es el único componente que maneja credenciales externas. Cada salto interno lleva un token firmado. Cada servicio lo verifica de forma independiente usando claves públicas en caché, así que ningún servicio tiene que confiar en la red ni en la palabra del salto anterior.
+La pasarela es el único componente que gestiona credenciales externas. Cada salto interno lleva un token firmado. Cada servicio lo verifica de forma independiente usando claves públicas en caché, así que ningún servicio tiene que confiar en la red ni en la palabra del salto anterior.
 
 ## Ejemplo
 
@@ -233,13 +233,13 @@ En un sistema real, la llamada de verificación vive en tu [Chasis de microservi
 
 - Las solicitudes pasan por varios servicios y cada uno necesita conocer a quien llamó originalmente.
 - La autorización depende de datos de los que son dueños servicios individuales, como la propiedad de recursos o la pertenencia a un inquilino.
-- Quieres la autenticación (inicio de sesión, multifactor, manejo de sesiones) implementada una sola vez, en el borde o en un proveedor de identidad.
+- Quieres la autenticación (inicio de sesión, multifactor, gestión de sesiones) implementada una sola vez, en el borde o en un proveedor de identidad.
 - Las llamadas por solicitud a un almacén central de sesiones serían un cuello de botella de latencia o de disponibilidad.
 - Estás adoptando OAuth 2.0 y OpenID Connect y quieres que los servicios internos actúen como servidores de recursos estándar.
 
 ## Cuándo no usarlo
 
-- Hay un solo servicio detrás de la pasarela. Su propio manejo de sesiones es más simple.
+- Hay un solo servicio detrás de la pasarela. Su propia gestión de sesiones es más simple.
 - Necesitas revocación instantánea en cada solicitud (por ejemplo, operaciones financieras de alto valor). Usa tokens opacos con introspección, vidas muy cortas o una revisión adicional para esas operaciones.
 - Quieres otorgar acceso directo y con tiempo limitado a un recurso específico, como un archivo en un almacenamiento. Ese es el patrón de [Clave de valet](../clave-de-valet/), no la propagación de identidad.
 - Quien llama es otro servicio que actúa en su propio nombre, no una persona usuaria. Usa credenciales de servicio (TLS mutuo, client credentials) en lugar de reenviar un token de usuario.

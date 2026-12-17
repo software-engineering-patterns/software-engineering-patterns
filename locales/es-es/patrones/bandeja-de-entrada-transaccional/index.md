@@ -39,7 +39,7 @@ Bandeja de entrada (inbox), patrón de bandeja de entrada (inbox pattern). El ca
 
 ## Intención
 
-Hacer que un consumidor de mensajes aplique los efectos de cada mensaje exactamente una vez, incluso cuando el broker vuelve a entregar mensajes, atando el registro de «este mensaje se manejó» a la misma confirmación atómica que el manejo en sí.
+Hacer que un consumidor de mensajes aplique los efectos de cada mensaje exactamente una vez, incluso cuando el broker vuelve a entregar mensajes, atando el registro de «este mensaje se procesó» a la misma confirmación atómica que el procesamiento en sí.
 
 ## Problema
 
@@ -47,14 +47,14 @@ Un servicio de envíos se suscribe a los eventos `PaymentAuthorized` y, por cada
 
 La mayor parte del tiempo, un duplicado es inofensivo. A veces no lo es. Un segundo envío para el mismo pedido significa dos paquetes y un cliente confundido. Una segunda reducción de la capacidad de la paquetería significa que la paquetería parece llena cuando no lo está. Más arriba, un productor que usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) está diseñado para volver a publicar después de una caída, así que los duplicados son una parte normal y esperada del sistema, no un error raro del broker.
 
-El arreglo obvio es «revisa si ya hicimos esto», pero ¿dónde vive esa revisión? Un conjunto en memoria de IDs vistos desaparece al reiniciar y no se comparte entre instancias. Una revisión en Redis seguida de una escritura en la base de datos deja un hueco: una caída entre las dos y el mensaje queda marcado como manejado pero sus efectos se pierden, o al revés. El registro del manejo debe confirmarse de forma atómica con el efecto.
+La solución obvia es «revisa si ya hicimos esto», pero ¿dónde vive esa revisión? Un conjunto en memoria de IDs vistos desaparece al reiniciar y no se comparte entre instancias. Una revisión en Redis seguida de una escritura en la base de datos deja un hueco: una caída entre las dos y el mensaje queda marcado como procesado pero sus efectos se pierden, o al revés. El registro del procesamiento debe confirmarse de forma atómica con el efecto.
 
-Algunos manejadores son naturalmente [idempotentes](https://en.wikipedia.org/wiki/Idempotence), como «pon el estatus del pedido en enviado». Muchos no lo son: «suma 1 a un contador», «inserta un envío», «envía un correo». Necesitas un mecanismo que funcione para todos ellos.
+Algunos manejadores son naturalmente [idempotentes](https://en.wikipedia.org/wiki/Idempotence), como «pon el estado del pedido en enviado». Muchos no lo son: «suma 1 a un contador», «inserta un envío», «envía un correo». Necesitas un mecanismo que funcione para todos ellos.
 
 ## Contexto y fuerzas
 
 - **Al menos una vez es la garantía de entrega realista.** La entrega exactamente una vez a través de una red no es alcanzable en general; deduplicar en el consumidor es como obtienes efectos exactamente una vez.
-- **Los efectos y la contabilidad deben coincidir.** La marca de «mensaje manejado» y el cambio de negocio deben confirmarse ambos o revertirse ambos.
+- **Los efectos y la contabilidad deben coincidir.** La marca de «mensaje procesado» y el cambio de negocio deben confirmarse ambos o revertirse ambos.
 - **Muchos manejadores no son naturalmente idempotentes.** Las inserciones, los incrementos y las llamadas a sistemas externos repiten su efecto cuando se repiten.
 - **Los consumidores escalan.** Varias instancias pueden recibir el mismo mensaje reentregado casi al mismo tiempo, así que la revisión debe ser segura ante la concurrencia.
 - **El almacenamiento no es gratis.** Registrar el ID de cada mensaje para siempre crece sin límite.
@@ -71,7 +71,7 @@ Crea una tabla `inbox` en la propia base de datos del consumidor, indexada por e
 
 Si el proceso se cae antes de la confirmación, no se registró nada y la reentrega se procesa normalmente. Si se cae después de la confirmación pero antes de confirmar el mensaje, la reentrega encuentra el ID y se salta. Los duplicados concurrentes compiten por la clave primaria: la base de datos deja ganar a una inserción y hace que la otra espere y luego falle.
 
-Una segunda variante, a veces llamada bandeja de entrada de guardar y luego procesar, escribe el mensaje completo en la tabla de bandeja de entrada y confirma de inmediato al broker; luego un worker separado procesa en orden las filas de la bandeja de entrada y las marca como hechas. Esto desacopla el consumo del procesamiento, suaviza las ráfagas y te permite reordenar o reintentar de forma local, a costa de un segundo ciclo de procesamiento.
+Una segunda variante, a veces llamada bandeja de entrada de guardar y luego procesar, escribe el mensaje completo en la tabla de bandeja de entrada y confirma de inmediato al broker; luego un worker separado procesa en orden las filas de la bandeja de entrada y las marca como hechas. Esto desacopla el consumo del procesamiento, suaviza las ráfagas y te permite reordenar o reintentar de forma local, a costa de un segundo bucle de procesamiento.
 
 Los participantes son:
 
@@ -79,7 +79,7 @@ Los participantes son:
 - **Consumidor**: recibe los mensajes y ejecuta el manejador dentro de una transacción.
 - **Tabla de bandeja de entrada**: registro durable de los IDs de los mensajes procesados, con una restricción de unicidad.
 - **Manejador**: la lógica de negocio, que solo tiene que ser correcta para una sola ejecución.
-- **Proceso de limpieza**: quita las filas de la bandeja de entrada más viejas que la ventana máxima de reentrega del broker.
+- **Proceso de limpieza**: quita las filas de la bandeja de entrada más antiguas que la ventana máxima de reentrega del broker.
 
 ## Estructura
 
@@ -103,7 +103,7 @@ La primera entrega confirma juntos la fila de la bandeja de entrada y el cambio 
 
 ## Ejemplo
 
-El consumidor de abajo usa la misma pequeña interfaz cliente de SQL que el ejemplo de la bandeja de salida. Se apoya en `INSERT ... ON CONFLICT DO NOTHING` de PostgreSQL, que reporta cero filas afectadas para un duplicado en lugar de lanzar una excepción.
+El consumidor de abajo usa la misma pequeña interfaz cliente de SQL que el ejemplo de la bandeja de salida. Se apoya en `INSERT ... ON CONFLICT DO NOTHING` de PostgreSQL, que devuelve cero filas afectadas para un duplicado en lugar de lanzar una excepción.
 
 ```typescript
 interface QueryResult<R> { rows: R[]; rowCount: number | null }
@@ -200,15 +200,15 @@ subscribe("payments", async (delivery) => {
 });
 ```
 
-Dos detalles importan. La confirmación del mensaje ocurre estrictamente después de la confirmación de la transacción, nunca antes, así que una caída solo puede causar una reentrega, nunca un mensaje perdido. Y cuando el manejador lanza una excepción, la inserción en la bandeja de entrada se revierte con todo lo demás, así que un intento fallido no marca el mensaje como manejado. Una falla de negocio como una paquetería llena no se reencola para siempre; en un sistema real iría a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) o dispararía un paso compensatorio en una [Saga](../saga/).
+Dos detalles importan. La confirmación del mensaje ocurre estrictamente después de la confirmación de la transacción, nunca antes, así que una caída solo puede causar una reentrega, nunca un mensaje perdido. Y cuando el manejador lanza una excepción, la inserción en la bandeja de entrada se revierte con todo lo demás, así que un intento fallido no marca el mensaje como procesado. Un fallo de negocio como una paquetería llena no se reencola para siempre; en un sistema real iría a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) o dispararía un paso compensatorio en una [Saga](../saga/).
 
 ## Cuándo usarlo
 
-- Tu broker entrega al menos una vez (casi todos lo hacen), y aplicar un mensaje dos veces causaría un error visible: registros duplicados, conteo doble, cargos dobles.
+- Tu broker entrega al menos una vez (casi todos lo hacen), y aplicar un mensaje dos veces causaría un error visible: registros duplicados, recuento doble, cargos dobles.
 - Los efectos del manejador viven en una base de datos transaccional que controlas, así que la fila de la bandeja de entrada y el efecto pueden confirmarse juntos.
-- Los productores de más arriba usan una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o reintentos que vuelven a publicar a propósito después de las fallas.
+- Los productores de más arriba usan una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o reintentos que vuelven a publicar a propósito después de los fallos.
 - Participas en una [Saga](../saga/) y debes tolerar comandos y compensaciones repetidos.
-- Quieres una auditoría local y consultable de qué mensajes ha manejado cada consumidor.
+- Quieres una auditoría local y consultable de qué mensajes ha procesado cada consumidor.
 
 ## Cuándo no usarlo
 
@@ -226,7 +226,7 @@ Dos detalles importan. La confirmación del mensaje ocurre estrictamente despué
 | Funciona para manejadores que no son naturalmente idempotentes | Solo cubre los efectos dentro de la misma transacción de base de datos |
 | Seguro ante entregas duplicadas concurrentes gracias a la clave única | Requiere una política de limpieza, y borrar demasiado pronto vuelve a abrir la ventana de duplicados |
 | Da un registro auditable de lo que procesó cada consumidor | Depende de que los productores asignen IDs de mensaje estables |
-| La variante de guardar y luego procesar desacopla el consumo del procesamiento | La variante agrega un segundo ciclo de procesamiento que construir y monitorear |
+| La variante de guardar y luego procesar desacopla el consumo del procesamiento | La variante agrega un segundo bucle de procesamiento que construir y supervisar |
 
 La tensión central está entre la generalidad y el alcance. La bandeja de entrada hace seguro cualquier manejador, sin pedirte que lo rediseñes en torno a operaciones idempotentes, pero solo para los efectos que comparten su transacción de base de datos. Cualquier cosa fuera de esa frontera, un correo o una llamada a un proveedor de pagos, todavía se ejecuta dos veces cuando el mensaje llega dos veces. Usa la bandeja de entrada para el estado local y combínala con claves de idempotencia o una bandeja de salida para todo lo externo.
 

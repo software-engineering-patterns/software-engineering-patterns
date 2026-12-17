@@ -34,32 +34,32 @@ Modelo de aplicación (Application Model), el nombre más antiguo de VisualWorks
 
 ## Intención
 
-Sacar el estado y el comportamiento de una vista a una clase de modelo independiente del toolkit, para que la vista se vuelva una proyección de esa clase sobre la pantalla, y la lógica se pueda probar y reutilizar.
+Sacar el estado y el comportamiento de una vista a una clase de modelo independiente del toolkit, para que la vista pase a ser una proyección de esa clase sobre la pantalla, y la lógica se pueda probar y reutilizar.
 
 ## Problema
 
 Considera un diálogo para reservar citas en un sistema de agenda de una clínica. La recepcionista elige a un profesional de la salud, lo que carga los horarios libres de esa persona para el día elegido. Elegir un horario muestra su duración. Una casilla «Enviar recordatorio» habilita una lista desplegable para elegir con cuánta anticipación enviarlo, pero la lista solo ofrece anticipaciones que caben antes del horario (nada de «24 horas antes» para una cita dentro de tres horas). El botón Reservar se habilita cuando hay un horario seleccionado y, si se pide un recordatorio por mensaje de texto, el paciente tiene un número de teléfono registrado. El título del diálogo dice «Reservar con la Dra. Okafor» o «Reservar cita» cuando no se ha elegido a nadie.
 
-Ninguna de esas reglas es una regla del dominio; al motor de agenda de la clínica no le importa si una lista desplegable está habilitada. Son reglas sobre esta pantalla. Ponlas en los manejadores de eventos de los widgets y obtienes el resultado de siempre: la lógica de «¿está habilitado Reservar?» está repartida entre cinco manejadores de cambios, cada uno recalculándola de forma ligeramente distinta, y probarla significa manejar un diálogo real.
+Ninguna de esas reglas es una regla del dominio; al motor de agenda de la clínica no le importa si una lista desplegable está habilitada. Son reglas sobre esta pantalla. Ponlas en los gestores de eventos de los widgets y obtienes el resultado de siempre: la lógica de «¿está habilitado Reservar?» está repartida entre cinco gestores de cambios, cada uno recalculándola de forma ligeramente distinta, y probarla significa controlar un diálogo real.
 
 [Modelo-vista-presentador](../modelo-vista-presentador/) resuelve esto haciendo que un presentador empuje cada cambio a una interfaz de vista. Eso funciona, pero para una pantalla con tanto estado interdependiente, el presentador se convierte en una lista de instrucciones «después de que cambie X, llama a setY, setZ y setW». Preferirías tener un objeto que simplemente sea el estado de la pantalla, y que cualquier vista pueda leer.
 
 ## Contexto y fuerzas
 
 - **El estado de la pantalla es más rico que el estado del dominio.** La selección, la habilitación, la visibilidad y el texto que se muestra existen solo por la pantalla.
-- **Ese estado necesita pruebas.** Las reglas de habilitación y de filtrado se rompen seguido y son baratas de probar de forma aislada.
-- **Las vistas deben mantenerse sincronizadas.** Algo tiene que copiar el estado entre el modelo de presentación y los widgets, y ese código tiene que vivir en algún lado.
+- **Ese estado necesita pruebas.** Las reglas de habilitación y de filtrado se rompen a menudo y son baratas de probar de forma aislada.
+- **Las vistas deben mantenerse sincronizadas.** Algo tiene que copiar el estado entre el modelo de presentación y los widgets, y ese código tiene que vivir en algún sitio.
 - **El modelo debe mantenerse libre de toolkits.** En el momento en que hace referencia a un tipo de widget, deja de poder probarse y reutilizarse.
 - **No todas las plataformas enlazan.** Sin un motor de enlace, la sincronización se escribe a mano; con uno, gran parte desaparece.
 
 ## Solución
 
-Crea un modelo de presentación por pantalla (o por panel significativo). Contiene una copia de todos los datos que muestra la vista, en forma lista para mostrarse, más cada bandera que la vista necesita (habilitado, visible, seleccionado), y expone métodos para cada acción de la persona usuaria. Habla con el modelo del dominio y con los servicios para cargar y guardar.
+Crea un modelo de presentación por pantalla (o por panel significativo). Contiene una copia de todos los datos que muestra la vista, en forma lista para mostrarse, más cada indicador que la vista necesita (habilitado, visible, seleccionado), y expone métodos para cada acción de la persona usuaria. Habla con el modelo del dominio y con los servicios para cargar y guardar.
 
 Los participantes son:
 
 - **Modelo del dominio**: el motor de agenda, los expedientes de pacientes, etc. No sabe de pantallas.
-- **Modelo de presentación**: una abstracción de la vista. Contiene el estado de la pantalla como propiedades simples, deriva banderas como `canBook` y expone acciones como `selectPractitioner`. Hace referencia al modelo del dominio, nunca a la vista.
+- **Modelo de presentación**: una abstracción de la vista. Contiene el estado de la pantalla como propiedades simples, deriva indicadores como `canBook` y expone acciones como `selectPractitioner`. Hace referencia al modelo del dominio, nunca a la vista.
 - **Vista**: los widgets más el código de sincronización. Escribe la entrada de la persona usuaria en el modelo de presentación, invoca sus acciones y refresca los widgets a partir de sus propiedades.
 
 La decisión de diseño interesante es dónde vive el código de sincronización. Fowler describe ambas opciones. La elección habitual es ponerlo en la vista: la vista hace referencia al modelo de presentación y, después de cada evento de la persona usuaria, vuelve a leer todo el estado (un enfoque de «refrescar todo»). La alternativa lo pone en el modelo de presentación, que entonces necesita una referencia a la vista; eso rara vez vale la pena, porque reintroduce el acoplamiento que el patrón busca eliminar. Si tu plataforma tiene un motor de enlace, el enlazador hace la sincronización por ti, y llegaste a MVVM.
@@ -76,7 +76,7 @@ flowchart LR
     PM -- loads, saves --> Domain[Domain model and services]
 ```
 
-La vista guarda una referencia al modelo de presentación y el modelo de presentación guarda una referencia al dominio. No hay flecha del modelo de presentación a la vista. Después de cada acción de la persona usuaria, la vista llama al modelo de presentación y luego refresca sus widgets a partir de él. Opcionalmente, el modelo de presentación lanza un único evento de «cambió» (un [Observador](../observador/)) para que la vista también se refresque después de las cargas asíncronas.
+La vista guarda una referencia al modelo de presentación y el modelo de presentación guarda una referencia al dominio. No hay flecha del modelo de presentación a la vista. Después de cada acción de la persona usuaria, la vista llama al modelo de presentación y después refresca sus widgets a partir de él. Opcionalmente, el modelo de presentación lanza un único evento de «cambió» (un [Observador](../observador/)) para que la vista también se refresque después de las cargas asíncronas.
 
 ## Ejemplo
 
@@ -264,7 +264,7 @@ console.assert(!pmUnderTest.canBook && pmUnderTest.phoneWarning !== null);
 - Quieres una representación de una pantalla independiente de la vista que varias vistas, o varios toolkits, puedan compartir.
 - Tu plataforma no tiene un motor de enlace, pero prefieres que la vista tome el estado en lugar de que un presentador se lo empuje.
 - Estás migrando entre toolkits de interfaz de usuario y quieres que la lógica de la pantalla sobreviva al cambio.
-- Quieres razonar sobre una pantalla como un solo objeto de estado, por ejemplo para guardar y restaurar un formulario a medio llenar.
+- Quieres razonar sobre una pantalla como un solo objeto de estado, por ejemplo para guardar y restaurar un formulario a medio rellenar.
 
 ## Cuándo no usarlo
 
@@ -287,10 +287,10 @@ La tensión central está en dónde vive la sincronización y cuánto cuesta. El
 
 ## Notas de implementación
 
-- **Modela la pantalla, no el dominio.** Propiedades como `isReminderPickerEnabled` y `slotLabels` van aquí; las reglas de reservación van en el modelo del dominio.
+- **Modela la pantalla, no el dominio.** Propiedades como `isReminderPickerEnabled` y `slotLabels` van aquí; las reglas de reserva van en el modelo del dominio.
 - **Usa propiedades calculadas para el estado derivado.** Los getters como `canBook` no pueden desincronizarse porque se calculan en cada lectura.
 - **Prefiere tomar a empujar.** Deja que la vista le pida todo al modelo de presentación después de cada evento. Una sola notificación gruesa de «cambió» basta para las actualizaciones asíncronas.
-- **Protege las respuestas asíncronas.** La verificación de respuestas viejas en `selectPractitioner` evita que los horarios de un profesional aparezcan bajo otro.
+- **Protege las respuestas asíncronas.** La verificación de respuestas obsoletas en `selectPractitioner` evita que los horarios de un profesional aparezcan bajo otro.
 - **No hagas referencia a la vista.** Fowler permite la alternativa de mantener el código de sincronización en el modelo de presentación, pero trae de vuelta el acoplamiento, así que trátala como una excepción.
 - **Inyecta el tiempo y los servicios.** La función `now` del ejemplo hace que las reglas que dependen del tiempo se puedan probar.
 

@@ -39,9 +39,9 @@ Permitir que varios ejecutores procesen los mensajes de un canal de forma concur
 
 ## Problema
 
-Un sistema de gestión de almacenes consume un solo flujo de eventos de pedidos: `OrderPlaced`, `OrderAmended`, `OrderCanceled` y `StockReserved`. El rendimiento rebasó a un solo hilo manejador, así que el equipo probó el patrón [Consumidores en competencia](../consumidores-en-competencia/) iniciando ocho procesos consumidores sobre la cola.
+Un sistema de gestión de almacenes consume un solo flujo de eventos de pedidos: `OrderPlaced`, `OrderAmended`, `OrderCanceled` y `StockReserved`. El rendimiento superó a un solo hilo manejador, así que el equipo probó el patrón [Consumidores en competencia](../consumidores-en-competencia/) iniciando ocho procesos consumidores sobre la cola.
 
-El rendimiento subió, y también apareció un nuevo tipo de error. Cuando un cliente hacía un pedido y lo cancelaba dos segundos después, los dos eventos a menudo caían en consumidores distintos. A veces la cancelación se procesaba primero, no encontraba ningún pedido y se descartaba; luego la creación del pedido generaba una lista de preparación de pedidos para un pedido que ya no existía. Los surtidores recorrían los pasillos por mercancía que nadie quería.
+El rendimiento subió, y también apareció un nuevo tipo de error. Cuando un cliente hacía un pedido y lo cancelaba dos segundos después, los dos eventos a menudo caían en consumidores distintos. A veces la cancelación se procesaba primero, no encontraba ningún pedido y se descartaba; luego la creación del pedido generaba una lista de preparación de pedidos para un pedido que ya no existía. Los preparadores de pedidos recorrían los pasillos por mercancía que nadie quería.
 
 El equipo también descubrió que cada consumidor abría su propia conexión al broker y su propio grupo de conexiones a la base de datos, y que la estructura de «un tipo de evento por manejador» que querían habría requerido una cola y un consumidor separados por tipo, algo que el equipo de origen no estaba dispuesto a publicar.
 
@@ -52,7 +52,7 @@ Lo que necesitaban era paralelismo entre pedidos distintos, orden estricto dentr
 - **Rendimiento.** El procesamiento debe ser concurrente; un manejador a la vez es demasiado lento.
 - **Orden por clave.** Los mensajes sobre la misma entidad deben procesarse en orden de llegada, mientras que las entidades no relacionadas pueden avanzar en paralelo.
 - **Recursos compartidos.** Las conexiones al broker, las sesiones y las cachés son caras o no son seguras para hilos, así que no todos los trabajadores pueden tener las suyas.
-- **Manejo especializado.** Los distintos tipos de mensaje necesitan código distinto, pero llegan por un solo canal.
+- **Procesamiento especializado.** Los distintos tipos de mensaje necesitan código distinto, pero llegan por un solo canal.
 - **Control.** Alguien tiene que decidir cuánto trabajo hay en tránsito y cuándo dejar de tomar mensajes.
 - **Simplicidad.** La lógica de coordinación es fácil de equivocar de forma sutil, y cada cola dentro del proceso es un lugar más donde los mensajes pueden esperar o perderse.
 
@@ -174,20 +174,20 @@ const dispatcher = new MessageDispatcher(16)
 await subscribe("warehouse.order-events", (message) => dispatcher.dispatch(message));
 ```
 
-Vale la pena señalar dos decisiones de diseño. Los carriles dan orden por pedido sin un candado: cada mensaje del pedido 7781 se encadena al anterior, así que la cancelación no puede rebasar a la creación del pedido, mientras que el pedido 7782 avanza de forma independiente. Y el espacio se obtiene antes de que el mensaje se una a su carril, lo que mantiene acotada la memoria pero significa que un mensaje que espera detrás de un predecesor lento en su carril ocupa un espacio. Con muchas claves calientes, considera obtener el espacio dentro del carril, a costa de un encolamiento sin límite en memoria. Ninguna de las dos decisiones es gratis; elige aquella cuyo modo de falla prefieras.
+Vale la pena señalar dos decisiones de diseño. Los carriles dan orden por pedido sin un candado: cada mensaje del pedido 7781 se encadena al anterior, así que la cancelación no puede adelantar a la creación del pedido, mientras que el pedido 7782 avanza de forma independiente. Y el espacio se obtiene antes de que el mensaje se una a su carril, lo que mantiene acotada la memoria pero significa que un mensaje que espera detrás de un predecesor lento en su carril ocupa un espacio. Con muchas claves calientes, considera obtener el espacio dentro del carril, a costa de un encolamiento sin límite en memoria. Ninguna de las dos decisiones es gratis; elige aquella cuyo modo de fallo prefieras.
 
 ## Cuándo usarlo
 
 - Necesitas concurrencia, pero algunos mensajes (el mismo cliente, el mismo pedido, la misma cuenta) deben procesarse en secuencia.
-- Un canal lleva varios tipos de mensaje y quieres que cada tipo lo maneje su propio ejecutor sin introducir más canales.
+- Un canal lleva varios tipos de mensaje y quieres que cada tipo lo procese su propio ejecutor sin introducir más canales.
 - Las conexiones o sesiones del broker son caras o de un solo hilo, como lo son las sesiones de Jakarta Messaging, así que quieres un receptor que alimente a muchos trabajadores.
 - Quieres un límite global de trabajo en tránsito entre todos los tipos de mensaje de un proceso.
-- El broker no maneja bien los consumidores en competencia (por ejemplo, un log particionado donde una partición corresponde a un consumidor) y necesitas más paralelismo que particiones.
+- El broker no gestiona bien los consumidores en competencia (por ejemplo, un log particionado donde una partición corresponde a un consumidor) y necesitas más paralelismo que particiones.
 
 ## Cuándo no usarlo
 
 - Los mensajes son independientes y no tienen orden. Los [Consumidores en competencia](../consumidores-en-competencia/) simples escalan entre máquinas sin código de coordinación dentro del proceso.
-- Los distintos tipos de mensaje merecen un despliegue, un escalamiento o un dueño distintos. Enrútalos a canales separados con un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) o un [Canal por tipo de datos](../canal-por-tipo-de-datos/).
+- Los distintos tipos de mensaje merecen un despliegue, un escalado o un dueño distintos. Enrútalos a canales separados con un [Enrutador basado en contenido](../enrutador-basado-en-contenido/) o un [Canal por tipo de datos](../canal-por-tipo-de-datos/).
 - El broker puede filtrar por ti. Los consumidores del patrón [Consumidor selectivo](../consumidor-selectivo/) dejan que el sistema de mensajería haga el enrutamiento, lo que evita recibir mensajes solo para descartarlos.
 - Necesitas orden por clave entre máquinas. Un despachador dentro del proceso solo ordena dentro de un proceso; usa particiones o sesiones, consulta [Convoy secuencial](../convoy-secuencial/).
 - Tu framework de listeners ya ofrece concurrencia y orden por clave. No construyas un segundo despachador encima.
@@ -208,10 +208,10 @@ La tensión central está entre la coordinación y la simplicidad. Los consumido
 
 - **Acusa recibo según el resultado del ejecutor, no al despachar.** Acusar recibo cuando se entrega el mensaje lo pierde si el proceso muere antes de que el ejecutor termine.
 - **Limita el trabajo en tránsito y aplícalo al recibir.** Haz que el camino de recepción espere cuando los ejecutores estén ocupados, para que el broker conserve el rezago en lugar de la memoria del proceso.
-- **Cuida el orden de los acuses de recibo.** Algunos brokers acusan recibo de forma acumulativa (Kafka confirma un offset, no mensajes individuales). Con paralelismo por clave, confirma solo hasta el offset más bajo que haya terminado, o una caída saltará mensajes sin terminar. Bibliotecas como el Parallel Consumer de Confluent manejan esta contabilidad para Kafka.
-- **Cuidado con la [inanición](https://en.wikipedia.org/wiki/Starvation_(computer_science)).** Una sola clave caliente puede ocupar su carril de forma indefinida; monitorea la longitud de los carriles y considera un límite por clave.
+- **Cuida el orden de los acuses de recibo.** Algunos brokers acusan recibo de forma acumulativa (Kafka confirma un offset, no mensajes individuales). Con paralelismo por clave, confirma solo hasta el offset más bajo que haya terminado, o una caída saltará mensajes sin terminar. Bibliotecas como el Parallel Consumer de Confluent gestionan esta contabilidad para Kafka.
+- **Cuidado con la [inanición](https://en.wikipedia.org/wiki/Starvation_(computer_science)).** Una sola clave caliente puede ocupar su carril de forma indefinida; supervisa la longitud de los carriles y considera un límite por clave.
 - **Vacía al apagar.** Deja de recibir, espera a que los carriles terminen y luego cierra la conexión.
-- **Prueba el orden de forma explícita.** Alimenta eventos intercalados de unas cuantas claves con retrasos aleatorios en los ejecutores, y verifica que los eventos de cada clave se manejaron en orden.
+- **Prueba el orden de forma explícita.** Alimenta eventos intercalados de unas cuantas claves con retrasos aleatorios en los ejecutores, y verifica que los eventos de cada clave se procesaron en orden.
 
 ## Usos conocidos
 

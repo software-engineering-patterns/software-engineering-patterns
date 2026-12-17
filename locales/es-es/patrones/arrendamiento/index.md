@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Un arrendamiento es una concesión con límite de tiempo. Un coordinador le da a un nodo algún derecho, como «eres el único autorizado para ejecutar el proceso de facturación» o «puedes cachear este archivo», durante una duración fija. El titular debe renovar el arrendamiento antes de que expire. Si el titular se cae, se cuelga o pierde la red, deja de renovar, el arrendamiento se agota y el coordinador puede otorgarlo con seguridad a alguien más sin volver a saber nunca del titular original.
+Un arrendamiento es una concesión con límite de tiempo. Un coordinador le da a un nodo algún derecho, como «eres el único autorizado para ejecutar el proceso de facturación» o «puedes cachear este archivo», durante una duración fija. El titular debe renovar el arrendamiento antes de que expire. Si el titular se cae, se cuelga o pierde la red, deja de renovar, el arrendamiento se agota y el coordinador puede otorgarlo con seguridad a otro nodo sin volver a saber nunca del titular original.
 
 ## También conocido como
 
@@ -49,30 +49,30 @@ La dificultad de fondo es que en un sistema distribuido no puedes distinguir un 
 
 ## Contexto y fuerzas
 
-- **Las fallas son silenciosas.** Un titular muerto no se despide. El sistema debe avanzar sin él.
+- **Los fallos son silenciosos.** Un titular muerto no se despide. El sistema debe avanzar sin él.
 - **La exclusividad importa.** Dos titulares a la vez significan trabajo duplicado, escrituras en conflicto o un liderazgo con cerebro dividido.
 - **Los relojes son imperfectos.** Cada nodo mide el tiempo con su propio reloj, y los relojes se desvían. Las duraciones medidas en una máquina solo coinciden de forma aproximada con las duraciones medidas en otra.
 - **Los procesos se pausan.** La recolección de basura, la migración de máquinas virtuales y el swapping pueden congelar un proceso durante segundos sin que lo note.
 - **La velocidad de recuperación compite con la estabilidad.** Los arrendamientos cortos se recuperan rápido, pero cuestan más tráfico de renovación y corren el riesgo de expirar durante tropiezos breves; los arrendamientos largos son baratos, pero dejan el recurso huérfano más tiempo después de una caída.
-- **El coordinador debe ser confiable.** Si el estado del arrendamiento en sí puede perderse o divergir entre réplicas, la exclusividad desaparece.
+- **El coordinador debe ser fiable.** Si el estado del arrendamiento en sí puede perderse o divergir entre réplicas, la exclusividad desaparece.
 
 ## Solución
 
-Guarda los arrendamientos en un coordinador que sea tolerante a fallas, normalmente un clúster pequeño basado en consenso que replica su estado mediante un [Registro replicado](../registro-replicado/). Un arrendamiento tiene un nombre, un titular, un tiempo de vida (TTL) y una expiración. El protocolo es:
+Guarda los arrendamientos en un coordinador que sea tolerante a fallos, normalmente un clúster pequeño basado en consenso que replica su estado mediante un [Registro replicado](../registro-replicado/). Un arrendamiento tiene un nombre, un titular, un tiempo de vida (TTL) y una expiración. El protocolo es:
 
 1. **Adquirir.** Un nodo pide el arrendamiento con un TTL. Si nadie lo tiene, o el arrendamiento actual ya expiró, el coordinador lo otorga, registra al titular y devuelve un ID de arrendamiento que aumenta con cada nueva concesión.
 2. **Renovar.** El titular refresca periódicamente el arrendamiento, normalmente cada tercio del TTL, lo que empuja la expiración hacia adelante. Las renovaciones actúan como un [Latido](../latido/) que lleva autoridad.
 3. **Liberar.** Un titular que termina antes libera el arrendamiento de forma explícita para que los demás no tengan que esperar.
 4. **Expirar.** El coordinador revisa las expiraciones usando su propio reloj monotónico. Un arrendamiento expirado se quita, y quien lo adquiera después lo obtiene.
 
-La disciplina crucial está del lado del titular. El titular arranca su propio temporizador **antes** de enviar la solicitud de adquisición o de renovación, y trata el arrendamiento como válido solo hasta ese momento de inicio más el TTL, menos un margen de seguridad por la desviación de los relojes. Como el temporizador del titular arranca antes que el del coordinador, el titular siempre cree que el arrendamiento termina antes de lo que cree el coordinador. Cuando el titular no puede renovar a tiempo, deja de actuar con base en el arrendamiento antes de que se le pueda otorgar a alguien más.
+La disciplina crucial está del lado del titular. El titular arranca su propio temporizador **antes** de enviar la solicitud de adquisición o de renovación, y trata el arrendamiento como válido solo hasta ese momento de inicio más el TTL, menos un margen de seguridad por la desviación de los relojes. Como el temporizador del titular arranca antes que el del coordinador, el titular siempre cree que el arrendamiento termina antes de lo que cree el coordinador. Cuando el titular no puede renovar a tiempo, deja de actuar con base en el arrendamiento antes de que se le pueda otorgar a otro nodo.
 
 La desviación de los relojes entre máquinas está acotada pero es real, así que el margen importa. El ID del arrendamiento también importa: un titular que estuvo pausado puede despertar creyendo que todavía tiene el arrendamiento. Pasar el ID del arrendamiento como [Token de cercado](../token-de-cercado/) a los recursos posteriores les permite rechazar las escrituras del titular desactualizado.
 
 Los participantes son:
 
 - **Coordinador (gestor de arrendamientos)**: guarda los arrendamientos, los otorga, los renueva y los hace expirar, todo usando su propio reloj monotónico.
-- **Titular del arrendamiento**: adquiere, renueva y libera el arrendamiento, y rastrea su propia vista conservadora de la validez.
+- **Titular del arrendamiento**: adquiere, renueva y libera el arrendamiento, y mantiene su propia vista conservadora de la validez.
 - **Recurso protegido**: el proceso, la partición o los datos que resguarda el arrendamiento; idealmente revisa el token de cercado.
 - **Contendientes**: otros nodos que esperan adquirir el arrendamiento cuando quede libre, a menudo vigilando la clave del arrendamiento.
 
@@ -97,7 +97,7 @@ sequenceDiagram
     C-->>B: granted, leaseId 42
 ```
 
-El planificador A adquiere el arrendamiento y lo renueva mucho antes de cada expiración. Cuando A deja de renovar, el coordinador conserva el arrendamiento durante todo el TTL, porque no puede saber si A está muerto o es lento. Solo después de que pasa el TTL obtiene B el arrendamiento, con un ID de arrendamiento más alto. Si A despierta después, su propio temporizador ya le dijo que el arrendamiento se fue, y si de todos modos intenta escribir, el ID de arrendamiento más alto permite que el almacenamiento lo rechace.
+El planificador A adquiere el arrendamiento y lo renueva mucho antes de cada expiración. Cuando A deja de renovar, el coordinador conserva el arrendamiento durante todo el TTL, porque no puede saber si A está muerto o es lento. Solo después de que pasa el TTL obtiene B el arrendamiento, con un ID de arrendamiento más alto. Si A despierta después, su propio temporizador ya le dijo que el arrendamiento se fue, y si igualmente intenta escribir, el ID de arrendamiento más alto permite que el almacenamiento lo rechace.
 
 ## Ejemplo
 
@@ -267,7 +267,7 @@ En producción, el coordinador es remoto, así que `acquire` y `renew` se vuelve
 
 ## Cuándo usarlo
 
-- Exactamente un nodo debería desempeñar un rol a la vez (planificador, dueño de una partición, líder de un grupo), y las fallas deben recuperarse de forma automática.
+- Exactamente un nodo debería desempeñar un rol a la vez (planificador, dueño de una partición, líder de un grupo), y los fallos deben recuperarse de forma automática.
 - Entregas un derecho que el titular podría nunca devolver porque puede caerse o volverse inalcanzable: candados, copias en caché, la propiedad de un rango.
 - Una réplica necesita atender lecturas de forma local sin una ronda de consenso por lectura, y puedes acotar la desviación de los relojes (arrendamientos de líder, titulares de arrendamiento de rangos).
 - Los clientes registran estado efímero (registros de servicios, presencia) que debería desaparecer cuando el cliente desaparece.
@@ -275,11 +275,11 @@ En producción, el coordinador es remoto, así que `acquire` y `renew` se vuelve
 
 ## Cuándo no usarlo
 
-- La corrección depende de que el titular nunca se traslape con su sucesor, y el recurso protegido no puede revisar un token de cercado. Un proceso pausado puede sobrevivir a su arrendamiento; un arrendamiento por sí solo no puede evitarlo.
+- La corrección depende de que el titular nunca se solape con su sucesor, y el recurso protegido no puede revisar un token de cercado. Un proceso pausado puede sobrevivir a su arrendamiento; un arrendamiento por sí solo no puede evitarlo.
 - Los relojes de tus nodos pueden saltar o avanzar a ritmos muy distintos (hardware no gestionado, portátiles suspendidas, algunos entornos virtualizados) y no puedes acotar la desviación.
 - El trabajo es idempotente y los duplicados son inofensivos. Ejecutarlo en cada nodo, o usar una [Clave de idempotencia](../clave-de-idempotencia/), es más simple que coordinar la exclusividad.
 - Solo necesitas información de vida, no autoridad. Un [Latido](../latido/) basta.
-- El coordinador en sí es un solo servidor no replicado. Su falla pierde todos los arrendamientos, y su recuperación debe esperar el TTL más largo antes de otorgar algo nuevo.
+- El coordinador en sí es un solo servidor no replicado. Su fallo pierde todos los arrendamientos, y su recuperación debe esperar el TTL más largo antes de otorgar algo nuevo.
 
 ## Ventajas y desventajas
 
@@ -291,7 +291,7 @@ En producción, el coordinador es remoto, así que `acquire` y `renew` se vuelve
 | Hace posibles las lecturas locales baratas para los arrendamientos de líder y de rango | El tráfico de renovación crece con el número de arrendamientos y se reduce a medida que crece el TTL |
 | Simple de construir sobre cualquier almacén consistente con escrituras condicionales | Elegir el TTL es un problema de ajuste real sin una respuesta universal |
 
-La tensión central es el TTL. Un TTL corto trae una conmutación por error rápida, pero más carga de renovación y más expiraciones espurias cuando un titular sufre una pausa breve de red o de recolección de basura. Un TTL largo es tranquilo y barato, pero deja el recurso huérfano más tiempo después de una falla real. La mayoría de los sistemas se quedan entre unos cuantos segundos y un minuto, renuevan a un tercio del TTL y agregan cercado para que una expiración espuria cueste algo de trabajo desperdiciado en lugar de datos corrompidos.
+La tensión central es el TTL. Un TTL corto trae una conmutación por error rápida, pero más carga de renovación y más expiraciones espurias cuando un titular sufre una pausa breve de red o de recolección de basura. Un TTL largo es tranquilo y barato, pero deja el recurso huérfano más tiempo después de un fallo real. La mayoría de los sistemas se quedan entre unos cuantos segundos y un minuto, renuevan a un tercio del TTL y agregan cercado para que una expiración espuria cueste algo de trabajo desperdiciado en lugar de datos corrompidos.
 
 ## Notas de implementación
 
@@ -317,7 +317,7 @@ La tensión central es el TTL. Un TTL corto trae una conmutación por error ráp
 
 - [Candado distribuido](../candado-distribuido/): un candado es un uso de un arrendamiento; hacer que el candado tenga límite de tiempo es lo que le permite sobrevivir a un titular caído.
 - [Token de cercado](../token-de-cercado/): protege los recursos de un titular cuyo arrendamiento expiró mientras estaba pausado.
-- [Latido](../latido/): reporta la vida sin otorgar autoridad; las renovaciones de un arrendamiento llevan ambas cosas.
+- [Latido](../latido/): informa de la vida sin otorgar autoridad; las renovaciones de un arrendamiento llevan ambas cosas.
 - [Elección de líder](../elección-de-líder/): el líder elegido a menudo tiene un arrendamiento que define por cuánto tiempo está garantizado su liderazgo.
 - [Reloj de generación](../reloj-de-generación/): los IDs de arrendamiento crecientes actúan como generaciones para ordenar a los titulares sucesivos.
 - [Vigilancia de estado](../vigilancia-de-estado/): permite que los contendientes reaccionen cuando un arrendamiento se libera o expira.

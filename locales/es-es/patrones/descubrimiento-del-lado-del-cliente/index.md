@@ -40,14 +40,14 @@ Permitir que un servicio encuentre y llame a instancias sanas de otro servicio s
 
 ## Problema
 
-Un servicio de Envíos llama a un servicio de Tarifas para cotizar paquetes, unas 2,000 veces por segundo en el pico. El servicio de Tarifas ejecuta doce instancias repartidas en tres zonas de disponibilidad, y la flota cambia con cada despliegue.
+Un servicio de Envíos llama a un servicio de Tarifas para cotizar paquetes, unas 2000 veces por segundo en el pico. El servicio de Tarifas ejecuta doce instancias repartidas en tres zonas de disponibilidad, y la flota cambia con cada despliegue.
 
 Poner un balanceador de carga entre ellos agrega un salto de red y otro componente que aprovisionar y pagar, y ese balanceador todavía necesita enterarse de qué instancias de Tarifas existen. También toma cada decisión por quien llama: no puede saber que esta instancia particular de Envíos preferiría quedarse en su propia zona para evitar los cargos de transferencia de datos entre zonas, o que debería evitar una instancia que le ha devuelto tres errores seguidos a quien llama. El equipo de Envíos quiere llamar a Tarifas de la forma más directa posible, con una selección inteligente de instancias, y aun así lidiar con instancias que aparecen y desaparecen.
 
 ## Contexto y fuerzas
 
 - **Las instancias se mueven.** Las direcciones cambian con el escalamiento y los despliegues, así que deben buscarse en tiempo de ejecución.
-- **Cada salto cuesta.** Un intermediario agrega latencia, planificación de capacidad y un punto de falla.
+- **Cada salto cuesta.** Un intermediario agrega latencia, planificación de capacidad y un punto de fallo.
 - **Quienes llaman saben cosas que un balanceador central no**: su propia zona, sus tasas de error recientes por instancia, las claves de afinidad de las solicitudes.
 - **Cada cliente necesita la lógica.** El código de descubrimiento en cada servicio significa una biblioteca por lenguaje y actualizaciones coordinadas.
 - **Acoplamiento al registro.** Los clientes que le hablan al registro quedan atados a su API y a su disponibilidad.
@@ -59,7 +59,7 @@ Integra un cliente de descubrimiento en cada servicio que llama. Hace cuatro cos
 1. **Resolver**: consultar el registro en busca de las instancias sanas del servicio destino, filtradas por metadatos como la versión o la zona.
 2. **Guardar en caché y refrescar**: mantener la lista de instancias en memoria y actualizarla mediante sondeo o notificaciones de vigilancia, para que las búsquedas no le peguen al registro en cada llamada.
 3. **Seleccionar**: elegir una instancia por solicitud con una estrategia de balanceo de carga: round robin, aleatoria, menos solicitudes pendientes, «el poder de dos opciones», preferencia de zona o el [Hashing consistente](../hashing-consistente/) para la afinidad.
-4. **Reportar de vuelta**: rastrear las fallas por instancia y saltarse temporalmente las instancias que se portan mal (expulsión de atípicos), reintentando la solicitud en una instancia distinta cuando sea seguro.
+4. **Informar del resultado**: registrar los fallos por instancia y saltarse temporalmente las instancias que se portan mal (expulsión de atípicos), reintentando la solicitud en una instancia distinta cuando sea seguro.
 
 Las instancias en sí entran al registro mediante el [Autorregistro](../autorregistro/) o el [Registro por terceros](../registro-por-terceros/); el descubrimiento del lado del cliente es solo el lado de la búsqueda.
 
@@ -95,7 +95,7 @@ Las instancias se registran en el registro. El cliente de descubrimiento en Env�
 
 ## Ejemplo
 
-Este cliente de descubrimiento guarda en caché las instancias del registro, prefiere la propia zona de quien llama, usa la estrategia de «el poder de dos opciones» según las solicitudes en vuelo, expulsa a las instancias después de fallas consecutivas y reintenta las solicitudes idempotentes en una instancia distinta.
+Este cliente de descubrimiento guarda en caché las instancias del registro, prefiere la propia zona de quien llama, usa la estrategia de «el poder de dos opciones» según las solicitudes en vuelo, expulsa a las instancias después de fallos consecutivos y reintenta las solicitudes idempotentes en una instancia distinta.
 
 ```typescript
 interface Instance {
@@ -254,7 +254,7 @@ La tensión central es el control contra la uniformidad. Poner el descubrimiento
 - **Sobrevive a las caídas del registro.** Sigue sirviendo desde la lista en caché. Una caída del registro debería bloquear los despliegues, no el tráfico.
 - **Trata la lista como una pista.** Puede estar desactualizada unos segundos, así que combina el descubrimiento con tiempos de espera y reintentos en otra instancia.
 - **Reintenta solo las operaciones idempotentes**, o usa una clave de idempotencia, para que un reintento después de un tiempo de espera agotado no le cobre dos veces a un cliente.
-- **Elige la estrategia a propósito.** Round robin está bien para solicitudes uniformes; menos solicitudes pendientes o el poder de dos opciones maneja mucho mejor los costos de solicitud desiguales.
+- **Elige la estrategia a propósito.** Round robin está bien para solicitudes uniformes; menos solicitudes pendientes o el poder de dos opciones gestiona mucho mejor los costes de solicitud desiguales.
 - **Cuidado con las estampidas.** Cuando aparece una instancia nueva, los clientes que todos prefieren la instancia menos cargada pueden inundarla a la vez; las rampas de arranque lento ayudan.
 - **Pruebas.** Haz pruebas unitarias de la lógica de selección con un registro falso y un reloj falso; haz pruebas de integración con instancias que se matan a la mitad de una solicitud.
 

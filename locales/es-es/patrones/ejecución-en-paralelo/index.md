@@ -3,7 +3,7 @@ title: Ejecución en paralelo
 slug: ejecución-en-paralelo
 category: microservices
 kind: pattern
-summary: Ejecuta las implementaciones vieja y nueva lado a lado sobre solicitudes reales de producción, sigue sirviendo el resultado viejo y compara los dos para demostrar que la nueva es correcta antes de cambiar.
+summary: Ejecuta las implementaciones antigua y nueva lado a lado sobre solicitudes reales de producción, sigue sirviendo el resultado antiguo y compara los dos para demostrar que la nueva es correcta antes de cambiar.
 aliases:
   - Comparación en sombra
   - Experimento de Scientist
@@ -34,7 +34,7 @@ Una ejecución en paralelo envía la misma entrada real tanto a la implementaci�
 
 ## También conocido como
 
-Comparación en sombra (Shadow Comparison). La biblioteca Scientist de GitHub llama a una ejecución en paralelo un «experimento», con el código viejo como el «control» y el código nuevo como el «candidato», y ese vocabulario se ha extendido mucho. La idea es mucho más antigua que los microservicios: los contadores y los equipos de sistemas de información llevan mucho tiempo practicando la [ejecución en paralelo](https://en.wikipedia.org/wiki/Parallel_running) cuando reemplazan sistemas de nómina o de libro mayor.
+Comparación en sombra (Shadow Comparison). La biblioteca Scientist de GitHub llama a una ejecución en paralelo un «experimento», con el código antiguo como el «control» y el código nuevo como el «candidato», y ese vocabulario se ha extendido mucho. La idea es mucho más antigua que los microservicios: los contadores y los equipos de sistemas de información llevan mucho tiempo practicando la [ejecución en paralelo](https://en.wikipedia.org/wiki/Parallel_running) cuando reemplazan sistemas de nómina o de libro mayor.
 
 ## Intención
 
@@ -44,7 +44,7 @@ Verificar que una nueva implementación produce los mismos resultados (o resulta
 
 Tu lógica de facturación vive en un monolito de diez años. Calcula los totales por partida, los descuentos, el prorrateo por cambios de plan a mitad de ciclo, los créditos y el redondeo. La estás moviendo a un servicio de facturación nuevo. El código nuevo tiene buenas pruebas unitarias, y esas pruebas pasan. Aun así no confías en él.
 
-La razón es que el código viejo codifica una década de decisiones que nadie escribió. Una clienta en una región recibe una regla de redondeo de una corrección de errores de 2017. Las cuentas migradas de una empresa adquirida traen códigos de descuento en un formato que el servicio nuevo nunca ha visto. Los prorrateos del 29 de febrero se comportan de una forma de la que depende el equipo de finanzas. Tu suite de pruebas cubre los casos que se te ocurrieron; producción guarda los casos que no. Como lo dijeron las personas ingenieras de GitHub cuando reescribieron su sistema de permisos, el software con errores con el tiempo produce datos con errores, y las pruebas construidas sobre datos de prueba limpios no los ejercitan.
+La razón es que el código antiguo codifica una década de decisiones que nadie escribió. Una clienta en una región recibe una regla de redondeo de una corrección de errores de 2017. Las cuentas migradas de una empresa adquirida traen códigos de descuento en un formato que el servicio nuevo nunca ha visto. Los prorrateos del 29 de febrero se comportan de una forma de la que depende el equipo de finanzas. Tu suite de pruebas cubre los casos que se te ocurrieron; producción guarda los casos que no. Como lo dijeron las personas ingenieras de GitHub cuando reescribieron su sistema de permisos, el software con errores con el tiempo produce datos con errores, y las pruebas construidas sobre datos de prueba limpios no los ejercitan.
 
 Encender el servicio nuevo para una rebanada pequeña de clientes, como haría un [Lanzamiento canario](../lanzamiento-canario/), significa que algunas facturas reales estarán mal antes de que te des cuenta. Para las facturas, una respuesta equivocada es un ticket de soporte, un reembolso o un problema de cumplimiento. Necesitas ver las respuestas del servicio nuevo sobre datos reales sin que nadie las reciba.
 
@@ -59,20 +59,20 @@ Encender el servicio nuevo para una rebanada pequeña de clientes, como haría u
 
 ## Solución
 
-Llama a ambas implementaciones con la misma entrada. Trata la implementación vieja como la fuente de verdad: su resultado es el que devuelves, y sus errores son los que lanzas. Ejecuta la nueva implementación al lado, atrapa todo lo que lance, dale un presupuesto de tiempo estricto y compara su resultado con el viejo. Publica el resultado (coincidencia, desajuste, error del candidato, tiempo agotado del candidato) junto con el contexto suficiente para investigar.
+Llama a ambas implementaciones con la misma entrada. Trata la implementación antigua como la fuente de verdad: su resultado es el que devuelves, y sus errores son los que lanzas. Ejecuta la nueva implementación al lado, atrapa todo lo que lance, dale un presupuesto de tiempo estricto y compara su resultado con el antiguo. Publica el resultado (coincidencia, desajuste, error del candidato, tiempo agotado del candidato) junto con el contexto suficiente para investigar.
 
 Los participantes son:
 
 - **Quien llama**: el código que necesita un resultado. Solo ve el resultado del control.
 - **Control**: la implementación existente y de confianza.
-- **Candidato**: la nueva implementación en evaluación. Su resultado nunca se devuelve, y sus fallas nunca se propagan.
-- **Comparador**: decide si dos resultados son equivalentes. Normaliza o ignora los campos que se espera que difieran, y reporta con precisión qué difiere cuando no coinciden.
+- **Candidato**: la nueva implementación en evaluación. Su resultado nunca se devuelve, y sus fallos nunca se propagan.
+- **Comparador**: decide si dos resultados son equivalentes. Normaliza o ignora los campos que se espera que difieran, e indica con precisión qué difiere cuando no coinciden.
 - **Reportero**: registra los resultados, los tiempos y los detalles de los desajustes, normalmente como métricas más registros muestreados.
 - **Muestreador**: decide qué solicitudes se ejecutan en paralelo, para que la carga extra se mantenga dentro del presupuesto.
 
 La mayoría de las ejecuciones en paralelo viven detrás de una costura de [Rama por abstracción](../rama-por-abstracción/): la abstracción ya te da un lugar donde se pueden llamar ambas implementaciones, y la ejecución en paralelo es una tercera implementación de la misma interfaz que envuelve a las otras dos. Newman llama a esa combinación «verify branch by abstraction».
 
-La ejecución en paralelo a menudo se confunde con sus vecinos en el catálogo. La [Réplica de tráfico](../réplica-de-tráfico/) copia las solicitudes a un segundo despliegue a nivel de infraestructura y descarta las respuestas; puede alimentar a un candidato, pero por sí sola no compara nada. Un [Lanzamiento oscuro](../lanzamiento-oscuro/) ejercita funcionalidad nueva en producción mientras la esconde de las personas usuarias, normalmente para probar la carga en lugar de demostrar la equivalencia con una implementación vieja. Un [Lanzamiento canario](../lanzamiento-canario/) les da las respuestas reales de la versión nueva a un subconjunto de personas usuarias. Las [Pruebas A/B](../pruebas-a-b/) sirven deliberadamente comportamientos distintos para comparar resultados de negocio. La ejecución en paralelo es la que tiene como propósito comparar las respuestas de dos implementaciones a entradas idénticas mientras las personas usuarias solo ven la vieja.
+La ejecución en paralelo a menudo se confunde con sus vecinos en el catálogo. La [Réplica de tráfico](../réplica-de-tráfico/) copia las solicitudes a un segundo despliegue a nivel de infraestructura y descarta las respuestas; puede alimentar a un candidato, pero por sí sola no compara nada. Un [Lanzamiento oscuro](../lanzamiento-oscuro/) ejercita funcionalidad nueva en producción mientras la esconde de las personas usuarias, normalmente para probar la carga en lugar de demostrar la equivalencia con una implementación antigua. Un [Lanzamiento canario](../lanzamiento-canario/) les da las respuestas reales de la versión nueva a un subconjunto de personas usuarias. Las [Pruebas A/B](../pruebas-a-b/) sirven deliberadamente comportamientos distintos para comparar resultados de negocio. La ejecución en paralelo es la que tiene como propósito comparar las respuestas de dos implementaciones a entradas idénticas mientras las personas usuarias solo ven la antigua.
 
 ## Estructura
 
@@ -99,7 +99,7 @@ Quien llama pide una factura. La ejecución en paralelo arranca ambas implementa
 
 ## Ejemplo
 
-El ejecutor genérico de experimentos de abajo trata al control como autoritativo, aísla al candidato detrás de un tiempo de espera y un `try`/`catch`, muestrea el tráfico y reporta de forma asíncrona.
+El ejecutor genérico de experimentos de abajo trata al control como autoritativo, aísla al candidato detrás de un tiempo de espera y un `try`/`catch`, muestrea el tráfico e informa de forma asíncrona.
 
 ```typescript
 // experiments/parallel-run.ts
@@ -294,13 +294,13 @@ El candidato llama a un extremo de vista previa que calcula una factura sin guar
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Verifica el código nuevo sobre datos reales de producción y casos límite reales | Ejecuta el trabajo dos veces, agregando carga y costo |
+| Verifica el código nuevo sobre datos reales de producción y casos límite reales | Ejecuta el trabajo dos veces, agregando carga y coste |
 | Las personas usuarias no ven ningún cambio de comportamiento durante la verificación | Los efectos secundarios en el candidato pueden causar daño real si no se aíslan |
 | Produce evidencia medible (tasa de desajustes, latencia) para la decisión de cambiar | Los comparadores cuestan un esfuerzo real y pueden esconder errores si ignoran demasiado |
 | Saca a la luz comportamiento heredado no documentado que las pruebas no vieron | Los desajustes registrados pueden contener datos sensibles que necesitan protección |
 | Mide el rendimiento del candidato bajo carga real | Agrega código en el camino crítico que debe ser robusto por sí mismo |
 
-La tensión central está entre la fidelidad y la seguridad. Entre más cerca del camino real de producción se ejecute el candidato (datos reales, dependencias reales, escrituras reales), más aprendes, y más daño puede hacer. Resuélvelo manteniendo al candidato de solo lectura o apuntado a recursos sombra, muestreando y haciendo el envoltorio del experimento tan defensivo que ninguna excepción, tiempo agotado o falla de informe en el candidato pueda llegar nunca a quien llama.
+La tensión central está entre la fidelidad y la seguridad. Cuanto más cerca del camino real de producción se ejecute el candidato (datos reales, dependencias reales, escrituras reales), más aprendes, y más daño puede hacer. Resuélvelo manteniendo al candidato de solo lectura o apuntado a recursos sombra, muestreando y haciendo el envoltorio del experimento tan defensivo que ninguna excepción, tiempo agotado o fallo de informe en el candidato pueda llegar nunca a quien llama.
 
 ## Notas de implementación
 
@@ -308,7 +308,7 @@ La tensión central está entre la fidelidad y la seguridad. Entre más cerca de
 - **Aísla los efectos secundarios.** Usa extremos de vista previa o de ensayo, escribe en tablas sombra o inyecta un stub que registre los efectos salientes como el correo. Newman sugiere usar espías para revisar que el candidato habría producido el efecto secundario correcto sin realizarlo.
 - **Pon presupuesto al candidato.** Dale un tiempo de espera más corto que el objetivo de latencia de tu propio servicio, y muestrea una fracción de las solicitudes en lugar de todas.
 - **Escribe el comparador con cuidado.** Normaliza lo que se espera que difiera (identificadores, marcas de tiempo, orden de colecciones sin orden) y compara todo lo demás con precisión. Reporta qué campos difieren, no solo que difieren.
-- **Clasifica los desajustes por categoría.** Agrúpalos por tipo de diferencia. A menudo una causa raíz explica miles de desajustes; a veces el sistema viejo es el que está mal, y la persona dueña de finanzas o de producto decide qué comportamiento conservar.
+- **Clasifica los desajustes por categoría.** Agrúpalos por tipo de diferencia. A menudo una causa raíz explica miles de desajustes; a veces el sistema antiguo es el que está mal, y la persona dueña de finanzas o de producto decide qué comportamiento conservar.
 - **Cuida la privacidad.** Los registros de desajustes contienen datos de producción. Oculta o tokeniza los campos personales, y aplica las mismas reglas de retención que a los datos de origen.
 - **Ejecútalo el tiempo suficiente para ver los ciclos.** Los procesos mensuales, los cierres de trimestre y los cambios de horario de verano solo aparecen si el experimento los abarca.
 - **Existen variantes fuera de línea.** Para los sistemas por lotes, puedes ejecutar el pipeline nuevo sobre las entradas de ayer y comparar las salidas, lo que evita por completo las preocupaciones de latencia.
@@ -317,8 +317,8 @@ La tensión central está entre la fidelidad y la seguridad. Entre más cerca de
 
 - GitHub construyó Scientist (una biblioteca de Ruby) para reescribir su código de permisos de repositorios y la liberó como código abierto en 2016. Después describió el uso de Scientist para mover la creación de commits de fusión a libgit2 en «Move Fast and Fix Things».
 - Scientist se ha portado a otros lenguajes, incluido Scientist.NET para .NET.
-- Twitter publicó Diffy, una herramienta que envía la misma solicitud a un candidato y a dos instancias del primario, para poder filtrar el ruido no determinista antes de reportar las diferencias. Ahora se mantiene como el proyecto Open Diffy.
-- Las conversiones de sistemas financieros y de nómina han usado la ejecución en paralelo durante décadas, operando los sistemas viejo y nuevo lado a lado y conciliando las salidas antes de retirar el viejo.
+- Twitter publicó Diffy, una herramienta que envía la misma solicitud a un candidato y a dos instancias del primario, para poder filtrar el ruido no determinista antes de informar de las diferencias. Ahora se mantiene como el proyecto Open Diffy.
+- Las conversiones de sistemas financieros y de nómina han usado la ejecución en paralelo durante décadas, operando los sistemas antiguo y nuevo lado a lado y conciliando las salidas antes de retirar el antiguo.
 
 ## Patrones relacionados
 

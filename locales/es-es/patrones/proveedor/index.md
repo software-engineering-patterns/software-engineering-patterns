@@ -41,11 +41,11 @@ Compartir datos o servicios con muchos componentes de un subárbol sin pasarlos 
 
 ## Problema
 
-Considera la tienda en línea de un comercio. El carrito de compras se necesita en muchos lugares: la insignia del encabezado muestra el número de artículos, las tarjetas de producto muestran «En el carrito» y un botón para agregar, el cajón del minicarrito enumera los artículos, la página de checkout muestra los totales y un carrusel de recomendaciones en lo profundo de una página de producto esconde los artículos que ya están en el carrito.
+Considera la tienda en línea de un comercio. El carrito de la compra se necesita en muchos lugares: la insignia del encabezado muestra el número de artículos, las tarjetas de producto muestran «En el carrito» y un botón para añadir, el cajón del minicarrito enumera los artículos, la página de checkout muestra los totales y un carrusel de recomendaciones en lo profundo de una página de producto esconde los artículos que ya están en el carrito.
 
 El estado del carrito vive en el componente `App`, y cada consumidor está varios niveles más abajo. Así que `App` pasa `cart` y `addToCart` a `Layout`, que los pasa a `Header` y a `Page`. `Page` los pasa a `ProductPage`, que los pasa a `ProductDetails` y a `RecommendationsSection`, que los pasa a `Carousel`, que los pasa a cada `ProductCard`. La mayoría de esos componentes nunca usan el carrito. Lo reenvían porque algo debajo de ellos sí lo usa.
 
-Este prop drilling duele de tres formas. La interfaz de props de cada componente intermedio menciona el carrito, así que agregar una nueva acción del carrito implica editar seis firmas. Los componentes que deberían ser reutilizables (`Carousel`, `Layout`) ahora están acoplados a los tipos del carrito. Y mover `RecommendationsSection` a otra página la rompe hasta que alguien reconstruya la cadena de props en el camino nuevo.
+Este prop drilling duele de tres formas. La interfaz de props de cada componente intermedio menciona el carrito, así que añadir una nueva acción del carrito implica editar seis firmas. Los componentes que deberían ser reutilizables (`Carousel`, `Layout`) ahora están acoplados a los tipos del carrito. Y mover `RecommendationsSection` a otra página la rompe hasta que alguien reconstruya la cadena de props en el camino nuevo.
 
 Una variable a nivel de módulo, `export const cart = ...`, evitaría la cadena, pero entonces todas las pruebas comparten un mismo carrito, un servidor que dibuja dos peticiones a la vez mezcla sus carritos y no puedes dibujar una previsualización con un carrito falso. Quieres algo que se comporte como un global para los componentes que lo necesitan, pero que esté acotado y sea reemplazable como una prop.
 
@@ -56,7 +56,7 @@ Una variable a nivel de módulo, `export const cart = ...`, evitaría la cadena,
 - **El alcance importa.** Una prueba, una previsualización en storybook, un modal dibujado con otro tema o una petición en el servidor necesitan su propio valor.
 - **Los globales son tentadores y peligrosos.** Un singleton a nivel de módulo es fácil de alcanzar e imposible de sobrescribir por subárbol. Ver [Datos globales](../datos-globales/).
 - **Las dependencias deberían seguir siendo visibles.** Las entradas escondidas hacen que los componentes sean más difíciles de entender y de reutilizar.
-- **Las actualizaciones tienen un costo.** Cuando un valor proporcionado cambia, cada componente que lo lee se vuelve a dibujar.
+- **Las actualizaciones tienen un coste.** Cuando un valor proporcionado cambia, cada componente que lo lee vuelve a dibujarse.
 
 ## Solución
 
@@ -66,7 +66,7 @@ Los participantes son:
 
 - **Contexto**: una clave tipada que identifica un tipo de valor proporcionado, como `CartContext`. Puede definir un valor predeterminado para cuando no existe un proveedor, pero un proveedor faltante normalmente es un bug.
 - **Componente proveedor**: es dueño del valor o lo recibe, y dibuja `<CartContext.Provider value={...}>` alrededor de sus hijos. Decide el alcance: todo lo que está debajo de él ve este valor.
-- **Consumidor**: cualquier descendiente que lee el valor, en React mediante `useContext`, normalmente envuelto en un hook personalizado como `useCart()` que agrega una verificación de proveedor faltante.
+- **Consumidor**: cualquier descendiente que lee el valor, en React mediante `useContext`, normalmente envuelto en un hook personalizado como `useCart()` que añade una verificación de proveedor faltante.
 - **Proveedor anidado** (opcional): un proveedor más abajo en el árbol que sobrescribe el valor para su subárbol, como una sección con tema oscuro dentro de una página clara.
 
 La distinción importante con los vecinos de este catálogo:
@@ -287,9 +287,9 @@ test("badge shows the item count from the nearest provider", () => {
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Elimina el prop drilling a través de componentes que no usan los datos | Las dependencias se vuelven implícitas; las props de un componente ya no enumeran todo lo que necesita |
-| Acotado: las pruebas, las previsualizaciones y los subárboles pueden aportar su propio valor | Cada consumidor se vuelve a dibujar cuando cambia el valor, a menos que dividas los contextos o memoices |
-| Soporta sobrescrituras anidadas, como un tema distinto en una sección | Un proveedor faltante falla en tiempo de ejecución, no en tiempo de compilación |
+| Elimina el prop drilling a través de componentes que no usan los datos | Las dependencias pasan a ser implícitas; las props de un componente ya no enumeran todo lo que necesita |
+| Acotado: las pruebas, las previsualizaciones y los subárboles pueden aportar su propio valor | Cada consumidor vuelve a dibujarse cuando cambia el valor, a menos que dividas los contextos o memoices |
+| Admite sobrescrituras anidadas, como un tema distinto en una sección | Un proveedor faltante falla en tiempo de ejecución, no en tiempo de compilación |
 | Mantiene genéricos y reutilizables a los componentes intermedios | Es fácil abusar de él como un cubo de estado global |
 | Lugar natural para los servicios inyectados y el estado de los componentes compuestos | El anidamiento profundo de proveedores en la raíz (el «infierno de proveedores») oscurece la estructura de la aplicación |
 
@@ -297,7 +297,7 @@ La tensión central está entre la comodidad y lo explícito. Las props hacen vi
 
 ## Notas de implementación
 
-- **Envuelve `useContext` en un hook personalizado.** `useCart()` da un mejor nombre, un error claro cuando falta el proveedor y un lugar para agregar valores derivados.
+- **Envuelve `useContext` en un hook personalizado.** `useCart()` da un mejor nombre, un error claro cuando falta el proveedor y un lugar para añadir valores derivados.
 - **Usa `null` como valor predeterminado y lanza un error.** Un valor predeterminado falso hace que un proveedor faltante «funcione» en silencio con datos equivocados.
 - **Separa el estado de las acciones.** Los componentes que solo despachan deberían suscribirse a un contexto de acciones estable, para saltarse los redibujados cuando cambia el estado.
 - **Memoiza el valor.** Pasar `value={{ state, add }}` crea un objeto nuevo en cada render del proveedor, lo que vuelve a dibujar a cada consumidor aunque nada haya cambiado.
@@ -311,7 +311,7 @@ La tensión central está entre la comodidad y lo explícito. Las props hacen vi
 - El `<Provider store={store}>` de React Redux y el `QueryClientProvider` de TanStack Query ponen un almacén o un cliente a disposición de todo el árbol.
 - Los proveedores de temas de MUI, Emotion y styled-components aportan los tokens de diseño a cada componente con estilos que está debajo de ellos.
 - El `provide` e `inject` de Vue, el `setContext` y `getContext` de Svelte y la inyección de dependencias jerárquica de Angular implementan la misma idea.
-- El paquete `provider` de Flutter envuelve `InheritedWidget` y es una elección común para el manejo de estado en las aplicaciones de Flutter.
+- El paquete `provider` de Flutter envuelve `InheritedWidget` y es una elección común para la gestión de estado en las aplicaciones de Flutter.
 
 ## Patrones relacionados
 

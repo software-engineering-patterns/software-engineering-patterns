@@ -29,23 +29,23 @@ related:
 
 ## Resumen
 
-Déjalo fallar es una forma de manejar los errores inesperados: en lugar de intentar recuperarte dentro del código que se topó con el problema, dejas que esa unidad de trabajo falle de inmediato y por completo, y un supervisor separado la reinicia desde un estado limpio. Viene de la comunidad de [Erlang](https://en.wikipedia.org/wiki/Erlang_(programming_language)) y de la tesis doctoral de Joe Armstrong de 2003, y solo funciona cuando las unidades que fallan están aisladas entre sí y algo siempre las está vigilando.
+Déjalo fallar es una forma de gestionar los errores inesperados: en lugar de intentar recuperarte dentro del código que se topó con el problema, dejas que esa unidad de trabajo falle de inmediato y por completo, y un supervisor separado la reinicia desde un estado limpio. Viene de la comunidad de [Erlang](https://en.wikipedia.org/wiki/Erlang_(programming_language)) y de la tesis doctoral de Joe Armstrong de 2003, y solo funciona cuando las unidades que fallan están aisladas entre sí y algo siempre las está vigilando.
 
 ## También conocido como
 
-Fallar y reiniciar (fail and restart), caer y reiniciar (crash and restart). La idea se traslapa con el [software solo de caídas](https://en.wikipedia.org/wiki/Crash-only_software) (crash-only software), descrito por George Candea y Armando Fox, en el que la única forma de detener un componente es tirarlo y la única forma de iniciarlo es recuperarlo.
+Fallar y reiniciar (fail and restart), caer y reiniciar (crash and restart). La idea se solapa con el [software solo de caídas](https://en.wikipedia.org/wiki/Crash-only_software) (crash-only software), descrito por George Candea y Armando Fox, en el que la única forma de detener un componente es tumbarlo y la única forma de iniciarlo es recuperarlo.
 
 ## Intención
 
-Separar el código que hace el trabajo del código que maneja las fallas, mantener simple el worker sin anticipar cada error posible, y recuperarse de las fallas inesperadas reiniciando hacia un estado bueno conocido en lugar de parchar uno posiblemente corrupto.
+Separar el código que hace el trabajo del código que gestiona los fallos, mantener simple el worker sin anticipar cada error posible, y recuperarse de los fallos inesperados reiniciando hacia un estado bueno conocido en lugar de parchear uno posiblemente corrupto.
 
 ## Problema
 
 Un servicio mantiene una conexión de larga vida por almacén, recibiendo actualizaciones de existencias y aplicándolas a la base de datos de inventario. El código empezó simple: leer un mensaje, analizarlo, actualizar una fila, confirmar.
 
-Con el tiempo, se coló el manejo defensivo. Si el análisis falla, registrar y saltar. Si el SKU es desconocido, intentar una búsqueda en otra tabla, luego saltar. Si la base de datos agota su tiempo de espera, reintentar tres veces, luego marcar la conexión como «degradada» y seguir. Si un mapa interno de lotes en curso termina con un lote sin marcador de inicio, reiniciar parte de él. Cada rama se agregó después de un incidente, y cada rama intenta mantener viva esta única conexión.
+Con el tiempo, se coló la gestión defensiva. Si el análisis falla, registrar y saltar. Si el SKU es desconocido, intentar una búsqueda en otra tabla, luego saltar. Si la base de datos agota su tiempo de espera, reintentar tres veces, luego marcar la conexión como «degradada» y seguir. Si un mapa interno de lotes en curso termina con un lote sin marcador de inicio, reiniciar parte de él. Cada rama se agregó después de un incidente, y cada rama intenta mantener viva esta única conexión.
 
-El resultado es un código que es mayormente manejo de errores, gran parte sin probar, y parte de él equivocado. Peor aún, después de unas cuantas recuperaciones parciales, el estado en memoria del worker ya no coincide con la realidad. Un contador de lotes está desfasado por uno, una configuración del almacén en caché está desactualizada, y nadie puede decir en qué estado está el worker. Las fallas que no anticipa, las verdaderamente inesperadas, son las peor manejadas de todas: dejan al worker medio vivo, reteniendo una conexión y sin hacer nada útil.
+El resultado es un código que es mayormente gestión de errores, gran parte sin probar, y parte de ella equivocada. Peor aún, después de unas cuantas recuperaciones parciales, el estado en memoria del worker ya no coincide con la realidad. Un contador de lotes está desfasado por uno, una configuración del almacén en caché está desactualizada, y nadie puede decir en qué estado está el worker. Los fallos que no anticipa, los verdaderamente inesperados, son los peor gestionados de todos: dejan al worker medio vivo, reteniendo una conexión y sin hacer nada útil.
 
 La observación de Armstrong es que no puedes anticipar cada error, y el código que intenta recuperarse en el lugar de un error que no entiende está adivinando. Un proceso que se reinicia desde cero, en cambio, está en un estado que se ha probado cada vez que el sistema arrancó.
 
@@ -55,27 +55,27 @@ La observación de Armstrong es que no puedes anticipar cada error, y el código
 - **El código de recuperación rara vez se ejercita.** Las ramas de error se ejecutan pocas veces, así que son el código menos probado del sistema.
 - **El estado corrupto se propaga.** Un componente que continúa después de una inconsistencia puede escribir datos malos o tomar decisiones equivocadas río abajo.
 - **Reiniciar es un camino bien probado.** El código de arranque se ejecuta en cada despliegue, así que se ejercita constantemente.
-- **El aislamiento tiene un costo.** Reiniciar una unidad de forma segura requiere que no comparta estado mutable con otras.
-- **Algunos errores son esperados y deben manejarse.** Los errores de validación, los resultados de «no encontrado» y los errores de las personas usuarias son resultados normales, no caídas.
+- **El aislamiento tiene un coste.** Reiniciar una unidad de forma segura requiere que no comparta estado mutable con otras.
+- **Algunos errores son esperados y deben gestionarse.** Los errores de validación, los resultados de «no encontrado» y los errores de las personas usuarias son resultados normales, no caídas.
 
 ## Solución
 
 Divide el sistema en unidades de trabajo pequeñas y aisladas, y dale a cada una un supervisor que la vigile. Luego sigue dos reglas:
 
-1. **Los workers manejan los resultados esperados y fallan ante todo lo demás.** Un worker valida la entrada que recibe de fuera y maneja los resultados de negocio que son parte de su trabajo. Ante cualquier cosa que no esperaba, como un estado imposible, un invariante roto o una dependencia que se porta de forma extraña, no intenta repararse. Lanza una excepción, termina o de alguna otra forma [falla rápido](https://en.wikipedia.org/wiki/Fail-fast_system), y hace visible la razón.
+1. **Los workers gestionan los resultados esperados y fallan ante todo lo demás.** Un worker valida la entrada que recibe de fuera y gestiona los resultados de negocio que son parte de su trabajo. Ante cualquier cosa que no esperaba, como un estado imposible, un invariante roto o una dependencia que se porta de forma extraña, no intenta repararse. Lanza una excepción, termina o de alguna otra forma [falla rápido](https://en.wikipedia.org/wiki/Fail-fast_system), y hace visible la razón.
 2. **Los supervisores reinician, nunca reparan.** Un supervisor no hace trabajo de negocio. Inicia a sus hijos, nota cuando uno muere, registra por qué e inicia una copia nueva. Si los hijos fallan con demasiada frecuencia en una ventana corta, el supervisor se rinde y falla él mismo, escalando el problema a su propio supervisor.
 
 Los participantes son:
 
 - **Worker**: una unidad aislada, como un proceso de Erlang, un proceso del sistema operativo o un contenedor, con su propio estado.
-- **Supervisor**: inicia los workers, los monitorea y aplica una estrategia de reinicio y un límite de reinicios.
+- **Supervisor**: inicia los workers, los supervisa y aplica una estrategia de reinicio y un límite de reinicios.
 - **Estrategia de reinicio**: qué hijos reiniciar cuando uno falla. En Erlang/OTP, `one_for_one` reinicia solo al hijo que falló, `one_for_all` reinicia a todos los hermanos y `rest_for_one` reinicia al hijo que falló y a los que se iniciaron después de él.
-- **Intensidad de reinicio**: el número máximo de reinicios permitidos en un periodo, para que un hijo que falla de forma persistente no pueda ciclarse para siempre.
+- **Intensidad de reinicio**: el número máximo de reinicios permitidos en un periodo, para que un hijo que falla de forma persistente no pueda quedarse en bucle para siempre.
 - **Núcleo de errores**: el núcleo pequeño y escrito con cuidado que no debe fallar, como los propios supervisores y el estado durable del que dependen.
 
 El patrón depende del aislamiento. En Erlang, los procesos no comparten memoria, y una caída en uno no puede corromper a otro. En otros entornos, obtienes la misma garantía de los procesos del sistema operativo, los contenedores o las tareas dentro del proceso cuidadosamente restringidas cuyo estado se descarta por completo al reiniciar. El estado durable vive fuera del worker, en una base de datos o un registro, para que un reinicio solo pierda el trabajo en curso, y ese trabajo se vuelve a entregar.
 
-Déjalo fallar no significa «ignora los errores». Significa manejar los errores en el nivel correcto. El worker reporta, el supervisor recupera y se le avisa a la persona operadora cuando la recuperación no está funcionando.
+Déjalo fallar no significa «ignora los errores». Significa gestionar los errores en el nivel correcto. El worker informa, el supervisor recupera y se le avisa a la persona operadora cuando la recuperación no está funcionando.
 
 ## Estructura
 
@@ -95,7 +95,7 @@ Cada almacén tiene su propio worker de feed bajo un supervisor compartido que u
 
 ## Ejemplo
 
-Node.js no tiene procesos al estilo de Erlang, así que este supervisor en TypeScript administra tareas asíncronas dentro del proceso. Cada hijo recibe un objeto de estado nuevo y un `AbortSignal` en cada arranque, y el supervisor escala cuando los reinicios exceden el límite de intensidad.
+Node.js no tiene procesos al estilo de Erlang, así que este supervisor en TypeScript gestiona tareas asíncronas dentro del proceso. Cada hijo recibe un objeto de estado nuevo y un `AbortSignal` en cada arranque, y el supervisor escala cuando los reinicios exceden el límite de intensidad.
 
 ```typescript
 type RestartPolicy = "permanent" | "transient" | "temporary";
@@ -253,22 +253,22 @@ feeds.run().catch((error: unknown) => {
 process.once("SIGTERM", () => feeds.stop());
 ```
 
-Fíjate dónde vive el manejo de errores. El worker contiene una rama de error esperado (la entrada malformada va a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/)) y una caída deliberada. Los reintentos, el retroceso y el reinicio del estado ocurren todos mediante el supervisor, y `applyStockDelta` es idempotente para que un mensaje que se vuelve a entregar después de una caída sea inofensivo. La escalada final le pasa el problema al siguiente nivel, aquí el gestor de procesos, que también es un supervisor.
+Fíjate dónde vive la gestión de errores. El worker contiene una rama de error esperado (la entrada malformada va a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/)) y una caída deliberada. Los reintentos, el retroceso y el reinicio del estado ocurren todos mediante el supervisor, y `applyStockDelta` es idempotente para que un mensaje que se vuelve a entregar después de una caída sea inofensivo. La escalada final le pasa el problema al siguiente nivel, aquí el gestor de procesos, que también es un supervisor.
 
 ## Cuándo usarlo
 
 - Workers de larga duración con unidades de trabajo independientes: conexiones, sesiones, consumidores por inquilino, manejadores por dispositivo.
 - Entornos de ejecución que proporcionan aislamiento barato, como Erlang/OTP y Elixir, o frameworks de actores como Akka.
 - Sistemas donde el estado durable vive fuera del worker, así que un reinicio solo pierde el trabajo en vuelo que puede rehacerse.
-- Fallas transitorias o ligadas a un mal estado en memoria, que un reinicio limpio de verdad arregla.
+- Fallos transitorios o ligados a un mal estado en memoria, que un reinicio limpio de verdad arregla.
 - Diseño a nivel de procesos en cualquier lenguaje: un trabajo por proceso o contenedor, reiniciado por systemd, un orquestador de contenedores o un gestor de procesos.
 
 ## Cuándo no usarlo
 
 - Resultados esperados y recuperables. Un «tarjeta rechazada» o un «correo inválido» es lógica de negocio, no una caída.
-- Cuando las unidades comparten estado mutable, como una caché global dentro del proceso, que una caída puede dejar inconsistente. Reiniciar una unidad no limpia lo que corrompió en otro lado.
+- Cuando las unidades comparten estado mutable, como una caché global dentro del proceso, que una caída puede dejar inconsistente. Reiniciar una unidad no limpia lo que corrompió en otro sitio.
 - Cuando una caída pierde datos que no pueden recuperarse: mensajes sin confirmar sin reentrega, escrituras sin transacciones, archivos enviados parcialmente sin reanudación.
-- Cuando la causa es determinista y externa, por ejemplo, un mensaje venenoso o un valor de configuración faltante. Los reinicios solo se ciclan hasta el límite de intensidad; maneja la entrada o falla de forma permanente en su lugar.
+- Cuando la causa es determinista y externa, por ejemplo, un mensaje venenoso o un valor de configuración faltante. Los reinicios solo entran en bucle hasta el límite de intensidad; gestiona la entrada o falla de forma permanente en su lugar.
 - Manejadores de solicitudes de vida corta donde el framework ya aísla cada solicitud; ahí la «caída» es solo una respuesta de error.
 - Código embebido o crítico para la seguridad que no puede reiniciarse rápido, donde son más apropiados un [Temporizador de vigilancia](../temporizador-de-vigilancia/) y procedimientos formales de recuperación.
 
@@ -278,42 +278,42 @@ Fíjate dónde vive el manejo de errores. El worker contiene una rama de error e
 | --- | --- |
 | El código del worker se mantiene pequeño y enfocado en el camino feliz | Requiere un aislamiento real, que muchos entornos de ejecución no proporcionan de forma barata |
 | La recuperación usa el camino de arranque bien probado | El trabajo en vuelo se pierde y debe volver a entregarse o rehacerse |
-| El estado corrupto en memoria se descarta, no se parcha | Los ciclos de caídas pueden ocultar errores deterministas detrás de los reinicios |
-| Las fallas son explícitas y visibles en los registros y las métricas | Reiniciar tiene un costo: reconectar, calentar cachés, recargar datos |
-| Las fallas se quedan contenidas en la unidad que falló | Necesita un procesamiento idempotente para que la reentrega sea segura |
+| El estado corrupto en memoria se descarta, no se parchea | Los bucles de caídas pueden ocultar errores deterministas detrás de los reinicios |
+| Los fallos son explícitos y visibles en los registros y las métricas | Reiniciar tiene un coste: reconectar, calentar cachés, recargar datos |
+| Los fallos se quedan contenidos en la unidad que falló | Necesita un procesamiento idempotente para que la reentrega sea segura |
 
-La tensión central está entre la recuperación local y los reinicios limpios. Recuperarse en el lugar mantiene el trabajo fluyendo sin interrupción, pero confía en un estado que puede ya estar mal. Reiniciar tira ese estado y empieza desde un punto conocido, a costa del trabajo en curso y del tiempo de reinicio. Déjalo fallar elige los reinicios para lo inesperado y conserva el manejo local para lo esperado. Rinde frutos cuando los reinicios son baratos y el aislamiento es real; sale contraproducente cuando una caída corrompe estado compartido o pierde datos.
+La tensión central está entre la recuperación local y los reinicios limpios. Recuperarse en el lugar mantiene el trabajo fluyendo sin interrupción, pero confía en un estado que puede ya estar mal. Reiniciar descarta ese estado y empieza desde un punto conocido, a costa del trabajo en curso y del tiempo de reinicio. Déjalo fallar elige los reinicios para lo inesperado y conserva la gestión local para lo esperado. Rinde frutos cuando los reinicios son baratos y el aislamiento es real; sale contraproducente cuando una caída corrompe estado compartido o pierde datos.
 
 ## Notas de implementación
 
-- **Traza la línea entre lo esperado y lo inesperado.** Escríbela por worker. La validación de la entrada y los resultados de negocio se manejan; los invariantes rotos y los estados imposibles hacen fallar.
+- **Traza la línea entre lo esperado y lo inesperado.** Escríbela por worker. La validación de la entrada y los resultados de negocio se gestionan; los invariantes rotos y los estados imposibles hacen fallar.
 - **Mantén pequeño el núcleo de errores.** Los supervisores, la carga de la configuración y el almacenamiento durable deben ser simples y sólidos, porque todo lo demás depende de ellos.
-- **Fija la intensidad de reinicio a propósito.** Demasiado baja y los tropiezos transitorios escalan sin necesidad; demasiado alta y un ciclo de caídas quema recursos. Agrega retroceso entre reinicios si la reconexión es cara.
+- **Fija la intensidad de reinicio a propósito.** Demasiado baja y los tropiezos transitorios escalan sin necesidad; demasiado alta y un bucle de caídas quema recursos. Agrega retroceso entre reinicios si la reconexión es cara.
 - **Haz idempotente el procesamiento.** Confirma después de que el trabajo termine, y haz que el trabajo sea seguro de repetir, a menudo con una [Clave de idempotencia](../clave-de-idempotencia/).
-- **Maneja los mensajes venenosos.** Un mensaje que hace fallar a cada worker que lo toca necesita un límite de reentregas y un destino de mensajes muertos, o el supervisor escalará por la razón equivocada.
+- **Gestiona los mensajes venenosos.** Un mensaje que hace fallar a cada worker que lo toca necesita un límite de reentregas y un destino de mensajes muertos, o el supervisor escalará por la razón equivocada.
 - **Registra la razón, cada vez.** Una caída sin un stack trace y sin contexto es solo un reinicio misterioso. Cuenta los reinicios por hijo y alerta sobre la tasa.
 - **Obtén el aislamiento de la plataforma cuando el entorno de ejecución no lo tiene.** En Node.js, Python o Java, los procesos separados, los worker threads sin estado compartido o los contenedores dan un aislamiento más fuerte que las tareas dentro del proceso. Configura `Restart=on-failure` de systemd o una política de reinicio de contenedores como el supervisor externo.
 - **Compón los supervisores en árboles.** Agrupar supervisores bajo supervisores da una recuperación por capas, que es el tema del [Árbol de supervisores](../árbol-de-supervisores/).
-- **Distínguelo de los vecinos.** [Falla rápido](../falla-rápido/) es la mitad del patrón del lado del worker: detectar y reportar los errores de inmediato. Déjalo fallar agrega la mitad del lado del supervisor: reiniciar en un estado limpio. Un [Interruptor automático](../interruptor-automático/) protege a quienes llaman de una dependencia que falla; Déjalo fallar recupera al propio componente que falla.
+- **Distínguelo de los vecinos.** [Falla rápido](../falla-rápido/) es la mitad del patrón del lado del worker: detectar y notificar los errores de inmediato. Déjalo fallar agrega la mitad del lado del supervisor: reiniciar en un estado limpio. Un [Interruptor automático](../interruptor-automático/) protege a quienes llaman de una dependencia que falla; Déjalo fallar recupera al propio componente que falla.
 
 ## Usos conocidos
 
 - Los supervisores y los behaviours de Erlang/OTP, que son el origen del patrón y se usan en conmutadores de telecomunicaciones, sistemas de mensajería y bases de datos construidas sobre la máquina virtual BEAM.
 - El módulo `Supervisor` de Elixir, que ofrece las mismas estrategias (`:one_for_one`, `:one_for_all`, `:rest_for_one`) sobre el mismo entorno de ejecución.
-- Akka, cuyos actores son supervisados por sus padres y pueden reiniciarse, reanudarse o detenerse ante una falla.
+- Akka, cuyos actores son supervisados por sus padres y pueden reiniciarse, reanudarse o detenerse ante un fallo.
 - Kubernetes reinicia los contenedores que fallan según la política de reinicio del pod, con un retroceso creciente entre reinicios.
 - systemd reinicia los servicios que fallan con la configuración `Restart=` y limita las ráfagas de reinicios con `StartLimitBurst` y `StartLimitIntervalSec`.
 
 ## Patrones relacionados
 
-- [Árbol de supervisores](../árbol-de-supervisores/): organiza los supervisores de forma jerárquica para que las fallas escalen nivel por nivel.
+- [Árbol de supervisores](../árbol-de-supervisores/): organiza los supervisores de forma jerárquica para que los fallos escalen nivel por nivel.
 - [Falla rápido](../falla-rápido/): la mitad del trato que le toca al worker, que hace aparecer los errores de inmediato en lugar de continuar.
 - [Modelo de actores](../modelo-de-actores/): unidades aisladas que se comunican por mensajes, el hogar natural de Déjalo fallar.
 - [Temporizador de vigilancia](../temporizador-de-vigilancia/): reinicia un componente que se cuelga en lugar de caerse.
-- [Mamparo](../mamparo/): el aislamiento de recursos, que Déjalo fallar necesita para contener las fallas.
+- [Mamparo](../mamparo/): el aislamiento de recursos, que Déjalo fallar necesita para contener los fallos.
 - [Interruptor automático](../interruptor-automático/): protege a quienes llaman de una dependencia que falla mientras la dependencia se reinicia.
 - [Canal de mensajes muertos](../canal-de-mensajes-muertos/): a donde van los mensajes venenosos para que dejen de causar caídas.
-- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): expone los conteos de reinicios y la vida al supervisor de la plataforma.
+- [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): expone los recuentos de reinicios y la vida al supervisor de la plataforma.
 
 ## Referencias y lecturas adicionales
 

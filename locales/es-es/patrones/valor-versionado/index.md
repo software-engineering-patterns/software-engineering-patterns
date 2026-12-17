@@ -41,26 +41,26 @@ Permitir que un nodo de almacenamiento responda lecturas en un punto consistente
 
 ## Problema
 
-Un servicio de inventario guarda los niveles de existencias en un almacén de llave-valor replicado, una clave por almacén y SKU. Un informe nocturno suma las existencias de 40,000 claves, lo que tarda varios minutos. Mientras corre, los pedidos siguen apartando existencias y los envíos siguen moviendo artículos entre almacenes.
+Un servicio de inventario guarda los niveles de existencias en un almacén de clave-valor replicado, una clave por almacén y SKU. Un informe nocturno suma las existencias de 40 000 claves, lo que tarda varios minutos. Mientras corre, los pedidos siguen reservando existencias y los envíos siguen moviendo artículos entre almacenes.
 
 Con un almacenamiento que sobrescribe en su lugar, el informe lee el almacén A antes de una transferencia y el almacén B después de ella, así que diez unidades del SKU-42 se cuentan dos veces. La noche siguiente, ocurre lo contrario y diez unidades desaparecen. Finanzas no puede conciliar los números porque el informe nunca vio el almacén en ningún estado que haya existido de verdad.
 
-Al mismo tiempo, dos operadores corrigen el mismo conteo de existencias desde pantallas distintas. Ambos leen 120, uno resta 5 por daños y el otro suma 30 por un palé encontrada. La segunda escritura sobrescribe la primera, y el almacén termina en 150 en lugar de 145. Nada en los datos dice que se perdió una escritura.
+Al mismo tiempo, dos operadores corrigen el mismo recuento de existencias desde pantallas distintas. Ambos leen 120, uno resta 5 por daños y el otro suma 30 por un palé encontrado. La segunda escritura sobrescribe la primera, y el almacén termina en 150 en lugar de 145. Nada en los datos dice que se perdió una escritura.
 
-Ambos problemas vienen de la misma causa: el almacén olvida los valores viejos en el momento en que escribe los nuevos, y no registra ningún orden al que los clientes puedan referirse.
+Ambos problemas vienen de la misma causa: el almacén olvida los valores antiguos en el momento en que escribe los nuevos, y no registra ningún orden al que los clientes puedan referirse.
 
 ## Contexto y fuerzas
 
 - **Las lecturas largas necesitan una vista estable.** Los informes, los respaldos y las lecturas de varias claves deben ver un solo estado consistente, mientras las escrituras continúan.
-- **Los lectores no deberían bloquear a los escritores.** Bloquear 40,000 claves durante minutos no es opción para un inventario en vivo.
+- **Los lectores no deberían bloquear a los escritores.** Bloquear 40 000 claves durante minutos no es opción para un inventario en vivo.
 - **Los escritores concurrentes necesitan detección de conflictos.** Un escritor debe poder decir «aplica esto solo si nadie cambió la clave desde que la leí».
 - **Las réplicas y los observadores necesitan orden.** Los seguidores, las cachés y quienes se suscriben a los cambios necesitan saber qué actualización es más nueva y qué se perdieron.
-- **El almacenamiento es finito.** Conservar cada versión para siempre crece sin límite, así que las versiones viejas deben recolectarse como basura sin romper a los lectores que todavía las necesitan.
+- **El almacenamiento es finito.** Conservar cada versión para siempre crece sin límite, así que las versiones antiguas deben recolectarse como basura sin romper a los lectores que todavía las necesitan.
 - **Las versiones deben poder compararse entre claves.** Una instantánea abarca muchas claves, así que la versión tiene que ser un orden de todo el almacén, no un contador por clave.
 
 ## Solución
 
-Cambia la clave de almacenamiento de `key` al par `(key, version)`. Cada escritura crea una entrada nueva con la siguiente versión de un contador de todo el almacén (en un sistema de un solo líder, a menudo el índice del registro; en un sistema de varios nodos, una marca de tiempo de un [Reloj lógico híbrido](../reloj-lógico-híbrido/) o un [Reloj de Lamport](../reloj-de-lamport/)). Las entradas viejas se quedan hasta que la recolección de basura las quita.
+Cambia la clave de almacenamiento de `key` al par `(key, version)`. Cada escritura crea una entrada nueva con la siguiente versión de un contador de todo el almacén (en un sistema de un solo líder, a menudo el índice del registro; en un sistema de varios nodos, una marca de tiempo de un [Reloj lógico híbrido](../reloj-lógico-híbrido/) o un [Reloj de Lamport](../reloj-de-lamport/)). Las entradas antiguas se quedan hasta que la recolección de basura las quita.
 
 Los participantes son:
 
@@ -68,9 +68,9 @@ Los participantes son:
 - **Almacén versionado**: guarda las entradas ordenadas por clave y luego por versión, para que «la versión más reciente de la clave K en V o por debajo» sea una búsqueda rápida en una estructura ordenada (una skip list, un árbol B o un árbol de fusión estructurado en registro).
 - **Lector**: lee la versión más reciente, o lee en una versión de instantánea V, viendo cada clave como estaba en V.
 - **Escritor condicional**: escribe con una versión esperada y falla si la clave tiene una más nueva, lo que es compare-and-set.
-- **Compactador**: quita las versiones más viejas que la instantánea más vieja que alguien todavía necesita, una [Marca de agua baja](../marca-de-agua-baja/).
+- **Compactador**: quita las versiones más antiguas que la instantánea más antigua que alguien todavía necesita, una [Marca de agua baja](../marca-de-agua-baja/).
 
-Un borrado también es una escritura: guarda una versión lápida (tombstone), así que una instantánea tomada antes del borrado todavía ve el valor viejo.
+Un borrado también es una escritura: guarda una versión lápida (tombstone), así que una instantánea tomada antes del borrado todavía ve el valor antiguo.
 
 ## Estructura
 
@@ -89,7 +89,7 @@ flowchart LR
     C[Compactor] -.->|drop below low-water mark| V1
 ```
 
-Cada escritura a `stock:A:SKU-42` agrega una entrada. Un informe que empezó en la instantánea 300 ve la versión 205 en cada lectura, incluso después de que se escribe la versión 318. Una lectura actual ve la 318. El compactador quita la versión 101 una vez que ninguna instantánea activa es más vieja que la 205, porque entonces la versión 205 responde cada lectura que antes respondía la 101.
+Cada escritura a `stock:A:SKU-42` agrega una entrada. Un informe que empezó en la instantánea 300 ve la versión 205 en cada lectura, incluso después de que se escribe la versión 318. Una lectura actual ve la 318. El compactador quita la versión 101 una vez que ninguna instantánea activa es más antigua que la 205, porque entonces la versión 205 responde cada lectura que antes respondía la 101.
 
 ## Ejemplo
 
@@ -229,7 +229,7 @@ El informe ve ambos almacenes en la misma versión, así que la transferencia qu
 
 ## Cuándo no usarlo
 
-- Los datos son un solo contador o bandera que se actualiza a una tasa muy alta, y nadie lee los valores viejos. El historial de versiones entonces cuesta memoria y trabajo de compactación sin ningún beneficio.
+- Los datos son un solo contador o bandera que se actualiza a una tasa muy alta, y nadie lee los valores antiguos. El historial de versiones entonces cuesta memoria y trabajo de compactación sin ningún beneficio.
 - Las réplicas aceptan escrituras de forma independiente y necesitas detectar las actualizaciones concurrentes en lugar de ordenarlas. Un solo número de versión no puede expresar «estas dos ocurrieron de forma concurrente»; usa un [Vector de versiones](../vector-de-versiones/).
 - El negocio necesita un historial consultable de qué era cierto y cuándo, con rangos de tiempo válido. Eso es una [Tabla temporal](../tabla-temporal/) o un modelo bitemporal a nivel de aplicación, no versiones a nivel de almacenamiento que la compactación borrará.
 - Necesitas el historial completo de cambios como fuente de verdad. Eso es la [Fuente de eventos](../fuente-de-eventos/), que guarda los eventos en lugar de valores sucesivos.
@@ -239,18 +239,18 @@ El informe ve ambos almacenes en la misma versión, así que la transferencia qu
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los lectores nunca bloquean a los escritores, y los escritores nunca bloquean a los lectores | El almacenamiento crece hasta que la compactación quita las versiones viejas |
-| Instantáneas consistentes entre muchas claves | La compactación debe respetar la instantánea activa más vieja, lo que requiere rastrearla |
-| Compare-and-set detecta las actualizaciones perdidas | Los lectores de larga duración fijan versiones viejas e inflan el almacenamiento |
+| Los lectores nunca bloquean a los escritores, y los escritores nunca bloquean a los lectores | El almacenamiento crece hasta que la compactación quita las versiones antiguas |
+| Instantáneas consistentes entre muchas claves | La compactación debe respetar la instantánea activa más antigua, lo que requiere seguirla |
+| Compare-and-set detecta las actualizaciones perdidas | Los lectores de larga duración fijan versiones antiguas e inflan el almacenamiento |
 | Las versiones dan a las réplicas, las cachés y los observadores un orden común | Una fuente de versiones de todo el almacén puede volverse un punto de coordinación |
 | Base natural para las APIs de vigilancia y los flujos de cambios | Las lecturas deben buscar entre versiones, lo que cuesta más que una búsqueda simple |
 
-La tensión central es el historial contra el espacio. Mientras más versiones conserves, más tiempo pueden vivir las instantáneas, más atrás pueden reanudar los observadores y más conflictos puedes detectar, pero más almacenamiento y trabajo de compactación pagas. Fija una política de retención de forma explícita, como «conserva las versiones de la última hora» o «conserva todo lo que esté por encima de la instantánea abierta más vieja», y haz que los lectores largos terminen dentro de ella o fallen con claridad cuando su instantánea haya sido compactada. etcd, por ejemplo, devuelve un error cuando un cliente pide una revisión que ya se compactó.
+La tensión central es el historial contra el espacio. Cuantas más versiones conserves, más tiempo pueden vivir las instantáneas, más atrás pueden reanudar los observadores y más conflictos puedes detectar, pero más almacenamiento y trabajo de compactación pagas. Fija una política de retención de forma explícita, como «conserva las versiones de la última hora» o «conserva todo lo que esté por encima de la instantánea abierta más antigua», y haz que los lectores largos terminen dentro de ella o fallen con claridad cuando su instantánea haya sido compactada. etcd, por ejemplo, devuelve un error cuando un cliente pide una revisión que ya se compactó.
 
 ## Notas de implementación
 
 - **Valor versionado contra vector de versiones.** Un valor versionado usa una versión con orden total por escritura. Un [Vector de versiones](../vector-de-versiones/) conserva un contador por réplica para detectar las escrituras concurrentes en sistemas sin líder o con varios líderes. Usa valores versionados cuando un líder o un reloj den un orden total.
-- **Valor versionado contra bloqueo optimista fuera de línea.** Un [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) guarda una versión junto a un solo valor actual, solo para detectar conflictos. Los valores versionados también conservan los valores viejos, lo que hace posibles las lecturas de instantáneas.
+- **Valor versionado contra bloqueo optimista fuera de línea.** Un [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/) guarda una versión junto a un solo valor actual, solo para detectar conflictos. Los valores versionados también conservan los valores antiguos, lo que hace posibles las lecturas de instantáneas.
 - **Elegir la fuente de versiones.** En un sistema de un solo líder, el índice del [Registro replicado](../registro-replicado/) es una versión natural porque ya es un orden total. En un sistema con varios líderes o varias regiones, usa marcas de tiempo del [Reloj lógico híbrido](../reloj-lógico-híbrido/); Spanner usa marcas de tiempo de TrueTime con una [Espera acotada por reloj](../espera-acotada-por-reloj/).
 - **Codificación de claves.** Los motores de almacenamiento a menudo codifican `(key, version)` como una sola clave binaria con la versión invertida (por ejemplo, el máximo menos la versión), para que la versión más nueva quede primero en el orden y una búsqueda la encuentre de inmediato.
 - **Lápidas.** Los borrados deben ser versiones, o las lecturas de instantáneas anteriores al borrado verían por error nada. Descarta las lápidas solo cuando caigan por debajo de la marca de agua baja.
@@ -259,18 +259,18 @@ La tensión central es el historial contra el espacio. Mientras más versiones c
 
 ## Usos conocidos
 
-- etcd conserva un espacio de claves multiversión con una revisión de todo el almacén; los clientes pueden leer en una revisión, vigilar desde una revisión y compactar las revisiones viejas.
+- etcd conserva un espacio de claves multiversión con una revisión de todo el almacén; los clientes pueden leer en una revisión, vigilar desde una revisión y compactar las revisiones antiguas.
 - PostgreSQL implementa MVCC conservando varias versiones de las filas, y `VACUUM` quita las que ninguna transacción puede ver.
 - Google Bigtable guarda varias versiones con marca de tiempo por celda y recolecta la basura por cantidad o por antigüedad.
 - Google Spanner y CockroachDB guardan los valores con marcas de tiempo y atienden lecturas de instantáneas en una marca de tiempo.
-- Apache ZooKeeper conserva un número de versión por znode para las actualizaciones condicionales, aunque no los valores viejos.
+- Apache ZooKeeper conserva un número de versión por znode para las actualizaciones condicionales, aunque no los valores antiguos.
 
 ## Patrones relacionados
 
 - [Vector de versiones](../vector-de-versiones/): detecta las actualizaciones concurrentes entre réplicas, donde una sola versión no puede.
 - [Reloj de Lamport](../reloj-de-lamport/) y [Reloj lógico híbrido](../reloj-lógico-híbrido/): fuentes de versiones en sistemas de varios nodos.
 - [Lecturas en seguidores](../lecturas-en-seguidores/): usa las versiones para atender lecturas en la última versión vista por un cliente o después de ella.
-- [Marca de agua baja](../marca-de-agua-baja/): decide qué versiones viejas puede quitar la compactación.
+- [Marca de agua baja](../marca-de-agua-baja/): decide qué versiones antiguas puede quitar la compactación.
 - [Bloqueo optimista fuera de línea](../bloqueo-optimista-fuera-de-línea/): usa una versión solo para detectar conflictos.
 - [Tabla temporal](../tabla-temporal/): historial a nivel de aplicación con rangos de tiempo.
 - [Fuente de eventos](../fuente-de-eventos/): conserva los propios cambios como registro de la verdad.

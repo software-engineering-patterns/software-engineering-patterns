@@ -41,7 +41,7 @@ Expresar un cómputo como un pipeline de transformaciones con buenos nombres, pa
 
 ## Problema
 
-Un negocio de suscripciones calcula los ingresos mensuales por nivel de cliente para su tablero de finanzas. La primera versión es un ciclo:
+Un negocio de suscripciones calcula los ingresos mensuales por nivel de cliente para su panel de finanzas. La primera versión es un bucle:
 
 ```typescript
 function revenueByTier(orders: Order[]) {
@@ -59,9 +59,9 @@ function revenueByTier(orders: Order[]) {
 }
 ```
 
-Funciona. Pero el equipo de finanzas ahora quiere que se resten los reembolsos, y el equipo de soporte quiere el mismo filtro de «pagado, en USD» para su informe de cancelaciones, y el equipo de crecimiento quiere totales por canal de adquisición en lugar de por nivel. Cada solicitud significa copiar el ciclo y editar su parte de en medio. La regla «el total neto de un pedido es líneas menos descuento» existe en cuatro copias ligeramente distintas. Las reglas de filtrado están enterradas en sentencias `continue`. Nada puede reutilizarse porque cada paso está soldado a las variables del ciclo que lo rodean.
+Funciona. Pero el equipo de finanzas ahora quiere que se resten los reembolsos, y el equipo de soporte quiere el mismo filtro de «pagado, en USD» para su informe de cancelaciones, y el equipo de crecimiento quiere totales por canal de adquisición en lugar de por nivel. Cada solicitud significa copiar el bucle y editar su parte de en medio. La regla «el total neto de un pedido es líneas menos descuento» existe en cuatro copias ligeramente distintas. Las reglas de filtrado están enterradas en sentencias `continue`. Nada puede reutilizarse porque cada paso está soldado a las variables del bucle que lo rodean.
 
-Reescribir el ciclo con `filter`, `map` y `reduce` ayuda, y esa es la refactorización [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/). El estilo sin puntos va un paso más allá: una vez que cada paso es una función con nombre, el pipeline mismo puede definirse sin mencionar nunca `orders`, y el pipeline se vuelve un valor reutilizable.
+Reescribir el bucle con `filter`, `map` y `reduce` ayuda, y esa es la refactorización [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/). El estilo sin puntos va un paso más allá: una vez que cada paso es una función con nombre, el pipeline mismo puede definirse sin mencionar nunca `orders`, y el pipeline se vuelve un valor reutilizable.
 
 ## Contexto y fuerzas
 
@@ -74,7 +74,7 @@ Reescribir el ciclo con `filter`, `map` y `reduce` ayuda, y esa es la refactoriz
 
 ## Solución
 
-Construye funciones pequeñas de un solo propósito que reciban un argumento y devuelvan un resultado. Haz que los auxiliares que necesitan configuración devuelvan funciones así: `filter(isPaid)` devuelve una función que espera un arreglo. Luego define el comportamiento más grande componiendo esas funciones, normalmente con un `flow` de izquierda a derecha (también llamado `pipe` o `>>`) para que el código se lea en el orden en que se ejecuta. La definición final no menciona su argumento en absoluto.
+Construye funciones pequeñas de un solo propósito que reciban un argumento y devuelvan un resultado. Haz que los auxiliares que necesitan configuración devuelvan funciones así: `filter(isPaid)` devuelve una función que espera un array. Luego define el comportamiento más grande componiendo esas funciones, normalmente con un `flow` de izquierda a derecha (también llamado `pipe` o `>>`) para que el código se lea en el orden en que se ejecuta. La definición final no menciona su argumento en absoluto.
 
 Los participantes son:
 

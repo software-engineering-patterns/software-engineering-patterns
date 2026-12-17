@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Existe una dependencia circular cuando el módulo A depende del módulo B y B, directamente o a través de otros módulos, depende de vuelta de A. Los módulos del ciclo dejan de ser unidades separadas: no puedes compilar, probar, publicar ni razonar sobre uno sin los demás, así que en la práctica forman un solo módulo grande con fronteras internas engañosas. En JavaScript y TypeScript, los ciclos también causan bugs reales en tiempo de ejecución, porque el orden en que se inicializan los módulos se vuelve significativo y puede dejar importaciones en `undefined`.
+Existe una dependencia circular cuando el módulo A depende del módulo B y B, directamente o a través de otros módulos, depende de vuelta de A. Los módulos del ciclo dejan de ser unidades separadas: no puedes compilar, probar, publicar ni razonar sobre uno sin los demás, así que en la práctica forman un solo módulo grande con fronteras internas engañosas. En JavaScript y TypeScript, los ciclos también causan bugs reales en tiempo de ejecución, porque el orden en que se inicializan los módulos pasa a ser significativo y puede dejar importaciones en `undefined`.
 
 ## También conocido como
 
@@ -37,12 +37,12 @@ Dependencia cíclica, ciclo de dependencias. Cuando los miembros de un ciclo son
 
 ## Síntomas
 
-- **Las herramientas lo reportan.** `madge --circular`, dependency-cruiser, la regla de ESLint `import/no-cycle` o la vista de grafo de tu sistema de compilación listan ciclos. En las bases de código grandes, la primera ejecución a menudo encuentra docenas.
+- **Las herramientas lo detectan.** `madge --circular`, dependency-cruiser, la regla de ESLint `import/no-cycle` o la vista de grafo de tu sistema de compilación listan ciclos. En las bases de código grandes, la primera ejecución a menudo encuentra docenas.
 - **`undefined` al importar.** Un valor importado de otro módulo es `undefined`, o recibes «ReferenceError: Cannot access 'X' before initialization», y el error desaparece o se mueve cuando alguien reordena las importaciones.
-- **Pruebas que necesitan media base de código.** Probar un módulo pequeño extrae una larga cadena de importaciones que se cierra sobre sí misma, así que simular una de ellas no basta.
+- **Pruebas que necesitan media base de código.** Probar un módulo pequeño arrastra una larga cadena de importaciones que se cierra sobre sí misma, así que simular una de ellas no basta.
 - **Paquetes que se deben publicar juntos.** En un monorepo, publicar `billing` requiere una versión nueva de `customers`, que requiere un `billing` nuevo. Ninguno puede moverse primero.
-- **Trucos en el orden de compilación.** Referencias de proyecto o pasos de compilación que deben correr dos veces, o un archivo `types-only` creado para romper un ciclo que el compilador rechazó.
-- **Correcciones del tipo «solo impórtalo de forma diferida».** Un `require()` dentro del cuerpo de una función o un `import()` dinámico agregado únicamente para esquivar un ciclo.
+- **Trucos en el orden de compilación.** Referencias de proyecto o pasos de compilación que deben ejecutarse dos veces, o un archivo `types-only` creado para romper un ciclo que el compilador rechazó.
+- **Correcciones del tipo «solo impórtalo de forma diferida».** Un `require()` dentro del cuerpo de una función o un `import()` dinámico añadido únicamente para esquivar un ciclo.
 
 ## Causas
 
@@ -50,17 +50,17 @@ Dependencia cíclica, ciclo de dependencias. Cuando los miembros de un ciclo son
 - **Callbacks conectados de forma directa.** Un módulo de bajo nivel necesita notificar a uno de alto nivel, así que lo importa, mientras que el módulo de alto nivel ya importa al de bajo nivel.
 - **Módulos de utilidades que crecen.** Un módulo `utils` o `common` empieza a depender de módulos de dominio porque un ayudante necesitaba un tipo, y cada módulo de dominio ya depende de `utils`.
 - **Archivos barril.** Los archivos `index.ts` que reexportan todo facilitan importar `../orders` desde dentro de las propias dependencias de `orders` sin darse cuenta.
-- **Erosión gradual.** En un sistema grande, un desarrollador agrega una importación conveniente sin ver que el camino inverso existe cinco módulos más allá. Lakos observó este tipo de dependencia física cíclica accidental como un problema central de los sistemas grandes en C++.
+- **Erosión gradual.** En un sistema grande, un desarrollador añade una importación conveniente sin ver que el camino inverso existe cinco módulos más allá. Lakos observó este tipo de dependencia física cíclica accidental como un problema central de los sistemas grandes en C++.
 - **Responsabilidad mal ubicada.** Una función vive en el módulo A pero trata sobre todo de los datos de B, así que los llamadores de B importan A, y A importa B. Esto es [Envidia de funcionalidad](../envidia-de-funcionalidad/) a escala de módulo.
 
 ## Consecuencias
 
 - **El ciclo es la unidad.** Cada módulo de un ciclo se debe entender, compilar y probar junto con los demás. Martin describe el efecto: el ciclo forma un solo componente grande, y un cambio en cualquier miembro puede afectarlos a todos.
-- **Bugs por el orden de inicialización.** Los módulos de ECMAScript evalúan las dependencias antes que los dependientes. En un ciclo eso no puede funcionar para todos, así que un módulo corre primero y ve sin inicializar las exportaciones del otro. Que falle o no depende de qué módulo importó primero la aplicación.
+- **Bugs por el orden de inicialización.** Los módulos de ECMAScript evalúan las dependencias antes que los dependientes. En un ciclo eso no puede funcionar para todos, así que un módulo se ejecuta primero y ve sin inicializar las exportaciones del otro. Que falle o no depende de qué módulo importó primero la aplicación.
 - **La reutilización es imposible.** No puedes extraer `pricing` a una biblioteca si depende de `orders`, que depende de `pricing`.
 - **Compilaciones lentas y frágiles.** Los compiladores incrementales y las cachés de compilación pierden eficacia cuando un cambio en un módulo invalida cada módulo de su ciclo.
-- **Fugas de memoria en algunos entornos de ejecución.** A nivel de objetos, los ciclos de referencias vencen a los recolectores basados puramente en el [conteo de referencias](https://en.wikipedia.org/wiki/Reference_counting). Los motores de JavaScript usan recolectores por rastreo y manejan esto, pero las cachés y los listeners de eventos que enlazan objetos en ambos sentidos todavía se mantienen vivos unos a otros.
-- **La erosión se acelera.** Una vez que existe un ciclo, agregar otra arista dentro de él no cuesta nada, así que los ciclos crecen hasta que partes grandes del sistema son una sola maraña, un camino hacia una [Gran bola de lodo](../gran-bola-de-lodo/).
+- **Fugas de memoria en algunos entornos de ejecución.** A nivel de objetos, los ciclos de referencias vencen a los recolectores basados puramente en el [recuento de referencias](https://en.wikipedia.org/wiki/Reference_counting). Los motores de JavaScript usan recolectores por trazado y gestionan esto, pero las cachés y los listeners de eventos que enlazan objetos en ambos sentidos todavía se mantienen vivos unos a otros.
+- **La erosión se acelera.** Una vez que existe un ciclo, añadir otra arista dentro de él no cuesta nada, así que los ciclos crecen hasta que partes grandes del sistema son una sola maraña, un camino hacia una [Gran bola de lodo](../gran-bola-de-lodo/).
 
 ## Ejemplo
 
@@ -113,7 +113,7 @@ import { Customer } from "./customers.js"; // customers.ts imports invoices.ts, 
 // ReferenceError: Cannot access 'WALK_IN' before initialization
 ```
 
-El orden de evaluación lo decide todo. Si la aplicación importa primero `invoices.ts`, `invoices.ts` espera a que `customers.ts` termine, `WALK_IN` existe y todo está bien. Si importa primero `customers.ts`, el cargador arranca `invoices.ts` antes de que `customers.ts` haya corrido, `WALK_IN` sigue en su zona muerta temporal y la aplicación se cae al arrancar. Un cambio de apariencia inofensiva en el orden de las importaciones de `main.ts`, o una prueba nueva que importa `customers.ts` directamente, alterna entre los dos casos. Los empaquetadores y CommonJS muestran la misma clase de bug, a veces como un `undefined` silencioso en lugar de un error. Más allá de la caída, el problema de diseño sigue ahí: no puedes probar las verificaciones de crédito sin cargar las facturas, ni las fechas de vencimiento de las facturas sin cargar los clientes.
+El orden de evaluación lo decide todo. Si la aplicación importa primero `invoices.ts`, `invoices.ts` espera a que `customers.ts` termine, `WALK_IN` existe y todo está bien. Si importa primero `customers.ts`, el cargador arranca `invoices.ts` antes de que `customers.ts` se haya ejecutado, `WALK_IN` sigue en su zona muerta temporal y la aplicación se cae al arrancar. Un cambio de apariencia inofensiva en el orden de las importaciones de `main.ts`, o una prueba nueva que importa `customers.ts` directamente, alterna entre los dos casos. Los empaquetadores y CommonJS muestran la misma clase de bug, a veces como un `undefined` silencioso en lugar de un error. Más allá de la caída, el problema de diseño sigue ahí: no puedes probar las verificaciones de crédito sin cargar las facturas, ni las fechas de vencimiento de las facturas sin cargar los clientes.
 
 ## Solución refactorizada
 
@@ -184,7 +184,7 @@ console.log(acme.canBuy(200_000, ledger)); // false
 
 El grafo ahora va de `main` a `invoices` a `customers`, sin camino de vuelta. El orden de las importaciones ya no importa. `Customer` se puede probar con un `BalanceSource` falso de una línea. Si un módulo futuro de informes necesita los saldos de los clientes, depende de `BalanceSource`, no de las facturas.
 
-Mantenlo así con herramientas. Agrega `import/no-cycle` a ESLint, o corre `madge --circular src` o dependency-cruiser en CI (integración continua) para que un ciclo nuevo haga fallar la compilación. En un monorepo, declara las direcciones de dependencia permitidas entre paquetes (varias herramientas de monorepo soportan reglas de fronteras entre módulos) para que el grafo se mantenga en capas. Para una base de código existente con muchos ciclos, registra los ciclos actuales como línea base, falla solo con los nuevos y quita los viejos a medida que los toques. Encontrar ciclos es un problema de grafos: los ciclos son las [componentes fuertemente conexas](https://en.wikipedia.org/wiki/Strongly_connected_component) del grafo de módulos, que el algoritmo de Tarjan encuentra en tiempo lineal.
+Mantenlo así con herramientas. Añade `import/no-cycle` a ESLint, o ejecuta `madge --circular src` o dependency-cruiser en CI (integración continua) para que un ciclo nuevo haga fallar la compilación. En un monorepo, declara las direcciones de dependencia permitidas entre paquetes (varias herramientas de monorepo admiten reglas de fronteras entre módulos) para que el grafo se mantenga en capas. Para una base de código existente con muchos ciclos, registra los ciclos actuales como línea base, falla solo con los nuevos y quita los antiguos a medida que los toques. Encontrar ciclos es un problema de grafos: los ciclos son las [componentes fuertemente conexas](https://en.wikipedia.org/wiki/Strongly_connected_component) del grafo de módulos, que el algoritmo de Tarjan encuentra en tiempo lineal.
 
 ## Cuándo usarlo
 
@@ -199,15 +199,15 @@ Los ciclos son aceptables en unos cuantos lugares acotados:
 
 - **Entre paquetes, bibliotecas o unidades desplegables.** Aquí los ciclos impiden el versionado y la publicación independientes, lo que anula el propósito de separarlos.
 - **A través de capas arquitectónicas.** Si la capa de dominio importa de la capa web, la [Arquitectura en capas](../arquitectura-en-capas/) se derrumbó en silencio.
-- **Cuando cualquier módulo del ciclo corre código al cargarse.** Las constantes de nivel superior, los registros y los decoradores hacen que importe el orden de inicialización, y los ciclos lo vuelven impredecible.
+- **Cuando cualquier módulo del ciclo ejecuta código al cargarse.** Las constantes de nivel superior, los registros y los decoradores hacen que importe el orden de inicialización, y los ciclos lo hacen impredecible.
 - **Cuando el ciclo pasa por un módulo compartido `utils` o `common`.** Esos módulos deberían ser hojas que no dependen de nada de tu dominio.
-- **Cuando distintos equipos son dueños de distintos miembros del ciclo.** Cada cambio necesita entonces coordinación entre equipos, que es el costo que se suponía que la modularidad iba a quitar.
+- **Cuando distintos equipos son dueños de distintos miembros del ciclo.** Cada cambio necesita entonces coordinación entre equipos, que es el coste que se suponía que la modularidad iba a quitar.
 
 ## Patrones relacionados
 
 - [Principio de dependencias acíclicas](../principio-de-dependencias-acíclicas/): el principio que viola este antipatrón; el grafo de componentes no debe tener ciclos.
 - [Principio de inversión de dependencias](../principio-de-inversión-de-dependencias/): la técnica principal para invertir una arista de un ciclo.
-- [Interfaz separada](../interfaz-separada/): pone una interfaz en el módulo del cliente y la implementación en otro lado, que es como se organiza físicamente la inversión.
+- [Interfaz separada](../interfaz-separada/): pone una interfaz en el módulo del cliente y la implementación en otro sitio, que es como se organiza físicamente la inversión.
 - [Observador](../observador/): reemplaza una dependencia de callback con una suscripción, quitando la arista inversa.
 - [Principio de dependencias estables](../principio-de-dependencias-estables/): te dice en qué dirección debería apuntar la arista que queda, hacia el módulo más estable.
 - [Arquitectura en capas](../arquitectura-en-capas/): una estructura que prohíbe las dependencias hacia arriba, y así prohíbe por construcción la mayoría de los ciclos.
@@ -216,7 +216,7 @@ Los ciclos son aceptables en unos cuantos lugares acotados:
 
 ## Referencias y lecturas adicionales
 
-- John Lakos, *Large-Scale C++ Software Design*, Addison-Wesley, 1996. La nivelación y los costos de las dependencias físicas cíclicas. <https://www.informit.com/store/large-scale-c-plus-plus-software-design-9780201633627>
+- John Lakos, *Large-Scale C++ Software Design*, Addison-Wesley, 1996. La nivelación y los costes de las dependencias físicas cíclicas. <https://www.informit.com/store/large-scale-c-plus-plus-software-design-9780201633627>
 - Robert C. Martin, *Agile Software Development, Principles, Patterns, and Practices*, Prentice Hall, 2002. El principio de dependencias acíclicas y las técnicas para romper ciclos.
 - Robert C. Martin, *Clean Architecture: A Craftsman's Guide to Software Structure and Design*, Prentice Hall, 2017. Los principios de componentes, incluidas las dependencias acíclicas.
 - Hayden Melton y Ewan Tempero, «An empirical study of cycles among classes in Java», *Empirical Software Engineering* 12(4), 2007. Encuentra que los ciclos están muy extendidos en bases de código Java reales. <https://doi.org/10.1007/s10664-006-9033-1>

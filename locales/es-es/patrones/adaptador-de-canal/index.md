@@ -41,9 +41,9 @@ Permitir que una aplicación participe en la mensajería sin modificarla, coloca
 
 ## Problema
 
-Un minorista opera un sistema de gestión de almacenes (WMS) que compró hace quince años. Funciona, el personal del almacén lo conoce y nadie puede cambiar su código. Expone una base de datos SQL y una pequeña API HTTP para crear reservas de inventario. Todo lo demás en la empresa se ha movido a [middleware orientado a mensajes](https://en.wikipedia.org/wiki/Message-oriented_middleware): el servicio de pedidos publica `OrderPlaced`, y el servicio de notificaciones a clientes espera `ShipmentDispatched` para enviar por correo los números de rastreo.
+Un minorista opera un sistema de gestión de almacenes (WMS) que compró hace quince años. Funciona, el personal del almacén lo conoce y nadie puede cambiar su código. Expone una base de datos SQL y una pequeña API HTTP para crear reservas de inventario. Todo lo demás en la empresa se ha movido a [middleware orientado a mensajes](https://en.wikipedia.org/wiki/Message-oriented_middleware): el servicio de pedidos publica `OrderPlaced`, y el servicio de notificaciones a clientes espera `ShipmentDispatched` para enviar por correo los números de seguimiento.
 
-El WMS no puede publicar nada. Los envíos aparecen como filas en su tabla `shipments` cuando quien empaca escanea un paquete. Tampoco puede consumir nada: la única forma de apartar inventario es llamar a su API.
+El WMS no puede publicar nada. Los envíos aparecen como filas en su tabla `shipments` cuando quien embala escanea un paquete. Tampoco puede consumir nada: la única forma de reservar inventario es llamar a su API.
 
 Las soluciones alternativas obvias son malas. Enseñarle al servicio de pedidos a llamar directamente a la API del WMS lo acopla a una interfaz heredada y a la disponibilidad del WMS. Hacer que el servicio de notificaciones consulte periódicamente la base de datos del WMS esparce el conocimiento de un esquema propietario en un servicio moderno, y el siguiente consumidor que necesite datos de envíos volverá a consultarla. Cambiar el WMS no es una opción.
 
@@ -54,7 +54,7 @@ Las soluciones alternativas obvias son malas. Enseñarle al servicio de pedidos 
 - **Los consumidores quieren mensajes, no esa interfaz.** Quieren eventos y comandos bien definidos en canales, independientes de los detalles internos de la aplicación.
 - **El modelo de datos de la aplicación se filtra.** Sin una frontera, los nombres propietarios de tablas y campos se esparcen en cada consumidor.
 - **La observación es imperfecta.** La consulta periódica se pierde estados intermedios y agrega retraso; los triggers y los logs de cambios requieren privilegios en la base de datos; las APIs pueden no exponer lo que necesitas.
-- **Fallas en ambos lados.** El adaptador debe lidiar con que la aplicación esté caída, con que el sistema de mensajería esté caído y con las caídas entre leer y publicar.
+- **Fallos en ambos lados.** El adaptador debe lidiar con que la aplicación esté caída, con que el sistema de mensajería esté caído y con las caídas entre leer y publicar.
 
 ## Solución
 
@@ -189,7 +189,7 @@ export class ShipmentSourceAdapter {
 }
 ```
 
-La mitad de entrada consume comandos de reserva y llama a la API del WMS. También traduce los errores: un 409 del WMS significa «ya apartado», lo cual es un éxito para un consumidor de al menos una vez.
+La mitad de entrada consume comandos de reserva y llama a la API del WMS. También traduce los errores: un 409 del WMS significa «ya reservado», lo cual es un éxito para un consumidor de al menos una vez.
 
 ```typescript
 interface ReserveStock {
@@ -257,13 +257,13 @@ Los nombres heredados (`SHIP_ID`, `ORD_REF`, `RSV_REF`) nunca salen del adaptado
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Integra aplicaciones sin cambiarlas | Otro componente que desplegar, monitorear y mantener en ejecución |
+| Integra aplicaciones sin cambiarlas | Otro componente que desplegar, supervisar y mantener en ejecución |
 | Mantiene los modelos propietarios fuera de los consumidores | Los adaptadores a nivel de datos se rompen cuando el proveedor cambia el esquema |
 | Un adaptador sirve a muchos consumidores | La consulta periódica agrega latencia y carga; la captura de datos de cambios necesita privilegios |
 | Existen conectores listos para usar para los sistemas comunes | El adaptador solo puede publicar lo que puede observar; la intención a menudo se pierde |
-| Aísla del bus las fallas del sistema heredado | Son posibles los duplicados y los huecos alrededor de las caídas, y deben tomarse en cuenta en el diseño |
+| Aísla del bus los fallos del sistema heredado | Son posibles los duplicados y los huecos alrededor de las caídas, y deben tenerse en cuenta en el diseño |
 
-La tensión central está entre no ser intrusivo y la fidelidad. Cuanto menos tocas la aplicación, menos sabes de lo que realmente pasó dentro de ella. Una fila que cambió de estado de `PK` a `DS` te dice el estado final, no que quien empacaba corrigió un error en medio. Los adaptadores de capas más altas (API, eventos de la aplicación) llevan más significado pero necesitan más cooperación; los adaptadores de capas más bajas (base de datos, archivos) siempre están disponibles pero solo ven datos. Elige la capa más alta que permita la aplicación, y acepta que un adaptador de canal es una frontera de confianza: valida lo que lees, porque la aplicación nunca le prometió a nadie que sería consistente para lectores externos.
+La tensión central está entre no ser intrusivo y la fidelidad. Cuanto menos tocas la aplicación, menos sabes de lo que realmente pasó dentro de ella. Una fila que cambió de estado de `PK` a `DS` te dice el estado final, no que quien embalaba corrigió un error en medio. Los adaptadores de capas más altas (API, eventos de la aplicación) llevan más significado pero necesitan más cooperación; los adaptadores de capas más bajas (base de datos, archivos) siempre están disponibles pero solo ven datos. Elige la capa más alta que permita la aplicación, y acepta que un adaptador de canal es una frontera de confianza: valida lo que lees, porque la aplicación nunca le prometió a nadie que sería consistente para lectores externos.
 
 ## Notas de implementación
 
@@ -273,7 +273,7 @@ La tensión central está entre no ser intrusivo y la fidelidad. Cuanto menos to
 - **Mantén la traducción en el borde.** Mapea a un [Modelo de datos canónico](../modelo-de-datos-canónico/) dentro del adaptador, para que los consumidores nunca vean códigos heredados.
 - **Haz idempotente el lado de entrada.** Pásale a la aplicación una referencia estable (como `RSV_REF` arriba) para que los comandos reentregados no creen efectos duplicados.
 - **Respeta la capacidad de la aplicación.** Un adaptador de entrada puede saturar un sistema heredado durante un atraso. Limita la concurrencia y la tasa.
-- **Expón la salud.** Reporta el retraso (tiempo desde la última consulta exitosa, antigüedad del punto de control) como métricas; un adaptador silencioso se ve igual que un día tranquilo de negocio.
+- **Expón la salud.** Informa del retraso (tiempo desde la última consulta exitosa, antigüedad del punto de control) como métricas; un adaptador silencioso parece un día tranquilo de negocio.
 
 ## Usos conocidos
 

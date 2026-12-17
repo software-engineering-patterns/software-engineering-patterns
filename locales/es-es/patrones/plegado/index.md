@@ -34,7 +34,7 @@ related:
 
 ## Resumen
 
-Un plegado recorre una estructura de datos y combina sus elementos en un solo resultado, usando una función que aportas para cada tipo de elemento y un valor inicial para el caso vacío. `Array.prototype.reduce` es el plegado que todo el mundo conoce, pero la idea aplica a cualquier estructura recursiva: árboles, sintaxis de expresiones, registros de eventos. Una vez que escribes un plegado para una estructura, la mayoría de los ciclos sobre ella se vuelven una elección de funciones de combinación en lugar de un recorrido escrito a mano.
+Un plegado recorre una estructura de datos y combina sus elementos en un solo resultado, usando una función que aportas para cada tipo de elemento y un valor inicial para el caso vacío. `Array.prototype.reduce` es el plegado que todo el mundo conoce, pero la idea aplica a cualquier estructura recursiva: árboles, sintaxis de expresiones, registros de eventos. Una vez que escribes un plegado para una estructura, la mayoría de los bucles sobre ella se vuelven una elección de funciones de combinación en lugar de un recorrido escrito a mano.
 
 ## También conocido como
 
@@ -46,11 +46,11 @@ Separar cómo se recorre una estructura recursiva de lo que se calcula durante e
 
 ## Problema
 
-Un servicio de inventario guarda los productos en un árbol de categorías: «Cocina» contiene «Utensilios» y «Electrodomésticos pequeños», «Utensilios» contiene «Sartenes» y «Ollas», y los productos cuelgan de cada nivel. El negocio no deja de hacer preguntas nuevas sobre ese árbol. ¿Cuál es el valor total del inventario bajo «Cocina»? ¿Qué categorías no tienen productos a ninguna profundidad? ¿Qué tan profundo es el árbol, para que el renderizador del menú pueda planear su diseño? Renderiza el árbol como un menú de navegación anidado. Cuenta los productos con inventario bajo por categoría de primer nivel.
+Un servicio de inventario guarda los productos en un árbol de categorías: «Cocina» contiene «Utensilios» y «Electrodomésticos pequeños», «Utensilios» contiene «Sartenes» y «Ollas», y los productos cuelgan de cada nivel. El negocio no deja de hacer preguntas nuevas sobre ese árbol. ¿Cuál es el valor total del inventario bajo «Cocina»? ¿Qué categorías no tienen productos a ninguna profundidad? ¿Qué profundidad tiene el árbol, para que el renderizador del menú pueda planificar su diseño? Renderiza el árbol como un menú de navegación anidado. Cuenta los productos con inventario bajo por categoría de primer nivel.
 
-Cada pregunta se respondió con su propia función recursiva. Cada una reimplementa el recorrido: recursar en los hijos, manejar el caso de la hoja, combinar los resultados. Dos de ellas olvidaron que una categoría puede tener tanto productos como hijos. Una muta un contador compartido declarado fuera de la función, así que ejecutarla dos veces da una respuesta equivocada. Cuando el equipo agregó subcategorías «destacadas» guardadas en un segundo arreglo, cinco funciones necesitaban la misma corrección y solo tres la recibieron.
+Cada pregunta se respondió con su propia función recursiva. Cada una reimplementa el recorrido: recursar en los hijos, tratar el caso de la hoja, combinar los resultados. Dos de ellas olvidaron que una categoría puede tener tanto productos como hijos. Una muta un contador compartido declarado fuera de la función, así que ejecutarla dos veces da una respuesta equivocada. Cuando el equipo agregó subcategorías «destacadas» guardadas en un segundo array, cinco funciones necesitaban la misma corrección y solo tres la recibieron.
 
-Lo mismo pasa con las listas planas. El saldo de una cuenta bancaria, el total de comisiones y el número de sobregiros se calculan cada uno con un ciclo `for` separado sobre las mismas entradas del libro mayor, cada uno con sus propios acumuladores mutables, cada uno con un manejo ligeramente distinto de los tipos de entrada.
+Lo mismo pasa con las listas planas. El saldo de una cuenta bancaria, el total de comisiones y el número de sobregiros se calculan cada uno con un bucle `for` separado sobre las mismas entradas del libro mayor, cada uno con sus propios acumuladores mutables, cada uno con un tratamiento ligeramente distinto de los tipos de entrada.
 
 El recorrido es el mismo cada vez. Solo difiere el paso de combinación. Aun así el código mezcla los dos, así que cada pregunta nueva repite el recorrido y cada cambio a la estructura toca cada pregunta.
 
@@ -58,7 +58,7 @@ El recorrido es el mismo cada vez. Solo difiere el paso de combinación. Aun as�
 
 - **Las estructuras recursivas son comunes.** Las listas, los árboles, el JSON anidado, los árboles de sintaxis y los organigramas comparten la forma «un nodo está vacío o es un valor más nodos más pequeños».
 - **Las preguntas se multiplican más rápido que las estructuras.** Agregas cómputos nuevos sobre un árbol mucho con más frecuencia de lo que cambias la forma del árbol.
-- **La recursión escrita a mano es propensa a errores.** Olvidar un caso, manejar mal la estructura vacía o filtrar estado mutable son errores típicos.
+- **La recursión escrita a mano es propensa a errores.** Olvidar un caso, tratar mal la estructura vacía o filtrar estado mutable son errores típicos.
 - **Quienes leen quieren la intención, no la mecánica.** «Suma el valor del inventario» debería leerse así, no como una pila de variables de índice.
 - **El rendimiento y la profundidad de la pila importan.** Las estructuras profundas pueden desbordar la [pila de llamadas](https://en.wikipedia.org/wiki/Call_stack) de un recorrido recursivo ingenuo, y algunos lenguajes hacen mucho más barata una dirección de plegado que la otra.
 - **El paralelismo necesita estructura algebraica.** Dividir un plegado entre workers solo es seguro cuando el paso de combinación es asociativo.
@@ -71,12 +71,12 @@ Una forma útil de verlo: un plegado reemplaza cada constructor de los datos con
 
 Los participantes son:
 
-- **Estructura**: los datos recursivos, como un arreglo, una lista o un árbol de categorías.
+- **Estructura**: los datos recursivos, como un array, una lista o un árbol de categorías.
 - **Función de plegado**: el recorrido genérico, como `reduce` o `foldCategory`. Se escribe una vez por estructura.
 - **Álgebra**: las funciones por caso (y el valor inicial) que describen un cómputo. Álgebras distintas dan respuestas distintas a partir del mismo plegado.
 - **Resultado**: el único valor producido, que puede ser un número, una cadena, una estructura nueva o un registro de varios resúmenes a la vez.
 
-Las listas vienen con dos plegados. Un plegado por la izquierda (`reduce`) combina desde el primer elemento en adelante con un acumulador, y encaja de forma natural en un ciclo. Un plegado por la derecha (`reduceRight`, `foldr` de Haskell) combina desde el final, coincide con la estructura de la lista y, en los lenguajes perezosos, puede detenerse temprano o trabajar sobre listas infinitas.
+Las listas vienen con dos plegados. Un plegado por la izquierda (`reduce`) combina desde el primer elemento en adelante con un acumulador, y encaja de forma natural en un bucle. Un plegado por la derecha (`reduceRight`, `foldr` de Haskell) combina desde el final, coincide con la estructura de la lista y, en los lenguajes perezosos, puede detenerse temprano o trabajar sobre listas infinitas.
 
 ## Estructura
 
@@ -200,21 +200,21 @@ console.log(emptyCategories(kitchen)); // ["Pans", "Small Appliances"]
 console.log(renderMenu(kitchen));
 ```
 
-Agregar el arreglo de «subcategorías destacadas» del problema ahora es un cambio de una línea en `foldCategory`, y cada álgebra lo recibe automáticamente.
+Agregar el array de «subcategorías destacadas» del problema ahora es un cambio de una línea en `foldCategory`, y cada álgebra lo recibe automáticamente.
 
 ## Cuándo usarlo
 
-- Calculas resúmenes (totales, conteos, máximos, salida renderizada) sobre una lista, un árbol u otra estructura recursiva.
+- Calculas resúmenes (totales, recuentos, máximos, salida renderizada) sobre una lista, un árbol u otra estructura recursiva.
 - Varios cómputos recorren la misma estructura, y quieres que el recorrido se escriba y se pruebe una vez.
-- Quieres funciones de paso puras y que se puedan probar en lugar de ciclos con acumuladores mutables.
+- Quieres funciones de paso puras y que se puedan probar en lugar de bucles con acumuladores mutables.
 - Reconstruyes el estado a partir de una secuencia de eventos o comandos, como en la fuente de eventos o un [Reductor](../reductor/) al estilo de Redux.
 - La operación de combinación es asociativa con un elemento neutro, así que el plegado puede dividirse entre hilos o máquinas.
 
 ## Cuándo no usarlo
 
-- Un simple ciclo `for...of` con un `break` temprano es más claro. `reduce` siempre visita cada elemento; si necesitas detenerte en la primera coincidencia, usa `find`, `some` o un ciclo.
-- La función de paso sería un bloque extenso que actualiza muchos campos no relacionados. Varias operaciones con nombre (`filter`, `map`, `sum`) o un ciclo simple suelen leerse mejor que un `reduce` denso.
-- Estás construyendo un arreglo o un objeto grande esparciendo el acumulador en cada paso (`[...acc, x]`). Eso es cuadrático; usa `map`, `flatMap` o un acumulador local mutable dentro de una función que se mantenga pura desde fuera.
+- Un simple bucle `for...of` con un `break` temprano es más claro. `reduce` siempre visita cada elemento; si necesitas detenerte en la primera coincidencia, usa `find`, `some` o un bucle.
+- La función de paso sería un bloque extenso que actualiza muchos campos no relacionados. Varias operaciones con nombre (`filter`, `map`, `sum`) o un bucle simple suelen leerse mejor que un `reduce` denso.
+- Estás construyendo un array o un objeto grande esparciendo el acumulador en cada paso (`[...acc, x]`). Eso es cuadrático; usa `map`, `flatMap` o un acumulador local mutable dentro de una función que se mantenga pura desde fuera.
 - La estructura es muy profunda y tu lenguaje carece de eliminación de llamadas de cola. Un plegado de árbol recursivo ingenuo puede desbordar la pila; usa una pila explícita o un [Trampolín](../trampolín/).
 - El recorrido de verdad necesita variar su orden o saltarse subárboles según los resultados hasta el momento. Un recorrido escrito a mano o un zipper puede ser más honesto que un álgebra retorcida.
 
@@ -222,7 +222,7 @@ Agregar el arreglo de «subcategorías destacadas» del problema ahora es un cam
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El recorrido se escribe y se prueba una vez por estructura | Las llamadas densas a `reduce` pueden ser más difíciles de leer que un ciclo equivalente |
+| El recorrido se escribe y se prueba una vez por estructura | Las llamadas densas a `reduce` pueden ser más difíciles de leer que un bucle equivalente |
 | Cada cómputo es un álgebra pequeña, pura y reutilizable | No hay salida temprana en un plegado estricto sin maquinaria extra |
 | Los cambios a la estructura se hacen en un solo lugar | Los plegados recursivos ingenuos pueden desbordar la pila con datos profundos |
 | Admite el razonamiento ecuacional y las demostraciones (la propiedad universal) | Los plegados por la izquierda y por la derecha difieren en rendimiento y pereza según el lenguaje |
@@ -256,7 +256,7 @@ La tensión central está entre la abstracción y lo directo. Un plegado nombra 
 - [Visitante](../visitante/): la forma orientada a objetos de definir operaciones sobre una estructura; un plegado es un visitante cuyos métodos devuelven valores en lugar de mutar estado.
 - [Tipo de datos algebraico](../tipo-de-datos-algebraico/): cada tipo de datos algebraico tiene un plegado que reemplaza cada constructor con una función.
 - [MapReduce](../mapreduce/): un plegado distribuido, con una fase map y una fase reduce asociativa.
-- [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/): la refactorización que a menudo convierte los ciclos con acumuladores en plegados y operaciones de colecciones relacionadas.
+- [Reemplazar bucle con pipeline](../reemplazar-bucle-con-pipeline/): la refactorización que a menudo convierte los bucles con acumuladores en plegados y operaciones de colecciones relacionadas.
 - [Trampolín](../trampolín/): evita que los plegados recursivos profundos desborden la pila.
 
 ## Referencias y lecturas adicionales

@@ -3,7 +3,7 @@ title: Historia de usuario
 slug: historia-de-usuario
 category: organizational
 kind: pattern
-summary: Describe una rebanada pequeña de funcionalidad desde el punto de vista de la persona que la quiere, como recordatorio de una conversación y de un conjunto de criterios de aceptación comprobables.
+summary: Describe una porción pequeña de funcionalidad desde el punto de vista de la persona que la quiere, como recordatorio de una conversación y de un conjunto de criterios de aceptación comprobables.
 aliases:
   - Historia
   - Historia de usuario ágil
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Una historia de usuario es una descripción corta de algo que quiere una persona usuaria, escrita en su lenguaje, lo bastante pequeña para terminarse en unos cuantos días. Es deliberadamente incompleta: la tarjeta es un recordatorio para tener una conversación, y los detalles que produce esa conversación se capturan como criterios de aceptación que le dicen a todos cuándo está terminada la historia. Las historias reemplazan el gran documento de requisitos con un flujo de rebanadas pequeñas, valiosas y comprobables.
+Una historia de usuario es una descripción corta de algo que quiere una persona usuaria, escrita en su lenguaje, lo bastante pequeña para terminarse en unos cuantos días. Es deliberadamente incompleta: la tarjeta es un recordatorio para tener una conversación, y los detalles que produce esa conversación se recogen como criterios de aceptación que le dicen a todos cuándo está terminada la historia. Las historias reemplazan el gran documento de requisitos con un flujo de porciones pequeñas, valiosas y comprobables.
 
 ## También conocido como
 
@@ -37,22 +37,22 @@ Historia (Story); historia de usuario ágil (Agile user story). Los equipos a me
 
 ## Intención
 
-Mantener los requisitos enfocados en el valor que recibe una persona real, dividir el trabajo en rebanadas que entreguen cada una algo usable, y llevar el detalle de un requisito de un documento a una conversación entre las personas que lo necesitan y las personas que lo construyen.
+Mantener los requisitos centrados en el valor que recibe una persona real, dividir el trabajo en porciones que entreguen cada una algo usable, y llevar el detalle de un requisito de un documento a una conversación entre las personas que lo necesitan y las personas que lo construyen.
 
 ## Problema
 
-Una cadena de supermercados quiere que los clientes pidan en línea y recojan en la tienda. El gerente de producto escribe una especificación de 40 páginas: horarios de recolección, sustituciones, notificaciones, retenciones de pago, pantallas de preparación de pedidos para el personal, registro de llegada en el cajón del aparcamiento. Ingeniería lo estima como un solo proyecto de cinco meses. A los tres meses, el equipo tiene un hermoso motor de reservación de horarios y nada que un cliente pueda usar. La especificación decía «el sistema deberá permitir al cliente seleccionar una ventana de recolección», pero nadie preguntó cuántas ventanas puede atender una tienda, así que el motor soporta ventanas de 15 minutos que las tiendas no pueden cumplir. El documento era preciso sobre las cosas equivocadas y callaba sobre las correctas.
+Una cadena de supermercados quiere que los clientes pidan en línea y recojan en la tienda. El responsable de producto escribe una especificación de 40 páginas: horarios de recogida, sustituciones, notificaciones, retenciones de pago, pantallas de preparación de pedidos para el personal, registro de llegada en el cajón del aparcamiento. Ingeniería lo estima como un solo proyecto de cinco meses. A los tres meses, el equipo tiene un hermoso motor de reserva de horarios y nada que un cliente pueda usar. La especificación decía «el sistema deberá permitir al cliente seleccionar una ventana de recogida», pero nadie preguntó cuántas ventanas puede atender una tienda, así que el motor admite ventanas de 15 minutos que las tiendas no pueden cumplir. El documento era preciso sobre las cosas equivocadas y callaba sobre las correctas.
 
-Los problemas de fondo son estructurales. Una especificación escrita por adelantado congela suposiciones antes de que alguien haya aprendido algo. Está organizada por componente del sistema, así que ninguna rebanada de ella vale la pena entregarse por sí sola. Y anima a quienes construyen a implementar las palabras en lugar de entender la necesidad, porque la persona que conocía la necesidad entregó un documento y se fue.
+Los problemas de fondo son estructurales. Una especificación escrita por adelantado congela suposiciones antes de que alguien haya aprendido algo. Está organizada por componente del sistema, así que ninguna porción de ella vale la pena entregarse por sí sola. Y anima a quienes construyen a implementar las palabras en lugar de entender la necesidad, porque la persona que conocía la necesidad entregó un documento y se fue.
 
 ## Contexto y fuerzas
 
-- **El valor llega solo cuando algo se entrega.** Un componente a medio construir no les da nada a las personas usuarias; una rebanada delgada de punta a punta les da algo hoy y te da retroalimentación.
+- **El valor llega solo cuando algo se entrega.** Un componente a medio construir no les da nada a las personas usuarias; una porción delgada de punta a punta les da algo hoy y te da retroalimentación.
 - **Las palabras escritas son un canal con pérdidas.** El entendimiento más rico de un requisito vive en la cabeza de las personas usuarias y de los expertos del dominio, y se transfiere mejor mediante la conversación y los ejemplos.
 - **Los planes necesitan unidades.** Los equipos igual tienen que estimar, priorizar y seguir el avance, así que necesitan unidades de trabajo lo bastante pequeñas y parecidas para compararlas.
 - **«Terminado» debe ser verificable.** Sin criterios acordados, «terminado» significa «el desarrollador dejó de teclear».
-- **Algo del detalle debe perdurar.** Las reglas reguladas, los casos límite y las decisiones tomadas en la conversación se tienen que escribir en algún lado, o la conversación se pierde.
-- **Las rebanadas pequeñas cuestan coordinación.** Dividir el trabajo muy fino crea más elementos que gestionar, y algunas rebanadas se sienten artificiales para los ingenieros que piensan en componentes.
+- **Algo del detalle debe perdurar.** Las reglas reguladas, los casos límite y las decisiones tomadas en la conversación se tienen que escribir en algún sitio, o la conversación se pierde.
+- **Las porciones pequeñas cuestan coordinación.** Dividir el trabajo muy fino crea más elementos que gestionar, y algunas porciones se sienten artificiales para los ingenieros que piensan en componentes.
 
 ## Solución
 
@@ -71,7 +71,7 @@ Los participantes son:
 - **El backlog**: una lista ordenada de historias, más detallada arriba y más gruesa hacia abajo (las historias grandes sin dividir por lo general se llaman épicas).
 - **Criterios de aceptación**: los ejemplos acordados que confirman la historia, comparados contra la [Definición de terminado](../definición-de-terminado/) del equipo para los estándares de calidad que aplican a cada historia.
 
-La jugada central es dividir. Cuando una historia es demasiado grande, divídela a lo largo del recorrido de la persona usuaria y no a lo largo de la arquitectura: «recoger un pedido en la tienda» se vuelve «reservar un horario de recolección de una lista diaria fija», luego «recibir un mensaje cuando el pedido esté listo», luego «registrar la llegada desde el aparcamiento». Cada rebanada atraviesa la interfaz de usuario, la lógica y los datos, así que cada una se puede entregar.
+La jugada central es dividir. Cuando una historia es demasiado grande, divídela a lo largo del recorrido de la persona usuaria y no a lo largo de la arquitectura: «recoger un pedido en la tienda» se convierte en «reservar un horario de recogida de una lista diaria fija», después «recibir un mensaje cuando el pedido esté listo», después «registrar la llegada desde el aparcamiento». Cada porción atraviesa la interfaz de usuario, la lógica y los datos, así que cada una se puede entregar.
 
 ## Estructura
 
@@ -89,7 +89,7 @@ flowchart LR
     Ship --> Need
 ```
 
-Una necesidad se vuelve una tarjeta y entra al backlog. Conforme sube a la cima, el equipo tiene la conversación, la divide si es demasiado grande y acuerda ejemplos concretos. Los ejemplos se vuelven pruebas automatizadas, la historia se construye hasta que pasan y se cumple la definición de terminado, y entregarla produce retroalimentación que crea necesidades nuevas. El ciclo es corto por diseño: días, no meses.
+Una necesidad se convierte en una tarjeta y entra al backlog. Conforme sube a la cima, el equipo tiene la conversación, la divide si es demasiado grande y acuerda ejemplos concretos. Los ejemplos se convierten en pruebas automatizadas, la historia se construye hasta que pasan y se cumple la definición de terminado, y entregarla produce retroalimentación que crea necesidades nuevas. El bucle es corto por diseño: días, no meses.
 
 ## Ejemplo
 
@@ -151,7 +151,7 @@ export function describe(story: UserStory): string {
 }
 ```
 
-Durante el refinamiento el equipo corre el lint sobre la parte de arriba del backlog. Es un punto de partida para la conversación, no una puerta:
+Durante el refinamiento el equipo ejecuta el lint sobre la parte de arriba del backlog. Es un punto de partida para la conversación, no una puerta:
 
 ```typescript
 const backlog: UserStory[] = [
@@ -195,9 +195,9 @@ for (const story of backlog) {
 // PICK-13 [T] no acceptance criteria; agree on concrete examples before starting
 ```
 
-PICK-13 es una tarea técnica disfrazada de historia. La corrección es incorporarla a PICK-12, cuya rebanada ya necesita un lugar para guardar los horarios.
+PICK-13 es una tarea técnica disfrazada de historia. La corrección es incorporarla a PICK-12, cuya porción ya necesita un lugar para guardar los horarios.
 
-La confirmación de PICK-12 se vuelve entonces ejecutable. Cada ejemplo de la conversación corresponde a una prueba, con las mismas palabras, usando el runner de pruebas integrado de Node:
+La confirmación de PICK-12 pasa a ser entonces ejecutable. Cada ejemplo de la conversación corresponde a una prueba, con las mismas palabras, usando el runner de pruebas integrado de Node:
 
 ```typescript
 import { test } from "node:test";
@@ -249,25 +249,25 @@ Los nombres de las pruebas citan el ID de la historia y el ejemplo, así que un 
 | Ventajas | Desventajas |
 | --- | --- |
 | Mantiene cada unidad de trabajo atada a una persona usuaria y a un beneficio | La tarjeta corta es fácil de confundir con todo el requisito |
-| Las rebanadas pequeñas se entregan temprano y producen retroalimentación | Dividir bien es una habilidad; las malas divisiones crean rebanadas que nadie puede usar |
+| Las porciones pequeñas se entregan temprano y producen retroalimentación | Dividir bien es una habilidad; las malas divisiones crean porciones que nadie puede usar |
 | La conversación transfiere el conocimiento tácito que los documentos pierden | Depende del acceso a las personas que tienen ese conocimiento |
 | Los criterios de aceptación dan una definición de terminado compartida y comprobable | El detalle repartido en muchas historias es difícil de ver como un todo |
-| Los tamaños comparables hacen posibles la planeación y el pronóstico | Los equipos pueden hacer trampa con los puntos o tratar la plantilla como un ritual |
+| Los tamaños comparables hacen posibles la planificación y el pronóstico | Los equipos pueden hacer trampa con los puntos o tratar la plantilla como un ritual |
 
-La tensión central está entre la conversación y la documentación. Las historias apuestan a que el entendimiento se construye hablando y se confirma con ejemplos, lo que funciona cuando la gente de producto y los ingenieros trabajan de cerca y el dominio se puede aprender. Batallan cuando el conocimiento está repartido entre muchas partes interesadas, cuando el sistema es tan grande que nadie puede ver el todo a partir de una pila de tarjetas, o cuando el equipo rota y las conversaciones se pierden. Conserva las historias como la unidad de entrega, y agrega el contexto persistente justo (un mapa de historias, un glosario del dominio, unas cuantas notas de arquitectura) para sostener el panorama general.
+La tensión central está entre la conversación y la documentación. Las historias apuestan a que el entendimiento se construye hablando y se confirma con ejemplos, lo que funciona cuando la gente de producto y los ingenieros trabajan de cerca y el dominio se puede aprender. Tienen dificultades cuando el conocimiento está repartido entre muchas partes interesadas, cuando el sistema es tan grande que nadie puede ver el todo a partir de una pila de tarjetas, o cuando el equipo rota y las conversaciones se pierden. Conserva las historias como la unidad de entrega, y añade el contexto persistente justo (un mapa de historias, un glosario del dominio, unas cuantas notas de arquitectura) para sostener el panorama general.
 
 ## Notas de implementación
 
-- **Divide en vertical.** Jugadas comunes para dividir: por paso del flujo de trabajo, por regla de negocio, por variación de datos, primero el camino feliz y después los casos límite, por «versión sencilla ahora, mejor versión después». Una historia que solo entrega una tabla de base de datos es una rebanada horizontal.
+- **Divide en vertical.** Jugadas comunes para dividir: por paso del flujo de trabajo, por regla de negocio, por variación de datos, primero el camino feliz y después los casos límite, por «versión sencilla ahora, mejor versión después». Una historia que solo entrega una tabla de base de datos es una porción horizontal.
 - **Escribe los criterios como ejemplos.** «Muestra la disponibilidad correctamente» no es comprobable; «quedan 2 de 20 muestra casi lleno» es una prueba.
 - **Refina justo a tiempo.** Detalla la parte de arriba del backlog con una o dos semanas de anticipación. Detallar la parte de abajo es un [Gran diseño por adelantado](../gran-diseño-por-adelantado/) con notas adhesivas.
-- **Mapea las historias.** El mapeo de historias de Jeff Patton acomoda las historias bajo los pasos de un recorrido de la persona usuaria, lo que recupera el panorama general que pierde un backlog plano y ayuda a elegir una primera entrega que funcione de punta a punta, muy parecida a un [Esqueleto ambulante](../esqueleto-ambulante/).
+- **Mapea las historias.** El mapeo de historias de Jeff Patton organiza las historias bajo los pasos de un recorrido de la persona usuaria, lo que recupera el panorama general que pierde un backlog plano y ayuda a elegir una primera entrega que funcione de punta a punta, muy parecida a un [Esqueleto ambulante](../esqueleto-ambulante/).
 - **No confíes de más en la plantilla.** «Como persona usuaria, quiero un botón» pasa la plantilla y no dice nada. Nombra un papel específico y un beneficio real.
-- **Estimen juntos.** Las técnicas de dimensionamiento relativo como el [planning poker](https://en.wikipedia.org/wiki/Planning_poker) son útiles sobre todo porque el desacuerdo saca a la luz los malentendidos temprano.
+- **Estimad juntos.** Las técnicas de dimensionamiento relativo como el [planning poker](https://en.wikipedia.org/wiki/Planning_poker) son útiles sobre todo porque el desacuerdo saca a la luz los malentendidos temprano.
 
 ## Usos conocidos
 
-- Extreme Programming introdujo las historias como su unidad de planeación a finales de los noventa, y *Extreme Programming Explained* de Kent Beck las describe.
+- Extreme Programming introdujo las historias como su unidad de planificación a finales de los noventa, y *Extreme Programming Explained* de Kent Beck las describe.
 - Los equipos de Scrum expresan muy a menudo los elementos del Product Backlog como historias, aunque la Guía de Scrum misma no exige el formato.
 - Los gestores de incidencias como Jira y Azure DevOps traen «Story» como tipo de elemento de trabajo integrado.
 - Las herramientas al estilo de Cucumber y SpecFlow convierten la parte de confirmación de una historia en escenarios ejecutables.
@@ -275,10 +275,10 @@ La tensión central está entre la conversación y la documentación. Las histor
 ## Patrones relacionados
 
 - [Definición de terminado](../definición-de-terminado/): criterios de calidad que aplican a cada historia, complementando los criterios de aceptación propios de cada una.
-- [Desarrollo guiado por el comportamiento](../desarrollo-guiado-por-el-comportamiento/): hace crecer la confirmación hasta volverla una especificación compartida y ejecutable.
+- [Desarrollo guiado por el comportamiento](../desarrollo-guiado-por-el-comportamiento/): hace crecer la confirmación hasta convertirla en una especificación compartida y ejecutable.
 - [Dado-cuando-entonces](../dado-cuando-entonces/): un formato común para escribir los criterios de aceptación de una historia.
 - [Spike](../spike/): una investigación con tiempo acotado que produce suficiente conocimiento para escribir y estimar historias.
-- [Esqueleto ambulante](../esqueleto-ambulante/): una primera rebanada delgada de punta a punta, a menudo las primeras historias de un producto nuevo.
+- [Esqueleto ambulante](../esqueleto-ambulante/): una primera porción delgada de punta a punta, a menudo las primeras historias de un producto nuevo.
 - [Producto mínimo viable](../producto-mínimo-viable/): un conjunto de historias elegidas para poner a prueba una hipótesis de negocio con personas usuarias reales.
 - [Equipo multifuncional](../equipo-multifuncional/): la forma de equipo que puede llevar una historia vertical de la idea a producción.
 - [Gran diseño por adelantado](../gran-diseño-por-adelantado/): el enfoque contra el que reaccionan las historias.

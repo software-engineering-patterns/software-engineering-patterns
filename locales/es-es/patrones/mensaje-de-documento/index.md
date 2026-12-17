@@ -35,13 +35,13 @@ Mensaje de datos (data message). Los equipos de integración también dicen «me
 
 ## Intención
 
-Transferir una estructura de datos entre aplicaciones de forma confiable, como una unidad, para que el receptor obtenga todo lo que necesita sin llamar de vuelta al emisor.
+Transferir una estructura de datos entre aplicaciones de forma fiable, como una unidad, para que el receptor obtenga todo lo que necesita sin llamar de vuelta al emisor.
 
 ## Problema
 
-Tu servicio de catálogo de productos es el sistema de registro para los productos: nombres, descripciones, precios, dimensiones y códigos de unidad de mantenimiento de inventario (SKU). El servicio de búsqueda necesita una copia para construir su índice. El servicio de precios necesita una copia para calcular las promociones. El servicio del almacén necesita las dimensiones para empacar.
+Tu servicio de catálogo de productos es el sistema de registro para los productos: nombres, descripciones, precios, dimensiones y códigos de unidad de mantenimiento de inventario (SKU). El servicio de búsqueda necesita una copia para construir su índice. El servicio de precios necesita una copia para calcular las promociones. El servicio del almacén necesita las dimensiones para embalar.
 
-La primera versión usa la [Base de datos compartida](../base-de-datos-compartida/): todos leen directamente las tablas del catálogo. Eso se viene abajo la primera vez que el equipo del catálogo renombra una columna. La segunda versión hace que cada consumidor llame a la API REST del catálogo cada vez que necesita un producto. Ahora el indexador de búsqueda emite 200,000 solicitudes durante una reindexación completa, el servicio de catálogo se vuelve el cuello de botella de todos los demás equipos, y cuando está caído, la búsqueda no puede reconstruirse.
+La primera versión usa la [Base de datos compartida](../base-de-datos-compartida/): todos leen directamente las tablas del catálogo. Eso se viene abajo la primera vez que el equipo del catálogo renombra una columna. La segunda versión hace que cada consumidor llame a la API REST del catálogo cada vez que necesita un producto. Ahora el indexador de búsqueda emite 200 000 solicitudes durante una reindexación completa, el servicio de catálogo se vuelve el cuello de botella de todos los demás equipos, y cuando está caído, la búsqueda no puede reconstruirse.
 
 Lo que los consumidores realmente quieren son los datos mismos, entregados a ellos, en una forma que puedan guardar y usar en su propio calendario. No quieren que se les diga qué hacer con ellos, y el equipo del catálogo no quiere saberlo. El catálogo debería poder decir «este es el producto KB-201 tal como está ahora» y seguir adelante.
 
@@ -50,7 +50,7 @@ Lo que los consumidores realmente quieren son los datos mismos, entregados a ell
 - **El emisor es dueño de los datos, los receptores son dueños de su uso.** Acoplar el catálogo a «actualiza el índice de búsqueda» o «recalcula las promociones» filtraría las preocupaciones de cada consumidor hacia el productor.
 - **La completitud le gana a la conversación excesiva.** Un receptor que recibe medio registro y debe llamar de vuelta por el resto queda acoplado de nuevo en el tiempo con el emisor.
 - **El tamaño importa.** Los sistemas de mensajería tienen límites de tamaño (a menudo decenas o cientos de kilobytes, a veces unos cuantos megabytes), y los mensajes grandes son lentos de mover y de guardar.
-- **El orden y la obsolescencia importan.** Dos actualizaciones del mismo producto pueden llegar fuera de orden. Un documento viejo no debe sobrescribir uno más nuevo.
+- **El orden y la obsolescencia importan.** Dos actualizaciones del mismo producto pueden llegar fuera de orden. Un documento antiguo no debe sobrescribir uno más nuevo.
 - **La entrega importa más que los tiempos.** Perder una orden de compra es un error grave; recibirla un minuto tarde normalmente no.
 - **Los formatos evolucionan.** El catálogo agregará campos, y los consumidores despliegan en sus propios calendarios, así que el formato del documento debe tolerar el cambio.
 
@@ -58,7 +58,7 @@ Lo que los consumidores realmente quieren son los datos mismos, entregados a ell
 
 Pon la estructura de datos en el cuerpo de un mensaje y envíalo. El mensaje lleva el registro completo, o una unidad completa y significativa de él, junto con metadatos que lo identifican: un tipo de documento, una versión de esquema, la clave de negocio y una versión o marca de tiempo que permite a los receptores detectar copias obsoletas.
 
-Hohpe y Woolf contrastan el mensaje de documento con sus dos hermanos. Un [Mensaje de comando](../mensaje-de-comando/) le pide al receptor que ejecute una operación específica. Un [Mensaje de evento](../mensaje-de-evento/) anuncia que algo pasó, y sus tiempos son el punto principal. Un mensaje de documento enfatiza el contenido: los datos son lo que cuenta, y el receptor decide qué hacer con ellos. También señalan que, para los documentos, la confiabilidad normalmente importa más que la velocidad, así que la [Entrega garantizada](../entrega-garantizada/) es una compañera común, mientras que la expiración de mensajes normalmente no lo es.
+Hohpe y Woolf contrastan el mensaje de documento con sus dos hermanos. Un [Mensaje de comando](../mensaje-de-comando/) le pide al receptor que ejecute una operación específica. Un [Mensaje de evento](../mensaje-de-evento/) anuncia que algo pasó, y sus tiempos son el punto principal. Un mensaje de documento enfatiza el contenido: los datos son lo que cuenta, y el receptor decide qué hacer con ellos. También señalan que, para los documentos, la fiabilidad normalmente importa más que la velocidad, así que la [Entrega garantizada](../entrega-garantizada/) es una compañera común, mientras que la expiración de mensajes normalmente no lo es.
 
 Los mensajes de documento viajan por cualquiera de los dos tipos de canal. En un [Canal punto a punto](../canal-punto-a-punto/), un receptor recibe el documento, como con una orden de compra enviada a un solo proveedor. En un [Canal de publicación-suscripción](../canal-de-publicación-suscripción/), cada suscriptor recibe una copia, como con los datos de producto replicados a búsqueda, precios y el almacén.
 
@@ -84,7 +84,7 @@ flowchart LR
     W --> WD[(Packing data)]
 ```
 
-El catálogo publica un documento de producto completo cada vez que un producto cambia. Cada suscriptor recibe su propia copia y la inserta o actualiza en su propio almacén, conservando los campos que le importan. Ningún suscriptor llama de vuelta al catálogo, y al catálogo no le importa, ni sabe, cuántos suscriptores hay. Si un suscriptor está desconectado, su suscripción duradera conserva los documentos hasta que devuelva.
+El catálogo publica un documento de producto completo cada vez que un producto cambia. Cada suscriptor recibe su propia copia y la inserta o actualiza en su propio almacén, conservando los campos que le importan. Ningún suscriptor llama de vuelta al catálogo, y al catálogo no le importa, ni sabe, cuántos suscriptores hay. Si un suscriptor está desconectado, su suscripción duradera conserva los documentos hasta que vuelva.
 
 ## Ejemplo
 
@@ -135,7 +135,7 @@ export class ProductDocumentPublisher {
 
 Usar el SKU como clave del mensaje importa en los logs particionados como Apache Kafka, donde los mensajes con la misma clave se mantienen en orden dentro de una partición. En los brokers sin esa garantía, la verificación de versión en el receptor hace el mismo trabajo.
 
-Cada receptor conserva solo lo que necesita y se niega a dejar que un documento más viejo sobrescriba uno más nuevo.
+Cada receptor conserva solo lo que necesita y se niega a dejar que un documento más antiguo sobrescriba uno más nuevo.
 
 ```typescript
 interface SearchEntry {
@@ -219,7 +219,7 @@ La verificación de versión hace que el manejador sea [idempotente](https://en.
 
 - Quieres que el receptor realice una acción específica. Dilo con un [Mensaje de comando](../mensaje-de-comando/) en lugar de esperar que el receptor infiera la intención a partir de los datos.
 - Lo interesante es que algo pasó y sus tiempos, no el estado completo. Un [Mensaje de evento](../mensaje-de-evento/) es más ligero y más claro.
-- Los datos son grandes (imágenes, PDFs, exportaciones de varios megabytes). Guárdalos en otro lado y envía una referencia con un [Comprobante de reclamo](../comprobante-de-reclamo/).
+- Los datos son grandes (imágenes, PDFs, exportaciones de varios megabytes). Guárdalos en otro sitio y envía una referencia con un [Comprobante de reclamo](../comprobante-de-reclamo/).
 - Los receptores necesitan una consistencia fuerte e inmediata con el origen. Los documentos replicados son eventualmente consistentes por naturaleza.
 - Los datos son sensibles y la mayoría de los receptores solo necesitan unos cuantos campos. Difundir documentos completos esparce datos personales a sistemas que nunca deberían tenerlos; envía un documento filtrado por consumidor o usa un [Filtro de contenido](../filtro-de-contenido/).
 
@@ -238,8 +238,8 @@ La tensión central está entre la autosuficiencia y el tamaño. Cuanto más com
 ## Notas de implementación
 
 - **Versiona el formato y los datos por separado.** Una versión de esquema le dice al receptor cómo analizar; una versión por entidad le dice si la copia es más nueva que la que tiene.
-- **Diseña para lectores tolerantes.** Los receptores deberían ignorar los campos desconocidos y proporcionar valores por defecto para los opcionales que falten, para que el emisor pueda agregar campos sin coordinar una liberación masiva.
-- **Prefiere el estado completo a las actualizaciones parciales.** Un documento que dice «el precio cambió a 129.00» en realidad es un evento; un receptor que se lo pierde no tiene forma de recuperarse. Los documentos completos se curan solos.
+- **Diseña para lectores tolerantes.** Los receptores deberían ignorar los campos desconocidos y proporcionar valores por defecto para los opcionales que falten, para que el emisor pueda agregar campos sin coordinar un despliegue masivo.
+- **Prefiere el estado completo a las actualizaciones parciales.** Un documento que dice «el precio cambió a 129,00» en realidad es un evento; un receptor que se lo pierde no tiene forma de recuperarse. Los documentos completos se curan solos.
 - **Usa un formato canónico cuando muchos sistemas intercambian los mismos documentos.** Un [Modelo de datos canónico](../modelo-de-datos-canónico/) evita un traductor para cada par de sistemas.
 - **Cuida los límites del broker.** Amazon SQS, por ejemplo, limita el tamaño de los mensajes, y los mensajes grandes hacen lento a cada consumidor. Comprime, recorta o usa un comprobante de reclamo.
 - **Distínguelo de los objetos de transferencia.** Un [Objeto de transferencia de datos](../objeto-de-transferencia-de-datos/) es un portador de datos dentro del proceso o de RPC; un mensaje de documento es ese tipo de portador viajando de forma asíncrona por un canal, con sus propias preocupaciones de entrega y versionado.

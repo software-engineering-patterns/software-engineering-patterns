@@ -3,7 +3,7 @@ title: Compila una vez, despliega muchas
 slug: compila-una-vez-despliega-muchas
 category: devops
 kind: pattern
-summary: Compila cada versión en un solo artefacto inmutable exactamente una vez, luego promueve ese mismo artefacto por cada ambiente, dando las diferencias entre ambientes como configuración en tiempo de ejecución.
+summary: Compila cada versión en un solo artefacto inmutable exactamente una vez, después promueve ese mismo artefacto por cada entorno, dando las diferencias entre entornos como configuración en tiempo de ejecución.
 aliases:
   - Compila tus binarios solo una vez
   - Promoción de artefactos
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Compila una vez, despliega muchas significa compilar y empaquetar un commit dado en un solo artefacto, identificarlo de forma inmutable (con un digest de contenido o una versión única) y desplegar ese mismo artefacto exacto a pruebas, a staging y a producción. Nada se vuelve a compilar por ambiente. Lo que sea que difiera entre ambientes, como las URLs de la base de datos o la configuración de funcionalidades, se da al desplegar o en tiempo de ejecución, nunca se hornea en el build.
+Compila una vez, despliega muchas significa compilar y empaquetar un commit dado en un solo artefacto, identificarlo de forma inmutable (con un digest de contenido o una versión única) y desplegar ese mismo artefacto exacto a pruebas, a staging y a producción. Nada se recompila por entorno. Lo que sea que difiera entre entornos, como las URLs de la base de datos o la configuración de funcionalidades, se da al desplegar o en tiempo de ejecución, nunca se hornea en el build.
 
 ## También conocido como
 
@@ -37,40 +37,40 @@ Compila una vez, despliega muchas significa compilar y empaquetar un commit dado
 
 ## Intención
 
-Garantizar que el artefacto que corre en producción sea byte por byte el que pasó cada etapa de pruebas anterior, para que los resultados de las pruebas de verdad apliquen a lo que entregas.
+Garantizar que el artefacto que se ejecuta en producción sea byte por byte el que pasó cada etapa de pruebas anterior, para que los resultados de las pruebas de verdad se apliquen a lo que entregas.
 
 ## Problema
 
-Un equipo de facturación tiene un pipeline con tres ramas: `develop`, `release` y `main`. Cada rama construye su propia imagen de Docker cuando cambia, etiquetada con el nombre del ambiente: `invoicing:staging`, `invoicing:prod`. El build de staging fija `NODE_ENV=staging` y empaqueta un archivo de configuración de staging; el build de producción empaqueta uno de producción.
+Un equipo de facturación tiene un pipeline con tres ramas: `develop`, `release` y `main`. Cada rama construye su propia imagen de Docker cuando cambia, etiquetada con el nombre del entorno: `invoicing:staging`, `invoicing:prod`. El build de staging fija `NODE_ENV=staging` y empaqueta un archivo de configuración de staging; el build de producción empaqueta uno de producción.
 
-Una entrega pasa una semana de pruebas en staging. El día de la entrega, el equipo fusiona a `main`, corre el build de producción y el despliegue tiene éxito. En menos de una hora, la generación de PDFs falla para todos los clientes. La investigación muestra que entre el build de staging y el de producción, una dependencia transitiva publicó una versión menor nueva con un cambio incompatible, y el build de producción la tomó porque ese paso del build no respetaba el lock file. La imagen en producción nunca se había probado. Tampoco el archivo de configuración de producción, que tenía un error de dedo en el nombre de una cola.
+Una entrega pasa una semana de pruebas en staging. El día de la entrega, el equipo fusiona a `main`, ejecuta el build de producción y el despliegue tiene éxito. En menos de una hora, la generación de PDFs falla para todos los clientes. La investigación muestra que entre el build de staging y el de producción, una dependencia transitiva publicó una versión menor nueva con un cambio incompatible, y el build de producción la tomó porque ese paso del build no respetaba el lock file. La imagen en producción nunca se había probado. Tampoco el archivo de configuración de producción, que tenía una errata en el nombre de una cola.
 
-El equipo probó una cosa y entregó otra. Cada recompilación es una oportunidad para que un compilador, una imagen base, una resolución de dependencias o una bandera de build distintos cambien la salida, y cada build específico de un ambiente hornea configuración que solo se ejercita en ese ambiente.
+El equipo probó una cosa y entregó otra. Cada recompilación es una oportunidad para que un compilador, una imagen base, una resolución de dependencias o un flag de build distintos cambien la salida, y cada build específico de un entorno hornea configuración que solo se ejercita en ese entorno.
 
 ## Contexto y fuerzas
 
-- **Los builds no son reproducibles de forma confiable.** Las versiones flotantes de las dependencias, las actualizaciones de la imagen base, las marcas de tiempo y las diferencias entre máquinas de build cambian las salidas. Los [builds reproducibles](https://en.wikipedia.org/wiki/Reproducible_builds) son posibles pero requieren un esfuerzo deliberado.
+- **Los builds no son reproducibles de forma fiable.** Las versiones flotantes de las dependencias, las actualizaciones de la imagen base, las marcas de tiempo y las diferencias entre máquinas de build cambian las salidas. Los [builds reproducibles](https://en.wikipedia.org/wiki/Reproducible_builds) son posibles pero requieren un esfuerzo deliberado.
 - **Las pruebas son evidencia sobre un artefacto específico.** Una prueba que pasó no dice nada de un binario distinto construido después a partir del mismo commit.
-- **Los ambientes difieren legítimamente.** Los nombres de host, las credenciales, la configuración de capacidad y los endpoints de terceros no son iguales en staging y en producción.
-- **La velocidad importa.** Recompilar para cada ambiente desperdicia tiempo del pipeline, a veces muchos minutos por etapa.
+- **Los entornos difieren legítimamente.** Los nombres de host, las credenciales, la configuración de capacidad y los endpoints de terceros no son iguales en staging y en producción.
+- **La velocidad importa.** Recompilar para cada entorno desperdicia tiempo del pipeline, a veces muchos minutos por etapa.
 - **Se requiere trazabilidad.** Quienes responden a incidentes y quienes auditan necesitan ir de un proceso en ejecución al commit y al build exactos que lo produjeron.
 - **Los secretos no deben estar en los artefactos.** Cualquier cosa horneada en una imagen la puede leer cualquiera que pueda descargarla.
 
 ## Solución
 
-Divide el proceso de entrega en tres pasos distintos, como los llama la metodología [Twelve-Factor App](https://12factor.net/build-release-run): build, release y run (construir, liberar y correr). El paso de build convierte un commit en un artefacto una sola vez. El paso de release combina ese artefacto con la configuración de un ambiente. El paso de run ejecuta la release.
+Divide el proceso de entrega en tres pasos distintos, como los llama la metodología [Twelve-Factor App](https://12factor.net/build-release-run): build, release y run (construir, publicar y ejecutar). El paso de build convierte un commit en un artefacto una sola vez. El paso de release combina ese artefacto con la configuración de un entorno. El paso de run ejecuta la release.
 
 El build ocurre al inicio del [Pipeline de despliegue](../pipeline-de-despliegue/), justo después de las verificaciones de [Integración continua](../integración-continua/). El artefacto se publica en un repositorio y se identifica de forma inmutable: un digest de imagen de contenedor como `sha256:3f1c...`, o un número de versión que el repositorio se niega a sobrescribir. Cada etapa posterior, desde las pruebas de integración hasta producción, extrae ese identificador. Promover entre etapas significa registrar que el artefacto pasó una etapa y permitir que la siguiente etapa lo despliegue; nunca significa recompilar.
 
-La aplicación se escribe para leer los valores específicos del ambiente al arrancar mediante [Configuración externalizada](../configuración-externalizada/), los valida y se niega a arrancar si están mal. Los secretos vienen de un almacén de secretos en tiempo de ejecución.
+La aplicación se escribe para leer los valores específicos del entorno al arrancar mediante [Configuración externalizada](../configuración-externalizada/), los valida y se niega a arrancar si están mal. Los secretos vienen de un almacén de secretos en tiempo de ejecución.
 
 Los participantes son:
 
 - **Etapa de build**: compila, empaqueta y etiqueta el artefacto una vez por commit.
-- **Repositorio de artefactos**: guarda los artefactos de forma inmutable; algunos ejemplos son los registros de contenedores y los [administradores de repositorios de binarios](https://en.wikipedia.org/wiki/Binary_repository_manager).
+- **Repositorio de artefactos**: guarda los artefactos de forma inmutable; algunos ejemplos son los registros de contenedores y los [gestores de repositorios de binarios](https://en.wikipedia.org/wiki/Binary_repository_manager).
 - **Identificador del artefacto**: un digest de contenido o una versión única, registrado junto con el commit fuente y los metadatos del build.
 - **Registro de promoción**: evidencia de que un artefacto dado pasó una etapa dada, a menudo una atestación firmada.
-- **Configuración del ambiente**: valores por ambiente que se dan al desplegar o en tiempo de ejecución.
+- **Configuración del entorno**: valores por entorno que se dan al desplegar o en tiempo de ejecución.
 - **Etapas de despliegue**: cada una extrae el mismo artefacto por su identificador y lo combina con su propia configuración.
 
 ## Estructura
@@ -89,11 +89,11 @@ flowchart LR
     Stage -->|attest: passed| Repo
 ```
 
-Un commit produce un artefacto. Cada ambiente extrae el mismo digest y da su propia configuración. Cada etapa que pasa registra una atestación contra el digest, y la siguiente etapa revisa esas atestaciones antes de desplegar. Por lo tanto, producción corre exactamente los bytes que validaron pruebas y staging, combinados con una configuración que es la única diferencia intencional.
+Un commit produce un artefacto. Cada entorno extrae el mismo digest y da su propia configuración. Cada etapa que pasa registra una atestación contra el digest, y la siguiente etapa comprueba esas atestaciones antes de desplegar. Por lo tanto, producción ejecuta exactamente los bytes que validaron pruebas y staging, combinados con una configuración que es la única diferencia intencional.
 
 ## Ejemplo
 
-Dos piezas de TypeScript hacen que esto funcione. Primero, la aplicación carga toda la configuración específica del ambiente al arrancar y falla rápido si algo falta o está mal formado, para que un error de configuración se atrape cuando arranca la entrega y no cuando se genera la primera factura.
+Dos piezas de TypeScript hacen que esto funcione. Primero, la aplicación carga toda la configuración específica del entorno al arrancar y falla rápido si algo falta o está mal formado, para que un error de configuración se detecte cuando arranca la entrega y no cuando se genera la primera factura.
 
 ```typescript
 export interface InvoicingConfig {
@@ -222,11 +222,11 @@ declare const artifactRepo: ArtifactRepository;
 declare const kubernetesDeployer: Deployer;
 ```
 
-Con esto en su lugar, la falla del día de entrega del problema no puede ocurrir. El despliegue a producción usa el digest que pasó staging, así que la dependencia es la que se probó. El error de dedo en el nombre de la cola está en la configuración, y el cargador que falla rápido lo reporta en el momento en que arranca la versión nueva, por lo general durante un [Despliegue gradual](../despliegue-gradual/) o un [Lanzamiento canario](../lanzamiento-canario/) que se detiene antes de que se afecte a cualquier cliente.
+Con esto en su lugar, el fallo del día de entrega del problema no puede ocurrir. El despliegue a producción usa el digest que pasó staging, así que la dependencia es la que se probó. La errata en el nombre de la cola está en la configuración, y el cargador que falla rápido la detecta en el momento en que arranca la versión nueva, por lo general durante un [Despliegue gradual](../despliegue-gradual/) o un [Lanzamiento canario](../lanzamiento-canario/) que se detiene antes de que se afecte a cualquier cliente.
 
 ## Cuándo usarlo
 
-- Tienes más de un ambiente entre un commit y producción, y los resultados de las pruebas en los ambientes anteriores deben justificar la entrega.
+- Tienes más de un entorno entre un commit y producción, y los resultados de las pruebas en los entornos anteriores deben justificar la entrega.
 - Tus builds no son por completo reproducibles, lo que casi siempre es el caso a menos que hayas invertido mucho en ello.
 - Necesitas trazabilidad desde un artefacto en ejecución hasta su commit, su build y su evidencia de pruebas.
 - Los pipelines son lentos y recompilar en cada etapa desperdicia tiempo.
@@ -234,39 +234,39 @@ Con esto en su lugar, la falla del día de entrega del problema no puede ocurrir
 
 ## Cuándo no usarlo
 
-- Cuando las plataformas de destino de verdad necesitan binarios distintos (por ejemplo, builds separados para distintas arquitecturas de procesador o sistemas operativos). Compila una vez por destino y luego promueve cada uno de esos artefactos.
+- Cuando las plataformas de destino de verdad necesitan binarios distintos (por ejemplo, builds separados para distintas arquitecturas de procesador o sistemas operativos). Compila una vez por destino y después promueve cada uno de esos artefactos.
 - Para las entregas a tiendas de aplicaciones móviles donde la tienda vuelve a firmar o a empaquetar el build; aplica el principio hasta el envío a la tienda y acepta el paso de la tienda.
 - Cuando la configuración de verdad debe compilarse dentro, como en algún firmware embebido. Prefiere un solo build con una partición de configuración si el hardware lo permite; si no, prueba cada variante por separado.
-- Si el comportamiento específico del ambiente está implementado como ramas `if (env === "production")` dispersas por el código. Corrige eso primero; si no, el mismo artefacto se comporta distinto de formas que las pruebas nunca vieron.
+- Si el comportamiento específico del entorno está implementado como ramas `if (env === "production")` dispersas por el código. Corrige eso primero; si no, el mismo artefacto se comporta distinto de formas que las pruebas nunca vieron.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Producción corre exactamente lo que se probó | Requiere disciplina para mantener la configuración fuera de los builds |
+| Producción ejecuta exactamente lo que se probó | Requiere disciplina para mantener la configuración fuera de los builds |
 | Pipelines más rápidos: un build, muchos despliegues | Las aplicaciones deben cargar y validar la configuración en tiempo de ejecución |
 | Trazabilidad clara del digest al commit y a la evidencia | Los repositorios de artefactos necesitan políticas de retención y control de acceso |
-| Revertir es volver a desplegar un digest anterior conocido | Los bundles de frontend que incrustan valores del ambiente necesitan trabajo extra |
-| Habilita las firmas y las atestaciones de la cadena de suministro | La configuración misma se vuelve una cosa nueva que probar y versionar |
+| Revertir es volver a desplegar un digest anterior conocido | Los bundles de frontend que incrustan valores del entorno necesitan trabajo extra |
+| Habilita las firmas y las atestaciones de la cadena de suministro | La configuración misma pasa a ser una cosa nueva que probar y versionar |
 
-La tensión central está entre la comodidad al compilar y la confianza al entregar. Hornear la configuración en el build es cómodo: un archivo, un lugar, nada que cargar en tiempo de ejecución. Pero significa que cada ambiente recibe un artefacto distinto, y la evidencia de las pruebas deja de transferirse. Compila una vez, despliega muchas mueve las diferencias entre ambientes al borde del sistema, donde son explícitas y pequeñas. El costo es un poco más de plomería en tiempo de ejecución; la ganancia es que «pasó staging» por fin significa algo sobre producción.
+La tensión central está entre la comodidad al compilar y la confianza al entregar. Hornear la configuración en el build es cómodo: un archivo, un lugar, nada que cargar en tiempo de ejecución. Pero significa que cada entorno recibe un artefacto distinto, y la evidencia de las pruebas deja de transferirse. Compila una vez, despliega muchas mueve las diferencias entre entornos al borde del sistema, donde son explícitas y pequeñas. El coste es un poco más de fontanería en tiempo de ejecución; la ganancia es que «pasó staging» por fin significa algo sobre producción.
 
 ## Notas de implementación
 
-- **Promueve por digest, no por etiqueta.** Las etiquetas como `latest` o `staging` son apuntadores mutables. Registra y despliega digests de contenido; usa las etiquetas solo como nombres amigables para las personas.
+- **Promueve por digest, no por etiqueta.** Las etiquetas como `latest` o `staging` son punteros mutables. Registra y despliega digests de contenido; usa las etiquetas solo como nombres amigables para las personas.
 - **Haz inmutable el repositorio.** Configura el registro o el repositorio de paquetes para que rechace sobrescribir una versión existente.
 - **Registra los metadatos del build.** Incrusta o adjunta el SHA del commit, la hora del build y el ID de la ejecución del pipeline. Exponlos mediante un endpoint de versión y en los logs.
 - **Firma y atestigua.** Los marcos de la cadena de suministro como SLSA (Supply-chain Levels for Software Artifacts) y las herramientas como Sigstore te permiten firmar los artefactos y registrar su procedencia, para que los despliegues puedan verificar de dónde vino un artefacto.
-- **Maneja los builds de frontend.** Las aplicaciones de una sola página a menudo incrustan valores del ambiente al compilar. En su lugar, sirve un archivo pequeño de configuración en tiempo de ejecución o inyecta los valores en el HTML al desplegar.
+- **Gestiona los builds de frontend.** Las aplicaciones de una sola página a menudo incrustan valores del entorno al compilar. En su lugar, sirve un archivo pequeño de configuración en tiempo de ejecución o inyecta los valores en el HTML al desplegar.
 - **Versiona la configuración por separado.** Los cambios de configuración también son cambios. Mantenlos bajo control de versiones, revísalos y despliégalos por las mismas etapas, a menudo con [GitOps](../gitops/).
 - **Mantén fuera los secretos.** Cárgalos en tiempo de ejecución desde un almacén de secretos; consulta [Gestión de secretos](../gestión-de-secretos/).
-- **Relación con la Infraestructura inmutable.** La [Infraestructura inmutable](../infraestructura-inmutable/) aplica la misma regla a imágenes de servidor completas: compila una vez, prueba y reemplaza en lugar de modificar. Compila una vez, despliega muchas trata del artefacto de la aplicación y su recorrido por los ambientes.
+- **Relación con la Infraestructura inmutable.** La [Infraestructura inmutable](../infraestructura-inmutable/) aplica la misma regla a imágenes de servidor completas: compila una vez, prueba y reemplaza en lugar de modificar. Compila una vez, despliega muchas trata del artefacto de la aplicación y su recorrido por los entornos.
 - **Los números de versión son para las personas.** El [Versionado semántico](../versionado-semántico/) comunica la compatibilidad, pero el digest es lo que garantiza la identidad.
 
 ## Usos conocidos
 
-- Los registros de contenedores como Docker Hub, Amazon ECR y Azure Container Registry identifican las imágenes por digest de contenido y soportan configuraciones de etiquetas inmutables.
-- Los administradores de repositorios de binarios como JFrog Artifactory y Sonatype Nexus soportan promover artefactos entre repositorios sin recompilar.
+- Los registros de contenedores como Docker Hub, Amazon ECR y Azure Container Registry identifican las imágenes por digest de contenido y admiten configuraciones de etiquetas inmutables.
+- Los gestores de repositorios de binarios como JFrog Artifactory y Sonatype Nexus admiten promover artefactos entre repositorios sin recompilar.
 - Los deployments de Kubernetes pueden referenciar las imágenes por digest (`image@sha256:...`), así que el manifiesto fija los bytes exactos.
 - El marco SLSA define requisitos de procedencia que hacen verificables los artefactos promovidos.
 
@@ -274,9 +274,9 @@ La tensión central está entre la comodidad al compilar y la confianza al entre
 
 - [Pipeline de despliegue](../pipeline-de-despliegue/): el pipeline cuya primera etapa construye el artefacto y cuyas etapas posteriores lo promueven.
 - [Entrega continua](../entrega-continua/): depende de esta práctica para que cada candidato se pruebe tal como se entrega.
-- [Configuración externalizada](../configuración-externalizada/): lo que lo habilita del lado de la aplicación, manteniendo los valores del ambiente fuera del artefacto.
+- [Configuración externalizada](../configuración-externalizada/): lo que lo habilita del lado de la aplicación, manteniendo los valores del entorno fuera del artefacto.
 - [Infraestructura inmutable](../infraestructura-inmutable/): la misma disciplina de compilar una vez aplicada a las imágenes de servidor.
-- [GitOps](../gitops/): promoción mediante pull request que mueve un digest de la declaración de un ambiente a la del siguiente.
+- [GitOps](../gitops/): promoción mediante pull request que mueve un digest de la declaración de un entorno a la del siguiente.
 - [Falla rápido](../falla-rápido/): valida la configuración al arrancar para que los errores salgan a la luz al desplegar.
 - [Versionado semántico](../versionado-semántico/): versiones legibles por personas encima de identificadores inmutables.
 - [Gestión de secretos](../gestión-de-secretos/): de dónde vienen las credenciales en lugar del artefacto.

@@ -44,7 +44,7 @@ Hacer que la parte del sistema que contiene las decisiones interesantes sea triv
 
 ## Problema
 
-Un servicio de suscripciones renueva los planes de los clientes cada noche. El proceso de renovación, tal como se escribió al principio, recorre las suscripciones que vencen hoy y, para cada una, lee de la base de datos el método de pago del cliente, revisa si la tarjeta expiró, llama a `Date.now()` para calcular los periodos de gracia, cobra la tarjeta mediante la pasarela de pagos, actualiza la fila de la suscripción y envía un correo. Las reglas han crecido: los planes anuales tienen un periodo de gracia de 7 días, los mensuales de 3 días, un cobro fallido se reintenta el día 1 y el día 3, y una tercera falla cancela el plan.
+Un servicio de suscripciones renueva los planes de los clientes cada noche. El proceso de renovación, tal como se escribió al principio, recorre las suscripciones que vencen hoy y, para cada una, lee de la base de datos el método de pago del cliente, revisa si la tarjeta expiró, llama a `Date.now()` para calcular los periodos de gracia, cobra la tarjeta mediante la pasarela de pagos, actualiza la fila de la suscripción y envía un correo. Las reglas han crecido: los planes anuales tienen un periodo de gracia de 7 días, los mensuales de 3 días, un cobro fallido se reintenta el día 1 y el día 3, y un tercer fallo cancela el plan.
 
 Probar que «un plan mensual cuya tarjeta falló dos veces, ahora en el día 3 de gracia, se cancela» requiere una base de datos sembrada con las filas correctas, una pasarela de pagos simulada configurada para fallar, un reloj falso y un espía de correos, todo configurado en el orden correcto. Cada prueba son cincuenta líneas de preparación para una línea de aserción. Las pruebas son lentas, así que las personas desarrolladoras las ejecutan rara vez, y se rompen cada vez que cambia el SQL aunque la regla de negocio no haya cambiado.
 
@@ -67,7 +67,7 @@ Reestructura cada operación en tres pasos:
 2. **Decidir** (núcleo): llama a funciones puras con esos valores. Devuelven un resultado que describe el desenlace, a menudo una lista de comandos como «cobra esta tarjeta», «marca esta suscripción como vencida», «envía este correo».
 3. **Actuar** (capa): lleva a cabo los comandos descritos, en orden, contra el mundo real.
 
-Cuando una decisión depende del resultado de una acción (cobrar primero y luego decidir según el éxito), repite el sándwich: la capa realiza el cobro y luego le pasa el resultado a otra función pura. El núcleo nunca llama a la capa. Las dependencias apuntan hacia adentro, como en la [Arquitectura hexagonal](../arquitectura-hexagonal/), pero el núcleo ni siquiera llama a puertos: devuelve valores.
+Cuando una decisión depende del resultado de una acción (cobrar primero y luego decidir según el éxito), repite el sándwich: la capa realiza el cobro y luego le pasa el resultado a otra función pura. El núcleo nunca llama a la capa. Las dependencias apuntan hacia dentro, como en la [Arquitectura hexagonal](../arquitectura-hexagonal/), pero el núcleo ni siquiera llama a puertos: devuelve valores.
 
 Los participantes son:
 
@@ -95,7 +95,7 @@ flowchart LR
     D2 -->|more actions| A
 ```
 
-Los datos fluyen en una dirección por sándwich. La capa lee, le entrega valores al núcleo y ejecuta lo que devuelve. Un segundo sándwich, más pequeño, maneja el resultado del cobro. Nada en la caja `Core` importa nada de la caja `Shell`.
+Los datos fluyen en una dirección por sándwich. La capa lee, le entrega valores al núcleo y ejecuta lo que devuelve. Un segundo sándwich, más pequeño, gestiona el resultado del cobro. Nada en la caja `Core` importa nada de la caja `Shell`.
 
 ## Ejemplo
 
@@ -240,7 +240,7 @@ La capa recibe una o dos pruebas de integración contra una base de datos real y
 - Una funcionalidad tiene reglas de negocio no triviales (precios, programación, elegibilidad, transiciones de flujos de trabajo) mezcladas con E/S.
 - Tus pruebas son lentas o están llenas de mocks porque las reglas no pueden ejercitarse sin infraestructura.
 - Quieres un comportamiento determinista que puedas repetir: dale las mismas entradas al núcleo y obtén las mismas decisiones, lo que es útil para depurar incidentes de producción.
-- El trabajo encaja de forma natural en leer, decidir, escribir: manejadores de solicitudes, procesos por lotes, consumidores de mensajes, ciclos de juegos y funciones de actualización de la interfaz (la Arquitectura Elm es este patrón aplicado a las interfaces de usuario).
+- El trabajo encaja de forma natural en leer, decidir, escribir: manejadores de solicitudes, procesos por lotes, consumidores de mensajes, bucles de juegos y funciones de actualización de la interfaz (la Arquitectura Elm es este patrón aplicado a las interfaces de usuario).
 - Quieres un paso suave hacia la programación funcional en una base de código orientada a objetos sin bibliotecas nuevas ni maquinaria a nivel de tipos.
 
 ## Cuándo no usarlo

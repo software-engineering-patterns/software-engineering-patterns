@@ -3,7 +3,7 @@ title: Quórum
 slug: quórum
 category: distributed-systems
 kind: pattern
-summary: Exige que un número mínimo de réplicas, elegido para que cualquier par de esos grupos se traslape, confirme una decisión antes de que el sistema la trate como tomada.
+summary: Exige que un número mínimo de réplicas, elegido para que cualquier par de esos grupos se solape, confirme una decisión antes de que el sistema la trate como tomada.
 aliases:
   - Quórum de mayoría
   - Consenso por quórum
@@ -41,27 +41,27 @@ Hacer una decisión durable y visible para cada decisión posterior sin esperar 
 
 ## Problema
 
-Supón que guardas los niveles de existencias de un almacén en tres réplicas en tres zonas de disponibilidad, para que perder una zona no pierda los datos. La regla más simple, «escribe en las tres y espera a las tres», significa que una zona lenta o caída detiene cada escritura. La regla opuesta, «escribe en cualquiera y devuelve», es rápida y siempre está disponible, pero un lector que por casualidad pregunta a otra réplica ve el conteo de existencias viejo, y después de una partición de red ambos lados siguen aceptando escrituras que se contradicen. Un almacén que vende dos veces la última unidad tiene un problema de atención al cliente, no uno teórico.
+Supón que guardas los niveles de existencias de un almacén en tres réplicas en tres zonas de disponibilidad, para que perder una zona no pierda los datos. La regla más simple, «escribe en las tres y espera a las tres», significa que una zona lenta o caída detiene cada escritura. La regla opuesta, «escribe en cualquiera y responde», es rápida y siempre está disponible, pero un lector que por casualidad pregunta a otra réplica ve el recuento de existencias antiguo, y después de una partición de red ambos lados siguen aceptando escrituras que se contradicen. Un almacén que vende dos veces la última unidad tiene un problema de atención al cliente, no uno teórico.
 
-Necesitas una regla intermedia: esperar a suficientes réplicas para que un lector tenga la garantía de encontrar la última escritura, y a pocas como para que una o dos fallas no detengan el sistema. También necesitas que la regla resuelva las disputas de liderazgo: durante una [partición de red](https://en.wikipedia.org/wiki/Network_partition), a lo más un lado puede elegir un líder, o terminas en [cerebro dividido](https://en.wikipedia.org/wiki/Split-brain_(computing)) con dos líderes aceptando escrituras.
+Necesitas una regla intermedia: esperar a suficientes réplicas para que un lector tenga la garantía de encontrar la última escritura, y a pocas como para que uno o dos fallos no detengan el sistema. También necesitas que la regla resuelva las disputas de liderazgo: durante una [partición de red](https://en.wikipedia.org/wiki/Network_partition), como mucho un lado puede elegir un líder, o terminas en [cerebro dividido](https://en.wikipedia.org/wiki/Split-brain_(computing)) con dos líderes aceptando escrituras.
 
 ## Contexto y fuerzas
 
-- **La disponibilidad quiere grupos pequeños.** Cuantas menos confirmaciones esperes, más fallas toleras y menor es tu latencia.
-- **La consistencia quiere traslape.** Una lectura solo encuentra la última escritura si el conjunto de nodos al que pregunta se interseca con el conjunto que confirmó la escritura.
+- **La disponibilidad quiere grupos pequeños.** Cuantas menos confirmaciones esperes, más fallos toleras y menor es tu latencia.
+- **La consistencia quiere solape.** Una lectura solo encuentra la última escritura si el conjunto de nodos al que pregunta se interseca con el conjunto que confirmó la escritura.
 - **La latencia de cola la fija el miembro más lento que esperas.** Esperar a la mayoría más rápida oculta una réplica lenta; esperar a todas la expone.
 - **Las particiones son inevitables.** Cualquier regla debe seguir dando una sola respuesta cuando el clúster se divide en dos.
-- **El tamaño del clúster cuesta dinero.** Tolerar más fallas requiere más réplicas: `2f + 1` nodos para sobrevivir a `f` fallas por caída con mayorías.
+- **El tamaño del clúster cuesta dinero.** Tolerar más fallos requiere más réplicas: `2f + 1` nodos para sobrevivir a `f` fallos por caída con mayorías.
 - **Las lecturas y las escrituras tienen mezclas distintas.** Una carga con muchas lecturas puede preferir quórums de lectura pequeños y quórums de escritura grandes, o al revés.
 
 ## Solución
 
 Asigna a cada operación un tamaño de quórum y trátala como completa solo cuando esa cantidad de nodos distintos la haya confirmado. Con `N` réplicas, un quórum de escritura `W` y un quórum de lectura `R`, elige los tamaños de modo que:
 
-- `W + R > N`: cada quórum de lectura se traslapa con cada quórum de escritura, así que una lectura ve al menos una copia de la última escritura confirmada.
-- `W > N / 2`: cualquier par de quórums de escritura se traslapa, así que dos escrituras en conflicto no pueden confirmarse ambas sin que una de ellas sea visible para la otra.
+- `W + R > N`: cada quórum de lectura se solapa con cada quórum de escritura, así que una lectura ve al menos una copia de la última escritura confirmada.
+- `W > N / 2`: cualquier par de quórums de escritura se solapa, así que dos escrituras en conflicto no pueden confirmarse ambas sin que una de ellas sea visible para la otra.
 
-Una mayoría, `floor(N / 2) + 1`, satisface ambas condiciones para lecturas y escrituras, y por eso los protocolos de consenso como [Paxos](../paxos/) y Raft la usan para la elección de líder y la replicación del registro. El traslape es una aplicación directa del [principio del palomar](https://en.wikipedia.org/wiki/Pigeonhole_principle): dos grupos, cada uno mayor que la mitad de `N`, no caben en `N` nodos sin compartir uno.
+Una mayoría, `floor(N / 2) + 1`, satisface ambas condiciones para lecturas y escrituras, y por eso los protocolos de consenso como [Paxos](../paxos/) y Raft la usan para la elección de líder y la replicación del registro. El solape es una aplicación directa del [principio del palomar](https://en.wikipedia.org/wiki/Pigeonhole_principle): dos grupos, cada uno mayor que la mitad de `N`, no caben en `N` nodos sin compartir uno.
 
 Los participantes son:
 
@@ -94,7 +94,7 @@ sequenceDiagram
     Note over C: R = 2 reached, return newest version
 ```
 
-Con `N = 3`, `W = 2` y `R = 2`, el coordinador envía cada solicitud a todas las réplicas y devuelve en cuanto suficientes respondieron. La escritura tiene éxito una vez que A y B la confirman. Una lectura posterior que por casualidad llega a A y C de todos modos incluye a A, que tiene la versión 8, así que el coordinador la devuelve. Si C hubiera respondido con una versión más vieja, el coordinador también escribiría la versión 8 de vuelta en C (reparación en lectura).
+Con `N = 3`, `W = 2` y `R = 2`, el coordinador envía cada solicitud a todas las réplicas y responde en cuanto suficientes respondieron. La escritura tiene éxito una vez que A y B la confirman. Una lectura posterior que por casualidad llega a A y C incluye igualmente a A, que tiene la versión 8, así que el coordinador la devuelve. Si C hubiera respondido con una versión más antigua, el coordinador también escribiría la versión 8 de vuelta en C (reparación en lectura).
 
 ## Ejemplo
 
@@ -205,7 +205,7 @@ export class QuorumStore<T> {
 }
 ```
 
-Usarlo para los niveles de existencias se ve así. Las réplicas comparan las versiones en `put` y conservan la más alta, así que una escritura tardía o repetida no puede sobrescribir datos más nuevos.
+Usarlo para los niveles de existencias tiene este aspecto. Las réplicas comparan las versiones en `put` y conservan la más alta, así que una escritura tardía o repetida no puede sobrescribir datos más nuevos.
 
 ```typescript
 interface StockLevel { sku: string; onHand: number; warehouse: string }
@@ -228,45 +228,45 @@ export async function recordPick(sku: string, quantity: number): Promise<StockLe
 }
 ```
 
-Sé honesto sobre lo que garantiza este código. Las lecturas y escrituras por quórum aseguran que una lectura que empieza después de que una escritura terminó vea esa escritura. No hacen seguro a `recordPick` cuando dos surtidores lo ejecutan de forma concurrente: ambos pueden leer 5, ambos pueden escribir 4. Leer-modificar-escribir necesita una escritura condicional (comparar la versión que leíste), un solo líder por clave o consenso. Por eso la mayoría de los sistemas que necesitan garantías fuertes usan los quórums dentro de un protocolo basado en líder en lugar de por sí solos.
+Sé honesto sobre lo que garantiza este código. Las lecturas y escrituras por quórum aseguran que una lectura que empieza después de que una escritura terminó vea esa escritura. No hacen seguro a `recordPick` cuando dos preparadores de pedidos lo ejecutan de forma concurrente: ambos pueden leer 5, ambos pueden escribir 4. Leer-modificar-escribir necesita una escritura condicional (comparar la versión que leíste), un solo líder por clave o consenso. Por eso la mayoría de los sistemas que necesitan garantías fuertes usan los quórums dentro de un protocolo basado en líder en lugar de por sí solos.
 
 ## Cuándo usarlo
 
-- Replicas datos entre dominios de falla y quieres que las escrituras continúen cuando una minoría de las réplicas está caída.
-- Eliges un líder u otorgas un candado y debes garantizar que gane a lo más un candidato, incluso durante una partición.
+- Replicas datos entre dominios de fallo y quieres que las escrituras continúen cuando una minoría de las réplicas está caída.
+- Eliges un líder u otorgas un candado y debes garantizar que gane como mucho un candidato, incluso durante una partición.
 - Confirmas entradas en un registro replicado y necesitas una regla para saber cuándo una entrada es durable.
-- Quieres ocultar la latencia de cola de una réplica lenta devolviendo en cuanto responde la mayoría más rápida.
+- Quieres ocultar la latencia de cola de una réplica lenta respondiendo en cuanto responde la mayoría más rápida.
 - Necesitas una consistencia ajustable por operación, intercambiando los tamaños de los quórums de lectura y escritura por latencia.
 
 ## Cuándo no usarlo
 
 - Un solo nodo, o un primario con respaldos asíncronos, ya cubre tus necesidades de durabilidad, y los viajes de ida y vuelta extra no aportan nada.
-- Solo tienes dos réplicas. Una mayoría de dos es dos, así que un quórum no tolera ninguna falla; agrega un tercer nodo o un testigo ligero.
+- Solo tienes dos réplicas. Una mayoría de dos es dos, así que un quórum no tolera ningún fallo; agrega un tercer nodo o un testigo ligero.
 - Necesitas una confirmación atómica entre distintos conjuntos de datos, cada uno de los cuales debe decir que sí; eso es la [Confirmación en dos fases](../confirmación-en-dos-fases/), donde vota cada participante, no una mayoría.
-- Los nodos pueden mentir o estar comprometidos. Los quórums para fallas por caída suponen nodos honestos; la tolerancia a [fallas bizantinas](https://en.wikipedia.org/wiki/Byzantine_fault) necesita quórums más grandes (normalmente `3f + 1` nodos).
+- Los nodos pueden mentir o estar comprometidos. Los quórums para fallos por caída suponen nodos honestos; la tolerancia a [fallos bizantinos](https://en.wikipedia.org/wiki/Byzantine_fault) necesita quórums más grandes (normalmente `3f + 1` nodos).
 - Tus escrituras están libres de conflictos por naturaleza y prefieres la disponibilidad por encima de todo; un [Tipo de datos replicado libre de conflictos](../tipo-de-datos-replicado-libre-de-conflictos/) con «escribe en cualquier réplica» puede encajar mejor.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Tolera la falla de una minoría de nodos sin perder datos ni disponibilidad | Necesita `2f + 1` réplicas para sobrevivir a `f` fallas, lo que eleva el costo de hardware |
+| Tolera el fallo de una minoría de nodos sin perder datos ni disponibilidad | Necesita `2f + 1` réplicas para sobrevivir a `f` fallos, lo que eleva el coste de hardware |
 | Evita el cerebro dividido: solo un lado de una partición puede formar una mayoría | El lado minoritario de una partición deja de estar disponible para escrituras |
 | La latencia sigue al quórum más rápido, ocultando una réplica lenta | Cada operación contacta a varios nodos, lo que eleva la carga de red |
-| Ajustable: `R` y `W` intercambian latencia de lectura por latencia de escritura | El traslape de quórums por sí solo no da linealizabilidad ni un leer-modificar-escribir seguro |
+| Ajustable: `R` y `W` intercambian latencia de lectura por latencia de escritura | El solape de quórums por sí solo no da linealizabilidad ni un leer-modificar-escribir seguro |
 | Un argumento de seguridad simple y matemáticamente claro | Los clústeres más grandes se vuelven más lentos: una mayoría de nueve son cinco viajes de ida y vuelta |
 
 La tensión central está entre la disponibilidad y el acuerdo. El [teorema CAP](https://en.wikipedia.org/wiki/CAP_theorem) dice que durante una partición debes elegir, y un quórum es una forma precisa de elegir: el lado mayoritario se mantiene consistente y disponible, y el lado minoritario se detiene. Eso suele ser lo que quieres para los metadatos, el liderazgo y el dinero. Para los datos donde seguir aceptando escrituras en todas partes importa más que el acuerdo, relaja el quórum (quórums laxos, traspaso con pistas) y resuelve los conflictos después con un [Vector de versiones](../vector-de-versiones/) o CRDT.
 
 ## Notas de implementación
 
-- **Usa tamaños de clúster impares.** Cuatro nodos toleran una falla, igual que tres, con un costo mayor.
+- **Usa tamaños de clúster impares.** Cuatro nodos toleran un fallo, igual que tres, con un coste mayor.
 - **Cuenta nodos distintos, no respuestas.** Una solicitud reintentada que la misma réplica responde dos veces es un voto.
 - **Versiona todo.** Sin versiones, el coordinador no puede saber qué respuesta es la más nueva. Usa un [Reloj de Lamport](../reloj-de-lamport/), un [Reloj lógico híbrido](../reloj-lógico-híbrido/) o un índice asignado por el líder.
 - **Quórums flexibles.** Howard, Malkhi y Spiegelman demostraron que Paxos solo necesita que los quórums de elección de líder se intersequen con los quórums de replicación, no que los quórums de replicación se intersequen entre sí. Esto te permite reducir el quórum de escritura del caso común.
-- **Quórums laxos.** Los almacenes al estilo Dynamo aceptan escrituras en nodos sustitutos durante las fallas y las devuelven después. La disponibilidad mejora; la garantía de traslape no se cumple mientras haya pistas pendientes.
+- **Quórums laxos.** Los almacenes al estilo Dynamo aceptan escrituras en nodos sustitutos durante los fallos y las devuelven después. La disponibilidad mejora; la garantía de solape no se cumple mientras haya pistas pendientes.
 - **Votos ponderados.** El esquema de Gifford les da a las réplicas pesos distintos, para que un centro de datos bien conectado cuente más que uno remoto. La regla de intersección se aplica a la suma de los pesos.
-- **Los cambios de membresía son peligrosos.** Cambiar `N` mientras hay operaciones en curso puede crear dos quórums que no se traslapan. El consenso conjunto de Raft y los cambios de un solo servidor existen para manejar esto.
+- **Los cambios de membresía son peligrosos.** Cambiar `N` mientras hay operaciones en curso puede crear dos quórums que no se solapan. El consenso conjunto de Raft y los cambios de un solo servidor existen para gestionar esto.
 - **Prueba las particiones.** Simula una división 2-3 en un clúster de cinco nodos y verifica que solo el lado de tres nodos acepte escrituras.
 
 ## Usos conocidos

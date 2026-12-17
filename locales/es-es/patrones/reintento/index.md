@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-El reintento vuelve a emitir una operación que falló por una falla transitoria, apostando a que el siguiente intento tendrá éxito. Una buena política de reintentos decide qué fallas vale la pena repetir, cuántos intentos hacer, cuánto esperar entre ellos y cuándo rendirse. Bien hecho, oculta los tropiezos breves que tiene todo sistema distribuido; mal hecho, convierte una interrupción pequeña en una grande.
+El reintento vuelve a emitir una operación que falló por un fallo transitorio, apostando a que el siguiente intento tendrá éxito. Una buena política de reintentos decide qué fallos vale la pena repetir, cuántos intentos hacer, cuánto esperar entre ellos y cuándo rendirse. Bien hecho, oculta los tropiezos breves que tiene todo sistema distribuido; mal hecho, convierte una interrupción pequeña en una grande.
 
 ## También conocido como
 
@@ -36,21 +36,21 @@ Reintento con retroceso (retry with backoff), reintento automático (automatic r
 
 ## Intención
 
-Permitir que una aplicación sobreviva a las fallas de corta duración en las llamadas remotas (conexiones caídas, indisponibilidad breve, limitación momentánea) sin mostrárselas a las personas usuarias, mientras se mantienen bajo un control firme la carga y la latencia extra que agregan los reintentos.
+Permitir que una aplicación sobreviva a los fallos de corta duración en las llamadas remotas (conexiones caídas, indisponibilidad breve, limitación momentánea) sin mostrárselas a las personas usuarias, mientras se mantienen bajo un control firme la carga y la latencia extra que agregan los reintentos.
 
 ## Problema
 
 Tu servicio de pedidos escribe cada pedido nuevo en una base de datos gestionada y luego publica un evento de «pedido realizado» en un broker de mensajes. La mayoría de los días esto funciona. Sin embargo, unas cuantas veces por hora una llamada falla: el balanceador de carga frente al broker recicla una conexión, la base de datos hace una conmutación por error a una réplica y rechaza conexiones durante dos segundos, o el broker responde `503 Service Unavailable` mientras rebalancea particiones. Cada falla dura menos de unos cuantos segundos, y una llamada idéntica un momento después tendría éxito.
 
-Sin reintentos, cada uno de esos tropiezos se vuelve un checkout fallido y un ticket de soporte. El arreglo obvio es un ciclo que lo vuelva a intentar. Sin embargo, el ciclo ingenuo tiene sus propios problemas. Reintenta un `400 Bad Request` que fallará para siempre. Reintenta de inmediato, así que cae en la misma ventana de conmutación por error de dos segundos tres veces seguidas. Reintenta la captura de un pago que en realidad tuvo éxito en el servidor antes de que se perdiera la respuesta, y le cobra dos veces al cliente. Y cuando el broker de verdad está caído, cada instancia de cada servicio reintenta a la vez, multiplicando el tráfico que pega en un sistema que ya está en problemas.
+Sin reintentos, cada uno de esos tropiezos se vuelve un checkout fallido y un ticket de soporte. La solución obvia es un bucle que lo vuelva a intentar. Sin embargo, el bucle ingenuo tiene sus propios problemas. Reintenta un `400 Bad Request` que fallará para siempre. Reintenta de inmediato, así que cae en la misma ventana de conmutación por error de dos segundos tres veces seguidas. Reintenta la captura de un pago que en realidad tuvo éxito en el servidor antes de que se perdiera la respuesta, y le cobra dos veces al cliente. Y cuando el broker de verdad está caído, cada instancia de cada servicio reintenta a la vez, multiplicando el tráfico que llega a un sistema que ya está en problemas.
 
 Así que el problema es cómo repetir las llamadas fallidas cuando repetirlas ayuda, y solo entonces.
 
 ## Contexto y fuerzas
 
-- **La mayoría de las fallas remotas son transitorias.** Los reinicios de conexión, las elecciones de líder, las conmutaciones por error y las respuestas de limitación normalmente se resuelven en milisegundos o segundos.
-- **Algunas fallas son permanentes.** Los errores de validación, las fallas de autorización y «no encontrado» nunca tendrán éxito al reintentar.
-- **Algunas fallas son ambiguas.** Un tiempo de espera agotado o una conexión caída no te dice si el servidor realizó la operación. Repetirla solo es seguro si la operación es [idempotente](https://en.wikipedia.org/wiki/Idempotence).
+- **La mayoría de los fallos remotos son transitorios.** Los reinicios de conexión, las elecciones de líder, las conmutaciones por error y las respuestas de limitación normalmente se resuelven en milisegundos o segundos.
+- **Algunos fallos son permanentes.** Los errores de validación, los fallos de autorización y «no encontrado» nunca tendrán éxito al reintentar.
+- **Algunos fallos son ambiguos.** Un tiempo de espera agotado o una conexión caída no te dice si el servidor realizó la operación. Repetirla solo es seguro si la operación es [idempotente](https://en.wikipedia.org/wiki/Idempotence).
 - **Los reintentos multiplican la carga.** Si cada una de tres capas reintenta tres veces, una solicitud de una persona usuaria puede volverse 27 llamadas a la capa inferior.
 - **Las personas usuarias tienen un presupuesto de latencia.** Reintentar durante 90 segundos una solicitud que la persona abandona a los 5 no le ayuda a nadie.
 - **Los reintentos sincronizados chocan.** Los clientes que fallaron juntos y reintentan con el mismo calendario vuelven a fallar juntos.
@@ -59,7 +59,7 @@ Así que el problema es cómo repetir las llamadas fallidas cuando repetirlas ay
 
 Envuelve la llamada remota en una política de reintentos que responda explícitamente cuatro preguntas:
 
-1. **¿Esta falla se puede reintentar?** Clasifica los resultados. Los errores de conexión, los tiempos de espera agotados en llamadas idempotentes, `408`, `429 Too Many Requests`, `502`, `503` y `504` normalmente sí. Las demás respuestas `4xx` no.
+1. **¿Este fallo se puede reintentar?** Clasifica los resultados. Los errores de conexión, los tiempos de espera agotados en llamadas idempotentes, `408`, `429 Too Many Requests`, `502`, `503` y `504` normalmente sí. Las demás respuestas `4xx` no.
 2. **¿Es seguro repetir esta operación?** Las lecturas y las escrituras naturalmente idempotentes (`PUT` de un recurso completo, `DELETE`) lo son. Las escrituras no idempotentes son seguras solo con una [Clave de idempotencia](../clave-de-idempotencia/) que el servidor respete.
 3. **¿Cuánto esperar?** Usa un retraso que crezca entre intentos, normalmente un [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/). Respeta un encabezado `Retry-After` proporcionado por el servidor cuando esté presente.
 4. **¿Cuándo detenerse?** Limita tanto el número de intentos como el tiempo total transcurrido, y respeta la fecha límite y la cancelación de quien llama.
@@ -174,7 +174,7 @@ export async function withRetry<T>(
 }
 ```
 
-Ahora el servicio de pedidos la usa para publicar un evento. La publicación lleva una clave de idempotencia derivada del pedido, así que un reintento después de una falla ambigua no puede producir un evento duplicado.
+Ahora el servicio de pedidos la usa para publicar un evento. La publicación lleva una clave de idempotencia derivada del pedido, así que un reintento después de un fallo ambiguo no puede producir un evento duplicado.
 
 ```typescript
 interface OrderPlaced {
@@ -220,11 +220,11 @@ export async function publishOrderPlaced(event: OrderPlaced, signal: AbortSignal
 }
 ```
 
-Unas cuantas cosas hacen trabajo real aquí. Cada intento tiene su propio tiempo de espera de 1.5 segundos, combinado con la señal de quien llama, así que un intento colgado no puede comerse todo el presupuesto. La revisión de `totalBudgetMs` se niega a empezar una espera que excedería el presupuesto. Y `onRetry` registra cada reintento, porque una tasa de reintentos en aumento suele ser el primer síntoma visible de una dependencia en problemas.
+Unas cuantas cosas hacen trabajo real aquí. Cada intento tiene su propio tiempo de espera de 1,5 segundos, combinado con la señal de quien llama, así que un intento colgado no puede comerse todo el presupuesto. La revisión de `totalBudgetMs` se niega a empezar una espera que excedería el presupuesto. Y `onRetry` registra cada reintento, porque una tasa de reintentos en aumento suele ser el primer síntoma visible de una dependencia en problemas.
 
 ## Cuándo usarlo
 
-- Llamadas a servicios remotos, bases de datos, colas o APIs en la nube que documentan modos de falla transitorios (conmutaciones por error, limitación, despliegues graduales).
+- Llamadas a servicios remotos, bases de datos, colas o APIs en la nube que documentan modos de fallo transitorios (conmutaciones por error, limitación, despliegues graduales).
 - Operaciones idempotentes, o no idempotentes protegidas por una clave de idempotencia o una revisión de deduplicación del lado del servidor.
 - Trabajo en segundo plano y por lotes donde unos segundos de latencia extra cuestan poco y un trabajo fallido cuesta mucho.
 - Respuestas que invitan de forma explícita a reintentar, como `429` o `503` con un encabezado `Retry-After`.
@@ -232,35 +232,35 @@ Unas cuantas cosas hacen trabajo real aquí. Cada intento tiene su propio tiempo
 
 ## Cuándo no usarlo
 
-- Errores que no cambiarán al repetirse: fallas de validación, `401`, `403`, `404`, conflictos `409` que necesitan a una persona o una solicitud distinta.
-- Operaciones no idempotentes sin deduplicación, como «anexar una entrada al libro mayor» o «enviar un correo», donde un duplicado es peor que una falla.
+- Errores que no cambiarán al repetirse: fallos de validación, `401`, `403`, `404`, conflictos `409` que necesitan a una persona o una solicitud distinta.
+- Operaciones no idempotentes sin deduplicación, como «anexar una entrada al libro mayor» o «enviar un correo», donde un duplicado es peor que un fallo.
 - Cuando una capa inferior ya reintenta. Los reintentos apilados se multiplican; desactiva uno de ellos.
 - Cuando la dependencia está claramente caída durante un periodo sostenido. Deja que un [Interruptor automático](../interruptor-automático/) falle rápido en su lugar.
 - Solicitudes interactivas cuyo presupuesto de latencia ya se gastó. Devuelve un error o usa una [Alternativa de respaldo](../alternativa-de-respaldo/).
-- Como arreglo para un error determinista o un problema de capacidad. Reintentar contra un servicio sobrecargado solo lo sobrecarga más.
+- Como solución para un error determinista o un problema de capacidad. Reintentar contra un servicio sobrecargado solo lo sobrecarga más.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Oculta las fallas transitorias que de otro modo llegarían a las personas usuarias | Agrega latencia a cada solicitud que falla y luego se reintenta |
+| Oculta los fallos transitorios que de otro modo llegarían a las personas usuarias | Agrega latencia a cada solicitud que falla y luego se reintenta |
 | Barato de agregar, en especial mediante una biblioteca | Multiplica la carga sobre una dependencia en problemas |
 | Mejora las tasas de éxito del trabajo en segundo plano y por lotes | Arriesga efectos secundarios duplicados en operaciones no idempotentes |
 | Funciona con pistas del servidor como `Retry-After` | Puede ocultar problemas reales a menos que se midan los reintentos |
 | Se compone con los tiempos de espera, los interruptores y el retroceso | Los reintentos apilados entre capas se amplifican de forma exponencial |
 
-La tensión central está entre la persistencia y la contención. Cada reintento aumenta la probabilidad de que esta solicitud tenga éxito, y cada reintento agrega carga justo en el momento en que la dependencia es menos capaz de absorberla. Cuando las fallas son raras e independientes, los reintentos son casi gratis y muy efectivos. Cuando las fallas están correlacionadas (una interrupción real), los reintentos de miles de clientes se vuelven una [Tormenta de reintentos](../tormenta-de-reintentos/). Las buenas políticas lo resuelven reintentando un poco, retrocediendo rápido, limitando el tráfico total de reintentos y entregando las fallas sostenidas a un interruptor automático.
+La tensión central está entre la persistencia y la contención. Cada reintento aumenta la probabilidad de que esta solicitud tenga éxito, y cada reintento agrega carga justo en el momento en que la dependencia es menos capaz de absorberla. Cuando los fallos son raros e independientes, los reintentos son casi gratis y muy eficaces. Cuando los fallos están correlacionados (una interrupción real), los reintentos de miles de clientes se vuelven una [Tormenta de reintentos](../tormenta-de-reintentos/). Las buenas políticas lo resuelven reintentando un poco, retrocediendo rápido, limitando el tráfico total de reintentos y entregando los fallos sostenidos a un interruptor automático.
 
 ## Notas de implementación
 
-- **Usa un presupuesto de reintentos.** Además de los límites de intentos por solicitud, limita los reintentos como fracción del tráfico total (por ejemplo, los reintentos pueden agregar a lo más un 10 por ciento al volumen de solicitudes). Algunas service meshes y los kits de desarrollo de software (SDKs) de Amazon Web Services (AWS) usan un token bucket para esto, así que los reintentos se detienen de forma automática cuando fallan la mayoría de las llamadas.
+- **Usa un presupuesto de reintentos.** Además de los límites de intentos por solicitud, limita los reintentos como fracción del tráfico total (por ejemplo, los reintentos pueden agregar como mucho un 10 por ciento al volumen de solicitudes). Algunas service meshes y los kits de desarrollo de software (SDKs) de Amazon Web Services (AWS) usan un token bucket para esto, así que los reintentos se detienen de forma automática cuando fallan la mayoría de las llamadas.
 - **Reintenta en una sola capa.** En una cadena de servicios, reintenta en el borde o en el cliente de la dependencia, no en ambos. Pasa hacia abajo el plazo restante con la [Propagación de plazos](../propagación-de-plazos/) para que las capas internas no reintenten más allá de él.
 - **Haz idempotente la operación primero.** Los reintentos sin idempotencia son un generador de efectos secundarios duplicados. Genera la clave una vez, antes del primer intento, y reutilízala en cada intento.
 - **Distingue los tiempos de espera en lecturas y escrituras.** Una lectura que agotó su tiempo de espera siempre es segura de reintentar. Una escritura que agotó su tiempo de espera es segura solo con deduplicación.
 - **No reintentes dentro de una transacción que estás por revertir.** Reintenta toda la unidad de trabajo, no una sentencia a la mitad de ella.
 - **Registra y cuenta los reintentos.** Emite una métrica por número de intento. Un sistema sano muestra casi todos los éxitos en el intento 1.
-- **Prueba con inyección de fallas.** Inyecta `503`, reinicios de conexión y respuestas lentas en las pruebas, y usa un reloj y una fuente aleatoria inyectables para que las pruebas se ejecuten al instante y de forma determinista.
-- **Variante: cobertura.** En lugar de esperar una falla, las [Solicitudes de cobertura](../solicitudes-de-cobertura/) envían una segunda copia después de un retraso corto y toman la respuesta que llegue primero. Eso cambia carga extra por una menor latencia de cola.
+- **Prueba con inyección de fallos.** Inyecta `503`, reinicios de conexión y respuestas lentas en las pruebas, y usa un reloj y una fuente aleatoria inyectables para que las pruebas se ejecuten al instante y de forma determinista.
+- **Variante: cobertura.** En lugar de esperar un fallo, las [Solicitudes de cobertura](../solicitudes-de-cobertura/) envían una segunda copia después de un retraso corto y toman la respuesta que llegue primero. Eso cambia carga extra por una menor latencia de cola.
 
 ## Usos conocidos
 
@@ -274,7 +274,7 @@ La tensión central está entre la persistencia y la contención. Cada reintento
 
 - [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/): el calendario de retrasos que deberían usar la mayoría de las políticas de reintentos.
 - [Tiempo de espera](../tiempo-de-espera/): acota cada intento para que los reintentos puedan ocurrir siquiera.
-- [Interruptor automático](../interruptor-automático/): deja de reintentar cuando una falla es sostenida en lugar de transitoria.
+- [Interruptor automático](../interruptor-automático/): deja de reintentar cuando un fallo es sostenido en lugar de transitorio.
 - [Clave de idempotencia](../clave-de-idempotencia/): hace seguras de repetir las operaciones no idempotentes.
 - [Tormenta de reintentos](../tormenta-de-reintentos/): el antipatrón que producen los reintentos sin control.
 - [Solicitudes de cobertura](../solicitudes-de-cobertura/): un pariente proactivo que envía un duplicado antes de que falle el primer intento.

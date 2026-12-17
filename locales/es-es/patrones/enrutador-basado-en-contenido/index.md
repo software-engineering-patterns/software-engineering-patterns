@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-Un enrutador basado en contenido lee cada mensaje entrante, evalúa su contenido (campos del cuerpo, encabezados o ambos) y reenvía el mensaje a uno de varios canales de salida. Los emisores publican en un solo canal y no necesitan saber qué sistema maneja qué caso. La decisión de enrutamiento vive en un solo lugar que puedes leer, probar y cambiar.
+Un enrutador basado en contenido lee cada mensaje entrante, evalúa su contenido (campos del cuerpo, encabezados o ambos) y reenvía el mensaje a uno de varios canales de salida. Los emisores publican en un solo canal y no necesitan saber qué sistema gestiona qué caso. La decisión de enrutamiento vive en un solo lugar que puedes leer, probar y cambiar.
 
 ## También conocido como
 
@@ -36,22 +36,22 @@ Enrutador de contenido; «choice» (elección) en varios frameworks de integraci
 
 ## Intención
 
-Desacoplar a los emisores del conjunto de receptores sacando la decisión de «¿quién maneja este mensaje?» del emisor y poniéndola en un componente dedicado que decide a partir del contenido del mensaje.
+Desacoplar a los emisores del conjunto de receptores sacando la decisión de «¿quién gestiona este mensaje?» del emisor y poniéndola en un componente dedicado que decide a partir del contenido del mensaje.
 
 ## Problema
 
-Un minorista en línea recibe pedidos mediante un solo servicio de pago, pero los surte mediante tres sistemas muy distintos. Los bienes físicos con envío nacional van al sistema principal de gestión de almacenes. Los envíos internacionales van a un socio logístico externo que maneja las aduanas. Las tarjetas de regalo y las licencias de software van a un servicio de preparación de pedidos digital que nunca toca una caja.
+Un minorista en línea recibe pedidos mediante un solo servicio de pago, pero los sirve mediante tres sistemas muy distintos. Los bienes físicos con envío nacional van al sistema principal de gestión de almacenes. Los envíos internacionales van a un socio logístico externo que gestiona las aduanas. Las tarjetas de regalo y las licencias de software van a un servicio de preparación de pedidos digital que nunca toca una caja.
 
-La primera versión del pago simplemente llamaba a los tres sistemas con sentencias `if`: revisa el carrito, luego llama a la API correcta. Luego los materiales peligrosos (baterías de litio) necesitaron una paquetería separada. Luego un programa de marketplace agregó un cuarto sistema para los pedidos surtidos por vendedores externos. Cada cambio implicaba editar y volver a desplegar el pago, un servicio cuyo trabajo real es cobrar y confirmar pedidos. El equipo de pago se volvió el cuello de botella de cada decisión de preparación de pedidos, y la lógica de «a dónde va este pedido» estaba esparcida en sentencias `if` en tres lugares.
+La primera versión del pago simplemente llamaba a los tres sistemas con sentencias `if`: revisa el carrito, luego llama a la API correcta. Luego los materiales peligrosos (baterías de litio) necesitaron una paquetería separada. Luego un programa de marketplace agregó un cuarto sistema para los pedidos servidos por vendedores externos. Cada cambio implicaba editar y volver a desplegar el pago, un servicio cuyo trabajo real es cobrar y confirmar pedidos. El equipo de pago se volvió el cuello de botella de cada decisión de preparación de pedidos, y la lógica de «a dónde va este pedido» estaba esparcida en sentencias `if` en tres lugares.
 
 Quieres que el pago publique «se realizó un pedido» una sola vez, y quieres que otra cosa decida a dónde va.
 
 ## Contexto y fuerzas
 
 - **Los emisores no deberían conocer la topología de los receptores.** Cada receptor que un emisor conoce es un punto de acoplamiento que cambia con el negocio.
-- **Cada mensaje debe manejarse exactamente una vez.** Para los pedidos, enviar una copia a dos sistemas de preparación de pedidos envía dos paquetes.
+- **Cada mensaje debe procesarse exactamente una vez.** Para los pedidos, enviar una copia a dos sistemas de preparación de pedidos envía dos paquetes.
 - **Las reglas de enrutamiento cambian.** Productos, regiones y socios nuevos llegan con regularidad, y quieres esos cambios en un solo lugar pequeño.
-- **La decisión depende de datos del mensaje.** El país, el tipo de producto, el nivel del cliente o el monto determinan la elección, más que solo el tipo de mensaje.
+- **La decisión depende de datos del mensaje.** El país, el tipo de producto, el nivel del cliente o el importe determinan la elección, más que solo el tipo de mensaje.
 - **Los casos desconocidos no deben desaparecer.** Un mensaje que no coincide con ninguna regla es un bug o un caso de negocio nuevo, nunca algo para descartar en silencio.
 - **El enrutamiento debería ser barato.** El enrutador está en el camino de cada mensaje, así que debe ser rápido y no debe necesitar búsquedas lentas para cada decisión.
 
@@ -65,7 +65,7 @@ Los participantes son:
 - **Enrutador**: contiene las reglas, las evalúa y reenvía. No cambia el mensaje y no guarda estado entre mensajes.
 - **Reglas**: predicados ordenados, cada uno emparejado con un destino. Las reglas son código, configuración o entradas en una tabla.
 - **Canales de salida**: uno por destino, cada uno consumido por el sistema dueño de ese caso.
-- **Canal por defecto o de inválidos**: atrapa los mensajes que ninguna regla reclama.
+- **Canal por defecto o de inválidos**: captura los mensajes que ninguna regla reclama.
 
 Un enrutador basado en contenido es un tipo específico de [Enrutador de mensajes](../enrutador-de-mensajes/). Cada uno de sus hermanos difiere en una sola dimensión:
 
@@ -87,7 +87,7 @@ flowchart LR
     R -->|no rule matched| X[(orders.unroutable)]
 ```
 
-El pago publica cada pedido en un canal. El enrutador prueba las reglas en orden y reenvía cada pedido a exactamente una salida. El orden de las reglas importa: un pedido internacional que contiene baterías debe ir a la paquetería de materiales peligrosos, así que esa regla va antes de la internacional. Todo lo inesperado cae en un canal que alguien monitorea.
+El pago publica cada pedido en un canal. El enrutador prueba las reglas en orden y reenvía cada pedido a exactamente una salida. El orden de las reglas importa: un pedido internacional que contiene baterías debe ir a la paquetería de materiales peligrosos, así que esa regla va antes de la internacional. Todo lo inesperado cae en un canal que alguien supervisa.
 
 ## Ejemplo
 
@@ -179,7 +179,7 @@ Una tabla como esta facilita las revisiones: agregar una región es una entrada,
 
 ## Cuándo usarlo
 
-- Un flujo lógico de mensajes debe manejarse por sistemas distintos según su contenido.
+- Un flujo lógico de mensajes debe procesarse por sistemas distintos según su contenido.
 - Los emisores deberían seguir sin saber cuántos receptores existen y cómo se reparte la responsabilidad entre ellos.
 - Cada mensaje debe ir a exactamente un destino.
 - Las reglas de enrutamiento son lo bastante estables para vivir en código o en configuración que despliegas, y quieres que sean visibles en un solo lugar.
@@ -190,7 +190,7 @@ Una tabla como esta facilita las revisiones: agregar una región es una entrada,
 - El tipo de mensaje por sí solo decide el destino. Canales separados por tipo (el [Canal por tipo de datos](../canal-por-tipo-de-datos/)) son más simples que un enrutador.
 - Varios receptores necesitan el mismo mensaje. Usa en su lugar una [Lista de destinatarios](../lista-de-destinatarios/) o un canal de publicación-suscripción.
 - Los receptores quieren optar por los mensajes de forma independiente y el broker admite filtros de suscripción. Un [Consumidor selectivo](../consumidor-selectivo/) o el filtrado del lado del broker evitan un componente central.
-- Los receptores llegan y se van en tiempo de ejecución y deben anunciar lo que manejan. Un [Enrutador dinámico](../enrutador-dinámico/) encaja mejor que volver a desplegar la tabla de reglas.
+- Los receptores llegan y se van en tiempo de ejecución y deben anunciar lo que gestionan. Un [Enrutador dinámico](../enrutador-dinámico/) encaja mejor que volver a desplegar la tabla de reglas.
 - La lógica de enrutamiento necesita datos que no están en el mensaje, como el estado de crédito de un cliente. Enriquece primero el mensaje (con un [Enriquecedor de contenido](../enriquecedor-de-contenido/)) en lugar de hacer que el enrutador llame a otros servicios.
 
 ## Ventajas y desventajas
@@ -200,10 +200,10 @@ Una tabla como esta facilita las revisiones: agregar una región es una entrada,
 | Los emisores están desacoplados de la topología de los receptores | El enrutador debe conocer cada destino y sus reglas |
 | La lógica de enrutamiento vive en un solo lugar fácil de probar | Agregar un receptor implica cambiar el enrutador |
 | Cada mensaje va a exactamente un manejador | El enrutador se vuelve un componente compartido que toca cada equipo |
-| Las reglas pueden ordenarse para expresar prioridad | Las reglas que se traslapan dependen del orden, que es fácil de hacer mal |
-| Los mensajes no enrutables aparecen en un canal dedicado | Agrega un salto de latencia y otra cosa que desplegar y monitorear |
+| Las reglas pueden ordenarse para expresar prioridad | Las reglas que se solapan dependen del orden, que es fácil de hacer mal |
+| Los mensajes no enrutables aparecen en un canal dedicado | Agrega un salto de latencia y otra cosa que desplegar y supervisar |
 
-La tensión central está entre el conocimiento central y la propiedad distribuida. Un enrutador basado en contenido es eficiente y fácil de razonar porque sabe todo sobre quién maneja qué. Ese mismo conocimiento lo vuelve un punto de coordinación: cada receptor nuevo necesita un cambio en el enrutador. Para un puñado de destinos estables, ese es un buen trato. Cuando los destinos se multiplican o cambian cada semana, empuja la decisión hacia afuera, ya sea a los receptores (consumidor selectivo) o a un enrutador cuyas reglas mantienen los propios receptores (enrutador dinámico).
+La tensión central está entre el conocimiento central y la propiedad distribuida. Un enrutador basado en contenido es eficiente y fácil de razonar porque sabe todo sobre quién gestiona qué. Ese mismo conocimiento lo vuelve un punto de coordinación: cada receptor nuevo necesita un cambio en el enrutador. Para un puñado de destinos estables, ese es un buen trato. Cuando los destinos se multiplican o cambian cada semana, empuja la decisión hacia afuera, ya sea a los receptores (consumidor selectivo) o a un enrutador cuyas reglas mantienen los propios receptores (enrutador dinámico).
 
 ## Notas de implementación
 
@@ -212,7 +212,7 @@ La tensión central está entre el conocimiento central y la propiedad distribui
 - **Mantén los predicados puros y rápidos.** Sin llamadas de red, sin búsquedas en la base de datos. Si una decisión necesita datos externos, enriquece el mensaje antes en el pipeline.
 - **Enruta por encabezados cuando puedas.** El enrutamiento basado en encabezados evita deserializar el cuerpo y funciona incluso cuando el cuerpo está cifrado o en un formato desconocido. Un [Indicador de formato](../indicador-de-formato/) es una clave de enrutamiento común.
 - **No transformes en el enrutador.** Un enrutador que también reestructura los mensajes son dos componentes en uno. Pon en su lugar un [Traductor de mensajes](../traductor-de-mensajes/) en el canal de salida.
-- **Emite una métrica por ruta.** Los conteos por ruta son un tablero de negocio barato y una alerta temprana cuando una regla deja de coincidir.
+- **Emite una métrica por ruta.** Los recuentos por ruta son un panel de negocio barato y una alerta temprana cuando una regla deja de coincidir.
 - **Considera un [Motor de reglas](../motor-de-reglas/) solo para reglas complejas y que cambian con frecuencia** cuyos dueños no desarrollan. Para la mayoría de los equipos, una tabla en código con pruebas es más fácil de cambiar de forma segura.
 
 ## Usos conocidos

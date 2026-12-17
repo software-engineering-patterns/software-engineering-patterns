@@ -3,7 +3,7 @@ title: Marca de agua alta
 slug: marca-de-agua-alta
 category: distributed-systems
 kind: pattern
-summary: Rastrea el índice más alto del registro que un quórum de réplicas ha guardado, y trata como confirmadas y visibles solo las entradas hasta ese índice.
+summary: Sigue el índice más alto del registro que un quórum de réplicas ha guardado, y trata como confirmadas y visibles solo las entradas hasta ese índice.
 aliases:
   - Índice de confirmación
   - Marca alta
@@ -37,7 +37,7 @@ En un registro replicado, el líder anexa las entradas de forma local antes de q
 
 ## Intención
 
-Trazar en un registro replicado una línea clara entre lo que es seguro y lo que no, para que nadie, ni cliente ni réplica, actúe sobre una entrada que una falla del líder todavía podría borrar.
+Trazar en un registro replicado una línea clara entre lo que es seguro y lo que no, para que nadie, ni cliente ni réplica, actúe sobre una entrada que un fallo del líder todavía podría borrar.
 
 ## Problema
 
@@ -72,7 +72,7 @@ Cada seguidor aplica las entradas solo hasta la marca de agua alta que recibió 
 Dos reglas mantienen segura la marca:
 
 - **Nunca retrocede.** Una vez que una entrada está confirmada, sigue confirmada.
-- **Un líder solo la avanza contando entradas de su propio periodo.** En Raft, un nuevo líder no declara confirmada una entrada vieja solo porque ahora la tiene una mayoría; confirma una entrada de su propia generación, lo que implícitamente confirma todo lo anterior. Aquí es donde un [Reloj de generación](../reloj-de-generación/) demuestra su valor.
+- **Un líder solo la avanza contando entradas de su propio periodo.** En Raft, un nuevo líder no declara confirmada una entrada antigua solo porque ahora la tiene una mayoría; confirma una entrada de su propia generación, lo que implícitamente confirma todo lo anterior. Aquí es donde un [Reloj de generación](../reloj-de-generación/) demuestra su valor.
 
 Los participantes son el rastreador de replicación del líder (los índices de coincidencia y la marca), la lista de espera de solicitudes de clientes pendientes, los seguidores que guardan las entradas y se enteran de la marca, y las máquinas de estados de cada nodo que aplican solo las entradas confirmadas.
 
@@ -250,7 +250,7 @@ Si el líder pierde su posición antes de que la entrada 108 llegue a un seguido
 - Replicas un registro entre nodos con [Líder y seguidores](../líder-y-seguidores/) y confirmas las escrituras antes de que las tenga cada réplica.
 - Los clientes o los consumidores posteriores nunca deben observar datos que una conmutación por error podría revertir.
 - Los seguidores aplican el registro a una máquina de estados y pueden atender lecturas.
-- Necesitas un solo número que describa el progreso de la replicación para el monitoreo y para decidir qué pueden leer los consumidores.
+- Necesitas un solo número que describa el progreso de la replicación para la supervisión y para decidir qué pueden leer los consumidores.
 
 ## Cuándo no usarlo
 
@@ -264,19 +264,19 @@ Si el líder pierde su posición antes de que la entrada 108 llegue a un seguido
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los clientes solo ven datos que sobreviven a la falla de cualquier minoría | La latencia de escritura incluye al menos un viaje de ida y vuelta a un seguidor |
+| Los clientes solo ven datos que sobreviven al fallo de cualquier minoría | La latencia de escritura incluye al menos un viaje de ida y vuelta a un seguidor |
 | Los seguidores rápidos llevan la confirmación; los lentos no la detienen | Los seguidores ven las confirmaciones un mensaje después que el líder |
-| Un solo número monotónico captura la seguridad de la replicación | Necesita un manejo cuidadoso a través de los cambios de líder |
-| Impulsa de forma natural el ciclo de aplicación y las confirmaciones a los clientes | Un líder particionado sigue aceptando entradas que quizá nunca se confirmen |
-| Fácil de monitorear como el rezago entre el último índice y la marca | Las lecturas en los seguidores pueden estar desactualizadas respecto del líder |
+| Un solo número monotónico captura la seguridad de la replicación | Necesita una gestión cuidadosa a través de los cambios de líder |
+| Impulsa de forma natural el bucle de aplicación y las confirmaciones a los clientes | Un líder particionado sigue aceptando entradas que quizá nunca se confirmen |
+| Fácil de supervisar como el rezago entre el último índice y la marca | Las lecturas en los seguidores pueden estar desactualizadas respecto del líder |
 
 La tensión central está entre la latencia y la seguridad. Avanzar la marca con una mayoría, en lugar de con todas las réplicas, evita que un nodo lento detenga el clúster mientras se conserva la garantía de que las entradas confirmadas sobreviven a la conmutación por error. El precio es que una minoría de réplicas puede estar atrasada en cualquier momento, lo cual importa cuando lees de ellas: las [Lecturas en seguidores](../lecturas-en-seguidores/) deben aceptar esa desactualización o pedirle primero al líder la marca actual.
 
 ## Notas de implementación
 
-- **Las revisiones de generación importan.** El error clásico es un nuevo líder que confirma una entrada de un periodo viejo porque ahora está en una mayoría, después de lo cual un nodo distinto elegido más tarde la sobrescribe. El artículo de Raft recorre este caso a detalle; confirma solo las entradas de la generación actual y deja que ellas arrastren a las anteriores.
-- **Los seguidores pueden truncar.** En un cambio de líder, un seguidor puede tener entradas no confirmadas que entran en conflicto con el registro del nuevo líder. Truncar todo lo que está por encima de la marca de agua alta al reiniciar era el enfoque original de Kafka, y la KIP-101 lo reemplazó con un truncamiento basado en la época del líder después de que se demostró que perdía datos o divergía en algunas secuencias de fallas.
-- **Persiste lo que necesitas.** Raft no requiere que el índice de confirmación se persista, ya que puede recalcularse; muchas implementaciones lo persisten de todos modos para acelerar el reinicio.
+- **Las revisiones de generación importan.** El error clásico es un nuevo líder que confirma una entrada de un periodo antiguo porque ahora está en una mayoría, después de lo cual un nodo distinto elegido más tarde la sobrescribe. El artículo de Raft recorre este caso a detalle; confirma solo las entradas de la generación actual y deja que ellas arrastren a las anteriores.
+- **Los seguidores pueden truncar.** En un cambio de líder, un seguidor puede tener entradas no confirmadas que entran en conflicto con el registro del nuevo líder. Truncar todo lo que está por encima de la marca de agua alta al reiniciar era el enfoque original de Kafka, y la KIP-101 lo reemplazó con un truncamiento basado en la época del líder después de que se demostró que perdía datos o divergía en algunas secuencias de fallos.
+- **Persiste lo que necesitas.** Raft no requiere que el índice de confirmación se persista, ya que puede recalcularse; muchas implementaciones lo persisten igualmente para acelerar el reinicio.
 - **Exponla a los consumidores.** En Kafka, los consumidores solo pueden leer hasta la marca alta, lo que evita que procesen mensajes que podrían desaparecer.
 - **Vigila el hueco.** Alerta cuando crezca la distancia entre el último índice del líder y la marca: significa que los seguidores están lentos o inalcanzables, y que las escrituras están por empezar a agotar su tiempo de espera.
 
@@ -294,7 +294,7 @@ La tensión central está entre la latencia y la seguridad. Avanzar la marca con
 - [Líder y seguidores](../líder-y-seguidores/): el líder calcula la marca y la distribuye.
 - [Marca de agua baja](../marca-de-agua-baja/): el punto de descarte en el otro extremo del registro.
 - [Registro de escritura anticipada](../registro-de-escritura-anticipada/): la copia local y durable de las entradas en cada nodo.
-- [Reloj de generación](../reloj-de-generación/): evita que un nuevo líder confirme entradas viejas solo contando.
+- [Reloj de generación](../reloj-de-generación/): evita que un nuevo líder confirme entradas antiguas solo contando.
 - [Lista de espera de solicitudes](../lista-de-espera-de-solicitudes/): retiene las solicitudes de clientes hasta que la marca pasa sus entradas.
 - [Lecturas en seguidores](../lecturas-en-seguidores/): los seguidores atienden lecturas solo a partir del estado en la marca que conocen o por debajo.
 

@@ -37,11 +37,11 @@ Bus de gestión (management bus) o canal de control (control channel). Muchos eq
 
 ## Intención
 
-Administrar, monitorear y reconfigurar de forma remota y uniforme los componentes de una solución de mensajería distribuida, sin mezclar el tráfico de gestión con los canales de datos de la aplicación.
+Administrar, supervisar y reconfigurar de forma remota y uniforme los componentes de una solución de mensajería distribuida, sin mezclar el tráfico de gestión con los canales de datos de la aplicación.
 
 ## Problema
 
-Tu flujo de preparación de pedidos de pedidos abarca doce componentes en tres centros de datos: enrutadores, traductores, enriquecedores y adaptadores hacia un sistema de almacén y la API de una paquetería. En el Buen Fin, la API de la paquetería empieza a devolver errores. Necesitas pausar el adaptador de la paquetería para que los mensajes se encolen en lugar de fallar, revisar cuántos mensajes procesó cada enrutador en el último minuto y activar el logging detallado en un traductor. Algunos componentes se ejecutan en máquinas virtuales, otros en contenedores, y uno es un producto de un proveedor.
+Tu flujo de preparación de pedidos abarca doce componentes en tres centros de datos: enrutadores, traductores, enriquecedores y adaptadores hacia un sistema de almacén y la API de una paquetería. En el Black Friday, la API de la paquetería empieza a devolver errores. Necesitas pausar el adaptador de la paquetería para que los mensajes se encolen en lugar de fallar, revisar cuántos mensajes procesó cada enrutador en el último minuto y activar el logging detallado en un traductor. Algunos componentes se ejecutan en máquinas virtuales, otros en contenedores, y uno es un producto de un proveedor.
 
 Sin un canal de gestión compartido, cada una de esas tareas implica una herramienta distinta: entrar por SSH a un host, volver a desplegar con una nueva variable de entorno, abrir la consola de un proveedor, hacer grep en los logs de varias máquinas. Algunos componentes no pueden alcanzarse en absoluto desde la red de operaciones, porque solo el puerto del broker está abierto entre los centros de datos. Puedes ver que algo anda mal, pero no puedes actuar sobre el sistema como un todo.
 
@@ -53,7 +53,7 @@ Los componentes ya comparten una cosa: el sistema de mensajería. Cada uno de el
 - **Quienes operan necesitan una interfaz uniforme.** Aprender una sola forma de pausar, inspeccionar y reconfigurar es mucho mejor que aprender doce.
 - **El tráfico de gestión no debe interferir con el tráfico de negocio.** Un rezago de pedidos no debe retrasar un comando de «pausa», y una avalancha de latidos no debe hacer más lentos los pedidos.
 - **El control es poderoso y peligroso.** Quien pueda enviar «purga» o «reenruta» puede hacer un daño real, así que el acceso debe controlarse de forma estricta.
-- **El estatus debe fluir de forma continua.** La salud, el rendimiento y los conteos de errores solo sirven si siguen llegando.
+- **El estatus debe fluir de forma continua.** La salud, el rendimiento y los recuentos de errores solo sirven si siguen llegando.
 - **Los componentes deberían seguir siendo simples.** Cada uno no debería necesitar su propio servidor web de gestión, su pila de autenticación y su API de configuración.
 
 ## Solución
@@ -64,10 +64,10 @@ El tráfico típico del bus cae en unos cuantos grupos:
 
 - **Configuración**: comandos que cambian parámetros en tiempo de ejecución, como una tabla de enrutamiento, un tamaño de lote o un nivel de logging. Un [Desvío](../desvío/) se activa y desactiva de esta forma.
 - **Ciclo de vida**: iniciar, detener, pausar, reanudar, vaciar.
-- **Latido**: mensajes periódicos de «estoy vivo» para que un monitor pueda detectar las fallas silenciosas.
+- **Latido**: mensajes periódicos de «estoy vivo» para que un monitor pueda detectar los fallos silenciosos.
 - **Mensajes de prueba**: mensajes sintéticos inyectados en el flujo de datos y verificados, como se describe en [Mensaje de prueba](../mensaje-de-prueba/).
-- **Excepciones**: informes de errores que un componente manejó o no pudo manejar.
-- **Estadísticas**: conteos, latencias, profundidades de cola, publicados periódicamente o a petición.
+- **Excepciones**: informes de errores que un componente gestionó o no pudo gestionar.
+- **Estadísticas**: recuentos, latencias, profundidades de cola, publicados periódicamente o a petición.
 - **Consola en vivo**: una herramienta de operación que envía comandos y muestra el estatus de todo el sistema.
 
 Los participantes son:
@@ -99,11 +99,11 @@ flowchart TB
     STAT --> CON
 ```
 
-El camino sólido es el flujo de negocio. Las líneas punteadas son el bus de control. La consola publica comandos en `control.commands`; el agente de control de cada componente toma los comandos dirigidos a él, los ejecuta y publica un resultado en `control.status`. Los componentes también publican ahí latidos y estadísticas con un temporizador. Como los canales de control están separados, una cola de 50,000 pedidos no retrasa un comando de pausa.
+El camino sólido es el flujo de negocio. Las líneas punteadas son el bus de control. La consola publica comandos en `control.commands`; el agente de control de cada componente toma los comandos dirigidos a él, los ejecuta y publica un resultado en `control.status`. Los componentes también publican ahí latidos y estadísticas con un temporizador. Como los canales de control están separados, una cola de 50 000 pedidos no retrasa un comando de pausa.
 
 ## Ejemplo
 
-Este agente de control en TypeScript se conecta a cualquier componente que implemente una pequeña interfaz `Manageable`. Acepta comandos firmados de una lista de operadores permitidos, los ejecuta y reporta los resultados y los latidos.
+Este agente de control en TypeScript se conecta a cualquier componente que implemente una pequeña interfaz `Manageable`. Acepta comandos firmados de una lista de operadores permitidos, los ejecuta e informa de los resultados y los latidos.
 
 ```typescript
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -232,7 +232,7 @@ Cuando el adaptador se pausa, deja de extraer de su cola de entrada, así que lo
 - Quienes operan necesitan pausar, reanudar, reconfigurar o inspeccionar componentes en tiempo de ejecución sin volver a desplegar.
 - Quieres activar y desactivar de forma remota patrones de diagnóstico como un [Desvío](../desvío/) o una [Escucha de línea](../escucha-de-línea/).
 - Necesitas latidos y estadísticas de componentes que no exponen extremos HTTP.
-- Ejecutas monitoreo activo con mensajes del patrón [Mensaje de prueba](../mensaje-de-prueba/) y necesitas un canal donde reportar los resultados.
+- Ejecutas supervisión activa con mensajes del patrón [Mensaje de prueba](../mensaje-de-prueba/) y necesitas un canal donde informar de los resultados.
 
 ## Cuándo no usarlo
 
@@ -249,7 +249,7 @@ Cuando el adaptador se pausa, deja de extraer de su cola de entrada, así que lo
 | Funciona donde sea que llegue el broker, incluso a través de firewalls | El bus es un objetivo de alto valor; necesita autenticación y auditoría fuertes |
 | Mantiene el tráfico de gestión fuera de los canales de negocio | Si el broker en sí está caído, pierdes tanto los datos como el control |
 | Asíncrono: los comandos y el estatus sobreviven a desconexiones breves | Los comandos asíncronos complican la confirmación; debes correlacionar los resultados |
-| Hogar natural para los latidos, las estadísticas y los resultados de pruebas | Se traslapa con los planos de control de las plataformas modernas y las pilas de observabilidad |
+| Hogar natural para los latidos, las estadísticas y los resultados de pruebas | Se solapa con los planos de control de las plataformas modernas y las pilas de observabilidad |
 
 La tensión central está entre el alcance y la independencia. Montarse sobre la infraestructura de mensajería existente le da gratis al bus de control alcance a cada componente, pero también significa que el sistema de gestión comparte destino con lo que gestiona. Cuando el broker está sobrecargado, los canales de control pueden ir lentos justo cuando los necesitas. Mitígalo con colas separadas o un host virtual separado, prioridad para los mensajes de control donde el broker lo admita, y un camino alternativo (una API de la plataforma o acceso directo) para el caso en que el problema sea el propio broker.
 
@@ -259,8 +259,8 @@ La tensión central está entre el alcance y la independencia. Montarse sobre la
 - **Haz los comandos idempotentes y con expiración.** Una «pausa» retrasada que llega después de un «reanuda» puede ser peor que ningún comando. Incluye una hora de emisión, rechaza los comandos obsoletos y dale a cada comando un ID para que los reintentos sean inofensivos.
 - **Autentica, autoriza, audita.** Firma o autentica los comandos, restringe quién puede emitir qué tipos y registra cada comando y su resultado en un almacén durable.
 - **Prefiere extracción más empuje para el estatus.** Los latidos periódicos detectan las muertes silenciosas; los comandos `report-stats` a petición dan números frescos cuando alguien que opera los pide.
-- **Vigila los latidos ausentes.** El monitor debe alertar sobre un componente que deja de reportar, no solo sobre los informes de falla.
-- **Conéctalo con las herramientas modernas.** Publica las estadísticas del canal de estatus en tu sistema de métricas en lugar de construir tableros desde cero.
+- **Vigila los latidos ausentes.** El monitor debe alertar sobre un componente que deja de informar, no solo sobre los informes de fallo.
+- **Conéctalo con las herramientas modernas.** Publica las estadísticas del canal de estatus en tu sistema de métricas en lugar de construir paneles desde cero.
 
 ## Usos conocidos
 
@@ -273,7 +273,7 @@ La tensión central está entre el alcance y la independencia. Montarse sobre la
 - [Bus de mensajes](../bus-de-mensajes/): la infraestructura compartida para los datos de la aplicación; el bus de control es un bus paralelo para la gestión.
 - [Desvío](../desvío/): un enrutador cuyo camino se cambia mediante el bus de control.
 - [Escucha de línea](../escucha-de-línea/): a menudo se activa o desactiva mediante comandos de control.
-- [Mensaje de prueba](../mensaje-de-prueba/): tráfico sintético cuyos resultados se reportan en el bus de control.
+- [Mensaje de prueba](../mensaje-de-prueba/): tráfico sintético cuyos resultados se notifican en el bus de control.
 - [Purgador de canales](../purgador-de-canales/): una operación de gestión que comúnmente se dispara mediante el bus.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): la forma basada en extracción y orientada a HTTP de observar la salud.
 - [Métricas de aplicación](../métricas-de-aplicación/): a donde normalmente termina el estatus del bus.

@@ -8,7 +8,7 @@ aliases:
   - Autoescalado
   - Escalamiento elástico
   - Autoscaling
-  - Coche Scaling
+  - Auto Scaling
   - Elastic Scaling
 tags:
   - cloud
@@ -30,21 +30,21 @@ related:
 
 ## Resumen
 
-El [escalado automático](https://en.wikipedia.org/wiki/Autoscaling) es un ciclo de control que vigila una señal como la utilización del CPU, la tasa de solicitudes o la profundidad de una cola, la compara con un objetivo y cambia el número (o el tamaño) de las instancias que ejecutan tu carga de trabajo. Bien hecho, mantiene plana la latencia conforme sube la demanda y devuelve la capacidad cuando la demanda baja. Hecho sin cuidado, oscila, reacciona demasiado tarde, escala un cuello de botella que está en otro lado o infla en silencio la factura.
+El [escalado automático](https://en.wikipedia.org/wiki/Autoscaling) es un bucle de control que vigila una señal como la utilización de la CPU, la tasa de solicitudes o la profundidad de una cola, la compara con un objetivo y cambia el número (o el tamaño) de las instancias que ejecutan tu carga de trabajo. Bien hecho, mantiene plana la latencia conforme sube la demanda y devuelve la capacidad cuando la demanda baja. Hecho sin cuidado, oscila, reacciona demasiado tarde, escala un cuello de botella que está en otro sitio o infla en silencio la factura.
 
 ## También conocido como
 
-Coche Scaling, escalamiento elástico (elastic scaling), elasticidad. El escalado automático horizontal (agregar instancias) también se llama escalar hacia afuera y hacia adentro (scaling out and in); el escalado automático vertical (instancias más grandes) es escalar hacia arriba y hacia abajo (scaling up and down).
+Auto Scaling, escalamiento elástico (elastic scaling), elasticidad. El escalado automático horizontal (agregar instancias) también se llama escalar hacia afuera y hacia adentro (scaling out and in); el escalado automático vertical (instancias más grandes) es escalar hacia arriba y hacia abajo (scaling up and down).
 
 ## Intención
 
-Ajustar la capacidad aprovisionada a la demanda de forma continua y automática, para que el sistema cumpla sus objetivos de rendimiento al menor costo razonable y sin personas vigilando tableros.
+Ajustar la capacidad aprovisionada a la demanda de forma continua y automática, para que el sistema cumpla sus objetivos de rendimiento al menor coste razonable y sin personas vigilando paneles.
 
 ## Problema
 
-Una empresa de entradas opera una flota de workers de procesamiento de pedidos que leen de una cola. La mayor parte del día, 4 workers siguen el ritmo de unos 50 pedidos por segundo. Cuando sale a la venta un concierto popular, la demanda salta a 2,000 pedidos por segundo en un minuto y se queda ahí 20 minutos. Luego se desploma.
+Una empresa de entradas opera una flota de workers de procesamiento de pedidos que leen de una cola. La mayor parte del día, 4 workers siguen el ritmo de unos 50 pedidos por segundo. Cuando sale a la venta un concierto popular, la demanda salta a 2000 pedidos por segundo en un minuto y se queda ahí 20 minutos. Luego se desploma.
 
-El equipo primero dimensionó para el pico: 160 workers todo el día. Estuvieron ociosos más del 95 por ciento del tiempo, y la factura lo mostraba. Luego dimensionaron para el promedio y pusieron a una persona ingeniera a escalar a mano antes de las ventas anunciadas. Eso funcionó hasta que una venta se adelantó una hora y nadie avisó; la cola se acumuló hasta 900,000 mensajes, los pedidos tardaron 40 minutos en confirmarse y los clientes compraron entradas duplicados después de refrescar la página.
+El equipo primero dimensionó para el pico: 160 workers todo el día. Estuvieron ociosos más del 95 por ciento del tiempo, y la factura lo mostraba. Luego dimensionaron para el promedio y pusieron a una persona ingeniera a escalar a mano antes de las ventas anunciadas. Eso funcionó hasta que una venta se adelantó una hora y nadie avisó; la cola se acumuló hasta 900 000 mensajes, los pedidos tardaron 40 minutos en confirmarse y los clientes compraron entradas duplicados después de refrescar la página.
 
 Lo que necesitan es una capacidad que siga a la demanda en uno o dos minutos, que nunca baje de un piso seguro y que nunca crezca más allá de lo que aguanta la base de datos detrás de los workers.
 
@@ -54,17 +54,17 @@ Lo que necesitan es una capacidad que siga a la demanda en uno o dos minutos, qu
 - **La capacidad tarda en llegar.** Una máquina virtual nueva puede tardar minutos; un contenedor en un nodo existente, segundos; una función serverless en frío, menos de un segundo más la inicialización. Consulta [arranque en frío](https://en.wikipedia.org/wiki/Cold_start_(computing)).
 - **Las métricas van atrasadas.** La utilización se promedia sobre una ventana, y para cuando está alta, las personas usuarias ya están esperando.
 - **El sobreaprovisionamiento cuesta dinero; el subaprovisionamiento cuesta personas usuarias.** El equilibrio correcto depende de tus objetivos de nivel de servicio.
-- **La oscilación es fácil.** Un ciclo que reacciona con demasiada ansia agrega capacidad, ve que la utilización baja, la quita y vuelve a empezar.
+- **La oscilación es fácil.** Un bucle que reacciona con demasiada ansia agrega capacidad, ve que la utilización baja, la quita y vuelve a empezar.
 - **Los límites posteriores no escalan.** Una base de datos, un servidor de licencias o la cuota de una API de terceros topan lo que pueden lograr las instancias extra.
 - **Las instancias deben ser desechables.** Escalar hacia adentro mata instancias, así que no deben guardar estado que importe.
 
 ## Solución
 
-Ejecuta la carga de trabajo como un pool de instancias idénticas y sin estado detrás de un balanceador de carga o una cola compartida. Elige una métrica que siga la carga que experimenta cada instancia, fija un valor objetivo para ella y deja que un controlador ajuste el número de instancias para mantener la métrica cerca del objetivo. Acota el número con un mínimo (para la disponibilidad y el tráfico base) y un máximo (para el costo y la protección de lo que está río abajo). Escala hacia afuera rápido y hacia adentro despacio. Agrega escalado programado o predictivo para la demanda que puedes ver venir.
+Ejecuta la carga de trabajo como un pool de instancias idénticas y sin estado detrás de un balanceador de carga o una cola compartida. Elige una métrica que siga la carga que experimenta cada instancia, fija un valor objetivo para ella y deja que un controlador ajuste el número de instancias para mantener la métrica cerca del objetivo. Acota el número con un mínimo (para la disponibilidad y el tráfico base) y un máximo (para el coste y la protección de lo que está río abajo). Escala hacia afuera rápido y hacia adentro despacio. Agrega escalado programado o predictivo para la demanda que puedes ver venir.
 
 Participantes:
 
-- **Instancias de la carga de trabajo**: sin estado, arrancan rápido, reportan su disponibilidad y se apagan de forma ordenada.
+- **Instancias de la carga de trabajo**: sin estado, arrancan rápido, informan de su disponibilidad y se apagan de forma ordenada.
 - **Fuente de métricas**: emite la señal, como CPU, solicitudes por segundo por instancia, rezago de la cola por instancia o una métrica de negocio personalizada.
 - **Escalador automático (controlador)**: calcula la capacidad deseada a partir de la métrica, el objetivo, los límites y el historial reciente.
 - **Proveedor de capacidad**: crea y destruye las instancias en sí (un grupo de escalamiento en la nube, un orquestador de contenedores, una plataforma serverless).
@@ -92,7 +92,7 @@ flowchart LR
     P -->|create or drain instances| Q
 ```
 
-El escalador automático es un ciclo de retroalimentación en el sentido de la [teoría de control](https://en.wikipedia.org/wiki/Control_theory). Lee la métrica, calcula la capacidad deseada y le pide al proveedor de capacidad que converja. Las instancias nuevas se registran con el distribuidor de carga solo después de que pasa su revisión de disponibilidad. Las instancias elegidas para quitarse se drenan primero, terminando el trabajo en vuelo antes de detenerse. El ciclo se repite cada 15 a 60 segundos, con reglas de estabilización para que una muestra ruidosa no mueva la flota.
+El escalador automático es un bucle de retroalimentación en el sentido de la [teoría de control](https://en.wikipedia.org/wiki/Control_theory). Lee la métrica, calcula la capacidad deseada y le pide al proveedor de capacidad que converja. Las instancias nuevas se registran con el distribuidor de carga solo después de que pasa su revisión de disponibilidad. Las instancias elegidas para quitarse se drenan primero, terminando el trabajo en vuelo antes de detenerse. El bucle se repite cada 15 a 60 segundos, con reglas de estabilización para que una muestra ruidosa no mueva la flota.
 
 ## Ejemplo
 
@@ -142,7 +142,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 ```
 
-El controlador se ejecuta con un temporizador, lee las métricas y le pide a la plataforma un tamaño nuevo. Los errores en el ciclo dejan la capacidad donde está; un escalador automático que falla debería fallar de forma estática.
+El controlador se ejecuta con un temporizador, lee las métricas y le pide a la plataforma un tamaño nuevo. Los errores en el bucle dejan la capacidad donde está; un escalador automático que falla debería fallar de forma estática.
 
 ```typescript
 export interface WorkerPlatform {
@@ -205,7 +205,7 @@ export async function runWorker(receive: () => Promise<{ body: string; ack(): Pr
 ## Cuándo usarlo
 
 - La carga varía en un factor significativo a lo largo de horas o días, y pagar por la capacidad pico todo el tiempo es un desperdicio.
-- Los picos son impredecibles, y las personas no pueden reaccionar lo bastante rápido ni de forma lo bastante confiable.
+- Los picos son impredecibles, y las personas no pueden reaccionar lo bastante rápido ni de forma lo bastante fiable.
 - La carga de trabajo no tiene estado, o su estado vive en un servicio de respaldo, así que las instancias pueden ir y venir.
 - El trabajo llega por una cola, donde el rezago te da una señal limpia y adelantada.
 - Operas muchos servicios, y la gestión manual de capacidad de cada uno no escala con tu equipo.
@@ -216,37 +216,37 @@ export async function runWorker(receive: () => Promise<{ body: string; ack(): Pr
 - El cuello de botella es una dependencia compartida (una sola base de datos, la API de un socio con limitación de tasa) a la que más instancias solo le pegarían más fuerte.
 - Las instancias guardan estado importante en memoria o tardan muchos minutos en calentarse, así que la capacidad nueva llega después de que terminó el pico.
 - Los picos duran segundos; el escalamiento no puede reaccionar a tiempo, así que absórbelos con la [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/) o rechaza el exceso con el [Descarte de carga](../descarte-de-carga/).
-- Tienes techos de costo estrictos y ningún máximo confiable; un escalador automático bajo ataque o con un error gastará todo lo que se le permita.
+- Tienes techos de coste estrictos y ningún máximo fiable; un escalador automático bajo ataque o con un error gastará todo lo que se le permita.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Paga la capacidad más o menos en proporción a la demanda | Reacciona después de los hechos; los picos más rápidos que el tiempo de arranque todavía duelen |
-| Maneja los picos no planeados sin acción humana | Las métricas u objetivos malos causan oscilación o subaprovisionamiento crónico |
-| Reemplaza las instancias fallidas como efecto secundario | Puede amplificar las fallas, escalando hacia afuera una tormenta de reintentos o un despliegue malo |
+| Maneja los picos no planificados sin acción humana | Las métricas u objetivos malos causan oscilación o subaprovisionamiento crónico |
+| Reemplaza las instancias fallidas como efecto secundario | Puede amplificar los fallos, escalando hacia afuera una tormenta de reintentos o un despliegue malo |
 | Libera a los equipos de la planificación manual de capacidad de cada servicio | Requiere instancias sin estado, de arranque rápido y que se detengan de forma ordenada |
 | Funciona con políticas programadas y predictivas para los eventos conocidos | Los sistemas posteriores pueden no escalar contigo, moviendo el cuello de botella |
 
-La tensión central está entre la capacidad de respuesta y la estabilidad. Un ciclo que reacciona a cada movimiento mantiene baja la latencia pero aletea, rota instancias y cuesta dinero en la sobrecarga de arranque. Un ciclo con ventanas largas y tolerancias grandes es tranquilo, pero recibe tarde un pico. El compromiso que funciona es asimétrico: escala hacia afuera rápido con una métrica adelantada, escala hacia adentro despacio después de una ventana de estabilización y mantén un piso lo bastante alto para absorber los primeros minutos de un pico mientras llega la capacidad. La decisión de ingeniería es aplicar [histéresis](https://en.wikipedia.org/wiki/Hysteresis) a propósito.
+La tensión central está entre la capacidad de respuesta y la estabilidad. Un bucle que reacciona a cada movimiento mantiene baja la latencia pero aletea, rota instancias y cuesta dinero en la sobrecarga de arranque. Un bucle con ventanas largas y tolerancias grandes es tranquilo, pero recibe tarde un pico. El compromiso que funciona es asimétrico: escala hacia afuera rápido con una métrica adelantada, escala hacia adentro despacio después de una ventana de estabilización y mantén un piso lo bastante alto para absorber los primeros minutos de un pico mientras llega la capacidad. La decisión de ingeniería es aplicar [histéresis](https://en.wikipedia.org/wiki/Hysteresis) a propósito.
 
 ## Notas de implementación
 
 - **Elige una métrica adelantada.** El CPU es un buen valor por defecto para los servidores web limitados por cómputo. Para los consumidores de colas, usa el rezago por instancia o el tiempo estimado para vaciarla. Para los servicios limitados por E/S, las solicitudes en vuelo por instancia a menudo le ganan al CPU.
-- **Fija el máximo a partir de los límites posteriores.** Calcula cuántas instancias permiten el pool de conexiones de la base de datos, las cuotas de los socios y las licencias. Luego protege esas dependencias de todos modos con el [Estrangulamiento](../estrangulamiento/) de tu lado.
+- **Fija el máximo a partir de los límites posteriores.** Calcula cuántas instancias permiten el pool de conexiones de la base de datos, las cuotas de los socios y las licencias. Luego protege esas dependencias igualmente con el [Estrangulamiento](../estrangulamiento/) de tu lado.
 - **El escalamiento no es protección contra la sobrecarga.** Mientras llega la capacidad, todavía necesitas el [Descarte de carga](../descarte-de-carga/) o la [Limitación de tasa](../limitación-de-tasa/) para mantener sanas las instancias que tienes.
 - **Haz honesta la disponibilidad.** Las instancias deben pasar las revisiones de disponibilidad del [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/) solo una vez que las cachés estén calientes y las conexiones abiertas, o el balanceador de carga enviará tráfico a instancias que no pueden atenderlo.
 - **Drena al escalar hacia adentro.** Maneja `SIGTERM`, date de baja del balanceador de carga, termina el trabajo en vuelo y sal dentro del periodo de gracia.
 - **No dependas del escalamiento durante una caída.** Si el plano de control que lanza instancias está afectado, un diseño que necesita instancias nuevas para sobrevivir fallará. La [Estabilidad estática](../estabilidad-estática/) recomienda mantener suficiente capacidad ya en ejecución.
-- **Escala también la plataforma.** Los escaladores automáticos de contenedores agregan pods; un escalador automático del clúster agrega los nodos donde caen. Afina ambos, porque el escalamiento de pods se atora cuando los nodos están llenos.
-- **Cuidado con la amplificación de los despliegues malos.** Una publicación que hace más lenta cada solicitud sube el CPU y dispara el escalamiento hacia afuera de la versión rota. Alerta sobre los eventos de escalamiento junto a los eventos de despliegue.
+- **Escala también la plataforma.** Los escaladores automáticos de contenedores agregan pods; un escalador automático del clúster agrega los nodos donde caen. Afina ambos, porque el escalamiento de pods se atasca cuando los nodos están llenos.
+- **Cuidado con la amplificación de los despliegues malos.** Una publicación que hace más lenta cada solicitud sube la CPU y dispara el escalamiento hacia afuera de la versión rota. Alerta sobre los eventos de escalamiento junto a los eventos de despliegue.
 - **Prueba con carga.** Reproduce una rampa con la forma de producción en un entorno de staging y observa cuánto tarda el sistema en llegar a un estado estable.
 
 ## Usos conocidos
 
-- Amazon EC2 Coche Scaling, con políticas de seguimiento de objetivo, por pasos, programadas y predictivas.
+- Amazon EC2 Auto Scaling, con políticas de seguimiento de objetivo, por pasos, programadas y predictivas.
 - Azure Virtual Machine Scale Sets y el escalado automático de Azure Monitor; las reglas de escalado automático de Azure App Service.
-- El escalado automático de los grupos de instancias administrados de Google Compute Engine.
+- El escalado automático de los grupos de instancias gestionados de Google Compute Engine.
 - El Horizontal Pod Autoscaler, el Vertical Pod Autoscaler y el Cluster Autoscaler de Kubernetes.
 - KEDA (Kubernetes Event-driven Autoscaling), que escala según la longitud de las colas y otras fuentes de eventos, incluso hasta cero.
 - Las plataformas serverless como AWS Lambda, Azure Functions y Google Cloud Run, que escalan por solicitud o por evento sin políticas explícitas.
@@ -258,7 +258,7 @@ La tensión central está entre la capacidad de respuesta y la estabilidad. Un c
 - [Estrangulamiento](../estrangulamiento/): limita el consumo dentro de la capacidad actual, y protege a los sistemas posteriores de una flota escalada hacia afuera.
 - [Estabilidad estática](../estabilidad-estática/): mantiene suficiente capacidad aprovisionada para que el sistema sobreviva cuando el escalamiento en sí no está disponible.
 - [Monitoreo de extremos de salud](../monitoreo-de-extremos-de-salud/): las revisiones de disponibilidad y de vida deciden cuándo las instancias nuevas reciben tráfico y cuándo se reemplazan las fallidas.
-- [Consolidación de recursos de cómputo](../consolidación-de-recursos-de-cómputo/): empaca las cargas de trabajo de forma densa, lo que interactúa con cómo y qué escalas.
+- [Consolidación de recursos de cómputo](../consolidación-de-recursos-de-cómputo/): empaqueta las cargas de trabajo de forma densa, lo que interactúa con cómo y qué escalas.
 - [Sellos de despliegue](../sellos-de-despliegue/): escala agregando copias completas del sistema cuando un solo despliegue llega a sus límites.
 - [Aplicación de doce factores](../aplicación-de-doce-factores/): sus factores de procesos sin estado y de desechabilidad son requisitos previos para escalar hacia afuera y hacia adentro de forma segura.
 
@@ -266,7 +266,7 @@ La tensión central está entre la capacidad de respuesta y la estabilidad. Un c
 
 - Microsoft, «Autoscaling», mejores prácticas del Azure Architecture Center. <https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling>
 - Documentación de Kubernetes, «Horizontal Pod Autoscaling». <https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/>
-- Amazon Web Services, «Target tracking scaling policies for Amazon EC2 Coche Scaling», Amazon EC2 Coche Scaling User Guide. <https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html>
+- Amazon Web Services, «Target tracking scaling policies for Amazon EC2 Auto Scaling», Amazon EC2 Auto Scaling User Guide. <https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html>
 - Kubernetes, Cluster Autoscaler, repositorio kubernetes/autoscaler. <https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler>
 - KEDA, Kubernetes Event-driven Autoscaling. <https://keda.sh/>
 - Betsy Beyer, Chris Jones, Jennifer Petoff y Niall Richard Murphy (editores), *Site Reliability Engineering*, O'Reilly, 2016, capítulo 21, «Handling Overload». <https://sre.google/sre-book/handling-overload/>

@@ -29,11 +29,11 @@ related:
 
 ## Resumen
 
-Un equipo de dos pizzas es lo bastante pequeño para alimentarse con dos pizzas, lo que en la práctica significa entre cinco y diez personas. El tamaño es la parte memorable, pero el patrón solo funciona cuando el equipo pequeño también es dueño de algo de punta a punta: un servicio, una capacidad del negocio o una rebanada del producto, con la autoridad para cambiarlo, entregarlo y operarlo. El tamaño pequeño mantiene barata la comunicación; la propiedad evita que el equipo necesite permiso.
+Un equipo de dos pizzas es lo bastante pequeño para alimentarse con dos pizzas, lo que en la práctica significa entre cinco y diez personas. El tamaño es la parte memorable, pero el patrón solo funciona cuando el equipo pequeño también es dueño de algo de punta a punta: un servicio, una capacidad del negocio o una porción del producto, con la autoridad para cambiarlo, entregarlo y operarlo. El tamaño pequeño mantiene barata la comunicación; la propiedad evita que el equipo necesite permiso.
 
 ## También conocido como
 
-Regla de las dos pizzas (Two-Pizza Rule), equipo pequeño autónomo (Small Autonomous Team). Amazon describió después una evolución de la idea con el nombre de equipos con «líder de un solo hilo» (single-threaded leader), donde el énfasis pasó del número de personas a tener un líder y un equipo enfocados por completo en una sola cosa.
+Regla de las dos pizzas (Two-Pizza Rule), equipo pequeño autónomo (Small Autonomous Team). Amazon describió después una evolución de la idea con el nombre de equipos con «líder de un solo hilo» (single-threaded leader), donde el énfasis pasó del número de personas a tener un líder y un equipo centrados por completo en una sola cosa.
 
 ## Intención
 
@@ -41,28 +41,28 @@ Limitar el tamaño de los equipos para que la coordinación se quede dentro del 
 
 ## Problema
 
-Imagina una tienda en línea cuyo checkout, catálogo e historial de pedidos viven en un solo código mantenido por un único «equipo web» de 28 personas ingenieras. Cada lunes hay una reunión de planeación de dos horas en la que la mayoría está sentada en silencio. Un cambio al motor de promociones necesita la aprobación de tres ingenieros sénior que tienen la agenda llena por días. Dos desarrolladores pasan una semana construyendo versiones que se traslapan del mismo cálculo de descuentos porque ninguno sabía que el otro había empezado. Las entregas ocurren cada tres semanas porque nadie puede decir con confianza que los cambios de las 28 personas no se rompen entre sí.
+Imagina una tienda en línea cuyo checkout, catálogo e historial de pedidos viven en un solo código mantenido por un único «equipo web» de 28 personas ingenieras. Cada lunes hay una reunión de planificación de dos horas en la que la mayoría está sentada en silencio. Un cambio al motor de promociones necesita la aprobación de tres ingenieros sénior que tienen la agenda llena durante días. Dos desarrolladores pasan una semana construyendo versiones que se solapan del mismo cálculo de descuentos porque ninguno sabía que el otro había empezado. Las entregas ocurren cada tres semanas porque nadie puede decir con confianza que los cambios de las 28 personas no se rompen entre sí.
 
-La respuesta de la dirección es contratar. Se suman seis ingenieros nuevos. La velocidad baja. Esta es la [ley de Brooks](https://en.wikipedia.org/wiki/Brooks%27s_law) en acción: cada persona nueva agrega caminos de comunicación, costo de arranque y sobrecarga de coordinación. Con 28 personas hay 378 conversaciones posibles entre pares; con 34 hay 561. Nadie tiene esas conversaciones, así que el conocimiento se fragmenta y la gente toma decisiones con supuestos viejos.
+La respuesta de la dirección es contratar. Se suman seis ingenieros nuevos. La velocidad baja. Esta es la [ley de Brooks](https://en.wikipedia.org/wiki/Brooks%27s_law) en acción: cada persona nueva añade caminos de comunicación, coste de arranque y sobrecarga de coordinación. Con 28 personas hay 378 conversaciones posibles entre pares; con 34 hay 561. Nadie tiene esas conversaciones, así que el conocimiento se fragmenta y la gente toma decisiones con supuestos obsoletos.
 
 El problema no es que los ingenieros sean lentos. Es que la unidad de trabajo (el equipo) es demasiado grande para coordinarse de manera informal y demasiado enredada para coordinarse de manera formal.
 
 ## Contexto y fuerzas
 
-- **El costo de comunicación crece más rápido que el número de personas.** El número de canales entre pares es n(n-1)/2, así que duplicar el equipo más o menos cuadruplica los caminos.
+- **El coste de comunicación crece más rápido que el número de personas.** El número de canales entre pares es n(n-1)/2, así que duplicar el equipo más o menos cuadruplica los caminos.
 - **El esfuerzo individual baja en los grupos grandes.** El [efecto Ringelmann](https://en.wikipedia.org/wiki/Ringelmann_effect) y la [holgazanería social](https://en.wikipedia.org/wiki/Social_loafing) describen cómo la gente contribuye menos cuando su contribución es más difícil de ver.
 - **Los equipos pequeños no pueden hacerlo todo.** Un equipo de seis no puede ser dueño de toda una plataforma de comercio electrónico. Algo se tiene que dividir, y dividir crea fronteras.
-- **Las fronteras crean dependencias.** Cada división introduce interfaces entre equipos, y las fronteras mal colocadas se vuelven colas de peticiones entre equipos.
+- **Las fronteras crean dependencias.** Cada división introduce interfaces entre equipos, y las fronteras mal colocadas se convierten en colas de peticiones entre equipos.
 - **La autonomía necesita propiedad.** Un equipo pequeño que debe pedirle permiso a un grupo de bases de datos, a un grupo de entregas y a un comité de arquitectura antes de entregar es pequeño pero no rápido.
 - **Los equipos necesitan suficiente redundancia.** Si es demasiado pequeño, unas vacaciones o una renuncia detienen al equipo.
 
 ## Solución
 
-Pon un tope al tamaño del equipo en el punto en que todos pueden mantenerse informados mediante la conversación: dos pizzas es la medida popular, y de cinco a nueve personas es el rango práctico común. Luego divide el sistema para que cada equipo sea dueño de una parte coherente de él, con una interfaz publicada hacia el resto de la organización.
+Pon un tope al tamaño del equipo en el punto en que todos pueden mantenerse informados mediante la conversación: dos pizzas es la medida popular, y de cinco a nueve personas es el rango práctico común. Después divide el sistema para que cada equipo sea dueño de una parte coherente de él, con una interfaz publicada hacia el resto de la organización.
 
 Los participantes son:
 
-- **El equipo**: de cinco a nueve personas con las habilidades para construir, probar, entregar y operar aquello de lo que son dueñas. Eso por lo general lo vuelve un [Equipo multifuncional](../equipo-multifuncional/).
+- **El equipo**: de cinco a nueve personas con las habilidades para construir, probar, entregar y operar aquello de lo que son dueñas. Eso por lo general lo convierte en un [Equipo multifuncional](../equipo-multifuncional/).
 - **El alcance propio**: un servicio, un conjunto de servicios o una capacidad del negocio como «precios» o «devoluciones». La propiedad incluye la guardia, el backlog y el roadmap.
 - **La interfaz**: una API, un flujo de eventos o un contrato documentado mediante el cual otros equipos consumen el alcance. Los equipos hablan mucho con más frecuencia mediante interfaces que mediante reuniones.
 - **El único dueño de las prioridades**: un líder o dueño de producto que fija las prioridades del equipo, para que el equipo no sirva a varios amos.
@@ -89,11 +89,11 @@ flowchart LR
     PR -- "price-changed events" --> CA
 ```
 
-Cada caja es un equipo con un número de personas dentro del límite, y cada uno es dueño por completo de sus servicios. Las flechas son interfaces, no reuniones: el equipo de checkout consume precios mediante una API y puede entregar según su propio calendario siempre que respete el contrato. Cuando las flechas entre dos equipos se vuelven pesadas (muchas llamadas, cambios conjuntos frecuentes), es señal de que la frontera está en el lugar equivocado.
+Cada caja es un equipo con un número de personas dentro del límite, y cada uno es dueño por completo de sus servicios. Las flechas son interfaces, no reuniones: el equipo de checkout consume precios mediante una API y puede entregar según su propio calendario siempre que respete el contrato. Cuando las flechas entre dos equipos se hacen pesadas (muchas llamadas, cambios conjuntos frecuentes), es señal de que la frontera está en el lugar equivocado.
 
 ## Ejemplo
 
-Los patrones organizacionales no se implementan en código, pero sí se pueden verificar en código. Muchas empresas mantienen un catálogo de servicios (Backstage y herramientas similares) que registra qué equipo es dueño de qué componente. El TypeScript de abajo es un lint del catálogo que corre en la integración continua. Señala los equipos que pasan del límite de tamaño, los servicios sin dueño o con varios dueños y los equipos que se volvieron centros de dependencias entre equipos, lo que por lo general significa que una frontera está mal colocada.
+Los patrones organizacionales no se implementan en código, pero sí se pueden verificar en código. Muchas empresas mantienen un catálogo de servicios (Backstage y herramientas similares) que registra qué equipo es dueño de qué componente. El TypeScript de abajo es un lint del catálogo que se ejecuta en la integración continua. Señala los equipos que pasan del límite de tamaño, los servicios sin dueño o con varios dueños y los equipos que se convirtieron en centros de dependencias entre equipos, lo que por lo general significa que una frontera está mal colocada.
 
 ```typescript
 interface Team {
@@ -215,19 +215,19 @@ La salida es un punto de partida para la conversación, no un veredicto. Un equi
 
 ## Cuándo usarlo
 
-- Un equipo creció a más de unas diez personas y las reuniones, la planeación y la revisión de código se volvieron visiblemente más lentas.
+- Un equipo creció a más de unas diez personas y las reuniones, la planificación y la revisión de código se hicieron visiblemente más lentas.
 - Vas hacia servicios desplegables de forma independiente y necesitas que cada servicio tenga exactamente un dueño que rinda cuentas.
 - El producto se puede dividir en capacidades del negocio que cambian por razones distintas (búsqueda, checkout, devoluciones, notificaciones).
 - Quieres que los equipos sean dueños de resultados (una métrica) en lugar de productos de trabajo (una lista de tickets).
-- Estás escalando una organización de ingeniería y quieres que el crecimiento agregue equipos en lugar de agrandar los existentes.
+- Estás escalando una organización de ingeniería y quieres que el crecimiento añada equipos en lugar de agrandar los existentes.
 
 ## Cuándo no usarlo
 
-- Todo el producto es lo bastante pequeño para un solo equipo. Dividir una empresa de diez personas en dos equipos de cinco agrega una frontera y no compra nada.
+- Todo el producto es lo bastante pequeño para un solo equipo. Dividir una empresa de diez personas en dos equipos de cinco añade una frontera y no compra nada.
 - El trabajo todavía no se puede dividir, por ejemplo en un prototipo temprano donde el modelo del dominio cambia cada semana. Mantén un solo equipo hasta que aparezcan costuras estables.
-- Planeas achicar los equipos sin darles propiedad, autoridad para entregar ni acceso operativo. Los equipos pequeños dependientes son peores que un equipo grande, porque ahora cada funcionalidad necesita una negociación entre equipos.
+- Planificas reducir los equipos sin darles propiedad, autoridad para entregar ni acceso operativo. Los equipos pequeños dependientes son peores que un equipo grande, porque ahora cada funcionalidad necesita una negociación entre equipos.
 - El trabajo requiere una experiencia profunda y rara que no se puede repartir entre varios equipos pequeños. Considera un [Equipo de subsistema complicado](../equipo-de-subsistema-complicado/) en lugar de forzar esa experiencia en cada equipo.
-- Estás usando el tamaño de los equipos como control de plantilla o como forma de recortar costos. El patrón trata del flujo, y aplicarlo como regla de presupuesto produce equipos con poco personal y alcance completo.
+- Estás usando el tamaño de los equipos como control de plantilla o como forma de recortar costes. El patrón trata del flujo, y aplicarlo como regla de presupuesto produce equipos con poco personal y alcance completo.
 
 ## Ventajas y desventajas
 
@@ -236,20 +236,20 @@ La salida es un punto de partida para la conversación, no un veredicto. Un equi
 | Pocos canales de comunicación; las decisiones se toman en la conversación | Más equipos significan más interfaces que diseñar, versionar y mantener |
 | Propiedad y rendición de cuentas claras de cada componente | El trabajo que abarca varias capacidades requiere coordinación entre equipos |
 | Los equipos pueden entregar según su propio calendario | Es probable la duplicación entre equipos (herramientas similares, código similar) |
-| El crecimiento agrega equipos en lugar de frenar a los existentes | Los equipos pequeños son sensibles a las ausencias y a la rotación |
+| El crecimiento añade equipos en lugar de frenar a los existentes | Los equipos pequeños son sensibles a las ausencias y a la rotación |
 | La métrica de un equipo hace visible su impacto | Las malas fronteras fijan una mala arquitectura, según la ley de Conway |
 
-La tensión central está entre la velocidad local y la coherencia global. Los equipos pequeños y autónomos se mueven rápido dentro de su frontera, y el precio se paga en las fronteras: trabajo de integración, contratos de API y una tentación constante de duplicar. El patrón vale la pena cuando las fronteras coinciden con la forma en que el negocio cambia de verdad, para que la mayor parte del trabajo se quede dentro de un solo equipo. Cuando la mayoría de las funcionalidades cruzan tres equipos, la organización optimizó cada equipo y frenó el conjunto, y la corrección es volver a dibujar las fronteras, no agregar reuniones de coordinación.
+La tensión central está entre la velocidad local y la coherencia global. Los equipos pequeños y autónomos se mueven rápido dentro de su frontera, y el precio se paga en las fronteras: trabajo de integración, contratos de API y una tentación constante de duplicar. El patrón vale la pena cuando las fronteras coinciden con la forma en que el negocio cambia de verdad, para que la mayor parte del trabajo se quede dentro de un solo equipo. Cuando la mayoría de las funcionalidades cruzan tres equipos, la organización optimizó cada equipo y frenó el conjunto, y la corrección es volver a dibujar las fronteras, no añadir reuniones de coordinación.
 
 ## Notas de implementación
 
-- **El tamaño es un techo, no una meta.** De cinco a siete es un rango cómodo. Por debajo de cuatro, el equipo no puede absorber las ausencias; por encima de nueve, empiezan a formarse subgrupos por su cuenta.
-- **Sé dueño de la operación, no solo de la construcción.** Un equipo que le lanza el código por encima de la barda a operaciones no es autónomo. Dale a cada equipo su propio pipeline de despliegue, sus tableros y su rotación de guardia.
-- **Un backlog, un dueño de las prioridades.** Si dos gerentes de producto pueden cada uno agregar trabajo de máxima prioridad, el equipo es en la práctica dos medios equipos.
+- **El tamaño es un techo, no un objetivo.** De cinco a siete es un rango cómodo. Por debajo de cuatro, el equipo no puede absorber las ausencias; por encima de nueve, empiezan a formarse subgrupos por su cuenta.
+- **Sé dueño de la operación, no solo de la construcción.** Un equipo que le lanza el código por encima de la valla a operaciones no es autónomo. Dale a cada equipo su propio pipeline de despliegue, sus paneles y su rotación de guardia.
+- **Un backlog, un dueño de las prioridades.** Si dos responsables de producto pueden cada uno añadir trabajo de máxima prioridad, el equipo es en la práctica dos medios equipos.
 - **Divide por capacidad, no por capa.** Un equipo pequeño de frontend y un equipo pequeño de backend son dos equipos que deben coordinarse en cada funcionalidad. Prefiere las fronteras de [Equipo de funcionalidad](../equipo-de-funcionalidad/) o de [Equipo alineado al flujo](../equipo-alineado-al-flujo/).
-- **Vigila los mapas de dependencias.** Sigue qué equipos bloquean a cuáles otros. Un equipo que aparece en cada cadena de dependencias es o una plataforma (vuélvelo un [Equipo de plataforma](../equipo-de-plataforma/) con interfaces de autoservicio) o una señal de una frontera mal colocada.
+- **Vigila los mapas de dependencias.** Sigue qué equipos bloquean a cuáles otros. Un equipo que aparece en cada cadena de dependencias es o una plataforma (conviértelo en un [Equipo de plataforma](../equipo-de-plataforma/) con interfaces de autoservicio) o una señal de una frontera mal colocada.
 - **Mantén estables los equipos.** Mover a las personas entre equipos cada trimestre destruye el contexto compartido que hace efectivos a los equipos pequeños. Mueve el trabajo a los equipos, no los equipos al trabajo.
-- **Espera duplicación y adminístrala con ligereza.** Algo de traslape es el precio de la autonomía; las bibliotecas compartidas y un [Camino dorado](../camino-dorado/) lo reducen sin volver a introducir la aprobación central.
+- **Espera duplicación y gestiónala con ligereza.** Algo de solapamiento es el precio de la autonomía; las bibliotecas compartidas y un [Camino dorado](../camino-dorado/) lo reducen sin volver a introducir la aprobación central.
 
 ## Usos conocidos
 
@@ -263,11 +263,11 @@ La tensión central está entre la velocidad local y la coherencia global. Los e
 - [Equipo multifuncional](../equipo-multifuncional/): la mezcla de habilidades que permite a un equipo pequeño terminar el trabajo sin entregas entre equipos.
 - [Equipo de funcionalidad](../equipo-de-funcionalidad/): una forma de dibujar la frontera para que un equipo pequeño pueda entregar funcionalidades completas para el cliente.
 - [Equipo alineado al flujo](../equipo-alineado-al-flujo/): el nombre de Team Topologies para un equipo pequeño alineado a un flujo de cambio del negocio.
-- [Ley de Conway](../ley-de-conway/): explica por qué las fronteras entre equipos se vuelven fronteras del sistema.
+- [Ley de Conway](../ley-de-conway/): explica por qué las fronteras entre equipos se convierten en fronteras del sistema.
 - [Maniobra inversa de Conway](../maniobra-inversa-de-conway/): moldear deliberadamente los equipos para obtener la arquitectura que quieres.
 - [Servicio por equipo](../servicio-por-equipo/): la versión del lado de los microservicios de un dueño por componente.
 - [Arquitectura de microservicios](../arquitectura-de-microservicios/): el estilo de arquitectura que a menudo acompaña a los equipos pequeños y autónomos.
-- [Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/): el antipatrón al que invita hacer crecer un equipo en lugar de agregar equipos.
+- [Agregar personas a un proyecto retrasado](../agregar-personas-a-un-proyecto-retrasado/): el antipatrón al que invita hacer crecer un equipo en lugar de añadir equipos.
 
 ## Referencias y lecturas adicionales
 

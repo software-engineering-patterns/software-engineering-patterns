@@ -3,7 +3,7 @@ title: Versionado de API
 slug: versionado-de-api
 category: api-design
 kind: pattern
-summary: Dale a una API un identificador de versión explícito para que los cambios incompatibles salgan bajo una versión nueva mientras los clientes existentes conservan el contrato contra el que fueron construidos.
+summary: Dale a una API un identificador de versión explícito para que los cambios incompatibles salgan bajo una versión nueva mientras los clientes existentes conservan el contrato con el que fueron construidos.
 aliases:
   - Identificador de versión
   - API versionada
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El versionado de API le adjunta una versión explícita a cada petición, en la ruta de la URL, en un encabezado, en un parámetro de consulta o en el tipo de medio, para que el servidor sepa qué contrato espera el cliente. Los cambios compatibles salen dentro de una versión; los incompatibles salen bajo una versión nueva, y la vieja sigue funcionando hasta que se retira. Es el mecanismo que permite que una API cambie de opinión sin romper a los clientes que ya dependen de ella.
+El versionado de API le adjunta una versión explícita a cada petición, en la ruta de la URL, en un encabezado, en un parámetro de consulta o en el tipo de medio, para que el servidor sepa qué contrato espera el cliente. Los cambios compatibles salen dentro de una versión; los incompatibles salen bajo una versión nueva, y la antigua sigue funcionando hasta que se retira. Es el mecanismo que permite que una API cambie de opinión sin romper a los clientes que ya dependen de ella.
 
 ## También conocido como
 
@@ -41,14 +41,14 @@ Permitir que una API evolucione, incluidos los cambios incompatibles, dándole a
 
 ## Problema
 
-La API de envíos de una empresa de logística devuelve los pesos como un número de kilogramos: `"weight": 12.5`. Un cliente grande de Estados Unidos pide libras, y el equipo de producto decide que el diseño limpio es un objeto: `"weight": { "value": 12.5, "unit": "KG" }`. El cambio se integra un martes. Para el miércoles en la mañana, tres almacenes socios dejaron de imprimir etiquetas, porque sus integraciones leen `weight` como un número y ahora reciben `[object Object]`. Uno de ellos es una impresora de etiquetas de función fija cuyo firmware se actualiza dos veces al año.
+La API de envíos de una empresa de logística devuelve los pesos como un número de kilogramos: `"weight": 12.5`. Un cliente grande de Estados Unidos pide libras, y el equipo de producto decide que el diseño limpio es un objeto: `"weight": { "value": 12.5, "unit": "KG" }`. El cambio se integra un martes. El miércoles por la mañana, tres almacenes socios dejaron de imprimir etiquetas, porque sus integraciones leen `weight` como un número y ahora reciben `[object Object]`. Uno de ellos es una impresora de etiquetas de función fija cuyo firmware se actualiza dos veces al año.
 
-El equipo revierte y lo intenta de nuevo con un campo nuevo, `weightDetail`, junto al viejo. Eso funciona, pero la siguiente petición es más difícil: el enum `status` necesita dividir `IN_TRANSIT` en tres valores, una regla de validación debe volverse más estricta y la llamada `createShipment` debería exigir una declaración aduanal para los paquetes internacionales. Ninguno de esos cambios se puede hacer compatible agregando campos. El equipo necesita una forma de cambiar el contrato para los clientes nuevos mientras las impresoras de etiquetas conservan el viejo.
+El equipo revierte y lo intenta de nuevo con un campo nuevo, `weightDetail`, junto al antiguo. Eso funciona, pero la siguiente petición es más difícil: el enum `status` necesita dividir `IN_TRANSIT` en tres valores, una regla de validación debe hacerse más estricta y la llamada `createShipment` debería exigir una declaración aduanera para los paquetes internacionales. Ninguno de esos cambios se puede hacer compatible añadiendo campos. El equipo necesita una forma de cambiar el contrato para los clientes nuevos mientras las impresoras de etiquetas conservan el antiguo.
 
 ## Contexto y fuerzas
 
 - **No controlas los calendarios de actualización de los clientes.** Los socios, las aplicaciones móviles y los dispositivos embebidos se actualizan en sus propios tiempos, a veces nunca.
-- **La mayoría de los cambios pueden ser compatibles.** Agregar campos opcionales, recursos nuevos y valores nuevos de enum (para clientes tolerantes) no necesita una versión nueva, y cada versión nueva que creas tiene un costo.
+- **La mayoría de los cambios pueden ser compatibles.** Añadir campos opcionales, recursos nuevos y valores nuevos de enum (para clientes tolerantes) no necesita una versión nueva, y cada versión nueva que creas tiene un coste.
 - **Algunos cambios no pueden ser compatibles.** Renombrar o quitar campos, cambiar tipos, endurecer la validación y cambiar el comportamiento predeterminado rompen a alguien.
 - **Cada versión viva cuesta dinero.** Cada una necesita pruebas, documentación, soporte y parches de seguridad.
 - **La versión no debe ser ambigua.** Una petición que no dice qué contrato espera terminará recibiendo el equivocado.
@@ -56,7 +56,7 @@ El equipo revierte y lo intenta de nuevo con un campo nuevo, `weightDetail`, jun
 
 ## Solución
 
-Elige un solo lugar para el identificador de versión, define con precisión qué cuenta como un cambio incompatible y sirve cada versión soportada desde una sola base de código.
+Elige un solo lugar para el identificador de versión, define con precisión qué cuenta como un cambio incompatible y sirve cada versión admitida desde una sola base de código.
 
 1. **Elige un esquema de versiones.** Las opciones comunes:
    - **Versión mayor en la ruta**: `/v1/shipments`, `/v2/shipments`. Visible, amigable con las cachés, fácil de enrutar. La AIP-185 de Google exige esta forma, exponiendo solo la versión mayor.
@@ -64,13 +64,13 @@ Elige un solo lugar para el identificador de versión, define con precisión qu�
    - **Tipo de medio**: `Accept: application/vnd.example.shipment.v2+json`, negociado mediante la [Negociación de contenido](../negociación-de-contenido/). Preciso, pero incómodo para las personas y para las herramientas.
    - **Cuentas fijadas por fecha**: cada cliente queda fijado a la versión de la API vigente cuando se integró por primera vez y puede sobrescribirla en cada petición. Stripe popularizó este enfoque.
 2. **Define la política de compatibilidad.** Escribe qué puede cambiar dentro de una versión (los cambios aditivos) y qué requiere una nueva. La AIP-180 de Google es un ejemplo detallado de una política así.
-3. **Implementa las versiones como transformaciones, no como bifurcaciones.** Conserva un solo modelo de dominio actual y un solo manejador actual. Las versiones más viejas son capas delgadas de [Adaptador](../adaptador/) que traducen las peticiones hacia arriba, a la forma actual, y las respuestas hacia abajo, a la forma vieja.
+3. **Implementa las versiones como transformaciones, no como bifurcaciones.** Conserva un solo modelo de dominio actual y un solo gestor actual. Las versiones más antiguas son capas delgadas de [Adaptador](../adaptador/) que traducen las peticiones hacia arriba, a la forma actual, y las respuestas hacia abajo, a la forma antigua.
 4. **Anuncia los ciclos de vida.** Cada versión tiene una ventana de soporte. El retiro sigue el proceso descrito en [Deprecación de API](../deprecación-de-api/), usando señales como los encabezados de respuesta `Deprecation` (RFC 9745) y `Sunset` (RFC 8594).
 
 Los participantes son:
 
 - **Identificador de versión**: el token que envía el cliente y con el que enruta el servidor.
-- **Contrato actual**: la representación y el comportamiento más nuevos, implementados por el manejador real.
+- **Contrato actual**: la representación y el comportamiento más nuevos, implementados por el gestor real.
 - **Transformadores de versión**: funciones pequeñas y ordenadas que convierten entre versiones adyacentes.
 - **Resolvedor de versión**: lee el identificador (o el predeterminado fijado del cliente) y elige la cadena de transformadores.
 - **Política de compatibilidad**: las reglas escritas que deciden si un cambio necesita siquiera una versión nueva.
@@ -88,11 +88,11 @@ flowchart LR
     H --> C2
 ```
 
-El manejador siempre produce la representación más reciente. Una respuesta para un cliente más viejo pasa por los transformadores que hay entre la versión más reciente y la versión del cliente, del más nuevo al más viejo, y cada uno deshace exactamente un cambio incompatible. Las peticiones fluyen en sentido contrario a través de las transformaciones inversas. Agregar una versión significa agregar un transformador, y retirar una versión significa borrar uno. El costo de soportar versiones viejas se mantiene proporcional al número de cambios incompatibles, no al número de endpoints multiplicado por las versiones.
+El gestor siempre produce la representación más reciente. Una respuesta para un cliente más antiguo pasa por los transformadores que hay entre la versión más reciente y la versión del cliente, del más nuevo al más antiguo, y cada uno deshace exactamente un cambio incompatible. Las peticiones fluyen en sentido contrario a través de las transformaciones inversas. Añadir una versión significa añadir un transformador, y retirar una versión significa borrar uno. El coste de mantener versiones antiguas se mantiene proporcional al número de cambios incompatibles, no al número de endpoints multiplicado por las versiones.
 
 ## Ejemplo
 
-La API de envíos usa versiones basadas en fechas enviadas en un encabezado `Api-Version`, con un predeterminado por cuenta. Desde la versión soportada más vieja ha habido dos cambios incompatibles: `weight` se volvió un objeto, y `IN_TRANSIT` se dividió en estados más finos.
+La API de envíos usa versiones basadas en fechas enviadas en un encabezado `Api-Version`, con un predeterminado por cuenta. Desde la versión admitida más antigua ha habido dos cambios incompatibles: `weight` pasó a ser un objeto, y `IN_TRANSIT` se dividió en estados más finos.
 
 ```typescript
 type ApiVersion = "2024-03-01" | "2024-09-15" | "2025-06-01";
@@ -162,7 +162,7 @@ export function renderShipment(shipment: Shipment, version: ApiVersion): Json {
 }
 ```
 
-El manejador se escribe una sola vez, contra el modelo más reciente, y la versión solo importa en el borde:
+El gestor se escribe una sola vez, sobre el modelo más reciente, y la versión solo importa en el borde:
 
 ```typescript
 interface Account {
@@ -212,9 +212,9 @@ Cada `VersionChange` es pequeño, se puede probar de forma aislada y se document
 
 ## Cuándo no usarlo
 
-- Cada cambio que tienes planeado se puede hacer de forma aditiva. Prefiere [Expandir y contraer](../expandir-y-contraer/) y clientes con [Lector tolerante](../lector-tolerante/) a acuñar versiones.
+- Cada cambio que tienes planificado se puede hacer de forma aditiva. Prefiere [Expandir y contraer](../expandir-y-contraer/) y clientes con [Lector tolerante](../lector-tolerante/) a acuñar versiones.
 - El servidor y los clientes los despliega juntos un mismo equipo. Cambia ambos en una sola entrega.
-- Como sustituto del diseño. Subir a `v2` cada trimestre porque el primer diseño se hizo con prisa reparte a los clientes entre muchas versiones y multiplica el costo de soporte.
+- Como sustituto del diseño. Subir a `v2` cada trimestre porque el primer diseño se hizo con prisa reparte a los clientes entre muchas versiones y multiplica el coste de soporte.
 - Llamadas internas de servicio a servicio donde los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) pueden decirte exactamente qué consumidores rompe un cambio, para que puedas corregirlos directamente.
 - Para esconder cambios de comportamiento que los clientes de todos modos no notarían, como las correcciones de rendimiento. Las versiones son para los cambios de contrato.
 
@@ -222,20 +222,20 @@ Cada `VersionChange` es pequeño, se puede probar de forma aislada y se document
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los clientes existentes siguen funcionando a través de los cambios incompatibles | Cada versión soportada es código que hay que probar, documentar y asegurar |
-| Los cambios incompatibles se vuelven eventos explícitos y planeados | Los clientes se rezagan y se acumulan en versiones viejas sin una deprecación activa |
+| Los clientes existentes siguen funcionando a través de los cambios incompatibles | Cada versión admitida es código que hay que probar, documentar y asegurar |
+| Los cambios incompatibles pasan a ser eventos explícitos y planificados | Los clientes se rezagan y se acumulan en versiones antiguas sin una deprecación activa |
 | La versión es un contrato claro y observable por petición | Las versiones en la ruta duplican el espacio de URLs; las versiones en encabezados se esconden de las cachés y de los logs |
-| Las cadenas de transformadores mantienen baratas las versiones viejas | Algunos cambios (capacidades eliminadas, entradas nuevas obligatorias) no se pueden transformar del todo |
+| Las cadenas de transformadores mantienen baratas las versiones antiguas | Algunos cambios (capacidades eliminadas, entradas nuevas obligatorias) no se pueden transformar del todo |
 | Habilita la deprecación con fechas y encabezados | Fomenta cambios incompatibles que un diseño aditivo podría haber evitado |
 
-La tensión central está entre la libertad para cambiar y el costo de la coexistencia. El versionado compra la libertad de hacer cambios incompatibles, y cada versión que agregas es una promesa que debes cumplir hasta el retiro. Los equipos que lo hacen bien tratan una versión nueva como el último recurso: hacen cambios aditivos por omisión, mantienen una política de compatibilidad escrita, implementan las versiones viejas como transformaciones sobre una sola base de código y combinan el versionado con un proceso firme de [Deprecación de API](../deprecación-de-api/) para que las versiones viejas de verdad desaparezcan.
+La tensión central está entre la libertad para cambiar y el coste de la coexistencia. El versionado compra la libertad de hacer cambios incompatibles, y cada versión que añades es una promesa que debes cumplir hasta el retiro. Los equipos que lo hacen bien tratan una versión nueva como el último recurso: hacen cambios aditivos por omisión, mantienen una política de compatibilidad escrita, implementan las versiones antiguas como transformaciones sobre una sola base de código y combinan el versionado con un proceso firme de [Deprecación de API](../deprecación-de-api/) para que las versiones antiguas de verdad desaparezcan.
 
 ## Notas de implementación
 
 - **Expón solo las versiones mayores en las rutas.** Los niveles menor y de parche, en el sentido del [versionado semántico](https://en.wikipedia.org/wiki/Semantic_versioning), son compatibles por definición y no deberían exigir que los clientes cambien las URLs.
 - **Escribe qué significa «incompatible».** Incluye los cambios de comportamiento: validación más estricta, campos nuevos obligatorios, predeterminados cambiados, códigos de error distintos y valores nuevos de enum para los clientes que se sabe que son estrictos.
 - **Decide a propósito qué pasa con las peticiones sin versión.** Recházalas o fíjalas a una versión guardada por cliente. Servir en silencio la «más reciente» a los clientes sin versión es por donde se cuelan los cambios incompatibles.
-- **Prueba cada versión soportada.** Corre la suite de pruebas de contrato contra cada versión; las cadenas de transformadores lo hacen barato.
+- **Prueba cada versión admitida.** Ejecuta la suite de pruebas de contrato contra cada versión; las cadenas de transformadores lo hacen barato.
 - **Versiona también los webhooks y los eventos.** Las cargas que se empujan a los clientes necesitan el mismo fijado, o un cambio en un webhook rompe integraciones que nunca llamaron a la API.
 - **Rastrea el uso de las versiones.** Las métricas por versión y por cliente te dicen a quién contactar antes de un retiro, y cuándo es seguro borrar una versión.
 - **La hipermedia ayuda con algunos cambios.** Si los clientes siguen enlaces en lugar de construir URLs, mover recursos no necesita una versión en absoluto; consulta [HATEOAS](../hateoas/).
@@ -245,13 +245,13 @@ La tensión central está entre la libertad para cambiar y el costo de la coexis
 
 - Las APIs de Google Cloud exponen las versiones mayores en la ruta (`v1`, `v2`) y usan canales como `v1beta1` para las superficies previas al lanzamiento, como lo describe la AIP-185.
 - Las APIs REST de Azure exigen en cada petición un parámetro de consulta `api-version` con un valor de fecha.
-- Stripe fija cada cuenta a una versión de la API con fecha, acepta un encabezado `Stripe-Version` para sobrescribirla e implementa las versiones viejas como transformaciones hacia atrás.
+- Stripe fija cada cuenta a una versión de la API con fecha, acepta un encabezado `Stripe-Version` para sobrescribirla e implementa las versiones antiguas como transformaciones hacia atrás.
 - La API REST de GitHub usa versiones basadas en fechas que se seleccionan con el encabezado `X-GitHub-Api-Version`.
 - Kubernetes sirve varias versiones de cada tipo de recurso (por ejemplo `v1beta1` y `v1`) y convierte entre ellas en el servidor.
 
 ## Patrones relacionados
 
-- [Deprecación de API](../deprecación-de-api/): el proceso para anunciar y retirar las versiones viejas; el versionado sin deprecación solo acumula.
+- [Deprecación de API](../deprecación-de-api/): el proceso para anunciar y retirar las versiones antiguas; el versionado sin deprecación solo acumula.
 - [Expandir y contraer](../expandir-y-contraer/): hace compatibles muchos cambios por pasos, evitando por completo una versión nueva.
 - [Lector tolerante](../lector-tolerante/): los clientes que ignoran los campos desconocidos hacen seguros los cambios aditivos dentro de una versión.
 - [Negociación de contenido](../negociación-de-contenido/): el mecanismo detrás del versionado en el tipo de medio.

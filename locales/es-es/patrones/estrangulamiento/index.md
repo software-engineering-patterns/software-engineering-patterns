@@ -3,7 +3,7 @@ title: Estrangulamiento
 slug: estrangulamiento
 category: resilience
 kind: pattern
-summary: Observa qué tan cargado está el sistema y regula el trabajo que aceptas en consecuencia, haciendo más lento, difiriendo, degradando o rechazando el trabajo de menor prioridad antes de que se acabe la capacidad.
+summary: Observa lo cargado que está el sistema y regula el trabajo que aceptas en consecuencia, haciendo más lento, difiriendo, degradando o rechazando el trabajo de menor prioridad antes de que se acabe la capacidad.
 aliases:
   - Estrangulamiento adaptativo
   - Estrangulamiento consciente de la carga
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-El estrangulamiento regula cuánto trabajo acepta un sistema según qué tan cargado está en este momento. Cuando el uso de recursos sube hacia un límite, el sistema reduce la entrada: difiere los procesos en segundo plano, apaga las funcionalidades opcionales caras, encola las solicitudes de baja prioridad y, al final, rechaza algunas de ellas, mientras sigue atendiendo el trabajo más importante. A diferencia de la [Limitación de tasa](../limitación-de-tasa/), que hace cumplir un contrato fijo por cliente, el estrangulamiento es un ciclo de retroalimentación impulsado por la propia salud del sistema.
+El estrangulamiento regula cuánto trabajo acepta un sistema según lo cargado que está en este momento. Cuando el uso de recursos sube hacia un límite, el sistema reduce la entrada: difiere los procesos en segundo plano, apaga las funcionalidades opcionales caras, encola las solicitudes de baja prioridad y, al final, rechaza algunas de ellas, mientras sigue atendiendo el trabajo más importante. A diferencia de la [Limitación de tasa](../limitación-de-tasa/), que hace cumplir un contrato fijo por cliente, el estrangulamiento es un bucle de retroalimentación impulsado por la propia salud del sistema.
 
 ## También conocido como
 
@@ -43,7 +43,7 @@ Mantener un sistema dentro de su capacidad de operación segura ante una demanda
 
 Tu plataforma de citas permite que las clínicas agenden consultas. Atiende tres tipos de trabajo desde el mismo clúster y la misma base de datos: pacientes que agendan y cancelan citas, personal que ejecuta búsquedas de disponibilidad entre muchos profesionales, y exportaciones CSV nocturnas que las clínicas también pueden disparar bajo demanda.
 
-El primer lunes de la temporada de influenza, el tráfico de citas se triplica para las 8 a. m. Cada administrador de clínica también abre el tablero, que ejecuta búsquedas de disponibilidad pesadas, y unas cuantas cadenas grandes de clínicas disparan exportaciones completas para conciliar su fin de semana. Cada solicitud es legítima, y ningún cliente individual excede su límite de tasa. Sin embargo, juntas empujan el pool de conexiones de la base de datos al 100 por ciento y la latencia de las consultas de 20 milisegundos a 2 segundos. Las solicitudes de citas ahora agotan su tiempo de espera junto con todo lo demás.
+El primer lunes de la temporada de gripe, el tráfico de citas se triplica para las 8 a. m. Cada administrador de clínica también abre el panel, que ejecuta búsquedas de disponibilidad pesadas, y unas cuantas cadenas grandes de clínicas disparan exportaciones completas para conciliar su fin de semana. Cada solicitud es legítima, y ningún cliente individual excede su límite de tasa. Sin embargo, juntas empujan el pool de conexiones de la base de datos al 100 por ciento y la latencia de las consultas de 20 milisegundos a 2 segundos. Las solicitudes de citas ahora agotan su tiempo de espera junto con todo lo demás.
 
 Un límite de tasa no habría ayudado: cada cliente se quedó dentro de su cuota. Agregar servidores tarda minutos y no hace nada por la base de datos. Lo que faltaba es un mecanismo que note que el sistema está cerca de su límite y decida, a propósito, que las exportaciones pueden esperar una hora, que las búsquedas pueden devolver resultados en caché un poco desactualizados, y que las citas reciben la capacidad que quede.
 
@@ -51,10 +51,10 @@ Un límite de tasa no habría ayudado: cada cliente se quedó dentro de su cuota
 
 - **La capacidad es finita y lenta de cambiar.** El autoescalado tarda minutos; las bases de datos a menudo no pueden escalar en absoluto durante un incidente.
 - **No todo el trabajo vale lo mismo.** Una cita es ingreso y atención de pacientes; una exportación puede ejecutarse después.
-- **La demanda está correlacionada.** Los picos vienen de causas compartidas (la temporada, un correo de marketing, el lunes en la mañana), así que cada cliente tiene un pico a la vez.
+- **La demanda está correlacionada.** Los picos vienen de causas compartidas (la temporada, un correo de marketing, el lunes por la mañana), así que cada cliente tiene un pico a la vez.
 - **La sobrecarga no es lineal.** Pasado un punto de saturación, las colas crecen, la latencia explota y el rendimiento cae. Quedarse un poco por debajo del límite es mucho mejor que pasarse un poco.
-- **Las señales llegan tarde.** Las mediciones de utilización y de latencia llegan después de los hechos, así que el ciclo de control debe evitar oscilar.
-- **Los clientes necesitan cooperar.** El trabajo rechazado o diferido debería devolver después, no de inmediato.
+- **Las señales llegan tarde.** Las mediciones de utilización y de latencia llegan después de los hechos, así que el bucle de control debe evitar oscilar.
+- **Los clientes necesitan cooperar.** El trabajo rechazado o diferido debería volver después, no de inmediato.
 
 ## Solución
 
@@ -81,7 +81,7 @@ Los participantes son:
 - **Estrangulador**: el punto de admisión que aplica la acción correspondiente al nivel actual y a la prioridad.
 - **Clientes**: respetan `Retry-After` y retroceden.
 
-El estrangulamiento también puede ejecutarse del lado del cliente. El libro de Site Reliability Engineering de Google describe un estrangulamiento adaptativo en el que cada cliente rastrea cuántas solicitudes envió y cuántas aceptó el backend, y empieza a rechazar de forma local una vez que la proporción muestra que el backend está rechazando trabajo. Eso evita que las solicitudes rechazadas siquiera lleguen a la red.
+El estrangulamiento también puede ejecutarse del lado del cliente. El libro de Site Reliability Engineering de Google describe un estrangulamiento adaptativo en el que cada cliente registra cuántas solicitudes envió y cuántas aceptó el backend, y empieza a rechazar de forma local una vez que la proporción muestra que el backend está rechazando trabajo. Eso evita que las solicitudes rechazadas siquiera lleguen a la red.
 
 ## Estructura
 
@@ -229,7 +229,7 @@ export async function handle(request: Request): Promise<Response> {
 }
 ```
 
-El lunes de la temporada de influenza, la utilización del pool cruza el 70 por ciento y el controlador pasa a «elevated». Las exportaciones se aceptan pero se programan para después (`202 Accepted` con un ID de proceso), y las búsquedas cambian a la disponibilidad en caché, lo que reduce mucho la carga de la base de datos. Si la presión sigue subiendo, las búsquedas de prioridad normal empiezan a recibir `503` con un `Retry-After` corto, pero el estrangulador nunca rechaza las citas. A medida que baja la carga, el controlador espera 30 segundos en cada nivel antes de restaurar la siguiente clase de trabajo.
+El lunes de la temporada de gripe, la utilización del pool cruza el 70 por ciento y el controlador pasa a «elevated». Las exportaciones se aceptan pero se programan para después (`202 Accepted` con un ID de proceso), y las búsquedas cambian a la disponibilidad en caché, lo que reduce mucho la carga de la base de datos. Si la presión sigue subiendo, las búsquedas de prioridad normal empiezan a recibir `503` con un `Retry-After` corto, pero el estrangulador nunca rechaza las citas. A medida que baja la carga, el controlador espera 30 segundos en cada nivel antes de restaurar la siguiente clase de trabajo.
 
 ## Cuándo usarlo
 
@@ -244,7 +244,7 @@ El lunes de la temporada de influenza, la utilización del pool cruza el 70 por 
 - Cuando el objetivo es una cuota fija y documentada por cliente por equidad o facturación. Eso es [Limitación de tasa](../limitación-de-tasa/).
 - Cuando todo el trabajo es igual de crítico y nada puede diferirse ni degradarse. El estrangulamiento entonces se reduce a rechazar solicitudes, lo que es [Descarte de carga](../descarte-de-carga/).
 - Cuando la capacidad puede agregarse más rápido de lo que se desarrolla la sobrecarga, por ejemplo, servicios sin estado con autoescalado rápido y margen de sobra.
-- Cuando no tienes una señal confiable del cuello de botella. Un controlador impulsado por la métrica equivocada estrangula sistemas sanos e ignora los enfermos.
+- Cuando no tienes una señal fiable del cuello de botella. Un controlador impulsado por la métrica equivocada estrangula sistemas sanos e ignora los enfermos.
 - Dentro de un pipeline de streaming donde el consumidor puede decirle directamente al productor que baje la velocidad. La [Contrapresión](../contrapresión/) es más simple y precisa ahí.
 
 ## Ventajas y desventajas
@@ -253,18 +253,18 @@ El lunes de la temporada de influenza, la utilización del pool cruza el 70 por 
 | --- | --- |
 | Mantiene el sistema por debajo de su punto de saturación ante picos correlacionados | Las personas usuarias y las funcionalidades de menor prioridad reciben peor servicio durante los picos |
 | Protege el trabajo crítico sacrificando de forma deliberada el trabajo opcional | Requiere un modelo de prioridades con el que el negocio esté de acuerdo |
-| Se adapta de forma automática; no hay una cuota fija que ajustar por cliente | Los ciclos de control pueden oscilar o reaccionar demasiado tarde sin un ajuste cuidadoso |
+| Se adapta de forma automática; no hay una cuota fija que ajustar por cliente | Los bucles de control pueden oscilar o reaccionar demasiado tarde sin un ajuste cuidadoso |
 | Gana tiempo para que el autoescalado o las personas operadoras agreguen capacidad | Los caminos degradados y diferidos deben construirse y probarse |
-| Convierte una falla al borde del precipicio en una gradual y observable | Es más difícil de predecir para los clientes que un límite de tasa publicado |
+| Convierte un fallo al borde del precipicio en uno gradual y observable | Es más difícil de predecir para los clientes que un límite de tasa publicado |
 
 La tensión central está entre la capacidad de respuesta y la estabilidad. Un controlador que reacciona al instante ante cada tropiezo estrangula sin necesidad y oscila entre niveles, confundiendo a los clientes y a las personas operadoras. Uno que reacciona lento deja que el sistema cruce su punto de saturación antes de actuar, cuando la recuperación es mucho más difícil. La resolución habitual es asimétrica: escala rápido, recupérate despacio con histéresis, y actúa con base en señales adelantadas como la utilización del pool y la profundidad de la cola en lugar de las tasas de error, que solo suben después de que el daño ya está hecho.
 
 ## Notas de implementación
 
-- **Estrangula sobre el cuello de botella real.** El CPU a menudo es la señal equivocada; la saturación del pool de conexiones, la profundidad de la cola y la latencia contra un objetivo normalmente son mejores.
+- **Estrangula sobre el cuello de botella real.** La CPU a menudo es la señal equivocada; la saturación del pool de conexiones, la profundidad de la cola y la latencia contra un objetivo normalmente son mejores.
 - **Prefiere los rechazos baratos.** Decide antes de hacer trabajo caro, y haz que el rechazo en sí sea casi gratis.
-- **Envía `Retry-After`.** Diles a los clientes cuándo devolver, y espera que usen el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/).
-- **Elige los códigos de estatus con cuidado.** `503` señala un problema de capacidad del lado del servidor; `429` señala que el cliente envió demasiado. Algunas APIs usan `429` para ambos; sé consistente y documéntalo.
+- **Envía `Retry-After`.** Diles a los clientes cuándo volver, y espera que usen el [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/).
+- **Elige los códigos de estado con cuidado.** `503` señala un problema de capacidad del lado del servidor; `429` señala que el cliente envió demasiado. Algunas APIs usan `429` para ambos; sé consistente y documéntalo.
 - **Haz explícita la prioridad.** Pasa un valor de prioridad o de criticidad con cada solicitud (algunos sistemas lo propagan entre llamadas de servicio), y usa una [Cola de prioridad](../cola-de-prioridad/) para el trabajo diferido.
 - **Prueba los modos degradados.** Fuerza cada nivel de presión en staging y en los game days. Los caminos degradados que nunca se ejercitan fallan cuando se necesitan.
 - **Combínalo con equidad por inquilino.** Dentro de una clase de prioridad, comparte de forma justa la capacidad restante para que un inquilino no pueda reclamarla toda; API Priority and Fairness de Kubernetes hace exactamente esto.
@@ -272,7 +272,7 @@ La tensión central está entre la capacidad de respuesta y la estabilidad. Un c
 ## Usos conocidos
 
 - API Priority and Fairness de Kubernetes clasifica las solicitudes al servidor de API en niveles de prioridad y las encola de forma justa cuando el servidor está ocupado.
-- El libro de Site Reliability Engineering de Google describe el estrangulamiento adaptativo del lado del cliente y la criticidad de las solicitudes para manejar la sobrecarga.
+- El libro de Site Reliability Engineering de Google describe el estrangulamiento adaptativo del lado del cliente y la criticidad de las solicitudes para gestionar la sobrecarga.
 - Servicios de Microsoft Azure como Azure Resource Manager y Azure Storage estrangulan las solicitudes y devuelven indicaciones de `Retry-After` cuando se exceden los límites o la capacidad.
 - Amazon DynamoDB rechaza las solicitudes que exceden la capacidad aprovisionada o de ráfaga con una excepción de estrangulamiento que los SDKs de AWS reintentan con retroceso.
 
@@ -282,7 +282,7 @@ La tensión central está entre la capacidad de respuesta y la estabilidad. Un c
 - [Descarte de carga](../descarte-de-carga/): la etapa final del estrangulamiento, que descarta trabajo por completo para sobrevivir.
 - [Contrapresión](../contrapresión/): un consumidor que le pide a su productor que baje la velocidad, el análogo del estrangulamiento dentro de un pipeline.
 - [Degradación elegante](../degradación-elegante/): el paso de «degradar las funcionalidades opcionales» de una política de estrangulamiento.
-- [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): donde el trabajo diferido espera hasta que devuelva la capacidad.
+- [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): donde el trabajo diferido espera hasta que vuelva la capacidad.
 - [Cola de prioridad](../cola-de-prioridad/): ordena el trabajo diferido para que lo más importante se ejecute primero.
 - [Retroceso exponencial con fluctuación](../retroceso-exponencial-con-fluctuación/): cómo deberían responder los clientes al estrangulamiento.
 - [Mamparo](../mamparo/): reserva capacidad por carga de trabajo, un complemento estático del estrangulamiento dinámico.

@@ -3,7 +3,7 @@ title: Solicitud-respuesta asíncrona
 slug: solicitud-respuesta-asíncrona
 category: cloud
 kind: pattern
-summary: Acepta de inmediato una solicitud de larga duración con una ubicación de estatus, haz el trabajo en segundo plano y deja que el cliente sondee esa ubicación hasta que el resultado esté listo.
+summary: Acepta de inmediato una solicitud de larga duración con una ubicación de estado, haz el trabajo en segundo plano y deja que el cliente sondee esa ubicación hasta que el resultado esté listo.
 aliases:
   - Solicitud-respuesta asíncrona
   - Sondeo HTTP con 202 Accepted
@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Cuando una solicitud tarda más de lo que una conexión HTTP debería mantenerse abierta, el servidor responde de inmediato con `202 Accepted` y una URL donde el cliente puede revisar el progreso. El trabajo ocurre en segundo plano, normalmente detrás de una cola. El cliente sondea la URL de estatus, esperando entre revisiones tanto como sugiera el servidor, hasta que el estatus dice que el resultado está listo y apunta a donde vive.
+Cuando una solicitud tarda más de lo que una conexión HTTP debería mantenerse abierta, el servidor responde de inmediato con `202 Accepted` y una URL donde el cliente puede revisar el progreso. El trabajo ocurre en segundo plano, normalmente detrás de una cola. El cliente sondea la URL de estado, esperando entre revisiones tanto como sugiera el servidor, hasta que el estado dice que el resultado está listo y apunta a donde vive.
 
 ## También conocido como
 
@@ -41,7 +41,7 @@ Desacoplar el tiempo que un backend necesita para procesar una solicitud del tie
 
 ## Problema
 
-Tu plataforma de contabilidad permite que los clientes descarguen un estado de cuenta de fin de año en PDF. Para una cuenta pequeña, el estado de cuenta tarda dos segundos en construirse. Para un cliente mayorista con 400,000 transacciones tarda cuatro minutos: consultar el libro contable, conciliar, generar y subir.
+Tu plataforma de contabilidad permite que los clientes descarguen un estado de cuenta de fin de año en PDF. Para una cuenta pequeña, el estado de cuenta tarda dos segundos en construirse. Para un cliente mayorista con 400 000 transacciones tarda cuatro minutos: consultar el libro contable, conciliar, generar y subir.
 
 La primera implementación lo hace todo dentro del manejador del `POST`. Las cuentas pequeñas están bien. Las grandes chocan con el tiempo de espera por inactividad de 60 segundos del balanceador de carga, y el cliente ve un `504 Gateway Timeout` mientras el servidor sigue generando un PDF que nadie recibirá. El cliente vuelve a hacer clic, iniciando un segundo trabajo de cuatro minutos. El último día del año fiscal, cientos de clientes hacen esto a la vez, la capa web se queda sin espacios de workers, y las cargas de páginas ordinarias también empiezan a fallar.
 
@@ -54,22 +54,22 @@ A la capa web se le está pidiendo mantener abierta una conexión para un trabaj
 - **Los clientes pueden no ser alcanzables.** Un navegador o un cliente detrás de un firewall no siempre puede recibir una devolución de llamada, así que el servidor no puede simplemente empujar el resultado después.
 - **Los recursos deberían liberarse pronto.** Retener una conexión por cada trabajo en vuelo limita la concurrencia en el front end.
 - **Los clientes necesitan progreso y un resultado.** «Aceptado» no basta; el cliente debe saber al final si el trabajo tuvo éxito y dónde está el resultado.
-- **Sondear cuesta.** Cada revisión de estatus es una solicitud. Sondear con demasiada frecuencia desperdicia capacidad; con muy poca agrega latencia.
+- **Sondear cuesta.** Cada revisión de estado es una solicitud. Sondear con demasiada frecuencia desperdicia capacidad; con muy poca agrega latencia.
 - **Los reintentos ocurren.** Los clientes y las redes repiten solicitudes, así que enviar el mismo trabajo dos veces no debe crear dos trabajos.
 
 ## Solución
 
 Divide la interacción en tres recursos y dos fases.
 
-1. **Enviar.** El cliente envía la solicitud. La API la valida, registra un trabajo, le pasa el trabajo a un procesador en segundo plano (normalmente mediante una cola) y devuelve `202 Accepted` con un encabezado `Location` que apunta a un extremo de estatus y un encabezado `Retry-After` que sugiere cuánto esperar antes de la primera revisión.
-2. **Sondear.** El cliente emite solicitudes `GET` al extremo de estatus. Mientras el trabajo está pendiente, el extremo responde `200 OK` con un cuerpo que describe el estado. Cuando el trabajo termina, responde `303 See Other` con un encabezado `Location` que apunta al resultado. Si el trabajo falló, el estatus reporta la falla en una forma estructurada.
+1. **Enviar.** El cliente envía la solicitud. La API la valida, registra un trabajo, le pasa el trabajo a un procesador en segundo plano (normalmente mediante una cola) y devuelve `202 Accepted` con un encabezado `Location` que apunta a un extremo de estado y un encabezado `Retry-After` que sugiere cuánto esperar antes de la primera revisión.
+2. **Sondear.** El cliente emite solicitudes `GET` al extremo de estado. Mientras el trabajo está pendiente, el extremo responde `200 OK` con un cuerpo que describe el estado. Cuando el trabajo termina, responde `303 See Other` con un encabezado `Location` que apunta al resultado. Si el trabajo falló, el estado informa del fallo en una forma estructurada.
 
 Los participantes son:
 
-- **Cliente**: envía el trabajo, sondea el estatus y obtiene el resultado.
+- **Cliente**: envía el trabajo, sondea el estado y obtiene el resultado.
 - **Extremo de la API**: valida, registra, encola y responde `202` rápido.
-- **Extremo de estatus**: reporta el estado del trabajo desde un almacenamiento durable.
-- **Almacén de trabajos**: el registro durable del estado de cada trabajo, que el extremo de estatus lee y el worker actualiza.
+- **Extremo de estado**: informa del estado del trabajo desde un almacenamiento durable.
+- **Almacén de trabajos**: el registro durable del estado de cada trabajo, que el extremo de estado lee y el worker actualiza.
 - **Cola y worker**: realizan el trabajo lento, luego actualizan el almacén de trabajos.
 - **Recurso de resultado**: donde vive la salida terminada, a menudo una URL de almacenamiento con tiempo limitado.
 
@@ -96,7 +96,7 @@ sequenceDiagram
     C->>C: GET result URL, download PDF
 ```
 
-El front end solo hace trabajo rápido: validación, una inserción en la base de datos y un envío a la cola. El worker puede tardar minutos, escalar por separado y reintentar sin que el cliente lo note. El extremo de estatus es barato, porque solo lee una fila. La redirección 303 le dice al cliente que obtenga un recurso distinto con `GET`, que es la semántica correcta aquí: el cliente está recuperando un resultado, no volviendo a enviar la solicitud original.
+El front end solo hace trabajo rápido: validación, una inserción en la base de datos y un envío a la cola. El worker puede tardar minutos, escalar por separado y reintentar sin que el cliente lo note. El extremo de estado es barato, porque solo lee una fila. La redirección 303 le dice al cliente que obtenga un recurso distinto con `GET`, que es la semántica correcta aquí: el cliente está recuperando un resultado, no volviendo a enviar la solicitud original.
 
 ## Ejemplo
 
@@ -247,7 +247,7 @@ Del lado de la infraestructura, la cola es un broker durable, los workers son un
 ## Cuándo no usarlo
 
 - El trabajo termina en uno o dos segundos; una respuesta síncrona es más simple para todos.
-- El cliente puede recibir devoluciones de llamada de forma confiable. Un [Webhook](../webhook/) evita el tráfico de sondeo.
+- El cliente puede recibir devoluciones de llamada de forma fiable. Un [Webhook](../webhook/) evita el tráfico de sondeo.
 - El cliente necesita un flujo continuo de actualizaciones; los server-sent events o los WebSockets encajan mejor.
 - Quien llama no necesita el resultado en absoluto; la mensajería de disparar y olvidar basta.
 - Necesitas una capacidad de respuesta en tiempo real ante la terminación. El sondeo agrega hasta un intervalo de latencia.
@@ -256,21 +256,21 @@ Del lado de la infraestructura, la cola es un broker durable, los workers son un
 
 | Ventajas | Desventajas |
 | --- | --- |
-| El front end responde en milisegundos sin importar la duración del trabajo | Los clientes deben implementar el sondeo, los plazos y el manejo de redirecciones |
+| El front end responde en milisegundos sin importar la duración del trabajo | Los clientes deben implementar el sondeo, los plazos y la gestión de redirecciones |
 | No se retienen conexiones abiertas durante el trabajo lento | El sondeo genera tráfico y agrega una latencia de hasta un intervalo |
-| El procesamiento del backend escala y reintenta de forma independiente | Más partes móviles: almacén de trabajos, cola, workers, extremo de estatus |
+| El procesamiento del backend escala y reintenta de forma independiente | Más partes móviles: almacén de trabajos, cola, workers, extremo de estado |
 | Funciona con cualquier cliente HTTP, incluidos los navegadores | El estado de los trabajos debe guardarse de forma durable y limpiarse |
-| Encaja de forma natural con el envío idempotente y la entrega duplicada | Las fallas aparecen después y más lejos de la solicitud que las causó |
+| Encaja de forma natural con el envío idempotente y la entrega duplicada | Los fallos aparecen después y más lejos de la solicitud que las causó |
 
 La tensión central está entre la capacidad de respuesta y la simplicidad. Renuncias a la API más simple posible (una llamada, una respuesta) para ganar un front end que se mantiene rápido y un backend que puede tomarse su tiempo. El intervalo de sondeo es donde esta tensión aparece todos los días: ajusta `Retry-After` a partir de la distribución real de duraciones de los trabajos, y deja que crezca para los trabajos que claramente son largos en lugar de sondear cada segundo durante una hora.
 
 ## Notas de implementación
 
 - **Haz idempotente el envío.** Exige una [Clave de idempotencia](../clave-de-idempotencia/) y respáldala con una restricción de unicidad, para que un `POST` reintentado devuelva el trabajo existente en lugar de iniciar otro.
-- **Registra y encola de forma atómica.** Insertar el trabajo y luego enviar el mensaje puede dejar un trabajo atorado en `queued` si el envío falla. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o un almacén que dispare el procesamiento a partir de la fila insertada.
-- **Autoriza el extremo de estatus.** Los IDs de los trabajos se filtran por los registros y el historial del navegador. Revisa que quien llama sea dueño del trabajo, o usa una URL de estatus firmada que no se pueda adivinar.
+- **Registra y encola de forma atómica.** Insertar el trabajo y luego enviar el mensaje puede dejar un trabajo atascado en `queued` si el envío falla. Usa una [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/) o un almacén que dispare el procesamiento a partir de la fila insertada.
+- **Autoriza el extremo de estado.** Los IDs de los trabajos se filtran por los registros y el historial del navegador. Revisa que quien llama sea dueño del trabajo, o usa una URL de estado firmada que no se pueda adivinar.
 - **Haz que los trabajos expiren.** Conserva los trabajos terminados y sus resultados durante un periodo definido, luego bórralos, y devuelve `404` o `410 Gone` después.
-- **Reporta la falla con claridad.** Usa un cuerpo de error estructurado, como Problem Details (RFC 9457), en el recurso de estatus o de resultado.
+- **Informa del fallo con claridad.** Usa un cuerpo de error estructurado, como Problem Details (RFC 9457), en el recurso de estado o de resultado.
 - **Admite la cancelación cuando importe.** Un `DELETE` sobre el recurso del trabajo permite que los clientes detengan el trabajo que ya no necesitan.
 - **Devuelve 303, no 302.** Un `303 See Other` les dice a los clientes que obtengan el resultado con `GET`; algunos clientes repiten el método original ante un `302`.
 
@@ -286,7 +286,7 @@ La tensión central está entre la capacidad de respuesta y la simplicidad. Renu
 - [Webhook](../webhook/): la alternativa de empuje; el servidor llama al cliente cuando el trabajo termina.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): la cola entre la API y los workers que absorbe las ráfagas.
 - [Solicitud-respuesta](../solicitud-respuesta/): el patrón de mensajería donde la respuesta llega en un canal de respuesta en lugar de mediante sondeo.
-- [Consumidor por sondeo](../consumidor-por-sondeo/): la forma general del ciclo del cliente.
+- [Consumidor por sondeo](../consumidor-por-sondeo/): la forma general del bucle del cliente.
 - [Consumidores en competencia](../consumidores-en-competencia/): cómo escala el pool de workers.
 - [Clave de idempotencia](../clave-de-idempotencia/): hace seguro el envío repetido.
 - [Bandeja de salida transaccional](../bandeja-de-salida-transaccional/): mantiene consistentes el registro del trabajo y el mensaje encolado.

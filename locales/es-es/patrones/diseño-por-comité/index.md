@@ -31,41 +31,41 @@ related:
 
 El [diseño por comité](https://en.wikipedia.org/wiki/Design_by_committee) es lo que pasa cuando un grupo grande diseña algo en conjunto y nadie tiene la autoridad para decir que no. Cada participante trae requisitos, y la forma más barata de llegar a un acuerdo es incluirlos todos. El resultado es un diseño complejo, internamente inconsistente y lleno de opciones que existen para tener contento a alguien en lugar de para servir a las personas usuarias. También suele llegar tarde, porque cada reunión reabre las decisiones tomadas en la anterior.
 
-La vieja broma dice que un camello es un caballo diseñado por un comité. Injusto para los camellos, pero preciso sobre los comités. Brown, Malveau, McCormick y Mowbray lo incluyen como antipatrón de arquitectura en *AntiPatterns* (1998), y describen diseños y estándares tan sobrecargados y tan lentos de producir que son difíciles de implementar y difíciles de usar.
+La antigua broma dice que un camello es un caballo diseñado por un comité. Injusto para los camellos, pero preciso sobre los comités. Brown, Malveau, McCormick y Mowbray lo incluyen como antipatrón de arquitectura en *AntiPatterns* (1998), y describen diseños y estándares tan sobrecargados y tan lentos de producir que son difíciles de implementar y difíciles de usar.
 
 ## También conocido como
 
-«Demasiadas manos en la cocina» y «diseño camello» en el habla cotidiana. El trabajo de estandarización tiene sus propias bromas sobre especificaciones que contienen la funcionalidad favorita de cada proveedor. La falla subyacente es una pérdida de lo que Fred Brooks, en *The Mythical Man-Month*, llama integridad conceptual: un diseño que refleja un conjunto coherente de ideas, aunque eso signifique dejar fuera algunas buenas ideas.
+«Demasiadas manos en la cocina» y «diseño camello» en el habla cotidiana. El trabajo de estandarización tiene sus propias bromas sobre especificaciones que contienen la funcionalidad favorita de cada proveedor. El fallo subyacente es una pérdida de lo que Fred Brooks, en *The Mythical Man-Month*, llama integridad conceptual: un diseño que refleja un conjunto coherente de ideas, aunque eso signifique dejar fuera algunas buenas ideas.
 
-Distínguelo de las entradas relacionadas. La [Discusión del cobertizo para bicicletas](../discusión-del-cobertizo-para-bicicletas/) es un comité que pasa su tiempo en trivialidades que puede entender con facilidad; el diseño por comité es que el resultado del comité sea incoherente. El [Chapado en oro](../chapado-en-oro/) es un equipo que agrega funcionalidades que nadie pidió; el diseño por comité es agregar funcionalidades que *todos* pidieron, sin prioridad. El [Efecto del segundo sistema](../efecto-del-segundo-sistema/) es el exceso de confianza de un diseñador después de un primer éxito; la versión del comité no necesita exceso de confianza, solo la incapacidad de negarse. La [Parálisis por análisis](../parálisis-por-análisis/) a menudo es el síntoma en el calendario de la misma dinámica de grupo.
+Distínguelo de las entradas relacionadas. La [Discusión del cobertizo para bicicletas](../discusión-del-cobertizo-para-bicicletas/) es un comité que pasa su tiempo en trivialidades que puede entender con facilidad; el diseño por comité es que el resultado del comité sea incoherente. El [Chapado en oro](../chapado-en-oro/) es un equipo que añade funcionalidades que nadie pidió; el diseño por comité es añadir funcionalidades que *todos* pidieron, sin prioridad. El [Efecto del segundo sistema](../efecto-del-segundo-sistema/) es el exceso de confianza de un diseñador después de un primer éxito; la versión del comité no necesita exceso de confianza, solo la incapacidad de negarse. La [Parálisis por análisis](../parálisis-por-análisis/) a menudo es el síntoma en el calendario de la misma dinámica de grupo.
 
 ## Síntomas
 
-- **Opciones para todo.** Las banderas de configuración, los modos y los campos opcionales se multiplican. Muchos existen porque un interesado insistió, y algunos se contradicen entre sí.
+- **Opciones para todo.** Los indicadores de configuración, los modos y los campos opcionales se multiplican. Muchos existen porque un interesado insistió, y algunos se contradicen entre sí.
 - **Estilo inconsistente.** Distintas partes de la API o del producto siguen convenciones distintas, porque cada una la diseñó una facción distinta. Los errores son códigos en un lugar y excepciones en otro; las fechas son cadenas aquí y epochs allá.
 - **Nadie puede explicar el conjunto.** Pregunta por qué existe una funcionalidad y la respuesta es el nombre de una persona o la fecha de una reunión, no una necesidad de las personas usuarias.
-- **Reuniones que reabren preguntas ya resueltas.** Las decisiones se vuelven a litigar cuando se une un integrante nuevo o devuelve uno ausente, porque no existe un registro de decisiones ni alguien que decida.
+- **Reuniones que reabren preguntas ya resueltas.** Las decisiones se vuelven a litigar cuando se une un integrante nuevo o vuelve uno ausente, porque no existe un registro de decisiones ni alguien que decida.
 - **Compromisos para «tener contentos a todos».** Se adoptan dos propuestas incompatibles, con un interruptor entre ellas.
 - **Mucha asistencia, pocos que contribuyen.** Reuniones con quince personas donde hablan tres y el resto representa intereses. Brown y sus colegas señalan las reuniones mal conducidas, sin agenda y sin una forma clara de llegar a una decisión, como una gran parte del problema.
-- **Especificaciones demasiado grandes para implementarse.** Las implementaciones soportan subconjuntos distintos, así que la interoperabilidad, el sentido mismo del estándar, sufre.
+- **Especificaciones demasiado grandes para implementarse.** Las implementaciones admiten subconjuntos distintos, así que la interoperabilidad, el sentido mismo del estándar, sufre.
 
 ## Causas
 
 - **Ningún dueño del diseño designado.** La responsabilidad es compartida, así que la autoridad es compartida, y nadie puede recortar el alcance.
 - **La política.** Cada grupo necesita que se le vea influyendo en el resultado. Incluir su funcionalidad es más barato que ganarle una discusión.
 - **El consenso como regla de decisión.** Cuando se requiere un acuerdo unánime, la única forma de alcanzarlo es aceptar las propuestas de todos. La [IETF](https://en.wikipedia.org/wiki/Internet_Engineering_Task_Force) aborda esto directamente con el [consenso aproximado](https://en.wikipedia.org/wiki/Rough_consensus), donde las objeciones se deben atender pero no cada preferencia se debe satisfacer.
-- **El miedo a la exclusión.** Dejar a un interesado fuera de una revisión de diseño se siente riesgoso, así que cada revisión incluye a todos, y el grupo crece.
-- **Prioridades poco claras.** Sin un orden acordado de las metas, no hay una forma con fundamento de rechazar una solicitud.
+- **El miedo a la exclusión.** Dejar a un interesado fuera de una revisión de diseño parece arriesgado, así que cada revisión incluye a todos, y el grupo crece.
+- **Prioridades poco claras.** Sin un orden acordado de los objetivos, no hay una forma con fundamento de rechazar una solicitud.
 - **La estructura organizacional.** Según la [ley de Conway](https://en.wikipedia.org/wiki/Conway%27s_law), un diseño producido por un comité de departamentos refleja los departamentos: un módulo por facción, unidos por compromisos.
-- **Mala facilitación.** Las reuniones sin agenda, sin quien controle el tiempo y sin registro se vuelven discusiones sin fin.
+- **Mala facilitación.** Las reuniones sin agenda, sin quien controle el tiempo y sin registro se convierten en discusiones sin fin.
 
 ## Consecuencias
 
-- **Complejidad sin propósito.** Las personas usuarias se enfrentan a opciones que no entienden, y quienes implementan soportan combinaciones que nadie probó.
+- **Complejidad sin propósito.** Las personas usuarias se enfrentan a opciones que no entienden, y quienes implementan dan soporte a combinaciones que nadie probó.
 - **Integridad conceptual perdida.** Brooks sostiene que la integridad conceptual es la propiedad más importante del diseño de un sistema, porque es lo que permite a las personas usuarias y a quienes mantienen el sistema predecir cómo se comportan las partes desconocidas. Los diseños por comité carecen de ella.
 - **Entrega tardía.** Cada decisión requiere una reunión, y cada reunión requiere quórum.
 - **Propiedad débil después.** Cuando algo sale mal, todos contribuyeron, así que nadie es responsable.
-- **Difusión de la responsabilidad.** En los grupos grandes, cada persona supone que alguien más planteará el problema, un efecto social conocido como [difusión de la responsabilidad](https://en.wikipedia.org/wiki/Diffusion_of_responsibility). Fallas reales pasan la revisión porque cada integrante confió en los demás.
+- **Difusión de la responsabilidad.** En los grupos grandes, cada persona supone que alguien más planteará el problema, un efecto social conocido como [difusión de la responsabilidad](https://en.wikipedia.org/wiki/Diffusion_of_responsibility). Fallos reales pasan la revisión porque cada integrante confió en los demás.
 - **Deriva de las implementaciones.** La especificación es tan grande que los equipos implementan las partes que necesitan e ignoran el resto, lo que crea dialectos de facto.
 
 ## Ejemplo
@@ -114,20 +114,20 @@ export function validate(req: SendNotificationRequest): string[] {
 }
 ```
 
-Cada campo tiene un patrocinador. Juntos forman un tipo que acepta un número asombroso de combinaciones inválidas, que el servicio tiene que rechazar en tiempo de ejecución con errores que los llamadores solo ven en producción. Tres formas de expresar una prioridad, dos formas de expresar una hora, dos banderas que significan lo mismo invertido, y `legacyMode`, cuyo significado nadie recuerda. Cada equipo usa un subconjunto distinto, así que el servicio tiene en la práctica cuatro dialectos que soportar para siempre.
+Cada campo tiene un patrocinador. Juntos forman un tipo que acepta un número asombroso de combinaciones inválidas, que el servicio tiene que rechazar en tiempo de ejecución con errores que los llamadores solo ven en producción. Tres formas de expresar una prioridad, dos formas de expresar una hora, dos indicadores que significan lo mismo invertido, y `legacyMode`, cuyo significado nadie recuerda. Cada equipo usa un subconjunto distinto, así que el servicio tiene en la práctica cuatro dialectos que mantener para siempre.
 
 ## Solución refactorizada
 
-La cura no es dejar de pedirle opinión a la gente. Es separar la *opinión* de la *decisión*: reúne los requisitos de forma amplia, y luego dale a una persona, o a un grupo muy pequeño, la autoridad y la responsabilidad de darle forma a un diseño coherente. Brooks recomienda exactamente eso: un arquitecto en jefe que sostiene la integridad conceptual del diseño y que es libre de decir que no. Brown y sus colegas enfatizan las reuniones bien conducidas con roles claros y un proceso de decisión explícito.
+La cura no es dejar de pedirle opinión a la gente. Es separar la *opinión* de la *decisión*: reúne los requisitos de forma amplia, y después dale a una persona, o a un grupo muy pequeño, la autoridad y la responsabilidad de darle forma a un diseño coherente. Brooks recomienda exactamente eso: un arquitecto en jefe que sostiene la integridad conceptual del diseño y que es libre de decir que no. Brown y sus colegas enfatizan las reuniones bien conducidas con roles claros y un proceso de decisión explícito.
 
 En concreto:
 
-- **Nombra a un dueño.** Una persona decide, después de escuchar a todos. Los demás aconsejan. El patrón [El arquitecto también implementa](../el-arquitecto-también-implementa/) mantiene a esa persona con los pies en la tierra respecto al costo de sus decisiones.
-- **Escríbelo e invita comentarios.** Un [Proceso de solicitud de comentarios](../proceso-de-solicitud-de-comentarios/) le da voz por escrito a cada interesado, con una fecha límite, y el dueño registra cómo se manejó cada objeción.
+- **Nombra a un dueño.** Una persona decide, después de escuchar a todos. Los demás aconsejan. El patrón [El arquitecto también implementa](../el-arquitecto-también-implementa/) mantiene a esa persona con los pies en la tierra respecto al coste de sus decisiones.
+- **Escríbelo e invita comentarios.** Un [Proceso de solicitud de comentarios](../proceso-de-solicitud-de-comentarios/) le da voz por escrito a cada interesado, con una fecha límite, y el dueño registra cómo se gestionó cada objeción.
 - **Registra las decisiones.** Un [Registro de decisiones de arquitectura](../registro-de-decisiones-de-arquitectura/) nombra a quién decidió, qué alternativas se consideraron y por qué, para que las preguntas resueltas sigan resueltas.
-- **Ordena las metas antes de diseñar.** Pónganse de acuerdo sobre qué optimiza el diseño. Una solicitud que no sirve a una meta principal se puede rechazar por principio, no por política.
+- **Ordena los objetivos antes de diseñar.** Poneos de acuerdo sobre qué optimiza el diseño. Una solicitud que no sirve a un objetivo principal se puede rechazar por principio, no por política.
 - **Mantén pequeña la sala.** Dos o tres diseñadores pueden sostener una idea coherente; quince no.
-- **Diseña para la extensión en lugar de la inclusión.** Dales a las necesidades minoritarias un punto de extensión bien definido en lugar de una bandera en el núcleo.
+- **Diseña para la extensión en lugar de la inclusión.** Dales a las necesidades minoritarias un punto de extensión bien definido en lugar de un indicador en el núcleo.
 
 Aquí está la solicitud de notificación después de que un solo dueño la rehízo, usando tipos para descartar las contradicciones en lugar de verificarlas en tiempo de ejecución.
 
@@ -192,23 +192,23 @@ await notifications.send({
 });
 ```
 
-La necesidad real de cada equipo se sigue cubriendo. Móvil obtiene varios canales como una lista ordenada de respaldo. Web obtiene los lotes mediante `users`. Marketing obtiene los segmentos por identificador, no una cadena de consulta libre. La regla de cumplimiento vive en una extensión con dueño. Lo que desapareció es cada forma de expresar lo mismo dos veces, y cada contradicción que la vieja función `validate` existía para atrapar. Las decisiones del dueño, incluidas quitar `legacyMode` y las prioridades numéricas, van a un registro de decisiones con el razonamiento, para que el debate no vuelva a empezar el próximo trimestre.
+La necesidad real de cada equipo se sigue cubriendo. Móvil obtiene varios canales como una lista ordenada de respaldo. Web obtiene los lotes mediante `users`. Marketing obtiene los segmentos por identificador, no una cadena de consulta libre. La regla de cumplimiento vive en una extensión con dueño. Lo que desapareció es cada forma de expresar lo mismo dos veces, y cada contradicción que la antigua función `validate` existía para detectar. Las decisiones del dueño, incluidas quitar `legacyMode` y las prioridades numéricas, van a un registro de decisiones con el razonamiento, para que el debate no vuelva a empezar el próximo trimestre.
 
 ## Cuándo usarlo
 
 La participación amplia, al estilo de un comité, es la elección correcta cuando la legitimidad y la cobertura importan más que la elegancia:
 
-- **Estándares de la industria con implementadores que compiten.** Un estándar que diseñó un solo proveedor quizá nunca se adopte. Incluso entonces, procesos como el consenso aproximado y editores con autoridad real evitan que el comité se vuelva el diseñador.
+- **Estándares de la industria con implementadores que compiten.** Un estándar que diseñó un solo proveedor quizá nunca se adopte. Incluso entonces, procesos como el consenso aproximado y editores con autoridad real evitan que el comité se convierta en el diseñador.
 - **Políticas que obligan a muchos grupos.** Las políticas de seguridad, las reglas de retención de datos y los estándares de código necesitan el respaldo de las personas que deben seguirlos.
-- **Revisiones, no diseños.** Un comité es bueno para encontrar fallas en una propuesta. Deja que un comité revise; deja que un dueño diseñe.
-- **Decisiones transversales sin un dueño natural,** como un formato de identificador para toda la empresa, donde el costo de la incompatibilidad es mayor que el costo del compromiso.
+- **Revisiones, no diseños.** Un comité es bueno para encontrar fallos en una propuesta. Deja que un comité revise; deja que un dueño diseñe.
+- **Decisiones transversales sin un dueño natural,** como un formato de identificador para toda la empresa, donde el coste de la incompatibilidad es mayor que el coste del compromiso.
 
 ## Cuándo no usarlo
 
 - **El diseño de productos y de APIs.** Las personas usuarias sienten la inconsistencia directamente. Un solo dueño con una consulta amplia produce un mejor resultado.
 - **La arquitectura de un solo sistema.** La integridad conceptual importa más que cubrir cada preferencia.
 - **Cuando las decisiones se siguen reabriendo.** Eso señala la ausencia de alguien que decida; nombra a esa persona en lugar de hacer otra reunión.
-- **Cuando el grupo es grande.** Pasado un puñado de personas, las discusiones de diseño se vuelven negociaciones.
+- **Cuando el grupo es grande.** Pasado un puñado de personas, las discusiones de diseño se convierten en negociaciones.
 - **Decisiones urgentes.** Los comités son lentos por construcción.
 
 ## Patrones relacionados
@@ -219,7 +219,7 @@ La participación amplia, al estilo de un comité, es la elección correcta cuan
 - [Parálisis por análisis](../parálisis-por-análisis/): la consecuencia en el calendario cuando un comité no puede converger.
 - [Discusión del cobertizo para bicicletas](../discusión-del-cobertizo-para-bicicletas/): la atención del comité que se desvía hacia las trivialidades.
 - [Efecto del segundo sistema](../efecto-del-segundo-sistema/): una ruta distinta hacia el mismo diseño sobrecargado.
-- [Chapado en oro](../chapado-en-oro/): agregar funcionalidades no solicitadas, mientras que el comité agrega todas las solicitadas.
+- [Chapado en oro](../chapado-en-oro/): añadir funcionalidades no solicitadas, mientras que el comité añade todas las solicitadas.
 - [Ley de Conway](../ley-de-conway/): por qué los diseños por comité reflejan la estructura del comité.
 
 ## Referencias y lecturas adicionales

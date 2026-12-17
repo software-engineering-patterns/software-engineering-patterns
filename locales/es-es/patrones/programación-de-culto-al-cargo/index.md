@@ -38,13 +38,13 @@ Steve McConnell aplicó la idea a organizaciones enteras en «Cargo Cult Softwar
 
 ## Síntomas
 
-La metáfora viene del discurso de graduación de Richard Feynman en Caltech en 1974, «Cargo Cult Science». Feynman describió los [cultos al cargo](https://en.wikipedia.org/wiki/Cargo_cult) del Pacífico Sur que, después de la Segunda Guerra Mundial, construyeron pistas y torres de control de imitación con la esperanza de que los aviones de carga volvieran a aterrizar. Todo se veía bien; los aviones no llegaron. En el código, el equivalente se ve así:
+La metáfora viene del discurso de graduación de Richard Feynman en Caltech en 1974, «Cargo Cult Science». Feynman describió los [cultos al cargo](https://en.wikipedia.org/wiki/Cargo_cult) del Pacífico Sur que, después de la Segunda Guerra Mundial, construyeron pistas y torres de control de imitación con la esperanza de que los aviones de carga volvieran a aterrizar. Todo parecía correcto; los aviones no llegaron. En el código, el equivalente tiene este aspecto:
 
 - **Líneas que nadie puede explicar.** Pregunta «¿por qué está esto aquí?» y la respuesta es «estaba en el ejemplo», «arregló algo una vez» o «no toques eso».
-- **Rituales defensivos.** Verificaciones de nulos redundantes después de que un tipo ya garantiza un valor, bloques `try`/`catch` que atrapan y vuelven a lanzar el mismo error, copias profundas de datos que nadie modifica.
+- **Rituales defensivos.** Verificaciones de nulos redundantes después de que un tipo ya garantiza un valor, bloques `try`/`catch` que capturan y vuelven a lanzar el mismo error, copias profundas de datos que nadie modifica.
 - **Pausas y reintentos como correcciones.** Un `sleep(500)` que «resolvió la condición de carrera» o un reintento alrededor de una operación que falla de forma determinista.
 - **Patrones sin el problema.** Una fábrica para una clase que tiene una sola implementación y siempre la tendrá, un bus de eventos dentro de un servicio de 400 líneas, un repositorio que envuelve otro repositorio.
-- **Configuración copiada en bloque.** Ajustes de compilación, banderas del compilador o manifiestos de Kubernetes pegados de otro proyecto, incluidas opciones para funcionalidades que este proyecto no usa.
+- **Configuración copiada en bloque.** Ajustes de compilación, opciones del compilador o manifiestos de Kubernetes pegados de otro proyecto, incluidas opciones para funcionalidades que este proyecto no usa.
 - **Teatro de procesos.** Stand-ups donde nadie escucha, puntos de historia que nadie usa para tomar decisiones, un microservicio separado porque lo hizo una empresa famosa. El punto de McConnell es que imitar las prácticas visibles de las organizaciones exitosas sin su disciplina subyacente produce la forma y ninguno de los resultados.
 - **Superstición en las revisiones.** Los revisores piden una construcción «porque es una buena práctica» y no pueden decir qué problema previene aquí.
 
@@ -53,22 +53,22 @@ La metáfora viene del discurso de graduación de Richard Feynman en Caltech en 
 - **La presión de tiempo.** Copiar un fragmento que funciona es más rápido que entenderlo. Con una fecha límite encima, «funciona» basta para fusionarlo.
 - **Aprender de ejemplos sin explicaciones.** Los tutoriales, las respuestas en sitios de preguntas y respuestas y el código generado muestran qué escribir, no por qué. El contexto que hacía correcto el fragmento es invisible.
 - **Autoridad e imitación.** «Google lo hace», «la app de ejemplo del framework lo hace» o «nuestro ingeniero principal siempre lo escribe así» toman el lugar del razonamiento.
-- **El miedo a romper cosas.** En una base de código sin pruebas, nadie quita una línea extraña por si acaso importa. El ritual sobrevive indefinidamente y se vuelve [Flujo de lava](../flujo-de-lava/).
-- **Depurar por permutación.** Un desarrollador cambia cosas hasta que el síntoma desaparece, y luego conserva cada cambio, incluidos los que no tuvieron ningún efecto.
-- **Consejos desactualizados.** Algunos rituales alguna vez fueron correctos: rodeos para bugs de navegadores viejos, para una versión de biblioteca que se actualizó hace mucho o para funcionalidades del lenguaje que todavía no existían. La razón caducó; el código no.
+- **El miedo a romper cosas.** En una base de código sin pruebas, nadie quita una línea extraña por si acaso importa. El ritual sobrevive indefinidamente y se convierte en [Flujo de lava](../flujo-de-lava/).
+- **Depurar por permutación.** Un desarrollador cambia cosas hasta que el síntoma desaparece, y después conserva cada cambio, incluidos los que no tuvieron ningún efecto.
+- **Consejos desactualizados.** Algunos rituales alguna vez fueron correctos: rodeos para bugs de navegadores antiguos, para una versión de biblioteca que se actualizó hace mucho o para funcionalidades del lenguaje que todavía no existían. La razón caducó; el código no.
 
 ## Consecuencias
 
 - **Bugs ocultos.** Los rituales no son neutrales. Una ida y vuelta por JSON usada como copia profunda convierte en silencio los objetos `Date` en cadenas. Un reintento alrededor de una llamada de pago no idempotente le puede cobrar dos veces a un cliente.
-- **Causas raíz enmascaradas.** Un `sleep` que esconde una condición de carrera la hace más rara, no la elimina. Devuelve en producción, bajo carga, donde es más difícil de diagnosticar.
-- **Costo de lectura.** Cada línea que un lector debe evaluar y luego descartar es un impuesto a la comprensión. Los rituales además entrenan a los lectores a leer por encima, así que se les escapa la lógica real.
-- **La superstición se extiende.** El código de culto al cargo también se copia. Un rodeo sin explicar en una plantilla se vuelve cuarenta en una flota de servicios.
-- **Arquitectura cara.** A nivel de sistema, adoptar microservicios, event sourcing o una malla de servicios sin el problema que resuelven agrega costo operativo sin ningún beneficio; el caso extremo son los [Nanoservicios](../nanoservicios/).
+- **Causas raíz enmascaradas.** Un `sleep` que esconde una condición de carrera la hace más rara, no la elimina. Reaparece en producción, bajo carga, donde es más difícil de diagnosticar.
+- **Coste de lectura.** Cada línea que un lector debe evaluar y después descartar es un impuesto a la comprensión. Los rituales además entrenan a los lectores a leer por encima, así que se les escapa la lógica real.
+- **La superstición se extiende.** El código de culto al cargo también se copia. Un rodeo sin explicar en una plantilla se convierte en cuarenta en una flota de servicios.
+- **Arquitectura cara.** A nivel de sistema, adoptar microservicios, event sourcing o una malla de servicios sin el problema que resuelven añade coste operativo sin ningún beneficio; el caso extremo son los [Nanoservicios](../nanoservicios/).
 - **Aprendizaje estancado.** Un equipo que copia sin entender no construye el criterio que necesita cuando la respuesta copiada deja de encajar.
 
 ## Ejemplo
 
-Aquí hay un manejador de webhooks de pagos armado durante dos años a partir de tutoriales, un ejemplo del proveedor y unas cuantas correcciones de incidentes a altas horas de la noche. Cada línea le pareció razonable a quien la agregó.
+Aquí hay un gestor de webhooks de pagos montado durante dos años a partir de tutoriales, un ejemplo del proveedor y unas cuantas correcciones de incidentes a altas horas de la noche. Cada línea le pareció razonable a quien la añadió.
 
 ```typescript
 "use strict"; // copied from an old script; ES modules are already strict
@@ -115,7 +115,7 @@ declare interface OrderStore { markPaid(orderId: string, cents: number): Promise
 declare interface Mailer { sendReceipt(orderId: string): Promise<void> }
 ```
 
-Recórrelo. La ida y vuelta por JSON es un cast, no una validación: `raw` puede tener cualquier forma y la aserción de tipo finge lo contrario, mientras que `occurredAt` se volvería una cadena si alguna vez fuera un `Date`. La verificación de nulos de cuatro partes se repite. El `try`/`catch` exterior no hace nada. El `sleep(500)` «arregló» los recibos duplicados porque el proveedor de pagos reintenta los webhooks rápido y la pausa hacía menos probable que dos entregas se traslaparan, así que el problema real, un manejador que no es idempotente, sigue ahí. El ciclo de reintentos lo empeora: si `sendReceipt` falla después de que `markPaid` tiene éxito, el ciclo vuelve a marcar el pedido como pagado y vuelve a enviar el recibo. Y nada verifica siquiera que la solicitud venga del proveedor de pagos.
+Recórrelo. La ida y vuelta por JSON es un cast, no una validación: `raw` puede tener cualquier forma y la aserción de tipo finge lo contrario, mientras que `occurredAt` se convertiría en una cadena si alguna vez fuera un `Date`. La verificación de nulos de cuatro partes se repite. El `try`/`catch` exterior no hace nada. El `sleep(500)` «arregló» los recibos duplicados porque el proveedor de pagos reintenta los webhooks rápido y la pausa hacía menos probable que dos entregas se solaparan, así que el problema real, un gestor que no es idempotente, sigue ahí. El bucle de reintentos lo empeora: si `sendReceipt` falla después de que `markPaid` tiene éxito, el bucle vuelve a marcar el pedido como pagado y vuelve a enviar el recibo. Y nada verifica siquiera que la solicitud venga del proveedor de pagos.
 
 ## Solución refactorizada
 
@@ -188,7 +188,7 @@ interface Mailer { sendReceipt(orderId: string): Promise<void> }
 // const result = await handler.handle(rawBody, request.headers["x-signature"]);
 ```
 
-Cada línea que queda tiene una razón que puedes enunciar. La verificación de la firma existe porque los webhooks llegan desde internet público. Analizar en la frontera reemplaza tanto la copia falsa como las verificaciones de nulos. El `claim` idempotente reemplaza la pausa porque el problema real era la entrega duplicada. El ciclo de reintentos ya no está; el proveedor ya reintenta los webhooks fallidos, así que el manejador debería fallar de forma ruidosa y dejar que lo haga. (Una versión de producción también registraría si se envió el recibo, para que una caída entre las dos llamadas se pueda recuperar; ver [Clave de idempotencia](../clave-de-idempotencia/)).
+Cada línea que queda tiene una razón que puedes enunciar. La verificación de la firma existe porque los webhooks llegan desde internet público. Analizar en la frontera reemplaza tanto la copia falsa como las verificaciones de nulos. El `claim` idempotente reemplaza la pausa porque el problema real era la entrega duplicada. El bucle de reintentos ya no está; el proveedor ya reintenta los webhooks fallidos, así que el gestor debería fallar de forma ruidosa y dejar que lo haga. (Una versión de producción también registraría si se envió el recibo, para que una caída entre las dos llamadas se pueda recuperar; ver [Clave de idempotencia](../clave-de-idempotencia/)).
 
 El mismo método funciona para los procesos y la arquitectura. Antes de adoptar una práctica, escribe el problema que resuelve y cómo sabrás que está funcionando. Si un stand-up diario, una frontera de microservicio o una lista de verificación de revisión de código no puede responder eso, es un ritual. Prefiere lo más simple que resuelva un problema que de verdad tienes, en el espíritu de [Mantenlo simple](../mantenlo-simple/).
 
@@ -197,14 +197,14 @@ El mismo método funciona para los procesos y la arquitectura. Antes de adoptar 
 Copiar sin una comprensión completa a veces es una elección sensata y temporal, siempre y cuando sepas que eso es lo que estás haciendo:
 
 - **Seguir exactamente la integración documentada de un proveedor.** Para configuraciones sensibles en seguridad como los flujos de OAuth o la configuración de TLS, copiar la receta oficial a menudo es más seguro que improvisar. Márcalo como tal y enlaza la fuente.
-- **Poner a correr un prototipo.** En un [Spike](../spike/) desechable, pegar un ejemplo que funciona para ver si un enfoque es viable está bien. El ritual no debe sobrevivir hasta el código de producción.
-- **Adoptar una práctica a prueba.** Probar un proceso de otro equipo «tal como está escrito» durante un periodo fijo, y luego revisar si ayudó, es un experimento, no un culto.
+- **Poner en marcha un prototipo.** En un [Spike](../spike/) desechable, pegar un ejemplo que funciona para ver si un enfoque es viable está bien. El ritual no debe sobrevivir hasta el código de producción.
+- **Adoptar una práctica a prueba.** Probar un proceso de otro equipo «tal como está escrito» durante un periodo fijo, y después revisar si ayudó, es un experimento, no un culto.
 - **Preservar el comportamiento en código heredado que todavía no puedes probar.** Dejar una línea extraña en su lugar hasta que una prueba de caracterización demuestre que es seguro quitarla es prudencia. Deja un comentario que lo diga.
 
 ## Cuándo no usarlo
 
-- **Cuando el código se va a mantener.** Cada línea sin explicar se vuelve el misterio de alguien más y, con el tiempo, [Código muerto](../código-muerto/) o flujo de lava.
-- **Cuando la construcción copiada cambia el comportamiento.** Los reintentos, las pausas, las copias y los manejadores que atrapan todo alteran la semántica; nunca los agregues sin saber qué hacen aquí.
+- **Cuando el código se va a mantener.** Cada línea sin explicar se convierte en el misterio de alguien más y, con el tiempo, [Código muerto](../código-muerto/) o flujo de lava.
+- **Cuando la construcción copiada cambia el comportamiento.** Los reintentos, las pausas, las copias y los gestores que capturan todo alteran la semántica; nunca los añadas sin saber qué hacen aquí.
 - **Cuando es una corrección para un síntoma.** Si una pausa, un reintento o una caché «hizo que el bug desapareciera», no has encontrado el bug.
 - **Al elegir la arquitectura.** Adoptar la arquitectura de una empresa grande porque les funcionó es un culto al cargo a menos que compartas su problema. Así es como los equipos terminan con un [Martillo de oro](../martillo-de-oro/) que ni siquiera eligieron.
 - **Cuando los revisores no pueden explicar la regla.** La «buena práctica» sin una razón enunciada se debería cuestionar en la revisión, con cortesía y cada vez.

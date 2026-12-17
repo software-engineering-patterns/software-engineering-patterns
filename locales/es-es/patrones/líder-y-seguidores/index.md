@@ -41,13 +41,13 @@ Darle a un sistema replicado exactamente un lugar donde se ordenan las actualiza
 
 ## Problema
 
-Un clúster de gestión de pedidos se ejecuta en tres nodos para que uno pueda fallar sin una interrupción. Dos clientes intentan comprar la última unidad de una chamarra de edición limitada en el mismo momento. La solicitud del cliente A llega al nodo 1; la del cliente B llega al nodo 3. Cada nodo revisa su copia local, ve que queda una unidad y acepta el pedido. Unos milisegundos después intercambian actualizaciones y descubren que la chamarra se vendió dos veces.
+Un clúster de gestión de pedidos se ejecuta en tres nodos para que uno pueda fallar sin una interrupción. Dos clientes intentan comprar la última unidad de una chaqueta de edición limitada en el mismo momento. La solicitud del cliente A llega al nodo 1; la del cliente B llega al nodo 3. Cada nodo revisa su copia local, ve que queda una unidad y acepta el pedido. Unos milisegundos después intercambian actualizaciones y descubren que la chaqueta se vendió dos veces.
 
 Podrías hacer que cada nodo le pregunte a cada uno de los demás antes de aceptar una escritura, pero eso multiplica los mensajes y no resuelve qué pasa cuando dos nodos preguntan al mismo tiempo. Podrías poner un servicio de candados al frente, pero entonces el propio servicio de candados necesita replicación y conmutación por error. Lo que el clúster necesita es que cada actualización pase por un punto que decide el orden, y que ese punto pueda reemplazarse cuando falla.
 
 ## Contexto y fuerzas
 
-- **Las escrituras en conflicto necesitan un solo orden.** «Aparta la última chamarra» dos veces solo puede resolverse si alguien decide cuál llegó primero.
+- **Las escrituras en conflicto necesitan un solo orden.** «Reserva la última chaqueta» dos veces solo puede resolverse si alguien decide cuál llegó primero.
 - **Cualquier nodo puede fallar.** Incluido el que esté tomando las decisiones.
 - **Las redes se particionan.** Un nodo que no puede alcanzar a los demás puede seguir ejecutándose y seguir creyendo que está a cargo.
 - **La latencia importa.** Coordinar cada escritura con cada nodo es lento; coordinar con una mayoría es el mínimo práctico para la seguridad.
@@ -68,9 +68,9 @@ Selecciona un nodo como líder mediante la [Elección de líder](../elección-de
 Los participantes son:
 
 - **Líder**: acepta las escrituras, las ordena, las replica y decide cuándo están confirmadas.
-- **Seguidores**: guardan y aplican el registro del líder, monitorean sus latidos y redirigen a los clientes.
+- **Seguidores**: guardan y aplican el registro del líder, supervisan sus latidos y redirigen a los clientes.
 - **Generación**: un número que aumenta con cada nuevo líder, adjunto a cada mensaje, para que los líderes obsoletos se reconozcan y se ignoren. Consulta [Reloj de generación](../reloj-de-generación/).
-- **Cliente**: encuentra al líder y reintenta en otro lado ante una redirección o una falla.
+- **Cliente**: encuentra al líder y reintenta en otro sitio ante una redirección o un fallo.
 
 La replicación puede ser por empuje (el líder envía las entradas, como en Raft) o por extracción (los seguidores obtienen las entradas del líder, como en Kafka). El patrón es el mismo de cualquier forma: un nodo decide, los demás siguen.
 
@@ -96,7 +96,7 @@ El cliente A escribe directamente al líder. El cliente B llega a un seguidor, q
 
 ## Ejemplo
 
-Este nodo maneja ambos papeles para un servicio de pedidos. Redirige las escrituras cuando es seguidor, replica con una revisión de generación cuando es líder y recurre a un módulo de elección cuando se detienen los latidos. La elección en sí se cubre en [Elección de líder](../elección-de-líder/).
+Este nodo desempeña ambos papeles para un servicio de pedidos. Redirige las escrituras cuando es seguidor, replica con una revisión de generación cuando es líder y recurre a un módulo de elección cuando se detienen los latidos. La elección en sí se cubre en [Elección de líder](../elección-de-líder/).
 
 ```typescript
 export type OrderCommand =
@@ -252,7 +252,7 @@ export class ClusterNode {
 }
 ```
 
-Los clientes guardan una pista del líder actual y siguen las redirecciones. Un número acotado de intentos evita que un clúster a la mitad de una elección se vuelva un ciclo infinito.
+Los clientes guardan una pista del líder actual y siguen las redirecciones. Un número acotado de intentos evita que un clúster a la mitad de una elección se vuelva un bucle infinito.
 
 ```typescript
 type NodeDirectory = Map<string, Pick<ClusterNode, "submit">>;
@@ -278,12 +278,12 @@ export async function placeOrder(
 }
 ```
 
-El ejemplo deja fuera el almacenamiento durable, los reintentos hacia seguidores individuales y la aplicación de las entradas confirmadas al estado de los pedidos, cada uno de los cuales tiene su propia entrada en el catálogo. Su punto es la forma: las escrituras pasan por un nodo, cada mensaje lleva una generación y cualquier cosa de una generación más vieja se rechaza.
+El ejemplo deja fuera el almacenamiento durable, los reintentos hacia seguidores individuales y la aplicación de las entradas confirmadas al estado de los pedidos, cada uno de los cuales tiene su propia entrada en el catálogo. Su punto es la forma: las escrituras pasan por un nodo, cada mensaje lleva una generación y cualquier cosa de una generación más antigua se rechaza.
 
 ## Cuándo usarlo
 
 - Varios nodos tienen copias de los mismos datos y las actualizaciones pueden entrar en conflicto, así que necesitan un solo orden.
-- Construyes un servicio de coordinación, un almacén de metadatos o una máquina de estados replicada que debe seguir siendo consistente a pesar de las fallas.
+- Construyes un servicio de coordinación, un almacén de metadatos o una máquina de estados replicada que debe seguir siendo consistente a pesar de los fallos.
 - Particionas los datos y necesitas una autoridad por partición, como hace Kafka por partición de tópico.
 - Las escrituras tienen un volumen moderado y pueden canalizarse por un nodo (por partición) sin volverse un cuello de botella.
 - Quieres que los clientes vean escrituras linealizables sin resolver conflictos en el código de la aplicación.
@@ -294,7 +294,7 @@ El ejemplo deja fuera el almacenamiento durable, los reintentos hacia seguidores
 - La disponibilidad ante particiones importa más que un solo orden, y los conflictos por clave son aceptables: la [Replicación sin líder](../replicación-sin-líder/) evita por completo las pausas de conmutación por error.
 - Solo necesitas réplicas de lectura de una base de datos con copia asíncrona y conmutación por error manual o mediante herramientas. Eso es la [Replicación primario-réplica](../replicación-primario-réplica/), un arreglo más estrecho y específico de bases de datos, sin confirmación por quórum.
 - Solo una instancia debería ejecutar una tarea, y no se replican datos. La [Elección de líder](../elección-de-líder/) por sí sola basta.
-- El volumen de escrituras excede lo que un nodo puede manejar. Particiona primero, y luego aplica el patrón por partición.
+- El volumen de escrituras excede lo que un nodo puede gestionar. Particiona primero, y luego aplica el patrón por partición.
 
 ## Ventajas y desventajas
 
@@ -302,11 +302,11 @@ El ejemplo deja fuera el almacenamiento durable, los reintentos hacia seguidores
 | --- | --- |
 | Un nodo ordena las escrituras, así que no pueden surgir conflictos | El líder es un cuello de botella de rendimiento para las escrituras |
 | Los datos confirmados sobreviven a la pérdida de cualquier minoría | No se aceptan escrituras durante una elección, normalmente durante un segundo o más |
-| Modelo mental simple para clientes y para quienes operan | Los clientes necesitan descubrir al líder y manejar las redirecciones |
+| Modelo mental simple para clientes y para quienes operan | Los clientes necesitan descubrir al líder y gestionar las redirecciones |
 | Los seguidores dan redundancia y pueden atender lecturas | Las lecturas en los seguidores pueden estar desactualizadas a menos que se tomen pasos extra |
 | Las generaciones vuelven inofensivos a los líderes obsoletos | Requiere que una mayoría sea alcanzable; el lado minoritario de una partición se detiene |
 
-La tensión central está entre la consistencia y la disponibilidad ante las fallas, el intercambio que nombra el [teorema CAP](https://en.wikipedia.org/wiki/CAP_theorem). Canalizar las escrituras por un líder que necesita una mayoría te da una sola historia linealizable, y te cuesta la disponibilidad de escritura siempre que se está reemplazando al líder o la mayoría es inalcanzable. Ajusta los tiempos de espera de elección para mantener corta esa ventana sin disparar elecciones con cada tropiezo de la red, y particiona los datos para que la falla de un líder afecte solo una parte de ellos.
+La tensión central está entre la consistencia y la disponibilidad ante los fallos, el intercambio que nombra el [teorema CAP](https://en.wikipedia.org/wiki/CAP_theorem). Canalizar las escrituras por un líder que necesita una mayoría te da una sola historia linealizable, y te cuesta la disponibilidad de escritura siempre que se está reemplazando al líder o la mayoría es inalcanzable. Ajusta los tiempos de espera de elección para mantener corta esa ventana sin disparar elecciones con cada tropiezo de la red, y particiona los datos para que el fallo de un líder afecte solo una parte de ellos.
 
 ## Notas de implementación
 

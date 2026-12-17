@@ -23,7 +23,7 @@ related:
 
 ## Resumen
 
-La Vista pasiva es la forma más estricta de [Modelo-vista-presentador](../modelo-vista-presentador/). La vista no contiene lógica y no conoce el modelo; solo expone getters y setters simples para sus widgets y reenvía los eventos de la persona usuaria. Un presentador (a veces llamado controlador) maneja cada evento, lee los valores de la vista, habla con el modelo y escribe de vuelta en la vista cada campo, cada etiqueta y cada bandera de habilitación. Como la vista es demasiado simple para romperse, puedes probar toda la pantalla reemplazándola con un falso.
+La Vista pasiva es la forma más estricta de [Modelo-vista-presentador](../modelo-vista-presentador/). La vista no contiene lógica y no conoce el modelo; solo expone getters y setters simples para sus widgets y reenvía los eventos de la persona usuaria. Un presentador (a veces llamado controlador) gestiona cada evento, lee los valores de la vista, habla con el modelo y escribe de vuelta en la vista cada campo, cada etiqueta y cada indicador de habilitación. Como la vista es demasiado simple para romperse, puedes probar toda la pantalla reemplazándola con un falso.
 
 ## Intención
 
@@ -31,13 +31,13 @@ Maximizar la superficie comprobable de una interfaz de usuario sacando de la vis
 
 ## Problema
 
-Imagina la pantalla de reembolsos en una herramienta de atención a clientes. Un agente abre una orden y ve al cliente, el total de la orden y lo que ya se reembolsó. Escribe un monto de reembolso y elige un motivo. La pantalla muestra cuánto quedará por reembolsar. Si el monto pasa de 200 dólares o el motivo es «Cortesía», aparece un aviso de «Se requiere aprobación de un gerente» y la etiqueta del botón cambia de «Reembolsar» a «Solicitar aprobación». Un monto mayor que el saldo reembolsable muestra un error y deshabilita el botón. Escribir «12.5» está bien; escribir «12.555» o «abc» no.
+Imagina la pantalla de reembolsos en una herramienta de atención al cliente. Un agente abre un pedido y ve al cliente, el total del pedido y lo que ya se reembolsó. Escribe un importe de reembolso y elige un motivo. La pantalla muestra cuánto quedará por reembolsar. Si el importe pasa de 200 dólares o el motivo es «Cortesía», aparece un aviso de «Se requiere aprobación de un responsable» y la etiqueta del botón cambia de «Reembolsar» a «Solicitar aprobación». Un importe mayor que el saldo reembolsable muestra un error y deshabilita el botón. Escribir «12.5» está bien; escribir «12.555» o «abc» no.
 
-Esto es mucho comportamiento, y cada pedazo de él ha causado un incidente en algún momento. Una vez alguien reembolsó una orden dos veces porque el saldo restante no se refrescó. Con [Modelo-vista-presentador](../modelo-vista-presentador/) en su forma de controlador supervisor (Supervising Controller), podrías enlazar el total de la orden y el monto reembolsado directamente de la vista al modelo, y solo pasar por el presentador el comportamiento complejo. Eso deja la visualización del «saldo restante», que es justo lo que falló, en código de enlace sin probar. Necesitas pruebas que puedan afirmar «después de escribir 50, la etiqueta del saldo restante dice $30.00 y el botón está habilitado», sin arrancar un navegador ni un runtime de escritorio.
+Esto es mucho comportamiento, y cada pedazo de él ha causado un incidente en algún momento. Una vez alguien reembolsó un pedido dos veces porque el saldo restante no se refrescó. Con [Modelo-vista-presentador](../modelo-vista-presentador/) en su forma de controlador supervisor (Supervising Controller), podrías enlazar el total del pedido y el importe reembolsado directamente de la vista al modelo, y solo pasar por el presentador el comportamiento complejo. Eso deja la visualización del «saldo restante», que es justo lo que falló, en código de enlace sin probar. Necesitas pruebas que puedan afirmar «después de escribir 50, la etiqueta del saldo restante dice $30.00 y el botón está habilitado», sin arrancar un navegador ni un runtime de escritorio.
 
 ## Contexto y fuerzas
 
-- **La vista es lo más difícil de probar.** Los toolkits de widgets necesitan una pantalla, un ciclo de eventos o un navegador, y las pruebas contra ellos son lentas y frágiles.
+- **La vista es lo más difícil de probar.** Los toolkits de widgets necesitan una pantalla, un bucle de eventos o un navegador, y las pruebas contra ellos son lentas y frágiles.
 - **Los bugs de sincronización son bugs reales.** «La etiqueta no se refrescó» es una categoría común de defectos de interfaz de usuario, y el código de enlace no está exento.
 - **Quieres control total.** Algunas pantallas necesitan un orden preciso de las actualizaciones, o necesitan funcionar en toolkits sin enlace de datos.
 - **La indirección cuesta.** Cada elemento visible necesita un setter, y cada entrada necesita un getter o un evento, lo que significa más código del que necesitaría el enlace.
@@ -49,12 +49,12 @@ Reduce la vista a un [Objeto humilde](../objeto-humilde/): algo tan simple que p
 
 Los participantes son:
 
-- **Modelo**: los objetos y servicios del dominio (las órdenes, la política de reembolsos, la API de pagos).
-- **Vista**: los widgets. Implementa una interfaz de vista hecha solo de operaciones primitivas: fija este texto, fija esta bandera, lee esta entrada y «avísale al presentador cuando la persona usuaria haga X». No tiene condicionales ni referencia al modelo.
+- **Modelo**: los objetos y servicios del dominio (los pedidos, la política de reembolsos, la API de pagos).
+- **Vista**: los widgets. Implementa una interfaz de vista hecha solo de operaciones primitivas: fija este texto, fija este indicador, lee esta entrada y «avísale al presentador cuando la persona usuaria haga X». No tiene condicionales ni referencia al modelo.
 - **Interfaz de vista**: el contrato contra el que programa el presentador. Las pruebas la implementan con un [Doble de prueba](../doble-de-prueba/) que registra el estado.
-- **Presentador**: maneja cada evento de la persona usuaria, lee la entrada de la vista, la valida y la analiza, llama al modelo, calcula cada valor que se muestra y escribe cada uno en la vista.
+- **Presentador**: gestiona cada evento de la persona usuaria, lee la entrada de la vista, la valida y la analiza, llama al modelo, calcula cada valor que se muestra y escribe cada uno en la vista.
 
-La diferencia con el patrón MVP general es de grado, con una consecuencia tajante. En el controlador supervisor, la vista puede enlazar valores simples al modelo por su cuenta y el presentador solo interviene para la lógica compleja. En la Vista pasiva, la vista nunca ve el modelo, así que no hay enlace que probar ni camino del modelo a la pantalla que se salte al presentador. La diferencia con el [Modelo de presentación](../modelo-de-presentación/) es la dirección: allá, la vista toma el estado de un modelo de la pantalla; aquí, el presentador empuja el estado a la vista.
+La diferencia con el patrón MVP general es de grado, con una consecuencia tajante. En el controlador supervisor, la vista puede enlazar valores simples al modelo por su cuenta y el presentador solo interviene para la lógica compleja. En la Vista pasiva, la vista nunca ve el modelo, así que no hay enlace que probar ni camino del modelo a la pantalla que se salte al presentador. La diferencia con el [Modelo de presentación](../modelo-de-presentación/) es la dirección: allí, la vista toma el estado de un modelo de la pantalla; aquí, el presentador empuja el estado a la vista.
 
 Martin Fowler le puso nombre a la Vista pasiva en 2006, cuando dividió MVP en Vista pasiva y controlador supervisor. La idea es más antigua: el artículo de Michael Feathers de 2002 «The Humble Dialog Box» describió cómo hacer «humildes» los diálogos para que su lógica se pudiera probar, y la palabra después le dio nombre al patrón más general del Objeto humilde.
 
@@ -77,7 +77,7 @@ sequenceDiagram
     Presenter->>View: setSubmitEnabled(true)
 ```
 
-Cada flecha que llega a la vista es un setter primitivo, y cada flecha que sale de la vista es una notificación pelona o un getter. El presentador hace todo el razonamiento. En una prueba, la línea de vida de la vista es un objeto falso, y las aserciones verifican los valores que recibió.
+Cada flecha que llega a la vista es un setter primitivo, y cada flecha que sale de la vista es una notificación sin datos o un getter. El presentador hace todo el razonamiento. En una prueba, la línea de vida de la vista es un objeto falso, y las aserciones verifican los valores que recibió.
 
 ## Ejemplo
 
@@ -107,7 +107,7 @@ export interface RefundView {
 }
 ```
 
-El presentador es dueño del análisis de la entrada, de las verificaciones de la política, del formato y de cada bandera de habilitación o de visibilidad.
+El presentador es dueño del análisis de la entrada, de las verificaciones de la política, del formato y de cada indicador de habilitación o de visibilidad.
 
 ```typescript
 export interface Order { id: string; customerName: string; totalCents: number; refundedCents: number }
@@ -267,24 +267,24 @@ console.assert(fake.amountError === "At most $80.00 can be refunded." && !fake.s
 ## Cuándo usarlo
 
 - La pantalla conlleva riesgo (dinero, datos médicos, permisos) y quieres cada valor y cada estado visibles cubiertos por pruebas rápidas.
-- Tu toolkit no tiene enlace de datos, o su enlace no es confiable o es difícil de probar.
+- Tu toolkit no tiene enlace de datos, o su enlace no es fiable o es difícil de probar.
 - Necesitas un control preciso del orden y del momento de las actualizaciones de los widgets.
 - Quieres que la vista se pueda reemplazar por parte de una persona diseñadora, o por otro toolkit, sin tocar ningún comportamiento.
-- Estás agregando pruebas a un formulario heredado: extraer un presentador de Vista pasiva es una refactorización mecánica y de bajo riesgo.
+- Estás añadiendo pruebas a un formulario heredado: extraer un presentador de Vista pasiva es una refactorización mecánica y de bajo riesgo.
 
 ## Cuándo no usarlo
 
 - Tu plataforma tiene un buen enlace de datos; [Modelo-vista-modelo de vista](../modelo-vista-modelo-de-vista/) da una facilidad de prueba parecida con mucho menos código de pegamento.
 - La pantalla sobre todo muestra datos con poco comportamiento. Un setter por campo es pura ceremonia; basta con una plantilla dibujada a partir de un objeto simple, o con el controlador supervisor.
 - Dibujas de forma declarativa a partir del estado (React, SwiftUI, Elm). Los setters imperativos pelean con el framework; usa [Modelo-vista-actualización](../modelo-vista-actualización/) o un modelo de vista en su lugar.
-- Vistas muy grandes o muy dinámicas (cuadrículas con miles de celdas, lienzos). Una interfaz con un setter por elemento se vuelve inmanejable y lenta.
+- Vistas muy grandes o muy dinámicas (cuadrículas con miles de celdas, lienzos). Una interfaz con un setter por elemento resulta inmanejable y lenta.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
 | Casi todo el comportamiento de la pantalla se puede probar con pruebas unitarias | Verbosa: un setter por cada salida, un getter o un evento por cada entrada |
-| La vista es trivial, así que el código sin probar es mínimo | Los presentadores pueden volverse grandes en pantallas complejas |
+| La vista es trivial, así que el código sin probar es mínimo | Los presentadores pueden hacerse grandes en pantallas complejas |
 | No hay caminos de enlace escondidos del modelo a la pantalla | La interfaz de vista está atada al layout y cambia con él |
 | Funciona con cualquier toolkit, incluidos los que no tienen enlace | Las llamadas finas a setters pueden causar redibujados redundantes |
 | Control preciso del orden de las actualizaciones | Más código que mantener que con el controlador supervisor o MVVM |
@@ -293,9 +293,9 @@ La tensión central está entre la facilidad de prueba y la verbosidad. La Vista
 
 ## Notas de implementación
 
-- **Nada de condicionales en la vista.** Si te descubres escribiendo `if` en la vista, mueve la decisión al presentador y pasa el resultado como una bandera o una cadena.
-- **Mantén el presentador libre de tipos del toolkit.** Debería compilar y correr en un ejecutor de pruebas sin DOM ni biblioteca de ventanas.
-- **Un solo método de refresco.** Recalcular y empujar todo el estado derivado en un solo lugar, como hace `refresh` arriba, previene el bug de «se me olvidó actualizar la etiqueta en esta rama» que la Vista pasiva busca eliminar.
+- **Nada de condicionales en la vista.** Si te descubres escribiendo `if` en la vista, mueve la decisión al presentador y pasa el resultado como un indicador o una cadena.
+- **Mantén el presentador libre de tipos del toolkit.** Debería compilar y ejecutarse en un ejecutor de pruebas sin DOM ni biblioteca de ventanas.
+- **Un solo método de refresco.** Recalcular y empujar todo el estado derivado en un solo lugar, como hace `refresh` arriba, previene el bug de «olvidé actualizar la etiqueta en esta rama» que la Vista pasiva busca eliminar.
 - **Los falsos basados en estado le ganan a los simulados que graban llamadas.** Una vista falsa que guarda el último valor de cada campo hace que las pruebas se lean como lo que ve la persona usuaria, y sobrevive a refactorizaciones que reordenan las llamadas a setters.
 - **Leer de la vista está bien.** El presentador puede tomar los valores de entrada cuando los necesita (`getAmountText`) en lugar de guardarlos en caché; eso mantiene a la vista como la única fuente de lo que escribió la persona usuaria.
 - **Agrupa los setters cuando la interfaz crece.** En pantallas grandes, divide la interfaz de vista por panel y dale a cada panel su propio presentador.

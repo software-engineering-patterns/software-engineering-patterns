@@ -38,11 +38,11 @@ Operación por lotes (Batch Operation), solicitud masiva (Bulk Request) y paquet
 
 ## Intención
 
-Reducir el número de viajes de ida y vuelta por la red que necesita un cliente para actuar sobre muchos recursos, manteniendo explícitos los resultados por elemento y haciendo que la semántica de las fallas (atómica o parcial) sea parte del contrato y no un accidente.
+Reducir el número de viajes de ida y vuelta por la red que necesita un cliente para actuar sobre muchos recursos, manteniendo explícitos los resultados por elemento y haciendo que la semántica de los fallos (atómica o parcial) sea parte del contrato y no un accidente.
 
 ## Problema
 
-Una aplicación de gestión de almacenes sincroniza los conteos de inventario con una API de inventario después de cada conteo cíclico. Un conteo típico toca 300 SKUs (unidades de mantenimiento de inventario). La API ofrece `PATCH /v1/stock-levels/{sku}`, así que la aplicación hace 300 llamadas. Sobre una conexión móvil con 150 ms de [tiempo de ida y vuelta](https://en.wikipedia.org/wiki/Round-trip_delay), aun con un puñado de conexiones en paralelo la sincronización toma varios segundos, gasta batería y choca a la mitad con el límite de tasa por cliente de la API. Cuando falla a medio camino, nadie sabe qué ajustes se aplicaron: la aplicación tiene 180 éxitos, 3 errores de validación y 117 peticiones que nunca salieron del dispositivo.
+Una aplicación de gestión de almacenes sincroniza los recuentos de inventario con una API de inventario después de cada recuento cíclico. Un recuento típico toca 300 SKUs (unidades de mantenimiento de inventario). La API ofrece `PATCH /v1/stock-levels/{sku}`, así que la aplicación hace 300 llamadas. Sobre una conexión móvil con 150 ms de [tiempo de ida y vuelta](https://en.wikipedia.org/wiki/Round-trip_delay), aun con un puñado de conexiones en paralelo la sincronización tarda varios segundos, gasta batería y choca a mitad de camino con el límite de tasa por cliente de la API. Cuando falla a medio camino, nadie sabe qué ajustes se aplicaron: la aplicación tiene 180 éxitos, 3 errores de validación y 117 peticiones que nunca salieron del dispositivo.
 
 El lado del servidor también sufre. Cada llamada paga la autenticación, el enrutamiento, los logs y una transacción de base de datos. Trescientas transacciones diminutas cuestan mucho más que una transacción que toca 300 filas.
 
@@ -51,29 +51,29 @@ Esto es [E/S conversadora](../e-s-conversadora/) en la frontera de la API. La so
 ## Contexto y fuerzas
 
 - **La latencia domina en las llamadas pequeñas.** Con cargas pequeñas, el viaje de ida y vuelta cuesta mucho más que el trabajo. Menos llamadas significan clientes más rápidos.
-- **El costo fijo por petición es real.** La autenticación, los handshakes de TLS (Transport Layer Security) en las conexiones nuevas, los logs y las verificaciones de cuota se pagan una vez por llamada.
+- **El coste fijo por petición es real.** La autenticación, los handshakes de TLS (Transport Layer Security) en las conexiones nuevas, los logs y las verificaciones de cuota se pagan una vez por llamada.
 - **Los clientes necesitan saber qué pasó con cada elemento.** Un solo «500 Internal Server Error» para un lote de 300 no sirve de nada.
 - **La atomicidad a veces es necesaria y a veces dañina.** Las dos partes de una transferencia bancaria deben tener éxito juntas; 300 ajustes de inventario independientes probablemente no deberían fallar juntos porque un SKU es desconocido.
-- **Los lotes sin límite son peligrosos.** Un lote de un millón de elementos se vuelve un vector de denegación de servicio, un timeout de petición y un pico de memoria.
+- **Los lotes sin límite son peligrosos.** Un lote de un millón de elementos se convierte en un vector de denegación de servicio, un timeout de petición y un pico de memoria.
 - **Los reintentos deben ser seguros.** Un cliente que se queda sin tiempo en un lote no sabe qué elementos se aplicaron.
-- **La semántica de HTTP se vuelve más borrosa.** Un solo código de estado no puede describir 300 resultados, y las cachés no pueden guardar un lote `POST` como guardan las respuestas `GET` individuales.
+- **La semántica de HTTP pasa a ser más borrosa.** Un solo código de estado no puede describir 300 resultados, y las cachés no pueden guardar un lote `POST` como guardan las respuestas `GET` individuales.
 
 ## Solución
 
-Agrega un método por lotes dedicado para cada operación que los clientes de verdad hacen en volumen. La petición lleva un arreglo de subpeticiones; la respuesta lleva un arreglo de resultados en el mismo orden. Haz explícitas tres decisiones en el contrato:
+Añade un método por lotes dedicado para cada operación que los clientes de verdad hacen en volumen. La petición lleva un array de subpeticiones; la respuesta lleva un array de resultados en el mismo orden. Haz explícitas tres decisiones en el contrato:
 
-1. **Atomicidad.** O todo el lote es una unidad [atómica](https://en.wikipedia.org/wiki/Atomicity_(database_systems)) (todos los elementos tienen éxito o no se aplica ninguno), o los elementos son independientes y la respuesta reporta cada resultado. La AIP-231 de Google exige que los métodos de obtención por lotes sean atómicos, y la AIP-233 exige que la creación síncrona por lotes sea atómica, permitiendo el éxito parcial solo para los lotes asíncronos que lo elijan de forma explícita. Otras APIs, como la API bulk de Elasticsearch, no son atómicas por diseño. Elige un comportamiento por método, u ofrece una bandera, y documéntalo.
-2. **Límites.** Pon un tope al número de elementos (por ejemplo, 100 o 1,000) y al tamaño de la carga. Rechaza los lotes demasiado grandes con un `400` o un `413` y dile al cliente cuál es el límite.
+1. **Atomicidad.** O todo el lote es una unidad [atómica](https://en.wikipedia.org/wiki/Atomicity_(database_systems)) (todos los elementos tienen éxito o no se aplica ninguno), o los elementos son independientes y la respuesta informa de cada resultado. La AIP-231 de Google exige que los métodos de obtención por lotes sean atómicos, y la AIP-233 exige que la creación síncrona por lotes sea atómica, permitiendo el éxito parcial solo para los lotes asíncronos que lo elijan de forma explícita. Otras APIs, como la API bulk de Elasticsearch, no son atómicas por diseño. Elige un comportamiento por método, u ofrece un indicador, y documéntalo.
+2. **Límites.** Pon un tope al número de elementos (por ejemplo, 100 o 1000) y al tamaño de la carga. Rechaza los lotes demasiado grandes con un `400` o un `413` y dile al cliente cuál es el límite.
 3. **Forma del resultado.** Para los lotes atómicos, devuelve todos los resultados o un solo error. Para los lotes no atómicos, devuelve un `200` (o `207 Multi-Status` si adoptas las convenciones de WebDAV) con una entrada por elemento que contenga el resultado o un error, idealmente en el formato de [Detalles del problema](../detalles-del-problema/).
 
 Los participantes son:
 
-- **Cliente**: junta las operaciones y las divide en lotes no más grandes que el límite.
-- **Endpoint por lotes**: valida el sobre (tamaño, duplicados, autorización) y luego despacha los elementos.
+- **Cliente**: reúne las operaciones y las divide en lotes no más grandes que el límite.
+- **Endpoint por lotes**: valida el sobre (tamaño, duplicados, autorización) y después despacha los elementos.
 - **Procesador de elementos**: la misma lógica de dominio que usa el endpoint de un solo elemento, para que los dos no puedan divergir.
 - **Ensamblador de resultados**: asigna a cada elemento su resultado, conservando el orden.
 
-Hay dos estilos. Un lote **homogéneo** aplica un solo tipo de operación a muchos recursos (`POST /v1/stock-levels:batchUpdate`). Un lote **heterogéneo** o de sobre envuelve peticiones HTTP arbitrarias en una sola llamada, como hacen el endpoint `$batch` de Microsoft Graph y las peticiones por lotes de OData. Los lotes homogéneos son más simples de validar, de autorizar y de correr en una sola transacción de base de datos; prefiérelos a menos que los clientes de verdad necesiten mezclar operaciones.
+Hay dos estilos. Un lote **homogéneo** aplica un solo tipo de operación a muchos recursos (`POST /v1/stock-levels:batchUpdate`). Un lote **heterogéneo** o de sobre envuelve peticiones HTTP arbitrarias en una sola llamada, como hacen el endpoint `$batch` de Microsoft Graph y las peticiones por lotes de OData. Los lotes homogéneos son más simples de validar, de autorizar y de ejecutar en una sola transacción de base de datos; prefiérelos a menos que los clientes de verdad necesiten mezclar operaciones.
 
 ## Estructura
 
@@ -102,7 +102,7 @@ sequenceDiagram
     end
 ```
 
-El cliente envía un solo sobre. El endpoint rechaza temprano todo el sobre cuando el sobre mismo es inválido (demasiados elementos, claves duplicadas, falta de permisos). Si no, pasa cada elemento por el mismo procesador que usa el endpoint de un solo elemento. En el modo atómico, la primera falla revierte todo y la respuesta nombra el índice que falló. En el modo no atómico, cada elemento recibe su propio resultado en el mismo índice que tenía en la petición.
+El cliente envía un solo sobre. El endpoint rechaza de entrada todo el sobre cuando el sobre mismo es inválido (demasiados elementos, claves duplicadas, falta de permisos). Si no, pasa cada elemento por el mismo procesador que usa el endpoint de un solo elemento. En el modo atómico, el primer fallo revierte todo y la respuesta nombra el índice que falló. En el modo no atómico, cada elemento recibe su propio resultado en el mismo índice que tenía en la petición.
 
 ## Ejemplo
 
@@ -257,7 +257,7 @@ export class StockBatchService {
 }
 ```
 
-En el cliente, la aplicación divide un conteo cíclico en partes no más grandes que el límite del servidor, conserva las fallas por elemento para que la persona usuaria las revise y reutiliza el mismo `requestId` si tiene que reenviar una parte.
+En el cliente, la aplicación divide un recuento cíclico en partes no más grandes que el límite del servidor, conserva los fallos por elemento para que la persona usuaria las revise y reutiliza el mismo `requestId` si tiene que reenviar una parte.
 
 ```typescript
 async function syncCycleCount(adjustments: StockAdjustment[], countId: string): Promise<ItemResult[]> {
@@ -281,15 +281,15 @@ async function syncCycleCount(adjustments: StockAdjustment[], countId: string): 
 }
 ```
 
-Tres detalles importan. Los errores del sobre (demasiados elementos, SKUs duplicados) rechazan toda la llamada, porque significan que el cliente construyó mal el lote. Los errores de dominio en un elemento se vuelven una entrada en `results` en el modo no atómico y abortan la transacción en el modo atómico. Los errores de infraestructura, como una conexión perdida con la base de datos, hacen fallar toda la llamada en ambos modos, porque el servidor no puede responder por ningún resultado; el resultado guardado bajo `requestId` permite entonces que el cliente reintente sin aplicar dos veces (consulta [Clave de idempotencia](../clave-de-idempotencia/)).
+Tres detalles importan. Los errores del sobre (demasiados elementos, SKUs duplicados) rechazan toda la llamada, porque significan que el cliente construyó mal el lote. Los errores de dominio en un elemento se convierten en una entrada en `results` en el modo no atómico y abortan la transacción en el modo atómico. Los errores de infraestructura, como una conexión perdida con la base de datos, hacen fallar toda la llamada en ambos modos, porque el servidor no puede responder por ningún resultado; el resultado guardado bajo `requestId` permite entonces que el cliente reintente sin aplicar dos veces (consulta [Clave de idempotencia](../clave-de-idempotencia/)).
 
 ## Cuándo usarlo
 
 - Los clientes actúan de forma rutinaria sobre muchos recursos del mismo tipo a la vez: importaciones masivas, trabajos de sincronización, acciones de selección múltiple en una interfaz.
-- La latencia de ida y vuelta o el costo fijo por petición domina el costo de cada operación.
+- La latencia de ida y vuelta o el coste fijo por petición domina el coste de cada operación.
 - Lo que hace lentos a los clientes es el límite de tasa de peticiones por cliente, no el volumen de datos.
-- Necesitas que varios cambios se confirmen juntos, y los recursos viven en un solo almacén de datos que puede correr una sola transacción.
-- Los clientes móviles o con alta latencia batallan con muchas llamadas pequeñas.
+- Necesitas que varios cambios se confirmen juntos, y los recursos viven en un solo almacén de datos que puede ejecutar una sola transacción.
+- Los clientes móviles o con alta latencia sufren con muchas llamadas pequeñas.
 
 ## Cuándo no usarlo
 
@@ -303,18 +303,18 @@ Tres detalles importan. Los errores del sobre (demasiados elementos, SKUs duplic
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Muchos menos viajes de ida y vuelta y menos costo fijo por petición | Contratos de petición y respuesta más grandes y complejos |
+| Muchos menos viajes de ida y vuelta y menos coste fijo por petición | Contratos de petición y respuesta más grandes y complejos |
 | Atomicidad opcional sobre muchos elementos en un solo almacén | La semántica del éxito parcial es fácil de hacer mal en ambos lados |
 | Los resultados explícitos por elemento hacen recuperables los trabajos de sincronización | Un elemento lento puede retrasar toda la respuesta |
 | El servidor puede optimizar el trabajo masivo (una transacción, una consulta) | Se salta la caché HTTP y el significado de un solo código de estado |
 | Alivia la presión sobre los límites de tasa por número de peticiones | La limitación de tasa y la autorización deben contar elementos, no llamadas |
 
-La tensión central está entre la eficiencia y la claridad. Una interfaz de un recurso por llamada es fácil de razonar: una petición, un código de estado, una entrada en la caché. Un método por lotes hace rápidos a los clientes y eficientes a los servidores, pero pliega muchos resultados en una sola respuesta y obliga a ambos lados a manejar la falla parcial. Mantén los lotes homogéneos, acotados y explícitos sobre su atomicidad, reutiliza la lógica de un solo elemento, y la claridad sobrevive en su mayor parte.
+La tensión central está entre la eficiencia y la claridad. Una interfaz de un recurso por llamada es fácil de razonar: una petición, un código de estado, una entrada en la caché. Un método por lotes hace rápidos a los clientes y eficientes a los servidores, pero pliega muchos resultados en una sola respuesta y obliga a ambos lados a gestionar el fallo parcial. Mantén los lotes homogéneos, acotados y explícitos sobre su atomicidad, reutiliza la lógica de un solo elemento, y la claridad sobrevive en su mayor parte.
 
 ## Notas de implementación
 
 - **Conserva el orden.** Devuelve los resultados en el orden de la petición, con la misma longitud, para que los clientes puedan emparejar peticiones y resultados sin adivinar.
-- **Valida el sobre antes de hacer cualquier trabajo.** Los límites de tamaño, las claves duplicadas y la autorización de cada recurso referenciado deben revisarse por adelantado.
+- **Valida el sobre antes de hacer cualquier trabajo.** Los límites de tamaño, las claves duplicadas y la autorización de cada recurso referenciado deben comprobarse por adelantado.
 - **Cuenta elementos para las cuotas.** Si una llamada puede hacer 100 escrituras, una política de [Limitación de tasa](../limitación-de-tasa/) que cuenta llamadas es 100 veces demasiado generosa.
 - **Haz seguros los reintentos.** Acepta una clave de idempotencia para el lote, o haz idempotente cada elemento (fija valores absolutos en lugar de deltas, o lleva claves por elemento).
 - **No inventes un segundo camino de código.** El endpoint por lotes debe llamar a la misma lógica de dominio que el endpoint de un solo elemento. La divergencia entre los dos es una fuente clásica de bugs.
@@ -325,10 +325,10 @@ La tensión central está entre la eficiencia y la claridad. Una interfaz de un 
 ## Usos conocidos
 
 - Las APIs de Google Cloud siguen la AIP-231 y de la AIP-233 a la AIP-235 para los métodos `BatchGet`, `BatchCreate`, `BatchUpdate` y `BatchDelete`.
-- Microsoft Graph soporta el agrupamiento JSON: hasta 20 peticiones arbitrarias en una sola llamada `POST /$batch`, con un orden opcional mediante `dependsOn`.
+- Microsoft Graph admite el agrupamiento JSON: hasta 20 peticiones arbitrarias en una sola llamada `POST /$batch`, con un orden opcional mediante `dependsOn`.
 - Las APIs de Google Workspace como Gmail aceptan peticiones por lotes multiparte que envuelven muchas llamadas a la API.
 - OData define peticiones `$batch` con conjuntos de cambios que se aplican de forma atómica.
-- La API `_bulk` de Elasticsearch indexa, actualiza y borra muchos documentos en una sola petición y reporta resultados por elemento.
+- La API `_bulk` de Elasticsearch indexa, actualiza y borra muchos documentos en una sola petición e informa de resultados por elemento.
 
 ## Patrones relacionados
 
@@ -336,7 +336,7 @@ La tensión central está entre la eficiencia y la claridad. Una interfaz de un 
 - [Lote de solicitudes](../lote-de-solicitudes/): la combinación de peticiones en la red del lado del cliente; una técnica de implementación más que un método de la API.
 - [Agregación en la pasarela](../agregación-en-la-pasarela/): una llamada que se reparte entre varios servicios distintos; un lote llega a un solo servicio con muchos elementos.
 - [Clave de idempotencia](../clave-de-idempotencia/): hace seguro reintentar un lote después de un timeout.
-- [Operación de larga duración](../operación-de-larga-duración/): la forma correcta cuando un lote toma demasiado para una sola petición HTTP.
+- [Operación de larga duración](../operación-de-larga-duración/): la forma correcta cuando un lote tarda demasiado para una sola petición HTTP.
 - [Detalles del problema](../detalles-del-problema/): un formato estándar para cada error por elemento.
 - [Limitación de tasa](../limitación-de-tasa/): debe contar elementos, no solo llamadas, una vez que existen los lotes.
 

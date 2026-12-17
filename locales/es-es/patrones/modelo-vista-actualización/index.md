@@ -29,7 +29,7 @@ related:
 
 ## Resumen
 
-Modelo-vista-actualización (MVU, por Model-View-Update) construye una interfaz a partir de tres partes. El modelo es un solo valor inmutable que contiene todo el estado. La vista es una [función pura](https://en.wikipedia.org/wiki/Pure_function) que va de ese modelo a una descripción de la pantalla. La función de actualización recibe el modelo actual y un mensaje (algo que ocurrió) y devuelve el siguiente modelo, más los efectos secundarios que haya que correr, descritos como datos. Un pequeño runtime los conecta en un ciclo, así que los datos fluyen en una sola dirección.
+Modelo-vista-actualización (MVU, por Model-View-Update) construye una interfaz a partir de tres partes. El modelo es un solo valor inmutable que contiene todo el estado. La vista es una [función pura](https://en.wikipedia.org/wiki/Pure_function) que va de ese modelo a una descripción de la pantalla. La función de actualización recibe el modelo actual y un mensaje (algo que ocurrió) y devuelve el siguiente modelo, más los efectos secundarios que haya que ejecutar, descritos como datos. Un pequeño runtime los conecta en un bucle, así que los datos fluyen en una sola dirección.
 
 ## También conocido como
 
@@ -41,9 +41,9 @@ Hacer que cada cambio de estado en una interfaz sea explícito, centralizado y r
 
 ## Problema
 
-Considera una página de carrito de compras. Carga productos desde una API, permite que la persona usuaria agregue artículos, cambie cantidades y quite líneas, y acepta un código de cupón que el servidor debe verificar. El subtotal, el descuento y el aviso de «envío gratis» dependen de todo eso.
+Considera una página de carrito de la compra. Carga productos desde una API, permite que la persona usuaria añada artículos, cambie cantidades y quite líneas, y acepta un código de cupón que el servidor debe verificar. El subtotal, el descuento y el aviso de «envío gratis» dependen de todo eso.
 
-Construida con objetos mutables y observadores, la página funciona al principio. Luego llegan los bugs. La verificación del cupón devuelve después de que la persona usuaria vació el carrito, y el descuento aparece en un carrito vacío. Cambiar una cantidad actualiza el total de la línea pero no el aviso, porque el aviso se suscribió a un evento distinto. Un informe de bug dice «después de hacer unas cuantas cosas, el total estaba mal», y nadie puede reproducirlo porque el estado vive en una docena de objetos que cambiaron cada uno en respuesta a los demás.
+Construida con objetos mutables y observadores, la página funciona al principio. Después llegan los bugs. La verificación del cupón responde después de que la persona usuaria vació el carrito, y el descuento aparece en un carrito vacío. Cambiar una cantidad actualiza el total de la línea pero no el aviso, porque el aviso se suscribió a un evento distinto. Un informe de bug dice «después de hacer unas cuantas cosas, el total estaba mal», y nadie puede reproducirlo porque el estado vive en una docena de objetos que cambiaron cada uno en respuesta a los demás.
 
 La causa de fondo es que el estado está disperso y los cambios llegan desde muchas direcciones. Para responder «¿cuál es el estado ahora, y cómo llegó aquí?» tienes que reproducir en tu cabeza una red de callbacks.
 
@@ -51,20 +51,20 @@ La causa de fondo es que el estado está disperso y los cambios llegan desde muc
 
 - **Una sola fuente de verdad.** Los valores derivados (subtotal, descuento, aviso) nunca deben discrepar entre sí.
 - **Reproducibilidad.** Quieres recrear un bug a partir de una secuencia de acciones de la persona usuaria e, idealmente, reproducirlo en una prueba.
-- **Los resultados asíncronos llegan tarde.** Las respuestas del servidor pueden llegar después de que la persona usuaria siguió adelante, y deben manejarse de forma deliberada.
+- **Los resultados asíncronos llegan tarde.** Las respuestas del servidor pueden llegar después de que la persona usuaria siguió adelante, y deben gestionarse de forma deliberada.
 - **Los efectos secundarios son difíciles de probar.** El código que pide datos, guarda o registra mientras calcula necesita simulados por todas partes.
 - **Dibujar todo desde cero suena lento.** Un ingenuo «reconstruye la pantalla en cada cambio» necesita un dibujador eficiente (diferenciación de DOM virtual, actualizaciones finas) para ser práctico.
 - **La ceremonia crece con la aplicación.** Cada interacción necesita un tipo de mensaje y una rama en la función de actualización.
 
 ## Solución
 
-Convierte la interfaz en un ciclo alrededor de un solo valor:
+Convierte la interfaz en un bucle alrededor de un solo valor:
 
 1. El runtime guarda el **modelo** actual.
 2. Llama a **view(model)** y dibuja el resultado. La vista es pura: sin estado, sin peticiones, solo una descripción de qué mostrar y de qué **mensaje** debe producir cada interacción.
 3. Cuando la persona usuaria interactúa, el runtime despacha ese mensaje.
 4. Llama a **update(message, model)**, que devuelve un modelo nuevo y una lista de **comandos** (descripciones de efectos secundarios como «pide los productos» o «valida el cupón SUMMER10»).
-5. El runtime guarda el modelo nuevo, vuelve a dibujar y ejecuta los comandos. Cada comando produce tarde o temprano otro mensaje, que vuelve a entrar al ciclo en el paso 3.
+5. El runtime guarda el modelo nuevo, vuelve a dibujar y ejecuta los comandos. Cada comando produce tarde o temprano otro mensaje, que vuelve a entrar en el bucle en el paso 3.
 
 Los participantes son:
 
@@ -73,7 +73,7 @@ Los participantes son:
 - **Actualización**: una función pura `(msg, model) => [model, commands]`. Todas las transiciones de estado viven aquí.
 - **Vista**: una función pura que va del modelo a una descripción virtual de la interfaz, con mensajes asociados a las interacciones.
 - **Comando**: datos que describen un efecto secundario. La función de actualización nunca realiza efectos; le pide al runtime que los realice.
-- **Runtime**: la pequeña capa imperativa que dibuja, despacha y corre los comandos. En Elm está integrado en el lenguaje; en otros lados es una biblioteca o unas cuantas docenas de líneas.
+- **Runtime**: la pequeña capa imperativa que dibuja, despacha y ejecuta los comandos. En Elm está integrado en el lenguaje; en otros sitios es una biblioteca o unas cuantas docenas de líneas.
 
 Compáralo con [Modelo-vista-modelo de vista](../modelo-vista-modelo-de-vista/), donde el modelo de vista es un objeto mutable con propiedades observables y enlaces en ambos sentidos. En MVU no hay nada en ambos sentidos: la vista solo emite mensajes, y solo la actualización produce estado. Es la misma disciplina que [Núcleo funcional, capa imperativa](../núcleo-funcional-capa-imperativa/), aplicada a una interfaz de usuario.
 
@@ -88,11 +88,11 @@ flowchart LR
     Cmd -- runtime performs effect --> Msg
 ```
 
-Las flechas solo van en un sentido alrededor del ciclo. La vista no puede cambiar el modelo, y la función de actualización no puede tocar la pantalla ni la red. El runtime es la única parte que hace entrada y salida, y eso es lo que permite que todo lo demás sea puro.
+Las flechas solo van en un sentido alrededor del bucle. La vista no puede cambiar el modelo, y la función de actualización no puede tocar la pantalla ni la red. El runtime es la única parte que hace entrada y salida, y eso es lo que permite que todo lo demás sea puro.
 
 ## Ejemplo
 
-El modelo, los mensajes y los comandos del carrito. Fíjate en cómo el resultado del cupón lleva el código que se verificó, para poder reconocer una respuesta vieja.
+El modelo, los mensajes y los comandos del carrito. Fíjate en cómo el resultado del cupón lleva el código que se verificó, para poder reconocer una respuesta obsoleta.
 
 ```typescript
 export interface Product { sku: string; name: string; priceCents: number }
@@ -261,15 +261,15 @@ console.assert(after.coupon.state === "editing" && after.coupon.code === "WINTER
 
 - El estado se comparte entre muchas partes de una pantalla y los valores derivados nunca deben discrepar.
 - Necesitas un comportamiento reproducible: registrar mensajes, reproducir sesiones o depurar viajando en el tiempo.
-- Los resultados asíncronos pueden competir con las acciones de la persona usuaria y quieres manejar esas carreras en un solo lugar visible.
-- Tu lenguaje tiene buen soporte para uniones etiquetadas y comparación exhaustiva de patrones (Elm, F#, Rust, TypeScript, Swift).
+- Los resultados asíncronos pueden competir con las acciones de la persona usuaria y quieres gestionar esas carreras en un solo lugar visible.
+- Tu lenguaje admite bien las uniones etiquetadas y comparación exhaustiva de patrones (Elm, F#, Rust, TypeScript, Swift).
 - Tu capa de dibujo puede volver a dibujar de forma eficiente a partir del estado (un DOM virtual, un dibujador de terminal que calcule diferencias, una GUI de modo inmediato).
 
 ## Cuándo no usarlo
 
 - El dibujador de tu plataforma es de modo retenido e imperativo, sin cálculo de diferencias. Reconstruir los widgets en cada mensaje será lento y perderá el foco y la posición de desplazamiento; [Modelo-vista-modelo de vista](../modelo-vista-modelo-de-vista/) o [Modelo-vista-presentador](../modelo-vista-presentador/) encajan mejor.
 - La interfaz es mayormente estática con unos cuantos widgets interactivos aislados. El estado local de los componentes es más simple.
-- Actualizaciones de alta frecuencia (manijas de arrastre, animaciones a 60 cuadros por segundo) donde pasar cada cambio de píxel por una función de actualización global es un desperdicio. Mantén eso en estado local.
+- Actualizaciones de alta frecuencia (tiradores de arrastre, animaciones a 60 fotogramas por segundo) donde pasar cada cambio de píxel por una función de actualización global es un desperdicio. Mantén eso en estado local.
 - Tu equipo no está familiarizado con los datos inmutables ni con las uniones etiquetadas y la aplicación es pequeña; la curva de aprendizaje va a dominar.
 
 ## Ventajas y desventajas
@@ -280,7 +280,7 @@ console.assert(after.coupon.state === "editing" && after.coupon.code === "WINTER
 | La actualización y la vista son puras y trivialmente comprobables | Dibujar desde cero necesita un dibujador eficiente |
 | El registro de mensajes hace que los bugs sean reproducibles y depurables | Las aplicaciones grandes necesitan una descomposición deliberada del modelo y los mensajes |
 | Los efectos secundarios son explícitos, como datos devueltos | El estado local y efímero (hover, foco) es incómodo de enrutar de forma global |
-| Las carreras se manejan en una sola función visible | Las actualizaciones inmutables de estructuras profundas son verbosas sin funciones auxiliares |
+| Las carreras se gestionan en una sola función visible | Las actualizaciones inmutables de estructuras profundas son verbosas sin funciones auxiliares |
 
 La tensión central está entre la centralización y la localidad. Pasar todo por una sola función de actualización es lo que hace que el comportamiento sea predecible y reproducible, y también es lo que hace que una aplicación grande se sienta como una gigantesca sentencia switch. Resuélvelo anidando: divide el modelo y los mensajes por funcionalidad, dale a cada funcionalidad su propia actualización y su propia vista, y compónlas en un padre, dejando el estado verdaderamente local y efímero (un menú desplegable abierto) en la capa de dibujo.
 
@@ -288,7 +288,7 @@ La tensión central está entre la centralización y la localidad. Pasar todo po
 
 - **Modela los datos remotos como una unión.** `loading | loaded | failed` le gana a tres booleanos que pueden contradecirse.
 - **Haz que los mensajes sean hechos en pasado o intenciones claras.** `CouponChecked` y `AddToCart` se leen bien en un registro; `SetState` no te dice nada.
-- **Etiqueta los resultados asíncronos** con lo que sea que identifique la petición (el código del cupón de arriba, o un contador de peticiones), para que las respuestas viejas se puedan descartar.
+- **Etiqueta los resultados asíncronos** con lo que sea que identifique la petición (el código del cupón de arriba, o un contador de peticiones), para que las respuestas obsoletas se puedan descartar.
 - **Mantén los comandos como datos.** En el momento en que la actualización llama directamente a `fetch`, pierdes la pureza y la facilidad de prueba.
 - **Las suscripciones** (temporizadores, mensajes de WebSocket, cambio de tamaño de la ventana) son un tercer tipo de entrada en Elm; modélalas como fuentes de mensajes que registra el runtime.
 - **Prueba la actualización como una tabla.** Dado un modelo y un mensaje, afirma el siguiente modelo y los comandos. No se necesitan simulados.

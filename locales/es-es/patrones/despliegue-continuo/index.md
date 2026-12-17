@@ -3,7 +3,7 @@ title: Despliegue continuo
 slug: despliegue-continuo
 category: devops
 kind: pattern
-summary: Cada cambio que pasa el pipeline automatizado llega a producción de forma automática, sin un paso de entrega humano, protegido por monitoreo y reversión automática.
+summary: Cada cambio que pasa el pipeline automatizado llega a producción de forma automática, sin un paso de entrega humano, protegido por monitorización y reversión automática.
 aliases:
   - Continuous Deployment
 tags:
@@ -25,39 +25,39 @@ related:
 
 ## Resumen
 
-El despliegue continuo lleva la [Entrega continua](../entrega-continua/) un paso más allá: no hay una decisión manual de entrega. Cada commit que pasa el [Pipeline de despliegue](../pipeline-de-despliegue/) automatizado se despliega a producción por sí solo, típicamente entre unos minutos y una hora después de fusionarse. El monitoreo de producción, el despliegue progresivo y la reversión automática reemplazan la compuerta humana.
+El despliegue continuo lleva la [Entrega continua](../entrega-continua/) un paso más allá: no hay una decisión manual de entrega. Cada commit que pasa el [Pipeline de despliegue](../pipeline-de-despliegue/) automatizado se despliega a producción por sí solo, típicamente entre unos minutos y una hora después de fusionarse. La monitorización de producción, el despliegue progresivo y la reversión automática reemplazan la compuerta humana.
 
 ## Intención
 
-Acortar el tiempo entre un cambio fusionado y la retroalimentación de personas usuarias reales al mínimo que permite la automatización, mantener cada cambio en producción lo más pequeño posible y eliminar la fila de trabajo terminado pero sin entregar, confiando en la verificación automatizada en lugar de la aprobación humana.
+Acortar el tiempo entre un cambio fusionado y la retroalimentación de personas usuarias reales al mínimo que permite la automatización, mantener cada cambio en producción lo más pequeño posible y eliminar la cola de trabajo terminado pero sin entregar, confiando en la verificación automatizada en lugar de la aprobación humana.
 
 ## Problema
 
-Imagina un equipo que opera una aplicación de entrega de comida y que ya practica la entrega continua. Cada build en verde está listo para entregarse, y una entrega toma un clic. Aun así, en la práctica el botón se presiona dos veces por semana, por quien esté de guardia, después de una mirada rápida a la lista de cambios. Entre una presión y otra se acumulan de 30 a 60 cambios.
+Imagina un equipo que opera una aplicación de entrega de comida y que ya practica la entrega continua. Cada build en verde está listo para entregarse, y una entrega lleva un clic. Aun así, en la práctica el botón se pulsa dos veces por semana, por quien esté de guardia, después de una mirada rápida a la lista de cambios. Entre una pulsación y otra se acumulan de 30 a 60 cambios.
 
-La compuerta humana agrega poca seguridad. La persona que presiona el botón no puede revisar a fondo 40 cambios, así que la aprobación se vuelve un ritual. Lo que sí agrega es retraso y tamaño de lote: cuando una entrega del martes causa un pico de checkouts fallidos, el equipo tiene que bisecar 40 cambios de ocho personas, algunas de las cuales ya pasaron a otro trabajo y perdieron el contexto. Una corrección de una línea para un error de dedo en la página del restaurante espera tres días para llegar a las personas usuarias sin otra razón más que la siguiente entrega es el jueves.
+La compuerta humana añade poca seguridad. La persona que pulsa el botón no puede revisar a fondo 40 cambios, así que la aprobación se convierte en un ritual. Lo que sí añade es retraso y tamaño de lote: cuando una entrega del martes causa un pico de checkouts fallidos, el equipo tiene que bisecar 40 cambios de ocho personas, algunas de las cuales ya pasaron a otro trabajo y perdieron el contexto. Una corrección de una línea para una errata en la página del restaurante espera tres días para llegar a las personas usuarias sin otra razón más que la siguiente entrega es el jueves.
 
-Timothy Fitz describió esta dinámica en IMVU en 2009: una vez que tus pruebas automatizadas y tu monitoreo de producción son lo bastante buenos como para que una persona no agregue nada en la compuerta, el efecto principal de la compuerta es hacer cada entrega más grande y más lenta.
+Timothy Fitz describió esta dinámica en IMVU en 2009: una vez que tus pruebas automatizadas y tu monitorización de producción son lo bastante buenas como para que una persona no añada nada en la compuerta, el efecto principal de la compuerta es hacer cada entrega más grande y más lenta.
 
 ## Contexto y fuerzas
 
 - **El tamaño del lote determina el riesgo.** Un cambio por despliegue hace obvias la causa y el efecto; cuarenta no.
 - **La aprobación humana de lotes grandes es superficial.** La gente no puede revisar a fondo lo que no escribió, así que la compuerta a menudo da una sensación de seguridad más que seguridad.
-- **Las pruebas automatizadas nunca atrapan todo.** Algunas fallas solo aparecen con tráfico real, datos reales y escala real.
+- **Las pruebas automatizadas nunca detectan todo.** Algunos fallos solo aparecen con tráfico real, datos reales y escala real.
 - **Producción puede verificar.** Las métricas, los logs y el [Monitoreo sintético](../monitoreo-sintético/) pueden detectar regresiones rápido si mides las cosas correctas.
 - **Algunos cambios necesitan a una persona de todos modos**, como las funcionalidades que marketing debe anunciar, la revisión legal o la comunicación con los clientes.
-- **El costo de un mal despliegue varía.** Un botón roto en una página web no es lo mismo que un libro contable corrupto o un dispositivo médico inseguro.
+- **El coste de un mal despliegue varía.** Un botón roto en una página web no es lo mismo que un libro contable corrupto o un dispositivo médico inseguro.
 - **La reversión debe ser barata** para que el despliegue automático sea seguro.
 
 ## Solución
 
-Quita el paso manual de entrega e invierte el esfuerzo que tomaba en salvaguardas automatizadas que corren antes y después de cada despliegue.
+Quita el paso manual de entrega e invierte el esfuerzo que requería en salvaguardas automatizadas que se ejecutan antes y después de cada despliegue.
 
-- **Despliega cada commit en verde.** Cuando el pipeline pasa, el despliegue empieza de forma automática. Nadie presiona un botón.
+- **Despliega cada commit en verde.** Cuando el pipeline pasa, el despliegue empieza de forma automática. Nadie pulsa un botón.
 - **Mantén pequeños los cambios.** El [Desarrollo basado en el tronco](../desarrollo-basado-en-el-tronco/) y la integración frecuente significan que cada despliegue contiene uno o unos cuantos commits.
 - **Separa desplegar de lanzar.** El código que no está listo para las personas usuarias sale apagado detrás de un [Interruptor de funcionalidades](../interruptor-de-funcionalidades/). El despliegue es continuo; el lanzamiento de las funcionalidades sigue siendo una decisión aparte y deliberada, que a menudo toma el equipo de producto.
 - **Despliega de forma progresiva.** Despliega primero a una rebanada pequeña, como un [Lanzamiento canario](../lanzamiento-canario/), y amplía solo si la salud sigue buena. Un [Despliegue gradual](../despliegue-gradual/) es lo mínimo.
-- **Verifica automáticamente después de desplegar.** Corre [Pruebas de humo](../prueba-de-humo/) contra la versión nueva y compara las tasas de error y la latencia con la versión anterior, usando objetivos como un [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/).
+- **Verifica automáticamente después de desplegar.** Ejecuta [Pruebas de humo](../prueba-de-humo/) contra la versión nueva y compara las tasas de error y la latencia con la versión anterior, usando objetivos como un [Objetivo de nivel de servicio](../objetivo-de-nivel-de-servicio/).
 - **Revierte automáticamente** cuando falla la verificación, y detén los despliegues siguientes hasta que una persona lo revise.
 - **Ofrece un freno.** Un interruptor de congelamiento de despliegues permite que la gente pause el flujo durante un incidente o un evento de negocio sensible.
 
@@ -88,7 +88,7 @@ La única diferencia con la estructura de la entrega continua es que el rombo de
 
 ## Ejemplo
 
-Este controlador de despliegue en TypeScript corre después de que el pipeline publica un artefacto en verde. Despliega a una rebanada canaria, vigila la salud durante una ventana fija, la compara con la versión estable y promueve o revierte. Las llamadas a la infraestructura están detrás de interfaces pequeñas, así que la lógica de decisión es fácil de probar.
+Este controlador de despliegue en TypeScript se ejecuta después de que el pipeline publica un artefacto en verde. Despliega a una rebanada canaria, vigila la salud durante una ventana fija, la compara con la versión estable y promueve o revierte. Las llamadas a la infraestructura están detrás de interfaces pequeñas, así que la lógica de decisión es fácil de probar.
 
 ```typescript
 // deploy-controller/controller.ts
@@ -181,7 +181,7 @@ export async function deployContinuously(
 }
 ```
 
-La última etapa del pipeline lo llama con una política conservadora. El controlador es código simple, así que puedes hacer pruebas unitarias de `judge` con instantáneas inventadas y correr todo el flujo contra una `Platform` falsa.
+La última etapa del pipeline lo llama con una política conservadora. El controlador es código simple, así que puedes hacer pruebas unitarias de `judge` con instantáneas inventadas y ejecutar todo el flujo contra una `Platform` falsa.
 
 ```typescript
 // deploy-controller/main.ts
@@ -207,12 +207,12 @@ const outcome = await deployContinuously(artifact, kubernetesPlatform("orders-ap
 process.exitCode = outcome === "rolled-back" ? 1 : 0;
 ```
 
-La señal de negocio importa. Muchas regresiones devuelven `200 OK` y aun así rompen el producto, así que una caída en los checkouts completados suele ser la alarma honesta más temprana.
+La señal de negocio importa. Muchas regresiones devuelven `200 OK` y aun así rompen el producto, así que una caída en los checkouts completados suele ser la primera alarma honesta.
 
 ## Cuándo usarlo
 
-- Servicios web y APIs de backend que operas tú mismo, donde desplegar una versión nueva está bajo tu control y toma minutos.
-- Equipos con un pipeline confiable y rápido y un buen monitoreo de producción, que encuentran que el paso manual de entrega se ha vuelto un sello de goma.
+- Servicios web y APIs de backend que operas tú mismo, donde desplegar una versión nueva está bajo tu control y lleva minutos.
+- Equipos con un pipeline fiable y rápido y una buena monitorización de producción, que encuentran que el paso manual de entrega se ha convertido en un mero trámite.
 - Productos donde la retroalimentación rápida de personas usuarias reales importa más que coordinar las entregas con eventos externos.
 - Cuando la reversión es barata y segura, porque los cambios de base de datos son compatibles hacia atrás y los artefactos se conservan.
 - Cuando quieres el cambio más pequeño posible por despliegue para que los incidentes sean fáciles de atribuir.
@@ -221,7 +221,7 @@ La señal de negocio importa. Muchas regresiones devuelven `200 OK` y aun así r
 
 - Software que las personas usuarias instalan y actualizan por su cuenta (aplicaciones móviles mediante tiendas de aplicaciones, aplicaciones de escritorio, firmware embebido). Puedes desplegar de forma continua a testers internos, pero el lanzamiento público tiene su propio ritmo.
 - Sistemas donde un solo cambio malo puede causar daño irreversible, como los dispositivos médicos, el control de vuelo o algunos sistemas de liquidación financiera, a menos que la regulación y tu caso de seguridad permitan de forma explícita la entrega automatizada.
-- Cuando la suite de pruebas o el monitoreo son débiles. Sin una verificación automatizada fuerte, quitar la compuerta humana quita la única seguridad que tenías. Practica primero la entrega continua.
+- Cuando la suite de pruebas o la monitorización son débiles. Sin una verificación automatizada fuerte, quitar la compuerta humana quita la única seguridad que tenías. Practica primero la entrega continua.
 - Contratos o regulaciones que exigen una aprobación humana documentada de cada cambio en producción. La entrega continua con un paso de aprobación automatizado y auditable encaja mejor.
 - Cuando los despliegues son disruptivos (tiempo fuera de servicio, sesiones perdidas, tormentas de precalentamiento de caché). Corrige el mecanismo de despliegue antes de desplegar con más frecuencia.
 
@@ -229,17 +229,17 @@ La señal de negocio importa. Muchas regresiones devuelven `200 OK` y aun así r
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Los lotes más pequeños posibles, así que los incidentes apuntan a un solo cambio | Requiere pruebas automatizadas y monitoreo de producción muy fuertes |
-| Sin fila de trabajo terminado pero sin entregar | Los bugs que se escapan llegan a personas usuarias reales sin una mirada humana |
+| Los lotes más pequeños posibles, así que los incidentes apuntan a un solo cambio | Requiere pruebas automatizadas y una monitorización de producción muy sólidas |
+| Sin cola de trabajo terminado pero sin entregar | Los bugs que se escapan llegan a personas usuarias reales sin una mirada humana |
 | Quienes desarrollan ven su cambio en producción mientras el contexto está fresco | Cada cambio debe ser compatible hacia atrás con los datos y con la versión anterior |
 | Quita la ceremonia de entrega y la guardia dedicada a entregar | Los lanzamientos de funcionalidades necesitan interruptores para seguir coordinados con el negocio |
 | Obliga a invertir en reversión, observabilidad y resiliencia | Es más difícil cumplir con algunos regímenes de auditoría y de aprobación de cambios |
 
-La tensión central está entre la confianza automatizada y el juicio humano. Una compuerta humana se siente segura, pero en la práctica es una verificación débil que hace los lotes más grandes. El despliegue continuo la quita y mueve el juicio hacia antes (a las pruebas, la revisión de código y los interruptores) y hacia después (al monitoreo y la reversión automática). Ese es un buen intercambio solo cuando esas verificaciones automatizadas son mejores que la mirada de la persona. Si no lo son, vas a entregar bugs más rápido, así que sé honesto sobre la calidad de tu red de seguridad antes de quitar la compuerta.
+La tensión central está entre la confianza automatizada y el juicio humano. Una compuerta humana se siente segura, pero en la práctica es una verificación débil que hace los lotes más grandes. El despliegue continuo la quita y mueve el juicio hacia antes (a las pruebas, la revisión de código y los interruptores) y hacia después (a la monitorización y la reversión automática). Ese es un buen intercambio solo cuando esas verificaciones automatizadas son mejores que la mirada de la persona. Si no lo son, vas a entregar bugs más rápido, así que sé honesto sobre la calidad de tu red de seguridad antes de quitar la compuerta.
 
 ## Notas de implementación
 
-- **Elige con cuidado las señales de salud.** La tasa de error y la latencia atrapan las caídas. Las métricas de negocio (pedidos, inicios de sesión, pagos) atrapan las fallas más sutiles. Compara contra la versión estable que corre al mismo tiempo, no contra la de ayer.
+- **Elige con cuidado las señales de salud.** La tasa de error y la latencia detectan las caídas. Las métricas de negocio (pedidos, inicios de sesión, pagos) detectan los fallos más sutiles. Compara con la versión estable que se ejecuta al mismo tiempo, no contra la de ayer.
 - **Exige tráfico suficiente para juzgar.** Un canario que ha atendido 20 peticiones no demuestra nada. Fija un mínimo de peticiones y un tiempo mínimo de observación.
 - **Haz una pausa después de una reversión automática.** Si sigues desplegando otros commits encima de una regresión, pierdes la atribución limpia que hace funcionar este patrón.
 - **Haz que el interruptor de congelamiento sea fácil de encontrar** y registra quién lo usó. Los días festivos, los grandes eventos de ventas y los incidentes activos son razones típicas.
@@ -249,7 +249,7 @@ La tensión central está entre la confianza automatizada y el juicio humano. Un
 
 ## Usos conocidos
 
-- IMVU, como lo describió Timothy Fitz en 2009, corría una suite de pruebas en todo un clúster en cada commit y desplegaba a producción los cambios que pasaban muchas veces al día.
+- IMVU, como lo describió Timothy Fitz en 2009, ejecutaba una suite de pruebas en todo un clúster en cada commit y desplegaba a producción los cambios que pasaban muchas veces al día.
 - Etsy describió públicamente cómo desplegaba a producción docenas de veces al día con su herramienta Deployinator a principios de la década de 2010.
 - La capa web de Facebook pasó a un modelo de envío casi continuo, descrito en «Rapid release at massive scale» (2017).
 - Muchas empresas de software como servicio despliegan de forma automática cada pull request fusionado usando herramientas como Argo CD, Spinnaker o GitHub Actions combinadas con controladores de entrega progresiva como Argo Rollouts o Flagger.

@@ -35,19 +35,19 @@ El tiempo acotado (timeboxing) asigna una cantidad de tiempo fija y máxima a un
 
 ## También conocido como
 
-Caja de tiempo (Timebox, Time-boxing), tiempo fijo y alcance variable (Fixed Time, Variable Scope). Barry Boehm y Richard Turner llaman al enfoque de planeación «el calendario como variable independiente» (SAIV, schedule as independent variable). A escala personal, la [técnica Pomodoro](https://en.wikipedia.org/wiki/Pomodoro_Technique) es una forma de tiempo acotado.
+Caja de tiempo (Timebox, Time-boxing), tiempo fijo y alcance variable (Fixed Time, Variable Scope). Barry Boehm y Richard Turner llaman al enfoque de planificación «el calendario como variable independiente» (SAIV, schedule as independent variable). A escala personal, la [técnica Pomodoro](https://en.wikipedia.org/wiki/Pomodoro_Technique) es una forma de tiempo acotado.
 
 ## Intención
 
-Ponerle límite al costo de una actividad, forzar una priorización temprana de lo que más importa y crear un punto regular en el que el equipo inspeccione los resultados y decida qué hacer después, en lugar de dejar que el trabajo se expanda de forma indefinida.
+Ponerle límite al coste de una actividad, forzar una priorización temprana de lo que más importa y crear un punto regular en el que el equipo inspeccione los resultados y decida qué hacer después, en lugar de dejar que el trabajo se expanda de forma indefinida.
 
 ## Problema
 
-Un equipo está construyendo un flujo de devoluciones nuevo para un sitio de comercio electrónico. El plan lista doce funcionalidades. Nadie fijó una fecha, solo una meta: «cuando esté listo». A los tres meses, nueve funcionalidades están «casi terminadas», ninguna se ha entregado y cada semana trae un caso límite nuevo. La reunión de planeación semanal dura con regularidad dos horas porque a cada discusión se le permite llegar hasta el final. Un desarrollador lleva once días «investigando» una biblioteca para imprimir etiquetas.
+Un equipo está construyendo un flujo de devoluciones nuevo para un sitio de comercio electrónico. El plan lista doce funcionalidades. Nadie fijó una fecha, solo un objetivo: «cuando esté listo». A los tres meses, nueve funcionalidades están «casi terminadas», ninguna se ha entregado y cada semana trae un caso límite nuevo. La reunión de planificación semanal dura con regularidad dos horas porque a cada discusión se le permite llegar hasta el final. Un desarrollador lleva once días «investigando» una biblioteca para imprimir etiquetas.
 
 Esta es la [ley de Parkinson](https://en.wikipedia.org/wiki/Parkinson%27s_law) en acción: el trabajo se expande hasta llenar el tiempo disponible para completarlo. Sin un final fijo, no hay nada que obligue a elegir entre funcionalidades, ni un punto natural para entregar algo parcial, ni una señal para detenerse y preguntar si el enfoque actual está funcionando. Cada actividad es razonable por sí sola; la suma es un proyecto que nunca converge.
 
-La alternativa que la mayoría de las organizaciones busca, un alcance fijo con una fecha fija, falla de otra manera. Cuando la fecha se acerca y queda alcance pendiente, la gente trabaja horas extra, recorta la calidad en silencio, o ambas. Agregar personas tarde tiende a empeorar las cosas, como observó Fred Brooks en [The Mythical Man-Month](https://en.wikipedia.org/wiki/The_Mythical_Man-Month).
+La alternativa que la mayoría de las organizaciones busca, un alcance fijo con una fecha fija, falla de otra manera. Cuando la fecha se acerca y queda alcance pendiente, la gente trabaja horas extra, recorta la calidad en silencio, o ambas. Añadir personas tarde tiende a empeorar las cosas, como observó Fred Brooks en [The Mythical Man-Month](https://en.wikipedia.org/wiki/The_Mythical_Man-Month).
 
 ## Contexto y fuerzas
 
@@ -60,13 +60,13 @@ La alternativa que la mayoría de las organizaciones busca, un alcance fijo con 
 
 ## Solución
 
-Elige una duración, comprométete con ella antes de empezar y termina la actividad cuando se acabe el tiempo sin importar cuánto esté hecho. El [triángulo de la gestión de proyectos](https://en.wikipedia.org/wiki/Project_management_triangle) dice que el tiempo, el costo y el alcance se compensan entre sí. El tiempo acotado fija el tiempo (y por lo general el costo, porque el equipo es fijo), lo que deja el alcance como la variable. Eso solo funciona si el trabajo está ordenado por valor, para que los elementos que se caen al final sean los menos importantes.
+Elige una duración, comprométete con ella antes de empezar y termina la actividad cuando se acabe el tiempo sin importar cuánto esté hecho. El [triángulo de la gestión de proyectos](https://en.wikipedia.org/wiki/Project_management_triangle) dice que el tiempo, el coste y el alcance se compensan entre sí. El tiempo acotado fija el tiempo (y por lo general el coste, porque el equipo es fijo), lo que deja el alcance como la variable. Eso solo funciona si el trabajo está ordenado por valor, para que los elementos que se caen al final sean los menos importantes.
 
 Los participantes son:
 
 - **La caja de tiempo**: un intervalo fijo con un inicio y un fin claros, como una iteración de dos semanas, un [Spike](../spike/) de un día o una reunión de quince minutos.
 - **Un alcance priorizado**: una lista ordenada de trabajo, a menudo clasificada con el [método MoSCoW](https://en.wikipedia.org/wiki/MoSCoW_method) (debe tener, debería tener, podría tener, no tendrá esta vez), para que lo esencial quepa con holgura y las prioridades más bajas absorban la incertidumbre.
-- **Una meta**: una oración que dice para qué es la caja de tiempo, que guía las compensaciones dentro de ella.
+- **Un objetivo**: una frase que dice para qué es la caja de tiempo, que guía las compensaciones dentro de ella.
 - **Un estándar de calidad**: por lo general la [Definición de terminado](../definición-de-terminado/), que se queda fija mientras el alcance cede.
 - **La revisión al final de la caja**: una inspección de lo que se hizo, después de la cual los elementos sin terminar vuelven al backlog para volver a priorizarse, no se pasan automáticamente a la siguiente.
 
@@ -90,11 +90,11 @@ flowchart LR
     R --> B
 ```
 
-La planeación toma del backlog ordenado y llena la caja para que los elementos obligatorios ocupen una fracción de la capacidad, dejando espacio para el error de estimación. El trabajo avanza hasta la hora de fin, no hasta que se completa el plan. En la frontera, los elementos terminados se entregan o se muestran, los no terminados vuelven al backlog donde compiten de nuevo con todo lo demás, y la [Retrospectiva](../retrospectiva/) alimenta el siguiente plan con lo aprendido.
+La planificación toma del backlog ordenado y llena la caja para que los elementos obligatorios ocupen una fracción de la capacidad, dejando espacio para el error de estimación. El trabajo avanza hasta la hora de fin, no hasta que se completa el plan. En la frontera, los elementos terminados se entregan o se muestran, los no terminados vuelven al backlog donde compiten de nuevo con todo lo demás, y la [Retrospectiva](../retrospectiva/) alimenta el siguiente plan con lo aprendido.
 
 ## Ejemplo
 
-Este TypeScript modela la caja de tiempo de dos semanas de un equipo de entrega. La planeación ajusta el trabajo a la capacidad usando las prioridades MoSCoW, con la regla de que los elementos obligatorios pueden consumir como máximo el 60% de la capacidad. Cerrar la caja nunca la extiende; reparte el trabajo y devuelve el resto.
+Este TypeScript modela la caja de tiempo de dos semanas de un equipo de entrega. La planificación ajusta el trabajo a la capacidad usando las prioridades MoSCoW, con la regla de que los elementos obligatorios pueden consumir como máximo el 60 % de la capacidad. Cerrar la caja nunca la extiende; reparte el trabajo y devuelve el resto.
 
 ```typescript
 type Priority = "must" | "should" | "could";
@@ -198,12 +198,12 @@ console.log(outcome.goalMet, outcome.returnedToBacklog.map((i) => i.id));
 // true [ 'RET-4' ]
 ```
 
-La meta se cumplió porque los elementos obligatorios cupieron con espacio de sobra. El trabajo de reembolsos vuelve al backlog, donde la dueña de producto puede ponerlo primero la próxima vez, o decidir que ahora importa más el mapa de abandono. Nadie extendió la caja «solo dos días más», y nadie se saltó las pruebas para meter a presión el reembolso.
+El objetivo se cumplió porque los elementos obligatorios cupieron con espacio de sobra. El trabajo de reembolsos vuelve al backlog, donde la dueña de producto puede ponerlo primero la próxima vez, o decidir que ahora importa más el mapa de abandono. Nadie extendió la caja «solo dos días más», y nadie se saltó las pruebas para meter a presión el reembolso.
 
 ## Cuándo usarlo
 
 - El trabajo es abierto (investigación, diseño, exploración) y podría expandirse sin límite.
-- Necesitas una cadencia regular para la planeación, la revisión y la retroalimentación de las partes interesadas, como iteraciones o trenes de entregas.
+- Necesitas una cadencia regular para la planificación, la revisión y la retroalimentación de las partes interesadas, como iteraciones o trenes de entregas.
 - Las reuniones se alargan o se desvían de forma habitual: fija una caja de tiempo y una agenda.
 - A un equipo le cuesta priorizar; una frontera fija obliga a la conversación sobre lo que más importa.
 - El trabajo personal de concentración, donde una caja de tiempo corta te ayuda a empezar y detenerte de forma deliberada.
@@ -211,36 +211,36 @@ La meta se cumplió porque los elementos obligatorios cupieron con espacio de so
 ## Cuándo no usarlo
 
 - El alcance es realmente fijo e indivisible, por ejemplo un cambio regulatorio que no sirve a menos que esté completo. Acota el tiempo de los pasos si quieres, pero sé honesto con que el entregable lo dirige el alcance.
-- El trabajo llega de forma continua e impredecible, como en operaciones o soporte. Un sistema de jalón con [Límites de trabajo en curso](../límite-de-trabajo-en-curso/) por lo general encaja mejor que las iteraciones.
-- La caja es tan corta que la sobrecarga de planear y revisar domina el trabajo.
-- La dirección va a tratar cada caja de tiempo como una promesa de alcance completo. Entonces la caja se vuelve una [Marcha de la muerte](../marcha-de-la-muerte/) con calendario.
+- El trabajo llega de forma continua e impredecible, como en operaciones o soporte. Un sistema pull con [Límites de trabajo en curso](../límite-de-trabajo-en-curso/) por lo general encaja mejor que las iteraciones.
+- La caja es tan corta que la sobrecarga de planificar y revisar domina el trabajo.
+- La dirección va a tratar cada caja de tiempo como una promesa de alcance completo. Entonces la caja se convierte en una [Marcha de la muerte](../marcha-de-la-muerte/) con calendario.
 - Actividades donde detenerse a la mitad no es seguro, como la respuesta a un incidente o una migración de base de datos en curso. Usa puntos de control.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Pone un tope al costo de cualquier actividad, incluida la investigación | Algo de trabajo valioso se corta antes de terminarse |
+| Pone un tope al coste de cualquier actividad, incluida la investigación | Algo de trabajo valioso se corta antes de terminarse |
 | Obliga a priorizar y a entregar temprano los elementos más importantes | Fomenta dividir el trabajo, lo que cuesta esfuerzo y puede ser artificial |
-| Crea un ritmo predecible para la retroalimentación y la planeación | La presión del fin de la caja puede tentar a los equipos a recortar calidad en lugar de alcance |
-| Hace visible el retraso temprano, en cada frontera | Las fronteras de las iteraciones agregan sobrecarga de planeación y revisión |
+| Crea un ritmo predecible para la retroalimentación y la planificación | La presión del fin de la caja puede tentar a los equipos a recortar calidad en lugar de alcance |
+| Hace visible el retraso temprano, en cada frontera | Las fronteras de las iteraciones añaden sobrecarga de planificación y revisión |
 | Sostiene un ritmo sostenible al reemplazar la crisis sin fin | Las cajas fijas pueden encajar mal con el trabajo basado en flujo e interrupciones |
 
-La tensión central está entre respetar la caja y terminar la cosa. Extender una caja de tiempo una vez se siente inofensivo, pero destruye el valor de la caja: si el final se puede mover, ya no obliga a ninguna decisión. Por otro lado, recortar el alcance con dureza puede dejar funcionalidades a medio construir regadas entre iteraciones. La solución está en lo que metes en la caja: ordena el trabajo por valor, mantén los elementos obligatorios muy por debajo de la capacidad, divide los elementos lo bastante pequeños para terminarlos y mantén constante la calidad mediante una [Definición de terminado](../definición-de-terminado/) compartida. Entonces la caja puede quedarse fija sin que el trabajo se fragmente.
+La tensión central está entre respetar la caja y terminar la cosa. Extender una caja de tiempo una vez se siente inofensivo, pero destruye el valor de la caja: si el final se puede mover, ya no obliga a ninguna decisión. Por otra parte, recortar el alcance con dureza puede dejar funcionalidades a medio construir dispersas entre iteraciones. La solución está en lo que metes en la caja: ordena el trabajo por valor, mantén los elementos obligatorios muy por debajo de la capacidad, divide los elementos lo bastante pequeños para terminarlos y mantén constante la calidad mediante una [Definición de terminado](../definición-de-terminado/) compartida. Entonces la caja puede quedarse fija sin que el trabajo se fragmente.
 
 ## Notas de implementación
 
 - **Decide la duración antes de empezar, y mantenla constante.** Una duración de iteración consistente hace comparable el rendimiento a lo largo del tiempo.
-- **Declara una meta.** Una meta permite al equipo hacer compensaciones sensatas dentro de la caja cuando ocurren sorpresas.
-- **Mantén los elementos obligatorios por debajo de la capacidad.** La guía de DSDM suele mantener los elementos obligatorios alrededor del 60% del esfuerzo; la cifra exacta importa menos que tener holgura.
+- **Declara un objetivo.** Un objetivo permite al equipo hacer compensaciones sensatas dentro de la caja cuando ocurren sorpresas.
+- **Mantén los elementos obligatorios por debajo de la capacidad.** La guía de DSDM suele mantener los elementos obligatorios alrededor del 60 % del esfuerzo; la cifra exacta importa menos que tener holgura.
 - **No pases automáticamente el trabajo sin terminar.** Devuélvelo al backlog y vuelve a priorizarlo; las circunstancias cambiaron durante la caja.
-- **Mantén fija la calidad.** Nunca dejes que «la caja se está acabando» se vuelva una razón para saltarse las pruebas o la revisión.
+- **Mantén fija la calidad.** Nunca dejes que «la caja se está acabando» se convierta en una razón para saltarse las pruebas o la revisión.
 - **Usa relojes visibles en las reuniones.** La caja de tiempo de una reunión diaria solo funciona si alguien vigila el tiempo, como en la [Reunión diaria](../reunión-diaria/).
 - **Acota el tiempo de la investigación de forma explícita.** Cada [Spike](../spike/) debería tener una caja acordada antes de empezar.
 
 ## Patrones relacionados
 
-- [Spike](../spike/): un experimento con tiempo acotado; la caja es lo que evita que se vuelva un proyecto.
+- [Spike](../spike/): un experimento con tiempo acotado; la caja es lo que evita que se convierta en un proyecto.
 - [Límite de trabajo en curso](../límite-de-trabajo-en-curso/): limita la concurrencia en lugar de la duración; complementario.
 - [Definición de terminado](../definición-de-terminado/): el estándar de calidad fijo que mantiene el alcance, y no la calidad, como la variable.
 - [Ritmo sostenible](../ritmo-sostenible/): las cajas de tiempo lo sostienen reemplazando la crisis sin fin con un ritmo.

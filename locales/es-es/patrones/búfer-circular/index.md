@@ -3,7 +3,7 @@ title: Búfer circular
 slug: búfer-circular
 category: concurrency
 kind: pattern
-summary: Guarda una cola acotada en un arreglo fijo y preasignado cuyas posiciones de lectura y escritura dan la vuelta, para que los datos fluyan entre productores y consumidores sin asignaciones ni candados.
+summary: Guarda una cola acotada en un array fijo y preasignado cuyas posiciones de lectura y escritura dan la vuelta, para que los datos fluyan entre productores y consumidores sin asignaciones ni candados.
 aliases:
   - Búfer cíclico
   - Cola circular
@@ -30,7 +30,7 @@ related:
 
 ## Resumen
 
-Un búfer circular es un arreglo de tamaño fijo que se usa como cola. Una posición de escritura y una posición de lectura se persiguen alrededor del arreglo, devolviendo al inicio cuando llegan al final. Como la memoria se asigna una sola vez y cada posición tiene un solo dueño, un búfer circular pasa datos entre un productor y un consumidor sin asignaciones, sin basura y, en el caso de un solo productor y un solo consumidor, sin candados.
+Un búfer circular es un array de tamaño fijo que se usa como cola. Una posición de escritura y una posición de lectura se persiguen alrededor del array, volviendo al inicio cuando llegan al final. Como la memoria se asigna una sola vez y cada posición tiene un solo dueño, un búfer circular pasa datos entre un productor y un consumidor sin asignaciones, sin basura y, en el caso de un solo productor y un solo consumidor, sin candados.
 
 ## También conocido como
 
@@ -46,20 +46,20 @@ Una pasarela de trading recibe actualizaciones de precios de mercado del feed de
 
 Cada actualización asigna un nodo de lista, así que el recolector de basura corre constantemente y causa pausas de decenas de milisegundos, una eternidad en el trading. El mutex se disputa en cada actualización, así que el productor y el consumidor pasan más tiempo pasándose el candado que trabajando. Y la cola no tiene límite: cuando el motor de riesgo se queda atrás durante una ráfaga, la cola crece hasta que al proceso se le acaba la memoria, mucho después de que los datos en ella dejaron de ser útiles.
 
-La misma forma aparece en escenarios más pequeños. Un componente de métricas quiere «las últimas 1,000 latencias de solicitudes» para un cálculo de percentiles. Un arreglo que crece con `push` y se recorta con `shift` copia elementos en cada recorte, y una lista sin límite tiene fugas.
+La misma forma aparece en escenarios más pequeños. Un componente de métricas quiere «las últimas 1000 latencias de solicitudes» para un cálculo de percentiles. Un array que crece con `push` y se recorta con `shift` copia elementos en cada recorte, y una lista sin límite tiene fugas.
 
 ## Contexto y fuerzas
 
-- **El rendimiento y la latencia son ajustados.** Los costos por elemento, incluidas las asignaciones y los traspasos de candados, dominan a tasas altas.
+- **El rendimiento y la latencia son ajustados.** Los costes por elemento, incluidas las asignaciones y los traspasos de candados, dominan a tasas altas.
 - **La memoria debe estar acotada.** Una cola que puede crecer sin límite convierte a un consumidor lento en una caída.
 - **Las tasas difieren en ráfagas.** Los productores y los consumidores corren más o menos a la misma tasa promedio pero no en el mismo instante, así que se necesita algo de almacenamiento en búfer.
 - **La contención es cara.** Los contadores y los candados compartidos hacen rebotar líneas de caché entre los núcleos del procesador, y el tráfico de [coherencia de caché](https://en.wikipedia.org/wiki/Cache_coherence) resultante frena a ambos lados.
-- **El desbordamiento necesita una política.** Cuando el búfer está lleno, alguien debe decidir si esperar, tirar el elemento más nuevo o sobrescribir el más viejo.
-- **El hardware premia el acceso secuencial.** Recorrer un arreglo contiguo es mucho más amigable con las cachés y los precargadores que perseguir punteros de lista.
+- **El desbordamiento necesita una política.** Cuando el búfer está lleno, alguien debe decidir si esperar, descartar el elemento más nuevo o sobrescribir el más antiguo.
+- **El hardware premia el acceso secuencial.** Recorrer un array contiguo es mucho más amigable con las cachés y los precargadores que perseguir punteros de lista.
 
 ## Solución
 
-Asigna una sola vez un arreglo de capacidad fija. Guarda dos contadores: `head`, el número de elementos escritos en total, y `tail`, el número de elementos leídos en total. La casilla para un valor de contador es `counter mod capacity`. Cuando la capacidad es una [potencia de dos](https://en.wikipedia.org/wiki/Power_of_two), eso es un solo AND a nivel de bits con `capacity - 1`.
+Asigna una sola vez un array de capacidad fija. Guarda dos contadores: `head`, el número de elementos escritos en total, y `tail`, el número de elementos leídos en total. La casilla para un valor de contador es `counter mod capacity`. Cuando la capacidad es una [potencia de dos](https://en.wikipedia.org/wiki/Power_of_two), eso es un solo AND a nivel de bits con `capacity - 1`.
 
 - **Vacío** cuando `head === tail`.
 - **Lleno** cuando `head - tail === capacity`.
@@ -70,10 +70,10 @@ Usar contadores que siempre crecen, en lugar de índices que dan la vuelta, evit
 
 Los participantes son:
 
-- **Almacenamiento**: el arreglo preasignado de casillas, idealmente con valores o registros reutilizables en lugar de objetos recién asignados.
+- **Almacenamiento**: el array preasignado de casillas, idealmente con valores o registros reutilizables en lugar de objetos recién asignados.
 - **Productor**: el único que escribe `head` (en el caso de un solo productor).
 - **Consumidor**: el único que escribe `tail` (en el caso de un solo consumidor).
-- **Política de desbordamiento**: bloquear, rechazar o sobrescribir la entrada más vieja.
+- **Política de desbordamiento**: bloquear, rechazar o sobrescribir la entrada más antigua.
 
 En el caso de un solo productor y un solo consumidor (SPSC), cada contador tiene exactamente un escritor, así que no se necesita candado. El productor escribe primero la casilla y luego publica el nuevo `head` con un almacenamiento de liberación; el consumidor lee `head` con una carga de adquisición antes de leer la casilla. Varios productores o consumidores necesitan un paso de reclamo atómico, como comparar e intercambiar sobre el contador, que es lo que hace el secuenciador multiproductor del LMAX Disruptor.
 
@@ -90,11 +90,11 @@ flowchart LR
     Producer([producer writes at head]) -.-> S6
 ```
 
-Las ocho casillas forman un ciclo. Las casillas 2 a 5 tienen elementos sin leer: el consumidor leerá la casilla 2 a continuación, y el productor escribirá la casilla 6 a continuación. Ambos se mueven en el sentido de las manecillas del reloj. Cuando el productor alcanza al consumidor por detrás, el búfer está lleno y se aplica la política de desbordamiento; cuando el consumidor alcanza al productor, el búfer está vacío.
+Las ocho casillas forman un ciclo. Las casillas 2 a 5 tienen elementos sin leer: el consumidor leerá la casilla 2 a continuación, y el productor escribirá la casilla 6 a continuación. Ambos se mueven en el sentido de las agujas del reloj. Cuando el productor alcanza al consumidor por detrás, el búfer está lleno y se aplica la política de desbordamiento; cuando el consumidor alcanza al productor, el búfer está vacío.
 
 ## Ejemplo
 
-El primer ejemplo es un búfer circular de propósito general con una elección de política de desbordamiento. Aquí mantiene una ventana deslizante de las latencias recientes del checkout para reportar percentiles, sobrescribiendo la muestra más vieja cuando está lleno.
+El primer ejemplo es un búfer circular de propósito general con una elección de política de desbordamiento. Aquí mantiene una ventana deslizante de las latencias recientes del checkout para calcular percentiles, sobrescribiendo la muestra más antigua cuando está lleno.
 
 ```typescript
 type OverflowPolicy = "reject" | "overwrite-oldest";
@@ -249,11 +249,11 @@ for (;;) {
 declare function checkExposure(tick: Tick): void;
 ```
 
-La política para el búfer lleno es una decisión de negocio. Para los datos de mercado, tirar un cambio de precio y contarlo es mejor que bloquear al lector del feed. Para los pedidos, en cambio, bloquearías o aplicarías [Contrapresión](../contrapresión/) al remitente.
+La política para el búfer lleno es una decisión de negocio. Para los datos de mercado, descartar un cambio de precio y contarlo es mejor que bloquear al lector del feed. Para los pedidos, en cambio, bloquearías o aplicarías [Contrapresión](../contrapresión/) al remitente.
 
 ## Cuándo usarlo
 
-- Un FIFO acotado entre un productor y un consumidor, especialmente entre hilos, donde los costos de asignación y de bloqueo importan.
+- Un FIFO acotado entre un productor y un consumidor, especialmente entre hilos, donde los costes de asignación y de bloqueo importan.
 - Ventanas deslizantes de datos recientes: las últimas N líneas de registro, muestras de métricas o pasos de deshacer.
 - E/S en flujo, como muestras de audio, paquetes de red y bytes de puerto serie, donde un dispositivo y un programa van a ritmos distintos.
 - Sistemas de baja latencia que deben evitar las pausas de recolección de basura reutilizando casillas preasignadas.
@@ -272,10 +272,10 @@ La política para el búfer lleno es una decisión de negocio. Para los datos de
 | Ventajas | Desventajas |
 | --- | --- |
 | Inserción y extracción O(1) sin asignaciones después de la preparación | La capacidad fija debe elegirse de antemano |
-| La memoria acotada convierte la sobrecarga en una decisión explícita | Un búfer lleno obliga a bloquear, tirar o sobrescribir |
+| La memoria acotada convierte la sobrecarga en una decisión explícita | Un búfer lleno obliga a bloquear, descartar o sobrescribir |
 | Sin candados en el caso SPSC | Las versiones con varios productores o varios consumidores son mucho más difíciles de hacer bien |
 | Acceso secuencial amigable con la caché | Los errores de orden de memoria son sutiles y dependen de la plataforma |
-| Estructura de datos simple y bien entendida | Sobredimensionar desperdicia memoria y esconde a los consumidores lentos; subdimensionar tira datos |
+| Estructura de datos simple y bien entendida | Sobredimensionar desperdicia memoria y esconde a los consumidores lentos; subdimensionar descarta datos |
 
 La tensión central está entre la capacidad y la honestidad. Un anillo más grande absorbe ráfagas más largas pero retrasa el momento en que un consumidor lento se vuelve visible, y agrega latencia a cada elemento que espera en él. Un anillo más pequeño mantiene baja la latencia y expone rápido la sobrecarga, a costa de decisiones de desbordamiento más frecuentes. Dimensiona el anillo para la ráfaga que esperas, no para la peor que puedas imaginar, y trata un búfer lleno como una señal para aplicar [Descarte de carga](../descarte-de-carga/) o contrapresión en lugar de como un error que esconder.
 
@@ -301,7 +301,7 @@ La tensión central está entre la capacidad y la honestidad. Un anillo más gra
 
 - [Productor-consumidor](../productor-consumidor/): el patrón de coordinación; un búfer circular es una cola acotada común para implementarlo.
 - [Contrapresión](../contrapresión/): lo que normalmente debería disparar un anillo lleno para los datos que no deben perderse.
-- [Descarte de carga](../descarte-de-carga/): la política de desbordamiento alternativa cuando los datos viejos no valen nada.
+- [Descarte de carga](../descarte-de-carga/): la política de desbordamiento alternativa cuando los datos antiguos no valen nada.
 - [Pool de objetos](../pool-de-objetos/): comparte la idea de preasignar y reutilizar memoria en lugar de asignar por elemento.
 - [Nivelación de carga basada en colas](../nivelación-de-carga-basada-en-colas/): la misma idea de almacenamiento en búfer entre servicios, usando colas durables.
 - [Registro segmentado](../registro-segmentado/): una alternativa durable de solo agregar cuando los elementos deben conservarse y volver a reproducirse.

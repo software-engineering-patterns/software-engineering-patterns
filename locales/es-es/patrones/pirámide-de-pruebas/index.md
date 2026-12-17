@@ -3,7 +3,7 @@ title: Pirámide de pruebas
 slug: pirámide-de-pruebas
 category: testing
 kind: pattern
-summary: Equilibra una suite de pruebas automatizadas con muchas pruebas unitarias rápidas y enfocadas, menos pruebas de integración y solo un puñado de pruebas lentas de extremo a extremo.
+summary: Equilibra una suite de pruebas automatizadas con muchas pruebas unitarias rápidas y centradas, menos pruebas de integración y solo un puñado de pruebas lentas de extremo a extremo.
 aliases:
   - Pirámide de automatización de pruebas
   - Test Pyramid
@@ -28,7 +28,7 @@ related:
 
 ## Resumen
 
-La pirámide de pruebas es una heurística sobre la forma de una suite de pruebas automatizadas. Escribe muchas pruebas pequeñas y rápidas que verifiquen unidades de lógica de forma aislada, un número menor de pruebas que verifiquen cómo se integra tu código con bases de datos, colas y otros servicios reales, y muy pocas pruebas de extremo a extremo que manejen todo el sistema a través de su interfaz de usuario. La forma se deriva del costo: entre más arriba está una prueba, más lenta, más frágil y más cara de diagnosticar se vuelve.
+La pirámide de pruebas es una heurística sobre la forma de una suite de pruebas automatizadas. Escribe muchas pruebas pequeñas y rápidas que verifiquen unidades de lógica de forma aislada, un número menor de pruebas que verifiquen cómo se integra tu código con bases de datos, colas y otros servicios reales, y muy pocas pruebas de extremo a extremo que controlen todo el sistema a través de su interfaz de usuario. La forma se deriva del coste: cuanto más arriba está una prueba, más lenta, más frágil y más cara de diagnosticar resulta.
 
 ## También conocido como
 
@@ -36,37 +36,37 @@ Pirámide de automatización de pruebas (test automation pyramid), el nombre que
 
 ## Intención
 
-Obtener retroalimentación rápida y confiable sobre la mayoría de los cambios, sin dejar de demostrar que el sistema ensamblado funciona, empujando cada verificación al nivel más bajo que pueda atrapar el bug.
+Obtener retroalimentación rápida y fiable sobre la mayoría de los cambios, sin dejar de demostrar que el sistema ensamblado funciona, empujando cada verificación al nivel más bajo que pueda detectar el bug.
 
 ## Problema
 
-El equipo de checkout de una tienda en línea tiene 600 pruebas automatizadas, y 540 de ellas son pruebas de navegador que inician sesión, agregan productos a un carrito y avanzan haciendo clic por el checkout. Se escribieron así porque «prueban lo que ve la persona usuaria», y por un tiempo atraparon bugs reales. Ahora la suite tarda 70 minutos en ocho máquinas en paralelo. Cada semana fallan unas cuantas pruebas porque una página cargó lento o porque otra corrida dejó una cuenta de prueba en un estado extraño. Quienes desarrollan vuelven a correr los builds fallidos hasta que pasan. Cuando una prueba falla por una razón real, dice «expected text 'Order confirmed' not found», y alguien pasa una hora descubriendo que cambió una regla de redondeo de impuestos.
+El equipo de checkout de una tienda en línea tiene 600 pruebas automatizadas, y 540 de ellas son pruebas de navegador que inician sesión, añaden productos a un carrito y avanzan haciendo clic por el checkout. Se escribieron así porque «prueban lo que ve la persona usuaria», y durante un tiempo detectaron bugs reales. Ahora la suite tarda 70 minutos en ocho máquinas en paralelo. Cada semana fallan unas cuantas pruebas porque una página cargó lento o porque otra ejecución dejó una cuenta de prueba en un estado extraño. Quienes desarrollan vuelven a ejecutar los builds fallidos hasta que pasan. Cuando una prueba falla por una razón real, dice «expected text 'Order confirmed' not found», y alguien pasa una hora descubriendo que cambió una regla de redondeo de impuestos.
 
-El equipo quiere cambiar el motor de descuentos, pero nadie se atreve, porque la única red de seguridad tarda más de una hora en responder y nadie confía en ella cuando lo hace. Agregar más pruebas de navegador empeora cada uno de estos problemas.
+El equipo quiere cambiar el motor de descuentos, pero nadie se atreve, porque la única red de seguridad tarda más de una hora en responder y nadie confía en ella cuando lo hace. Añadir más pruebas de navegador empeora cada uno de estos problemas.
 
 Esta forma, ancha arriba y estrecha abajo, es el antipatrón del [Cono de helado](../cono-de-helado/). La pirámide de pruebas es su corrección.
 
 ## Contexto y fuerzas
 
-- **La velocidad de la retroalimentación moldea el comportamiento.** Quienes desarrollan corren una suite de 20 segundos antes de cada commit. Una suite de 70 minutos no la corren nunca.
+- **La velocidad de la retroalimentación moldea el comportamiento.** Quienes desarrollan ejecutan una suite de 20 segundos antes de cada commit. Una suite de 70 minutos no la ejecutan nunca.
 - **La amplitud de una prueba se intercambia con su precisión.** Una [prueba de extremo a extremo](https://en.wikipedia.org/wiki/End-to-end_testing) ejercita todo y por eso, cuando falla, no señala nada en particular. Una prueba unitaria ejercita poco y señala con precisión.
 - **La confianza necesita integración real.** Unidades perfectas de forma aislada aún pueden discrepar sobre el nombre de una columna, un formato de fecha o el esquema de un mensaje.
-- **Cada dependencia externa agrega no determinismo.** Las redes, los relojes, las bases de datos compartidas y los navegadores introducen tiempos y estados que vuelven intermitentes las pruebas.
-- **El costo de mantenimiento escala con el acoplamiento.** Las pruebas que dependen del layout de la página se rompen cuando el layout cambia, aunque el comportamiento no haya cambiado.
+- **Cada dependencia externa añade no determinismo.** Las redes, los relojes, las bases de datos compartidas y los navegadores introducen tiempos y estados que hacen intermitentes las pruebas.
+- **El coste de mantenimiento escala con el acoplamiento.** Las pruebas que dependen del layout de la página se rompen cuando el layout cambia, aunque el comportamiento no haya cambiado.
 - **Algunos riesgos solo aparecen arriba.** La configuración, el cableado del despliegue y los recorridos entre servicios necesitan al menos unas cuantas pruebas del ensamblado real.
 
 ## Solución
 
-Clasifica las pruebas en capas según su alcance, y mantén el número de cada capa inversamente proporcional a su costo. Los nombres exactos de las capas importan menos que el principio, que Ham Vocke resume como escribir pruebas con distinta granularidad y tener menos de ellas entre más alto nivel sean.
+Clasifica las pruebas en capas según su alcance, y mantén el número de cada capa inversamente proporcional a su coste. Los nombres exactos de las capas importan menos que el principio, que Ham Vocke resume como escribir pruebas con distinta granularidad y tener menos de ellas cuanto más alto sea su nivel.
 
 Los participantes son:
 
 - **Pruebas unitarias** (la base): prueban una función, una clase o un pequeño grupo de clases, en memoria, sin E/S. Los colaboradores lentos o no deterministas se reemplazan con un [Doble de prueba](../doble-de-prueba/). Miles de ellas corren en segundos.
 - **Pruebas de integración** (el medio): prueban tu código contra una cosa externa real a la vez, como la base de datos a través de tu repositorio, tu cliente HTTP contra una API con stub o con contrato verificado, o tu consumidor de mensajes contra un broker real en un contenedor. Cientos de ellas corren en minutos.
-- **Pruebas de extremo a extremo** (la punta): manejan el sistema desplegado a través de su punto de entrada real, normalmente un navegador o una API pública, a través de varios servicios. Unas cuantas docenas a lo mucho, que cubren los recorridos que generan dinero o que serían noticia si se rompieran.
+- **Pruebas de extremo a extremo** (la punta): controlan el sistema desplegado a través de su punto de entrada real, normalmente un navegador o una API pública, a través de varios servicios. Unas cuantas docenas como mucho, que cubren los recorridos que generan dinero o que serían noticia si se rompieran.
 - **El pipeline**: corre las capas en orden de velocidad para que las baratas fallen primero. Ver [Pipeline de despliegue](../pipeline-de-despliegue/).
 
-Dos reglas hacen que la forma se mantenga con el tiempo. Primero, empuja las pruebas hacia abajo: si un bug se puede atrapar con una prueba unitaria, escribe la prueba unitaria, aunque hayas encontrado el bug a través de la interfaz. Segundo, no dupliques: una prueba de extremo a extremo debería verificar que las piezas están conectadas, no volver a verificar cada regla de negocio que ya cubren las pruebas unitarias.
+Dos reglas hacen que la forma se mantenga con el tiempo. Primero, empuja las pruebas hacia abajo: si un bug se puede detectar con una prueba unitaria, escribe la prueba unitaria, aunque hayas encontrado el bug a través de la interfaz. Segundo, no dupliques: una prueba de extremo a extremo debería verificar que las piezas están conectadas, no volver a verificar cada regla de negocio que ya cubren las pruebas unitarias.
 
 ## Estructura
 
@@ -79,7 +79,7 @@ flowchart TB
     INT --- UNIT
 ```
 
-Lee el diagrama desde abajo. Cada capa hacia arriba agrega componentes reales y, por lo tanto, confianza sobre el cableado, y cada capa hacia arriba cuesta más por prueba en tiempo de ejecución, intermitencia y esfuerzo de diagnóstico. Un cambio que rompe una regla de negocio debería poner en rojo una prueba unitaria en segundos. Un cambio que rompe una consulta SQL debería poner en rojo una prueba de integración en minutos. Las pruebas de extremo a extremo rara vez deberían ser las primeras en notar algo.
+Lee el diagrama desde abajo. Cada capa hacia arriba añade componentes reales y, por lo tanto, confianza sobre el cableado, y cada capa hacia arriba cuesta más por prueba en tiempo de ejecución, intermitencia y esfuerzo de diagnóstico. Un cambio que rompe una regla de negocio debería poner en rojo una prueba unitaria en segundos. Un cambio que rompe una consulta SQL debería poner en rojo una prueba de integración en minutos. Las pruebas de extremo a extremo rara vez deberían ser las primeras en notar algo.
 
 ## Ejemplo
 
@@ -202,49 +202,49 @@ test("a customer can apply a coupon and place an order", async ({ page }) => {
 });
 ```
 
-Para esta sola función, los números podrían ser quince pruebas unitarias, tres pruebas de integración y la única prueba de extremo a extremo de arriba. En el pipeline, la capa unitaria corre en cada commit en segundos, la capa de integración corre después en unos minutos, y la capa de extremo a extremo corre contra un entorno de pruebas desplegado antes de la liberación, seguida de una [Prueba de humo](../prueba-de-humo/) en producción.
+Para esta sola función, los números podrían ser quince pruebas unitarias, tres pruebas de integración y la única prueba de extremo a extremo de arriba. En el pipeline, la capa unitaria corre en cada commit en segundos, la capa de integración corre después en unos minutos, y la capa de extremo a extremo corre contra un entorno de pruebas desplegado antes de la publicación, seguida de una [Prueba de humo](../prueba-de-humo/) en producción.
 
 ## Cuándo usarlo
 
 - Cualquier código con una suite automatizada que corre en integración continua (CI) y que se espera que crezca.
-- Cuando los builds son lentos o intermitentes y la mayoría de las pruebas manejan la interfaz: usa la pirámide como la forma objetivo de un reequilibrio gradual.
-- Al planear la estrategia de pruebas de un servicio nuevo, para acordar de qué se encarga cada capa.
-- Al revisar un pull request que agrega una prueba de navegador, para preguntar si la verificación pertenece más abajo.
+- Cuando los builds son lentos o intermitentes y la mayoría de las pruebas controlan la interfaz: usa la pirámide como la forma objetivo de un reequilibrio gradual.
+- Al planificar la estrategia de pruebas de un servicio nuevo, para acordar de qué se encarga cada capa.
+- Al revisar un pull request que añade una prueba de navegador, para preguntar si la verificación pertenece más abajo.
 - En equipos que practican el [Desarrollo guiado por pruebas](../desarrollo-guiado-por-pruebas/), que produce de forma natural una base ancha.
 
 ## Cuándo no usarlo
 
-- Como cuota. «70% unitarias, 20% de integración, 10% de extremo a extremo» es una regla práctica, y hacerla cumplir numéricamente produce pruebas sin sentido para alcanzar la proporción.
+- Como cuota. «70 % unitarias, 20 % de integración, 10 % de extremo a extremo» es una regla práctica, y hacerla cumplir numéricamente produce pruebas sin sentido para alcanzar la proporción.
 - Para servicios delgados que sobre todo mueven datos entre una base de datos y una API HTTP con poca lógica. Su riesgo vive en la integración, y una suite inclinada hacia las pruebas de integración (a veces dibujada como un panal o un trofeo) encaja mejor.
 - Cuando «unitaria» se lee como «una clase, todo lo demás simulado». Las pruebas unitarias muy simuladas pueden pasar mientras el sistema real está roto; la pirámide supone que tus pruebas unitarias prueban comportamiento.
 - Para las pruebas exploratorias, de usabilidad y de rendimiento, sobre las que la pirámide no dice nada.
-- En sistemas heredados sin costuras, donde la primera red de seguridad tiene que ser de pruebas amplias; empieza con unas cuantas corridas de [Prueba de caracterización](../prueba-de-caracterización/) de alto nivel y empuja hacia abajo conforme refactorices.
+- En sistemas heredados sin costuras, donde la primera red de seguridad tiene que ser de pruebas amplias; empieza con unas cuantas [Pruebas de caracterización](../prueba-de-caracterización/) de alto nivel y empuja hacia abajo conforme refactorices.
 
 ## Ventajas y desventajas
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Retroalimentación rápida: la mayoría de las fallas salen a la luz en segundos | Los bugs de cableado se pueden colar si la capa del medio es delgada |
-| Las fallas señalan la causa | El uso intensivo de dobles de prueba puede acoplar las pruebas a la implementación |
+| Retroalimentación rápida: la mayoría de los fallos salen a la luz en segundos | Los bugs de cableado se pueden colar si la capa del medio es delgada |
+| Los fallos señalan la causa | El uso intensivo de dobles de prueba puede acoplar las pruebas a la implementación |
 | Menos pruebas intermitentes, porque la mayoría de las pruebas no tienen E/S | Requiere código diseñado para ser comprobable (costuras, dependencias inyectadas) |
-| Más baratas de correr y de mantener | La metáfora invita a discutir los nombres de las capas en lugar de los riesgos |
+| Más baratas de ejecutar y de mantener | La metáfora invita a discutir los nombres de las capas en lugar de los riesgos |
 | Fomenta un diseño modular y desacoplado | Menos evidencia directa de que los recorridos de las personas usuarias funcionan de extremo a extremo |
 
-La tensión central está entre la fidelidad y la retroalimentación. Las pruebas que se parecen a producción te dan más confianza por prueba y menos información por falla, a un precio más alto. Las pruebas que aíslan una unidad te dan velocidad y precisión, pero cada una demuestra menos sobre el todo. La respuesta de la pirámide es comprar la mayor parte de tu confianza a bajo costo en la base, y luego gastar un presupuesto pequeño arriba en lo que solo la parte de arriba puede demostrar. Kent Beck y otros han señalado que la forma correcta depende del sistema; la parte duradera de la idea es «empuja cada prueba tan abajo como pueda ir», sea cual sea la silueta que eso produzca.
+La tensión central está entre la fidelidad y la retroalimentación. Las pruebas que se parecen a producción te dan más confianza por prueba y menos información por fallo, a un precio más alto. Las pruebas que aíslan una unidad te dan velocidad y precisión, pero cada una demuestra menos sobre el todo. La respuesta de la pirámide es comprar la mayor parte de tu confianza a bajo coste en la base, y después gastar un presupuesto pequeño arriba en lo que solo la parte de arriba puede demostrar. Kent Beck y otros han señalado que la forma correcta depende del sistema; la parte duradera de la idea es «empuja cada prueba tan abajo como pueda ir», sea cual sea la silueta que eso produzca.
 
 ## Notas de implementación
 
 - **Define las capas por lo que tocan, no por la herramienta.** Los tamaños de prueba pequeño, mediano y grande de Google (un proceso, una máquina, cualquier cosa) son una alternativa útil y sin ambigüedad a discutir qué significa «unitaria».
-- **Haz [hermética](../prueba-hermética/) la capa del medio.** Contenedores para bases de datos y brokers, falsos para terceros, nada de entornos compartidos. Esto evita que las pruebas de integración se vuelvan pruebas de extremo a extremo intermitentes disfrazadas.
+- **Haz [hermética](../prueba-hermética/) la capa del medio.** Contenedores para bases de datos y brokers, falsos para terceros, nada de entornos compartidos. Esto evita que las pruebas de integración se conviertan en pruebas de extremo a extremo intermitentes disfrazadas.
 - **Usa pruebas de contrato entre servicios.** Los [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/) reemplazan muchas pruebas de extremo a extremo entre servicios con verificaciones rápidas en cada lado.
-- **Empuja los bugs hacia abajo.** Cuando una prueba de extremo a extremo o un incidente de producción revelan un bug, escribe la prueba de nivel más bajo que lo habría atrapado antes de corregirlo.
+- **Empuja los bugs hacia abajo.** Cuando una prueba de extremo a extremo o un incidente de producción revelan un bug, escribe la prueba de nivel más bajo que lo habría detectado antes de corregirlo.
 - **Pon en cuarentena y arregla pronto las pruebas intermitentes.** Una [Prueba intermitente](../prueba-intermitente/) en la parte de arriba erosiona la confianza en toda la suite.
 - **Vigila los tiempos.** Lleva el registro de la duración de la suite por capa en la CI; una capa unitaria que se va alargando normalmente significa que se coló E/S.
 
 ## Usos conocidos
 
 - Mike Cohn introdujo la pirámide (interfaz de usuario, servicio, unidad) en *Succeeding with Agile* y en su blog.
-- *Software Engineering at Google* da, como guía muy aproximada, una mezcla de alrededor de 80% de pruebas unitarias de alcance estrecho, 15% de pruebas de integración de alcance medio y 5% de pruebas de extremo a extremo, y el Google Testing Blog ha argumentado contra depender de más de las pruebas de extremo a extremo.
+- *Software Engineering at Google* da, como guía muy aproximada, una mezcla de alrededor de un 80 % de pruebas unitarias de alcance estrecho, un 15 % de pruebas de integración de alcance medio y un 5 % de pruebas de extremo a extremo, y el Google Testing Blog ha argumentado contra depender de más de las pruebas de extremo a extremo.
 - El sitio de Martin Fowler aloja «The Practical Test Pyramid» de Ham Vocke, una guía muy usada con ejemplos trabajados.
 - Las formas alternativas en uso activo incluyen el «testing trophy» de Kent C. Dodds para el código de front-end y el «honeycomb» que describieron ingenieros de Spotify para los microservicios.
 
@@ -256,7 +256,7 @@ La tensión central está entre la fidelidad y la retroalimentación. Las prueba
 - [Contratos dirigidos por el consumidor](../contratos-dirigidos-por-el-consumidor/): una técnica de la capa del medio que reemplaza muchas pruebas de extremo a extremo entre servicios.
 - [Prueba de humo](../prueba-de-humo/): unas cuantas verificaciones amplias después del despliegue, por encima de la punta de la pirámide.
 - [Prueba intermitente](../prueba-intermitente/): el antipatrón que prospera en una suite pesada arriba.
-- [Pipeline de despliegue](../pipeline-de-despliegue/): corre las capas en orden de costo.
+- [Pipeline de despliegue](../pipeline-de-despliegue/): ejecuta las capas en orden de coste.
 - [Desarrollo guiado por pruebas](../desarrollo-guiado-por-pruebas/): una práctica que construye una base ancha como efecto secundario.
 
 ## Referencias y lecturas adicionales

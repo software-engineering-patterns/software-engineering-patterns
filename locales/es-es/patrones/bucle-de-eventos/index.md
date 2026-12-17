@@ -43,9 +43,9 @@ Manejar un gran número de actividades concurrentes que mayormente esperan en un
 
 ## Problema
 
-Supón que operas una pasarela de API para una tienda en línea. Cada solicitud hace tres llamadas a servicios de backend y pasa el 95 por ciento de su vida esperando la red. Con un hilo del sistema operativo por solicitud, 10,000 personas comprando al mismo tiempo significan 10,000 hilos, cada uno con su propia pila (a menudo 1 MB reservado por defecto), y cada uno necesita que el kernel lo planifique. La memoria se acaba, los cambios de contexto se comen el CPU, y cada pieza de estado compartido, como una caché o un pool de conexiones, necesita candados. Este es el «problema C10K» que Dan Kegel describió en 1999.
+Supón que operas una pasarela de API para una tienda en línea. Cada solicitud hace tres llamadas a servicios de backend y pasa el 95 por ciento de su vida esperando la red. Con un hilo del sistema operativo por solicitud, 10 000 personas comprando al mismo tiempo significan 10 000 hilos, cada uno con su propia pila (a menudo 1 MB reservado por defecto), y cada uno necesita que el kernel lo planifique. La memoria se acaba, los cambios de contexto se comen la CPU, y cada pieza de estado compartido, como una caché o un pool de conexiones, necesita candados. Este es el «problema C10K» que Dan Kegel describió en 1999.
 
-Los hilos no están haciendo nada la mayor parte del tiempo. Existen solo para recordar dónde estaba cada solicitud cuando empezó a esperar. Si pudieras guardar ese «dónde estaba» en un objeto pequeño en lugar de en toda una pila de hilo, y hacer que un hilo reaccione cada vez que termine cualquiera de las 10,000 esperas, necesitarías mucha menos memoria y ningún candado.
+Los hilos no están haciendo nada la mayor parte del tiempo. Existen solo para recordar dónde estaba cada solicitud cuando empezó a esperar. Si pudieras guardar ese «dónde estaba» en un objeto pequeño en lugar de en toda una pila de hilo, y hacer que un hilo reaccione cada vez que termine cualquiera de las 10 000 esperas, necesitarías mucha menos memoria y ningún candado.
 
 ## Contexto y fuerzas
 
@@ -58,7 +58,7 @@ Los hilos no están haciendo nada la mayor parte del tiempo. Existen solo para r
 
 ## Solución
 
-Dedica un hilo a un ciclo con los siguientes pasos:
+Dedica un hilo a un bucle con los siguientes pasos:
 
 1. Ejecuta las tareas que ya estén listas, una a la vez, cada una hasta terminar.
 2. Si no hay nada listo, calcula cuánto falta para el siguiente temporizador.
@@ -69,10 +69,10 @@ Dedica un hilo a un ciclo con los siguientes pasos:
 Los participantes son:
 
 - **Fuentes de eventos**: sockets, archivos, temporizadores, señales, entrada de las personas usuarias y mensajes publicados desde otros hilos.
-- **Demultiplexor de eventos**: la facilidad del sistema operativo que espera en muchas fuentes a la vez y reporta cuáles están listas.
+- **Demultiplexor de eventos**: la facilidad del sistema operativo que espera en muchas fuentes a la vez e indica cuáles están listas.
 - **Colas de tareas**: listas ordenadas de callbacks listos para ejecutarse. Los bucles reales a menudo tienen varias, con prioridades. JavaScript ejecuta todas las microtareas encoladas (continuaciones de promesas) después de cada tarea, antes de tomar la siguiente.
 - **Almacén de temporizadores**: normalmente un montículo mínimo ordenado por hora de vencimiento.
-- **Manejadores**: callbacks cortos y no bloqueantes. Un manejador que necesita esperar registra un callback nuevo (o hace `await`, que es lo mismo) y devuelve.
+- **Manejadores**: callbacks cortos y no bloqueantes. Un manejador que necesita esperar registra un callback nuevo (o hace `await`, que es lo mismo) y retorna.
 
 La regla de oro se desprende directamente: nunca bloquees el bucle. Un manejador que calcula durante 200 milisegundos, o que hace una lectura síncrona de archivo, detiene a cada otra actividad durante ese tiempo.
 
@@ -93,7 +93,7 @@ flowchart TD
     Enqueue --> Ready
 ```
 
-El bucle alterna entre dos modos. Mientras haya trabajo listo, ejecuta tareas una tras otra, vaciando la cola de microtareas después de cada una. Cuando no hay nada listo, duerme dentro del demultiplexor, y despierta porque llegó E/S o porque vence el temporizador más próximo. Cada despertar convierte eventos en tareas listas, y el ciclo continúa. El bucle sale solo cuando nada podría producir otro evento jamás.
+El bucle alterna entre dos modos. Mientras haya trabajo listo, ejecuta tareas una tras otra, vaciando la cola de microtareas después de cada una. Cuando no hay nada listo, duerme dentro del demultiplexor, y despierta porque llegó E/S o porque vence el temporizador más próximo. Cada despertar convierte eventos en tareas listas, y el bucle continúa. El bucle sale solo cuando nada podría producir otro evento jamás.
 
 ## Ejemplo
 
@@ -176,7 +176,7 @@ loop.run();
 
 Fíjate en que `holds` es un `Map` simple sin candados. Cada tarea se ejecuta sola, así que leer y luego borrar en `paymentReceived` no puede interrumpirse.
 
-El segundo ejemplo es código cotidiano de Node.js que respeta el bucle. Ponerle precio a un catálogo grande es trabajo de CPU, así que la función le cede el control al bucle entre pedazos, dejando pasar las revisiones de salud y las otras solicitudes. Un histograma de retraso reporta cuánto esperaron las tareas por el bucle, la mejor métrica individual para saber si se está rompiendo la regla.
+El segundo ejemplo es código cotidiano de Node.js que respeta el bucle. Ponerle precio a un catálogo grande es trabajo de CPU, así que la función le cede el control al bucle entre pedazos, dejando pasar las revisiones de salud y las otras solicitudes. Un histograma de retraso indica cuánto esperaron las tareas por el bucle, la mejor métrica individual para saber si se está rompiendo la regla.
 
 ```typescript
 import { setImmediate as yieldToLoop } from "node:timers/promises";
@@ -232,18 +232,18 @@ setInterval(() => {
 
 | Ventajas | Desventajas |
 | --- | --- |
-| Maneja decenas de miles de esperas concurrentes con poca memoria | Un manejador bloqueante o lento detiene todo |
+| Gestiona decenas de miles de esperas concurrentes con poca memoria | Un manejador bloqueante o lento detiene todo |
 | No hay carreras de datos entre los manejadores del mismo bucle | Usa un núcleo por bucle; el paralelismo necesita más procesos o workers |
 | El orden predecible dentro de un bucle facilita razonar y probar | La lógica se divide en cada punto de espera, incluso con `async`/`await` |
 | No hay candados, así que no hay interbloqueos causados por candados | Los invariantes todavía pueden romperse a través de los puntos `await` |
 | Es muy barato crear una actividad concurrente nueva | Las colas sin límite esconden la sobrecarga hasta que se acaba la memoria |
 
-La tensión central está entre la simplicidad y el aislamiento. Un bucle de eventos te da concurrencia sin hilos, lo que elimina toda una clase de errores, pero cada actividad comparte un mismo destino: el manejador más lento fija la latencia para todos. Conservas el beneficio solo con disciplina: manejadores cortos, APIs no bloqueantes en todos lados, el trabajo de CPU descargado y el retraso del bucle medido en producción. Recuerda también que «de un solo hilo» no significa «atómico a través de los awaits». Una revisión de saldo, un `await` y luego un cargo todavía pueden intercalarse con el cargo de otra solicitud.
+La tensión central está entre la simplicidad y el aislamiento. Un bucle de eventos te da concurrencia sin hilos, lo que elimina toda una clase de errores, pero cada actividad comparte un mismo destino: el manejador más lento fija la latencia para todos. Conservas el beneficio solo con disciplina: manejadores cortos, APIs no bloqueantes en todas partes, el trabajo de CPU descargado y el retraso del bucle medido en producción. Recuerda también que «de un solo hilo» no significa «atómico a través de los awaits». Una revisión de saldo, un `await` y luego un cargo todavía pueden intercalarse con el cargo de otra solicitud.
 
 ## Notas de implementación
 
 - **Mide el retraso del bucle.** `monitorEventLoopDelay` de Node y los observadores de tareas largas del navegador te dicen cuándo los manejadores tardan demasiado. Alerta sobre los percentiles altos, no sobre los promedios.
-- **Conoce tus microtareas.** En JavaScript, los callbacks de las promesas se ejecutan antes del siguiente callback de temporizador o de E/S. Una cadena recursiva de promesas resueltas puede matar de inanición a la E/S igual que un ciclo ocupado.
+- **Conoce tus microtareas.** En JavaScript, los callbacks de las promesas se ejecutan antes del siguiente callback de temporizador o de E/S. Una cadena recursiva de promesas resueltas puede matar de inanición a la E/S igual que un bucle ocupado.
 - **Acota las colas.** Un bucle de eventos acepta trabajo más rápido de lo que puede terminarlo si nada empuja de vuelta. Aplica [Contrapresión](../contrapresión/), por ejemplo, pausando las lecturas de un socket hasta que el lado escribible se vacíe.
 - **Descarga y luego reincorpora.** Envía el trabajo de CPU a worker threads y publica el resultado de vuelta como un evento. Esa es la idea del [Objeto activo](../objeto-activo/) en la frontera del bucle.
 - **Un bucle por núcleo.** Ejecuta un proceso por núcleo detrás de un balanceador de carga, o usa un entorno de ejecución que ejecute varios bucles, cada uno dueño de su propio estado.

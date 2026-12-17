@@ -67,7 +67,7 @@ Los participantes son:
 - **Variable transaccional**: guarda un valor y un número de versión.
 - **Transacción**: el conjunto de lectura, el conjunto de escritura y la versión de la instantánea con la que empezó.
 - **Bloque atómico**: el código que se ejecuta como una transacción y puede volver a ejecutarse muchas veces.
-- **Entorno de ejecución**: realiza la validación, la confirmación, el manejo de conflictos y los despertares para `retry`.
+- **Entorno de ejecución**: realiza la validación, la confirmación, la gestión de conflictos y los despertares para `retry`.
 
 Esto es el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) aplicado a la memoria, con soporte del lenguaje. Lo que agrega STM es la composición: cualquier función que recibe una transacción puede llamarse desde cualquier otra, y el trabajo combinado se confirma como uno solo. Tim Harris, Simon Marlow, Simon Peyton Jones y Maurice Herlihy mostraron en 2005 cómo `retry` y `orElse` hacen componibles incluso las operaciones bloqueantes.
 
@@ -240,7 +240,7 @@ Ambas compras leen `concertSeats` en la versión 0 y luego se pausan en la cotiz
 
 - Las transacciones deben hacer E/S, enviar mensajes o llamar a servicios externos con efectos secundarios. Esos no se pueden revertir, y una nueva ejecución los repetiría.
 - Unas cuantas variables están extremadamente calientes. Los conflictos constantes causan nuevas ejecuciones repetidas, trabajo desperdiciado y posible [inanición](https://en.wikipedia.org/wiki/Starvation_(computer_science)) de las transacciones largas; un candado o un solo dueño, como en el [Modelo de actores](../modelo-de-actores/), funciona mejor.
-- El estado de todos modos es de un hilo o de un actor. El paso de mensajes evita compartir por completo.
+- El estado igualmente es de un hilo o de un actor. El paso de mensajes evita compartir por completo.
 - Tu entorno de ejecución no tiene STM y estarías haciendo la tuya para producción. Las sutilezas (opacidad, recuperación de memoria, justicia) son considerables.
 - Los datos viven en una base de datos. Usa las transacciones de la base de datos o el [Control de concurrencia optimista](../control-de-concurrencia-optimista/) sobre las filas, no una capa en memoria que puede contradecirla.
 
@@ -250,11 +250,11 @@ Ambas compras leen `concertSeats` en la versión 0 y luego se pausan en la cotiz
 | --- | --- |
 | No hay interbloqueos por el orden de los candados | Trabajo desperdiciado cuando las transacciones chocan y se vuelven a ejecutar |
 | Las operaciones atómicas se componen en operaciones atómicas más grandes | No hay E/S ni efectos secundarios irreversibles dentro de las transacciones |
-| `retry` da bloqueo sin variables de condición | Costo de contabilidad en cada lectura y escritura |
+| `retry` da bloqueo sin variables de condición | Coste de contabilidad en cada lectura y escritura |
 | Los lectores y escritores de datos disjuntos se ejecutan completamente en paralelo | Las transacciones largas pueden morir de inanición bajo contención |
 | El código declara qué debe ser atómico, no cómo bloquearlo | El rendimiento es más difícil de predecir que con candados |
 
-La tensión central está entre la componibilidad y la previsibilidad. Los candados te dan control preciso sobre el costo y el orden, y se desmoronan cuando intentas combinarlos. STM te da composición y libertad frente a los interbloqueos, y a cambio aceptas nuevas ejecuciones cuyo costo depende de una contención que no puedes ver en el código. STM brilla en los lenguajes que pueden hacer cumplir la regla de «nada de efectos secundarios dentro de una transacción», que es por lo que el sistema de tipos de Haskell, donde las acciones `STM` no pueden realizar `IO`, la hizo tan exitosa ahí.
+La tensión central está entre la componibilidad y la previsibilidad. Los candados te dan control preciso sobre el coste y el orden, y se desmoronan cuando intentas combinarlos. STM te da composición y libertad frente a los interbloqueos, y a cambio aceptas nuevas ejecuciones cuyo coste depende de una contención que no puedes ver en el código. STM brilla en los lenguajes que pueden hacer cumplir la regla de «nada de efectos secundarios dentro de una transacción», que es por lo que el sistema de tipos de Haskell, donde las acciones `STM` no pueden realizar `IO`, la hizo tan exitosa ahí.
 
 ## Notas de implementación
 

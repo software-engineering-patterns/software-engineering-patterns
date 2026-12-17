@@ -40,13 +40,13 @@ Grupo de trabajadores (worker pool), cola de trabajo (work queue). En Apache Kaf
 
 ## Intención
 
-Procesar los mensajes de un canal de forma concurrente con varios consumidores, para que el rendimiento escale con el número de consumidores y la falla de cualquiera de ellos no detenga el procesamiento.
+Procesar los mensajes de un canal de forma concurrente con varios consumidores, para que el rendimiento escale con el número de consumidores y el fallo de cualquiera de ellos no detenga el procesamiento.
 
 ## Problema
 
-Una plataforma de contabilidad genera facturas en PDF a fin de mes. El último día hábil, los clientes disparan alrededor de 400,000 generaciones de facturas en unas cuantas horas. Cada generación carga las partidas de la cuenta, diseña el documento y sube el PDF al almacenamiento de objetos, y tarda entre uno y cinco segundos.
+Una plataforma de contabilidad genera facturas en PDF a fin de mes. El último día hábil, los clientes disparan alrededor de 400 000 generaciones de facturas en unas cuantas horas. Cada generación carga las partidas de la cuenta, diseña el documento y sube el PDF al almacenamiento de objetos, y tarda entre uno y cinco segundos.
 
-Un proceso trabajador en una máquina maneja alrededor de 1,500 facturas por hora. A ese ritmo, el fin de mes tomaría más de diez días. Hacer multihilo al trabajador único ayuda hasta que la máquina se queda sin CPU y memoria, y luego el problema devuelve, con el riesgo agregado de que si esa única máquina muere, la facturación se detiene por completo.
+Un proceso trabajador en una máquina procesa alrededor de 1500 facturas por hora. A ese ritmo, el fin de mes tomaría más de diez días. Hacer multihilo al trabajador único ayuda hasta que la máquina se queda sin CPU y memoria, y luego el problema vuelve, con el riesgo agregado de que si esa única máquina muere, la facturación se detiene por completo.
 
 El equipo necesita lanzar más máquinas al trabajo durante el pico y menos durante las semanas tranquilas, sin que los productores sepan ni les importe cuántos trabajadores existen, y sin que ninguna factura se genere dos veces o se salte.
 
@@ -70,7 +70,7 @@ Dos notas mantienen honesta la idea. Primero, solo funciona con semántica punto
 Los participantes son:
 
 - **Productor**: envía mensajes al canal, sin saber cuántos consumidores existen.
-- **Canal**: una cola (o un log particionado) que asigna cada mensaje a un consumidor y lo vuelve a entregar si hay falla.
+- **Canal**: una cola (o un log particionado) que asigna cada mensaje a un consumidor y lo vuelve a entregar si hay un fallo.
 - **Consumidores**: trabajadores idénticos y sin estado, cada uno un [Consumidor por sondeo](../consumidor-por-sondeo/) o un [Consumidor dirigido por eventos](../consumidor-dirigido-por-eventos/).
 - **Escalador** (opcional): ajusta el número de consumidores según la profundidad de la cola o la antigüedad de los mensajes.
 
@@ -221,10 +221,10 @@ El trabajador no contiene ningún código de coordinación. Nunca pregunta qué 
 | Ventajas | Desventajas |
 | --- | --- |
 | El rendimiento escala horizontalmente al agregar consumidores | El orden de los mensajes se pierde entre consumidores |
-| La falla de un consumidor no detiene el procesamiento | El procesamiento duplicado es posible; los manejadores deben ser idempotentes |
+| El fallo de un consumidor no detiene el procesamiento | El procesamiento duplicado es posible; los manejadores deben ser idempotentes |
 | Los productores no saben cuántos consumidores hay | Muchos consumidores pueden abrumar a los sistemas posteriores |
 | Encaja de forma natural con el autoescalado según la profundidad de la cola | Los mensajes envenenados pueden tumbar repetidamente a los trabajadores si no se mandan a mensajes muertos |
-| Sin código de coordinación en los consumidores | Es más difícil razonar sobre qué consumidor hizo qué; el rastreo y los IDs de correlación se vuelven necesarios |
+| Sin código de coordinación en los consumidores | Es más difícil razonar sobre qué consumidor hizo qué; la traza y los IDs de correlación se vuelven necesarios |
 
 La tensión central está entre el paralelismo y el orden. Cada consumidor que agregas aumenta el rendimiento y la resiliencia, y también aumenta la probabilidad de que dos mensajes relacionados se procesen a la vez o fuera de secuencia. La mayoría de los sistemas resuelven esto manteniendo el paralelismo entre claves independientes y serializando dentro de una clave: Kafka particiona por la clave del mensaje, Azure Service Bus ofrece sesiones, las colas FIFO de Amazon SQS ofrecen grupos de mensajes. Cambias un poco de paralelismo de pico por orden por clave, que normalmente es el orden que importa.
 
@@ -232,10 +232,10 @@ La tensión central está entre el paralelismo y el orden. Cada consumidor que a
 
 - **Haz idempotentes a los consumidores.** Usa el patrón [Receptor idempotente](../receptor-idempotente/): un almacén de mensajes procesados, una clave de idempotencia natural o un upsert, para que la reentrega sea inofensiva.
 - **Ajusta el arrendamiento.** El tiempo de visibilidad o de bloqueo debe superar el tiempo de procesamiento, o el mensaje de un trabajador lento se le entrega a un segundo trabajador mientras el primero sigue ocupado. Renueva el bloqueo para los trabajos largos.
-- **Limita la precarga.** Si cada consumidor precarga 1,000 mensajes, un consumidor puede acaparar la cola mientras los demás están inactivos. Mantén la precarga cerca de la concurrencia del consumidor.
-- **Manda los mensajes envenenados a mensajes muertos.** Lleva el conteo de entregas y mueve las fallas repetidas a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) para que un mensaje malo no pueda pasar ciclando por cada trabajador.
+- **Limita la precarga.** Si cada consumidor precarga 1000 mensajes, un consumidor puede acaparar la cola mientras los demás están inactivos. Mantén la precarga cerca de la concurrencia del consumidor.
+- **Manda los mensajes envenenados a mensajes muertos.** Lleva el recuento de entregas y mueve los fallos repetidos a un [Canal de mensajes muertos](../canal-de-mensajes-muertos/) para que un mensaje malo no pueda pasar en bucle por cada trabajador.
 - **Conoce el modelo de tu broker.** En Kafka, cada partición se asigna a un consumidor de un grupo, así que un tópico con 12 particiones admite como máximo 12 consumidores activos en ese grupo; los consumidores extra quedan inactivos. Las colas clásicas (RabbitMQ, SQS, Service Bus) no tienen ese tope.
-- **Escala con la señal correcta.** La profundidad de la cola funciona para trabajos uniformes; la antigüedad del mensaje más viejo funciona mejor cuando el tamaño de los trabajos varía. Fija un máximo que los sistemas posteriores puedan tolerar.
+- **Escala con la señal correcta.** La profundidad de la cola funciona para trabajos uniformes; la antigüedad del mensaje más antiguo funciona mejor cuando el tamaño de los trabajos varía. Fija un máximo que los sistemas posteriores puedan tolerar.
 - **Prioriza con colas separadas.** Los consumidores en competencia atienden los mensajes aproximadamente en orden de llegada. Para el trabajo urgente, usa una configuración de [Cola de prioridad](../cola-de-prioridad/) con consumidores dedicados.
 - **Prueba con caos.** Mata trabajadores a la mitad de un mensaje en las pruebas y verifica que cada mensaje se procese al menos una vez y que los duplicados no tengan efecto visible.
 
