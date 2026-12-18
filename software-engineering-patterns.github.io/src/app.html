@@ -4,27 +4,43 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/assets/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="%sveltekit.assets%/assets/themes/light.css" />
+    <link rel="stylesheet" href="%sveltekit.assets%/assets/themes/dark.css" />
+    <link rel="stylesheet" href="%sveltekit.assets%/assets/style.css" />
     <!--
       Runs before first paint so a returning visitor's stored theme/text-size
       (set by @lilydesignsystem/svelte-theme-picker and -text-size-picker in
       +layout.svelte) applies immediately, with no flash of the data-theme="light"
-      default above. Both themes are preloaded below (not just the active one)
-      per ThemePicker's "zero-flicker switching" guidance, so this only ever
-      flips an attribute, never triggers a stylesheet fetch.
+      default above. The light and dark themes are always loaded above, so
+      for them this only flips an attribute. Any other theme's stylesheet is
+      large, so it is fetched only when chosen: the script adds the same
+      <link> that ThemePicker manages, and holds first paint until it loads.
+      It runs after the other stylesheets because ThemePicker appends its
+      <link> last too, and the order decides some theme defaults (the font).
+      Keep the slugs in step with src/lib/themes.js.
     -->
     <script>
       (function () {
         try {
           var theme = localStorage.getItem('lily-theme');
-          if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
+          var extra = [
+            'united-kingdom-national-health-service-wales-dhcw-design-system',
+            'united-kingdom-national-health-service-wales-dhcw-design-system-dark'
+          ].indexOf(theme) !== -1;
+          if (extra) {
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.setAttribute('blocking', 'render');
+            link.setAttribute('data-lily-theme-picker', 'theme');
+            link.href = '/assets/themes/' + theme + '.css';
+            document.head.appendChild(link);
+          }
+          if (extra || theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
           var textSize = localStorage.getItem('lily-text-size');
           if (textSize) document.documentElement.setAttribute('data-text-size', textSize);
         } catch (e) {}
       })();
     </script>
-    <link rel="stylesheet" href="%sveltekit.assets%/assets/themes/light.css" />
-    <link rel="stylesheet" href="%sveltekit.assets%/assets/themes/dark.css" />
-    <link rel="stylesheet" href="%sveltekit.assets%/assets/style.css" />
     %sveltekit.head%
     <script src="%sveltekit.assets%/assets/picker-popup.js" defer></script>
   </head>

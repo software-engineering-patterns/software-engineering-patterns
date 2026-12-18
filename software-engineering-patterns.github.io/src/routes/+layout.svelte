@@ -9,6 +9,7 @@
   import Sidebar from '#lib/Sidebar.svelte';
   import { getManifest, peerSlug } from '#lib/manifests.js';
   import { LOCALE_CODES, LOCALE_LABELS, LOCALE_LANG, RTL_LOCALES, DEFAULT_LOCALE, localePrefix } from '#lib/locales.js';
+  import { THEMES, THEME_LABELS } from '#lib/themes.js';
   import { ui } from '#lib/i18n.js';
 
   let { children } = $props();
@@ -103,8 +104,8 @@
       linkProps={{ navigate: goto }}
       searchProps={{ navigate: goto }}
       themesUrl="/assets/themes/"
-      themes={browser ? ['light', 'dark'] : []}
-      themeProps={{ storageKey: 'lily-theme', detectFromSystem: true }}
+      themes={browser ? THEMES : []}
+      themeProps={{ storageKey: 'lily-theme', detectFromSystem: true, themeLabels: THEME_LABELS }}
       locales={browser ? LOCALE_CODES : []}
       localeProps={{ value: currentLocale, onChange: onLocaleChange, localeLabels: LOCALE_LABELS }}
       textSizeProps={{ storageKey: 'lily-text-size', defaultValue: 'normal' }}

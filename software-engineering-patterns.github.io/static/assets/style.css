@@ -4,7 +4,7 @@
  * (see https://lilydesignsystem.com/) plus book-specific additions for
  * the sidebar, breadcrumbs, and chapter pager.
  *
- * assets/themes/{light,dark}.css are the two real theme stylesheets from
+ * assets/themes/*.css are the theme stylesheets (src/lib/themes.js) from
  * the pinned @lilydesignsystem/themes package (synced verbatim by
  * `pnpm run themes`; never hand-edited, see scripts/sync-themes.mjs),
  * loaded by @lilydesignsystem/svelte-theme-picker (wired up in

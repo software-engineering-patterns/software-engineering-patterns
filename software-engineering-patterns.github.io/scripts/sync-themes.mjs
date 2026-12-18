@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copies this site's two theme stylesheets from the pinned
+// Copies this site's theme stylesheets (src/lib/themes.js) from the pinned
 // @lilydesignsystem/themes package into static/assets/themes/, so
 // ThemePicker's themesUrl can serve them as plain static files (it fetches
 // them at runtime via a <link>, so they must be on disk under static/, not
@@ -10,13 +10,12 @@
 import { existsSync, copyFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { THEMES } from '../src/lib/themes.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const packageDist = path.resolve(root, 'node_modules/@lilydesignsystem/themes/dist');
 const targetThemes = path.resolve(root, 'static/assets/themes');
-
-const THEMES = ['light', 'dark'];
 
 if (!existsSync(packageDist)) {
   console.error(`@lilydesignsystem/themes is not installed: ${packageDist} not found.`);
